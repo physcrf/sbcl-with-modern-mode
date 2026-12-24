@@ -4,6 +4,8 @@ A fork of [SBCL](https://www.sbcl.org/) that supports only **modern mode**.
 
 The build produced by this repository will be named `sbcl+`.
 
+Developed with [DeepSeek](https://www.deepseek.com/).
+
 Status: under development. Build and run procedures are not yet stable and are
 intentionally not documented in this README.
 
