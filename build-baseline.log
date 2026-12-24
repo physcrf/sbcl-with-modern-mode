@@ -1,0 +1,2802 @@
+This is SBCL 2.6.0.debian, an implementation of ANSI Common Lisp.
+More information about SBCL is available at <http://www.sbcl.org/>.
+
+SBCL is free software, provided as is, with absolutely no warranty.
+It is mostly in the public domain; some portions are provided under
+BSD-style licenses.  See the CREDITS and COPYING files in the
+distribution for more information.
+* "SBCL"
+* rm -f *~ *.bak *.orig \#*\# .\#* texput.log *.fasl
+rm -rf sbcl asdf
+rm -f  sbcl.html asdf.html
+rm -f contrib-docs.texi-temp
+rm -f package-locks.texi-temp
+rm -f variables.texinfo
+rm -f sbcl.ps asdf.ps sbcl.pdf asdf.pdf html-stamp generated-texinfo-stamp
+rm -f asdf.aux asdf.cp asdf.cps asdf.fn asdf.fns asdf.ky asdf.log asdf.pg asdf.toc asdf.tp asdf.tps asdf.vr asdf.vrs sbcl.aux sbcl.cp sbcl.cps sbcl.fn sbcl.fns sbcl.ky sbcl.log sbcl.pg sbcl.toc sbcl.tp sbcl.tps sbcl.vr sbcl.vrs 
+rm -f sbcl.info sbcl.info-* asdf.info
+rm -f sbcl.dd sbcl.dds sbcl.ff sbcl.ffs sbcl.tt sbcl.tts \
+	sbcl.vv sbcl.vvs
+rm -rf *.include *.info *.pdf *~ *.cp *.fn *.ky *.log *.pg *.toc \
+	*.tp *.vr *.aux *.eps *.png *.dvi *.ps *.txt *.fns \
+	html-stamp sbcl-internals_html/
+//entering make-config.sh
+//ensuring the existence of output/ directory
+//guessing default target CPU architecture from host architecture
+//setting up CPU-architecture-dependent information
+sbcl_arch="x86-64"
+//initializing /home/crf/Projects/sbcl+/sbcl/local-target-features.lisp-expr
+//setting up OS-dependent information
+make: Entering directory '/home/crf/Projects/sbcl+/sbcl/tools-for-build'
+cc -I../src/runtime     avx2.c   -o avx2
+make: Leaving directory '/home/crf/Projects/sbcl+/sbcl/tools-for-build'
+make: Entering directory '/home/crf/Projects/sbcl+/sbcl/tools-for-build'
+cc -I../src/runtime -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer    determine-endianness.c  -ldl -o determine-endianness
+make: Leaving directory '/home/crf/Projects/sbcl+/sbcl/tools-for-build'
+//finishing /home/crf/Projects/sbcl+/sbcl/local-target-features.lisp-expr
+//Starting build: Thu Dec 24 19:39:55 CST 2026
+//Options: --prefix='/usr/local' --xc-host='sbcl --no-userinit --no-sysinit'
+This is SBCL 2.6.0.debian, an implementation of ANSI Common Lisp.
+More information about SBCL is available at <http://www.sbcl.org/>.
+
+SBCL is free software, provided as is, with absolutely no warranty.
+It is mostly in the public domain; some portions are provided under
+BSD-style licenses.  See the CREDITS and COPYING files in the
+distribution for more information.
+* NIL
+* * // Rewrote 0 files out of 1700.
+NIL
+* make-host-1.sh: 2: set: can't access tty; job control turned off
+//entering make-host-1.sh
+//building cross-compiler, and doing first genesis
+This is SBCL 2.6.0.debian, an implementation of ANSI Common Lisp.
+More information about SBCL is available at <http://www.sbcl.org/>.
+
+SBCL is free software, provided as is, with absolutely no warranty.
+It is mostly in the public domain; some portions are provided under
+BSD-style licenses.  See the CREDITS and COPYING files in the
+distribution for more information.
+* T
+* ; in: LAMBDA (FEATURES)
+;     (SET-DIFFERENCE
+;      (UNION SB-COLD::FEATURES
+;             (LIST :X86-64 :SB-THREAD :OS-PROVIDES-CLOCK-GETTIME :UNIX :LINUX :ELF
+;                   :GCC-TLS :USE-SYS-MMAP :LARGEFILE :SB-SIMD-PACK
+;                   :SB-SIMD-PACK-256 ...))
+;      (LIST))
+; 
+; note: deleting unreachable code
+; 
+; compilation unit finished
+;   printed 1 note
+target SB-XC:*FEATURES* = (:X86-64 :GENCGC :64-BIT :ALIEN-CALLBACKS :ANSI-CL :ANSI-COMPLIANT-LOAD-TRUENAME :AVX2 :AVX512 :BITMAPPED-CONSET :BITPACKED-MUTEX :C-STACK-IS-CONTROL-STACK :CALL-SYMBOL :COMMON-LISP :COMPACT-INSTANCE-HEADER :COMPARE-AND-SWAP-VOPS :CYCLE-COUNTER :ELF :EXECUTABLE-FUNINSTANCES :FP-AND-PC-STANDARD-SAVE :GCC-TLS :GENERATIONAL :IEEE-FLOATING-POINT :IMMOBILE-CODE :IMMOBILE-SPACE :INT3-BREAKPOINTS :LARGEFILE :LINKAGE-SPACE :LINUX :LITTLE-ENDIAN :OS-PROVIDES-BLKSIZE-T :OS-PROVIDES-CLOCK-GETTIME :OS-PROVIDES-CLOSE-RANGE-WRAPPER :OS-PROVIDES-DLADDR :OS-PROVIDES-DLOPEN :OS-PROVIDES-GETPROTOBY-R :OS-PROVIDES-POLL :OS-PROVIDES-POSIX-SPAWN :PACKAGE-LOCAL-NICKNAMES :RELOCATABLE-STATIC-SPACE :SB-DOC :SB-EVAL :SB-FUTEX :SB-LDB :SB-PACKAGE-LOCKS :SB-SIMD-PACK :SB-SIMD-PACK-256 :SB-SIMD-PACK-512 :SB-SOURCE-LOCATIONS :SB-THREAD :SB-UNICODE :SBCL :SOFT-CARD-MARKS :STACK-GROWS-DOWNWARD-NOT-UPWARD :SYSTEM-TLABS :TLS-LOAD-INDIRECT :UNDEFINED-FUN-RESTARTS :UNIX :UNWIND-TO-FRAME-AND-CALL-VOP :USE-CONS-REGION :USE-SYS-MMAP)
+; Building Unicode data
+; compiling file "/home/crf/Projects/sbcl+/sbcl/tools-for-build/ucd.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/tools-for-build/ucd.fasl
+; compilation finished in 0:00:00.649
+;; loading #P"/home/crf/Projects/sbcl+/sbcl/tools-for-build/ucd.fasl"
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-early.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-early.fasl-tmp
+; compilation finished in 0:00:00.050
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/show.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/show.fasl-tmp
+; compilation finished in 0:00:00.004
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/early-constantp.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/early-constantp.fasl-tmp
+; compilation finished in 0:00:00.002
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/vop-existsp.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/vop-existsp.fasl-tmp
+; compilation finished in 0:00:00.008
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/primordial-extensions.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/primordial-extensions.fasl-tmp
+; compilation finished in 0:00:00.035
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cold-init-helper-macros.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cold-init-helper-macros.fasl-tmp
+; compilation finished in 0:00:00.006
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/backq.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/backq.fasl-tmp
+; compilation finished in 0:00:00.034
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-byte.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-byte.fasl-tmp
+; compilation finished in 0:00:00.010
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-misc.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-misc.fasl-tmp
+; compilation finished in 0:00:00.044
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-char.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-char.fasl-tmp
+; compilation finished in 0:00:00.013
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-io.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-io.fasl-tmp
+; compilation finished in 0:00:00.007
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-condition.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-condition.fasl-tmp
+; compilation finished in 0:00:00.010
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/uncross.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/uncross.fasl-tmp
+; compilation finished in 0:00:00.002
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/defbangtype.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/defbangtype.fasl-tmp
+; compilation finished in 0:00:00.002
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/early-constants.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/early-constants.fasl-tmp
+; compilation finished in 0:00:00.002
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/function-names.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/function-names.fasl-tmp
+; compilation finished in 0:00:00.005
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/early-globaldb.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/early-globaldb.fasl-tmp
+; compilation finished in 0:00:00.033
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/parms.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/parms.fasl-tmp
+; compilation finished in 0:00:00.011
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/parms.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/parms.fasl-tmp
+; compilation finished in 0:00:00.006
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/early-vm.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/early-vm.fasl-tmp
+; compilation finished in 0:00:00.006
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/early-objdef.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/early-objdef.fasl-tmp
+; compilation finished in 0:00:00.007
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/parse-body.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/parse-body.fasl-tmp
+; compilation finished in 0:00:00.001
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/policy.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/policy.fasl-tmp
+; compilation finished in 0:00:00.039
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/early-extensions.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/early-extensions.fasl-tmp
+; compilation finished in 0:00:00.213
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/defbangstruct.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/defbangstruct.fasl-tmp
+; compilation finished in 0:00:00.007
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/early-raw-slots.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/early-raw-slots.fasl-tmp
+; compilation finished in 0:00:00.019
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/hashset.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/hashset.fasl-tmp
+; compilation finished in 0:00:00.081
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/string-hash.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/string-hash.fasl-tmp
+; compilation finished in 0:00:00.012
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/xset.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/xset.fasl-tmp
+; compilation finished in 0:00:00.027
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/type-class.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/type-class.fasl-tmp
+; compilation finished in 0:00:00.252
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/thread-structs.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/thread-structs.fasl-tmp
+; compilation finished in 0:00:00.002
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/early-c.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/early-c.fasl-tmp
+; compilation finished in 0:00:00.038
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/pcl/slot-name.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/pcl/slot-name.fasl-tmp
+; compilation finished in 0:00:00.005
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/early-classoid.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/early-classoid.fasl-tmp
+; compilation finished in 0:00:00.149
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/layout-ids.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/layout-ids.fasl-tmp
+; compilation finished in 0:00:00.007
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/debug-var-io.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/debug-var-io.fasl-tmp
+; compilation finished in 0:00:00.031
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/number-dispatch.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/number-dispatch.fasl-tmp
+; compilation finished in 0:00:00.019
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-float-reader.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-float-reader.fasl-tmp
+; compilation finished in 0:00:00.026
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/float-from-bits.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/float-from-bits.fasl-tmp
+; compilation finished in 0:00:00.004
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/float.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/float.fasl-tmp
+; compilation finished in 0:00:00.121
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-float.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-float.fasl-tmp
+; compilation finished in 0:00:00.134
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/early-time.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/early-time.fasl-tmp
+; compilation finished in 0:00:00.000
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/misc.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/misc.fasl-tmp
+; compilation finished in 0:00:00.001
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/parse-lambda-list.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/parse-lambda-list.fasl-tmp
+; compilation finished in 0:00:00.144
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/macros.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/macros.fasl-tmp
+; compilation finished in 0:00:00.122
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/fun-info.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/fun-info.fasl-tmp
+; compilation finished in 0:00:00.027
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/vm-macs.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/vm-macs.fasl-tmp
+; compilation finished in 0:00:00.044
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/policies.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/policies.fasl-tmp
+; compilation finished in 0:00:00.143
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/info-vector.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/info-vector.fasl-tmp
+; compilation finished in 0:00:00.135
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/globaldb.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/globaldb.fasl-tmp
+; compilation finished in 0:00:00.081
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/objdef.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/objdef.fasl-tmp
+; compilation finished in 0:00:00.019
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/lockfree-list.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/lockfree-list.fasl-tmp
+; compilation finished in 0:00:00.003
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/vm-array.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/vm-array.fasl-tmp
+; compilation finished in 0:00:00.020
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/primordial-type.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/primordial-type.fasl-tmp
+; compilation finished in 0:00:00.006
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/specializable-array.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/specializable-array.fasl-tmp
+; compilation finished in 0:00:00.012
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/sset.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/sset.fasl-tmp
+; compilation finished in 0:00:00.035
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/struct-flags.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/struct-flags.fasl-tmp
+; compilation finished in 0:00:00.025
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/node.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/node.fasl-tmp
+; compilation finished in 0:00:01.585
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/early-assem.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/early-assem.fasl-tmp
+; compilation finished in 0:00:00.010
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/vop.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/vop.fasl-tmp
+; compilation finished in 0:00:00.794
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/backend.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/backend.fasl-tmp
+; compilation finished in 0:00:00.002
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/sc-offset.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/sc-offset.fasl-tmp
+; compilation finished in 0:00:00.006
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/vmdef.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/vmdef.fasl-tmp
+; compilation finished in 0:00:00.030
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/defmacro.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/defmacro.fasl-tmp
+; compilation finished in 0:00:00.012
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/meta-vmdef.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/meta-vmdef.fasl-tmp
+; compilation finished in 0:00:00.366
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/vm.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/vm.fasl-tmp
+; compilation finished in 0:00:00.304
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-sxhash.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-sxhash.fasl-tmp
+; compilation finished in 0:00:00.015
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/alieneval.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/alieneval.fasl-tmp
+; compilation finished in 0:00:00.484
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/class.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/class.fasl-tmp
+; compilation finished in 0:00:00.117
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/pcl/pre-warm.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/pcl/pre-warm.fasl-tmp
+; compilation finished in 0:00:00.018
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/debug-info.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/debug-info.fasl-tmp
+; compilation finished in 0:00:00.071
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/source-location.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/source-location.fasl-tmp
+; compilation finished in 0:00:00.013
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/proclaim.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/proclaim.fasl-tmp
+; compilation finished in 0:00:00.048
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/constantp.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/constantp.fasl-tmp
+; compilation finished in 0:00:00.046
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/deftype.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/deftype.fasl-tmp
+; compilation finished in 0:00:00.011
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/type.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/type.fasl-tmp
+; compilation finished in 0:00:00.878
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/vm-type.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/vm-type.fasl-tmp
+; compilation finished in 0:00:00.044
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/primtype.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/primtype.fasl-tmp
+; compilation finished in 0:00:00.090
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-type.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-type.fasl-tmp
+; compilation finished in 0:00:00.028
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/deftypes-for-target.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/deftypes-for-target.fasl-tmp
+; compilation finished in 0:00:00.025
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/type-init.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/type-init.fasl-tmp
+; compilation finished in 0:00:00.009
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/defstruct.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/defstruct.fasl-tmp
+; compilation finished in 0:00:00.260
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/alien-type.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/alien-type.fasl-tmp
+; compilation finished in 0:00:00.005
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/force-delayed-defbangstructs.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/force-delayed-defbangstructs.fasl-tmp
+; compilation finished in 0:00:00.020
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/compiler-error.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/compiler-error.fasl-tmp
+; compilation finished in 0:00:00.009
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/fixup-type.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/fixup-type.fasl-tmp
+; compilation finished in 0:00:00.001
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/package.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/package.fasl-tmp
+; compilation finished in 0:00:00.006
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/random.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/random.fasl-tmp
+; compilation finished in 0:00:00.001
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/hash-table.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/hash-table.fasl-tmp
+; compilation finished in 0:00:00.124
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/readtable.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/readtable.fasl-tmp
+; compilation finished in 0:00:00.004
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/host-pprint.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/host-pprint.fasl-tmp
+; compilation finished in 0:00:00.001
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/knownfun.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/knownfun.fasl-tmp
+; compilation finished in 0:00:00.100
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ctype.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ctype.fasl-tmp
+; compilation finished in 0:00:00.130
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/fndb.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/fndb.fasl-tmp
+; compilation finished in 0:00:00.079
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/vm-fndb.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/vm-fndb.fasl-tmp
+; compilation finished in 0:00:00.024
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/late-objdef.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/late-objdef.fasl-tmp
+; compilation finished in 0:00:00.049
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/interr.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/interr.fasl-tmp
+; compilation finished in 0:00:00.007
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/bit-util.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/bit-util.fasl-tmp
+; compilation finished in 0:00:00.005
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/load.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/load.fasl-tmp
+; compilation finished in 0:00:00.183
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/format-directive.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/format-directive.fasl-tmp
+; compilation finished in 0:00:00.018
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/c-call.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/c-call.fasl-tmp
+; compilation finished in 0:00:00.015
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/disassem.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/disassem.fasl-tmp
+; compilation finished in 0:00:00.068
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/assem.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/assem.fasl-tmp
+; compilation finished in 0:00:00.273
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/codegen.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/codegen.fasl-tmp
+; compilation finished in 0:00:00.032
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/dump.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/dump.fasl-tmp
+; compilation finished in 0:00:00.147
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ir1report.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ir1report.fasl-tmp
+; compilation finished in 0:00:00.103
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/main.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/main.fasl-tmp
+; compilation finished in 0:00:00.168
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/xref.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/xref.fasl-tmp
+; compilation finished in 0:00:00.021
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ir1tran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ir1tran.fasl-tmp
+; compilation finished in 0:00:00.186
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ir1tran-lambda.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ir1tran-lambda.fasl-tmp
+; compilation finished in 0:00:00.225
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ir1-translators.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ir1-translators.fasl-tmp
+; compilation finished in 0:00:00.168
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/combination-match.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/combination-match.fasl-tmp
+; compilation finished in 0:00:00.141
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ir1util.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ir1util.fasl-tmp
+; compilation finished in 0:00:00.531
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/callable-args.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/callable-args.fasl-tmp
+; compilation finished in 0:00:00.060
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/locall.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/locall.fasl-tmp
+; compilation finished in 0:00:00.148
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ir1opt.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ir1opt.fasl-tmp
+; compilation finished in 0:00:00.472
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/loop.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/loop.fasl-tmp
+; compilation finished in 0:00:00.015
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/constraint.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/constraint.fasl-tmp
+; compilation finished in 0:00:00.279
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/equality-constraints.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/equality-constraints.fasl-tmp
+; compilation finished in 0:00:00.214
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/constraint-back.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/constraint-back.fasl-tmp
+; compilation finished in 0:00:00.105
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/saptran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/saptran.fasl-tmp
+; compilation finished in 0:00:00.060
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/modarith.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/modarith.fasl-tmp
+; compilation finished in 0:00:00.208
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/perfect-hash.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/perfect-hash.fasl-tmp
+; compilation finished in 0:00:00.632
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/sxhash.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/sxhash.fasl-tmp
+; compilation finished in 0:00:00.030
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/quantifiers.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/quantifiers.fasl-tmp
+; compilation finished in 0:00:00.003
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/bitops-derive-type.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/bitops-derive-type.fasl-tmp
+; compilation finished in 0:00:00.041
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/dfo.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/dfo.fasl-tmp
+; compilation finished in 0:00:00.044
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/checkgen.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/checkgen.fasl-tmp
+; compilation finished in 0:00:00.058
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/tn.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/tn.fasl-tmp
+; compilation finished in 0:00:00.080
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/life.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/life.fasl-tmp
+; compilation finished in 0:00:00.078
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/debug-dump.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/debug-dump.fasl-tmp
+; compilation finished in 0:00:00.128
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/static-syms.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/static-syms.fasl-tmp
+; compilation finished in 0:00:00.004
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/utils.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/utils.fasl-tmp
+; compilation finished in 0:00:00.098
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/assembly/assemfile.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/assembly/assemfile.fasl-tmp
+; compilation finished in 0:00:00.045
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/insts.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/insts.fasl-tmp
+; compilation finished in 0:00:00.403
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/avx2-insts.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/avx2-insts.fasl-tmp
+; compilation finished in 0:00:00.291
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/avx512-insts.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/avx512-insts.fasl-tmp
+; compilation finished in 0:00:00.433
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/macros.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/macros.fasl-tmp
+; compilation finished in 0:00:00.078
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/assembly/x86-64/support.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/assembly/x86-64/support.fasl-tmp
+; compilation finished in 0:00:00.030
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/move.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/move.fasl-tmp
+; compilation finished in 0:00:00.199
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/float.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/float.fasl-tmp
+; compilation finished in 0:00:00.539
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/sap.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/sap.fasl-tmp
+; compilation finished in 0:00:00.189
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/simd-pack.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/simd-pack.fasl-tmp
+; compilation finished in 0:00:00.216
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/simd-pack-256.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/simd-pack-256.fasl-tmp
+; compilation finished in 0:00:00.230
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/simd-pack-512.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/simd-pack-512.fasl-tmp
+; compilation finished in 0:00:00.434
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/char.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/char.fasl-tmp
+; compilation finished in 0:00:00.050
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/system.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/system.fasl-tmp
+; compilation finished in 0:00:00.090
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/memory.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/memory.fasl-tmp
+; compilation finished in 0:00:00.051
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/c-call.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/c-call.fasl-tmp
+; compilation finished in 0:00:00.079
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/assembly/x86-64/assem-rtns.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/assembly/x86-64/assem-rtns.fasl-tmp
+; compilation finished in 0:00:00.026
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/assembly/x86-64/array.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/assembly/x86-64/array.fasl-tmp
+; compilation finished in 0:00:00.018
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/assembly/x86-64/arith.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/assembly/x86-64/arith.fasl-tmp
+; compilation finished in 0:00:00.049
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/assembly/x86-64/alloc.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/assembly/x86-64/alloc.fasl-tmp
+; compilation finished in 0:00:00.003
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/float-tran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/float-tran.fasl-tmp
+; compilation finished in 0:00:00.366
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/array-tran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/array-tran.fasl-tmp
+; compilation finished in 0:00:00.418
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/vm-tran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/vm-tran.fasl-tmp
+; compilation finished in 0:00:00.082
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/type-vop-macros.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/type-vop-macros.fasl-tmp
+; compilation finished in 0:00:00.019
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/arith.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/arith.fasl-tmp
+; compilation finished in 0:00:01.349
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/pred.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/pred.fasl-tmp
+; compilation finished in 0:00:00.108
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/type-vops.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/type-vops.fasl-tmp
+; compilation finished in 0:00:00.293
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/type-vops.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/type-vops.fasl-tmp
+; compilation finished in 0:00:00.098
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ir1final.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ir1final.fasl-tmp
+; compilation finished in 0:00:00.070
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/alloc.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/alloc.fasl-tmp
+; compilation finished in 0:00:00.217
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/values.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/values.fasl-tmp
+; compilation finished in 0:00:00.020
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/srctran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/srctran.fasl-tmp
+; compilation finished in 0:00:01.606
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/seqtran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/seqtran.fasl-tmp
+; compilation finished in 0:00:00.940
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/typetran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/typetran.fasl-tmp
+; compilation finished in 0:00:00.195
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/vm-typetran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/vm-typetran.fasl-tmp
+; compilation finished in 0:00:00.012
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/cross-modular.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/cross-modular.fasl-tmp
+; compilation finished in 0:00:00.010
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/subprim.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/subprim.fasl-tmp
+; compilation finished in 0:00:00.006
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/debug.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/debug.fasl-tmp
+; compilation finished in 0:00:00.041
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/cell.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/cell.fasl-tmp
+; compilation finished in 0:00:00.247
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/tls.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/tls.fasl-tmp
+; compilation finished in 0:00:00.046
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/call.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/call.fasl-tmp
+; compilation finished in 0:00:00.333
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/nlx.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/nlx.fasl-tmp
+; compilation finished in 0:00:00.061
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/show.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/show.fasl-tmp
+; compilation finished in 0:00:00.003
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/x86-64/array.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/x86-64/array.fasl-tmp
+; compilation finished in 0:00:00.568
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/type-error.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/type-error.fasl-tmp
+; compilation finished in 0:00:00.077
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/envanal.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/envanal.fasl-tmp
+; compilation finished in 0:00:00.054
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/pseudo-vops.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/pseudo-vops.fasl-tmp
+; compilation finished in 0:00:00.004
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/aliencomp.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/aliencomp.fasl-tmp
+; compilation finished in 0:00:00.071
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/coverage.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/coverage.fasl-tmp
+; compilation finished in 0:00:00.011
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ltv.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ltv.fasl-tmp
+; compilation finished in 0:00:00.008
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/gtn.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/gtn.fasl-tmp
+; compilation finished in 0:00:00.021
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ltn.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ltn.fasl-tmp
+; compilation finished in 0:00:00.113
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/select-tagging.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/select-tagging.fasl-tmp
+; compilation finished in 0:00:00.034
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/stack.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/stack.fasl-tmp
+; compilation finished in 0:00:00.021
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/control.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/control.fasl-tmp
+; compilation finished in 0:00:00.034
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/entry.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/entry.fasl-tmp
+; compilation finished in 0:00:00.013
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/generic-vops.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/generic-vops.fasl-tmp
+; compilation finished in 0:00:00.020
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ir2tran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ir2tran.fasl-tmp
+; compilation finished in 0:00:00.284
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/vm-ir2tran.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/vm-ir2tran.fasl-tmp
+; compilation finished in 0:00:00.073
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/copyprop.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/copyprop.fasl-tmp
+; compilation finished in 0:00:00.026
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/represent.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/represent.fasl-tmp
+; compilation finished in 0:00:00.064
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/ir2opt.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/ir2opt.fasl-tmp
+; compilation finished in 0:00:00.184
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/pack.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/pack.fasl-tmp
+; compilation finished in 0:00:00.253
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/pack-iterative.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/pack-iterative.fasl-tmp
+; compilation finished in 0:00:00.095
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/debug.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/debug.fasl-tmp
+; compilation finished in 0:00:00.197
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/error.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/error.fasl-tmp
+; compilation finished in 0:00:00.061
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/parse-defmacro-errors.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/parse-defmacro-errors.fasl-tmp
+; compilation finished in 0:00:00.009
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/macroexpand.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/macroexpand.fasl-tmp
+; compilation finished in 0:00:00.010
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/simd-fndb.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/simd-fndb.fasl-tmp
+; compilation finished in 0:00:00.001
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/late-extensions.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/late-extensions.fasl-tmp
+; compilation finished in 0:00:00.007
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/brothertree.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/brothertree.fasl-tmp
+; compilation finished in 0:00:00.001
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/early-step.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/early-step.fasl-tmp
+; compilation finished in 0:00:00.000
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/avltree.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/avltree.fasl-tmp
+; compilation finished in 0:00:00.001
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/pcl/walk.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/pcl/walk.fasl-tmp
+; compilation finished in 0:00:00.163
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/setf.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/setf.fasl-tmp
+; compilation finished in 0:00:00.074
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/macros.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/macros.fasl-tmp
+; compilation finished in 0:00:00.244
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/loop.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/loop.fasl-tmp
+; compilation finished in 0:00:00.188
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/pcl/defclass.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/pcl/defclass.fasl-tmp
+; compilation finished in 0:00:00.035
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/early-defmethod.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/early-defmethod.fasl-tmp
+; compilation finished in 0:00:00.051
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/code/format.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/code/format.fasl-tmp
+; compilation finished in 0:00:00.203
+; Math journal: wrote #P"obj/from-host/xfloat-math.lisp-expr" (211 entries)
+;; loading #P"/home/crf/Projects/sbcl+/sbcl/tests/type.before-xc.lisp"
+;; loading #P"/home/crf/Projects/sbcl+/sbcl/tests/info.before-xc.lisp"
+;; loading #P"/home/crf/Projects/sbcl+/sbcl/tests/vm.before-xc.lisp"
+; Math journal: wrote #P"obj/from-host/xfloat-math.lisp-expr" (229 entries)
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/genesis.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/genesis.fasl-tmp
+; compilation finished in 0:00:00.651
+beginning GENESIS, creating headers in "src/runtime/genesis"
+27.33user 2.52system 0:29.86elapsed 99%CPU (0avgtext+0avgdata 491412maxresident)k
+0inputs+58168outputs (0major+1075949minor)pagefaults 0swaps
+make-target-1.sh: 2: set: can't access tty; job control turned off
+//entering make-target-1.sh
+//building runtime system and symbol table file
+make: Entering directory '/home/crf/Projects/sbcl+/sbcl/src/runtime'
+rm -f *.[do] ../../tlsf-bsd/tlsf/tlsf.o sbcl *.tmp libsbcl.a \
+ ldb unit-tests libsbcl.a shrinkwrap-sbcl* sbcl.mk core
+make: Leaving directory '/home/crf/Projects/sbcl+/sbcl/src/runtime'
+make: Entering directory '/home/crf/Projects/sbcl+/sbcl/src/runtime'
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o alloc.o alloc.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o arena.o arena.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o backtrace.o backtrace.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o breakpoint.o breakpoint.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o coalesce.o coalesce.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o coreparse.o coreparse.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o dynbind.o dynbind.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o funcall.o funcall.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o gc-common.o gc-common.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o globals.o globals.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o hopscotch.o hopscotch.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o interr.o interr.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o interrupt.o interrupt.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o largefile.o largefile.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o main.o main.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o math.o math.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o monitor.o monitor.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o murmur_hash.o murmur_hash.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o os-common.o os-common.c
+os-common.c: In function 'load_core_bytes':
+os-common.c:319:9: warning: ignoring return value of 'read' declared with attribute 'warn_unused_result' [-Wunused-result]
+  319 |         read(fd, addr, len);
+      |         ^~~~~~~~~~~~~~~~~~~
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o parse.o parse.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o print.o print.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o time.o time.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o regnames.o regnames.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o runtime.o runtime.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o safepoint.o safepoint.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o save.o save.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o sc-offset.o sc-offset.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o search.o search.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o stringspace.o stringspace.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o thread.o thread.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o stop-the-world.o stop-the-world.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o var-io.o var-io.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o vars.o vars.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o wrap.o wrap.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o run-program.o run-program.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o sprof.o sprof.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o x86-64-arch.o x86-64-arch.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o linux-os.o linux-os.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o linux-mman.o linux-mman.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o x86-64-linux-os.o x86-64-linux-os.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o fullcgc.o fullcgc.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o gencgc.o gencgc.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o traceroot.o traceroot.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o immobile-space.o immobile-space.c
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o x86-64-assem.o x86-64-assem.S
+cc -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -I.  -c -o ../../tlsf-bsd/tlsf/tlsf.o ../../tlsf-bsd/tlsf/tlsf.c
+cc -g -Wl,--export-dynamic -o sbcl alloc.o arena.o backtrace.o breakpoint.o coalesce.o coreparse.o dynbind.o funcall.o gc-common.o globals.o hopscotch.o interr.o interrupt.o largefile.o main.o math.o monitor.o murmur_hash.o os-common.o parse.o print.o time.o regnames.o runtime.o safepoint.o save.o sc-offset.o search.o stringspace.o thread.o stop-the-world.o var-io.o vars.o wrap.o run-program.o sprof.o x86-64-arch.o linux-os.o linux-mman.o x86-64-linux-os.o fullcgc.o gencgc.o traceroot.o immobile-space.o x86-64-assem.o ../../tlsf-bsd/tlsf/tlsf.o -ldl -lpthread  -lm
+: sbcl
+cc -g -I. -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -DSTANDALONE_LDB -c -o standalone-monitor.o monitor.c
+cc -g -I. -g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer -DSTANDALONE_LDB -c -o standalone-interr.o interr.c
+cc -g -Wl,--export-dynamic -o ldb standalone-monitor.o standalone-interr.o \
+	alloc.o arena.o backtrace.o breakpoint.o coalesce.o coreparse.o dynbind.o funcall.o gc-common.o globals.o hopscotch.o interrupt.o largefile.o math.o murmur_hash.o os-common.o parse.o print.o time.o regnames.o save.o sc-offset.o search.o stringspace.o var-io.o vars.o wrap.o run-program.o sprof.o x86-64-arch.o linux-os.o linux-mman.o x86-64-linux-os.o fullcgc.o gencgc.o traceroot.o immobile-space.o x86-64-assem.o ../../tlsf-bsd/tlsf/tlsf.o -ldl -lpthread  -lm
+( echo 'CC=cc' ; \
+  echo 'LD=ld' ; \
+  echo 'CFLAGS=-g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer' ; \
+  echo 'ASFLAGS=-g -Wall -Wundef -Wsign-compare -Wpointer-arith -O3 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer' ; \
+  echo 'LINKFLAGS=-g -Wl,--export-dynamic' ; \
+  echo 'LDFLAGS=' ; \
+  echo '__LDFLAGS__=' ; \
+  echo 'LIBS=-ldl -lpthread  -lm' ; \
+  if [ -n '' ] ; then \
+    echo 'LIBSBCL=alloc.o arena.o backtrace.o breakpoint.o coalesce.o coreparse.o dynbind.o funcall.o gc-common.o globals.o hopscotch.o interr.o interrupt.o largefile.o main.o math.o monitor.o murmur_hash.o os-common.o parse.o print.o time.o regnames.o runtime.o safepoint.o save.o sc-offset.o search.o stringspace.o thread.o stop-the-world.o var-io.o vars.o wrap.o run-program.o sprof.o x86-64-arch.o linux-os.o linux-mman.o x86-64-linux-os.o fullcgc.o gencgc.o traceroot.o immobile-space.o x86-64-assem.o ../../tlsf-bsd/tlsf/tlsf.o' ; \
+    echo 'USE_LIBSBCL=alloc.o arena.o backtrace.o breakpoint.o coalesce.o coreparse.o dynbind.o funcall.o gc-common.o globals.o hopscotch.o interr.o interrupt.o largefile.o main.o math.o monitor.o murmur_hash.o os-common.o parse.o print.o time.o regnames.o runtime.o safepoint.o save.o sc-offset.o search.o stringspace.o thread.o stop-the-world.o var-io.o vars.o wrap.o run-program.o sprof.o x86-64-arch.o linux-os.o linux-mman.o x86-64-linux-os.o fullcgc.o gencgc.o traceroot.o immobile-space.o x86-64-assem.o ../../tlsf-bsd/tlsf/tlsf.o' ; \
+  fi ; \
+  : ) > sbcl.mk
+make: Leaving directory '/home/crf/Projects/sbcl+/sbcl/src/runtime'
+cc -I../src/runtime -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -Wunused-parameter -fno-omit-frame-pointer -momit-leaf-frame-pointer    grovel-headers.c  -ldl -lpthread -o grovel-headers
+10.27user 2.01system 0:12.33elapsed 99%CPU (0avgtext+0avgdata 113400maxresident)k
+19320inputs+18992outputs (167major+438602minor)pagefaults 0swaps
+make-host-2.sh: 2: set: can't access tty; job control turned off
+//entering make-host-2.sh
+//running cross-compiler to create target object files
+This is SBCL 2.6.0.debian, an implementation of ANSI Common Lisp.
+More information about SBCL is available at <http://www.sbcl.org/>.
+
+SBCL is free software, provided as is, with absolutely no warranty.
+It is mostly in the public domain; some portions are provided under
+BSD-style licenses.  See the CREDITS and COPYING files in the
+distribution for more information.
+* T
+* ; in: LAMBDA (FEATURES)
+;     (SET-DIFFERENCE
+;      (UNION SB-COLD::FEATURES
+;             (LIST :X86-64 :SB-THREAD :OS-PROVIDES-CLOCK-GETTIME :UNIX :LINUX :ELF
+;                   :GCC-TLS :USE-SYS-MMAP :LARGEFILE :SB-SIMD-PACK
+;                   :SB-SIMD-PACK-256 ...))
+;      (LIST))
+; 
+; note: deleting unreachable code
+; 
+; compilation unit finished
+;   printed 1 note
+; Math journal: prefilled 229 entries from #P"obj/from-host/xfloat-math.lisp-expr"
+;; loading #P"/home/crf/Projects/sbcl+/sbcl/tests/type.before-xc.lisp"
+;; loading #P"/home/crf/Projects/sbcl+/sbcl/tests/info.before-xc.lisp"
+;; loading #P"/home/crf/Projects/sbcl+/sbcl/tests/vm.before-xc.lisp"
+[  1/313] src/assembly/master                      (0.135 sec)
+[  2/313] src/code/show                            (0.008 sec)
+[  3/313] src/compiler/early-constantp             (0.004 sec)
+[  4/313] src/compiler/vop-existsp                 (0.041 sec)
+[  5/313] src/code/defsetfs                        (0.073 sec)
+[  6/313] src/code/cl-specials                     (0.011 sec)
+[  7/313] src/code/primordial-extensions           (0.077 sec)
+[  8/313] src/code/cold-init-helper-macros         (0.010 sec)
+[  9/313] src/code/backq                           (0.042 sec)
+[ 10/313] src/code/globals                         (0.009 sec)
+[ 11/313] src/code/cmacros                         (0.016 sec)
+[ 12/313] src/code/uncross                         (0.001 sec)
+[ 13/313] src/code/defbangtype                     (0.003 sec)
+[ 14/313] src/code/early-constants                 (0.002 sec)
+[ 15/313] src/code/function-names                  (0.009 sec)
+[ 16/313] src/compiler/early-globaldb              (0.041 sec)
+[ 17/313] src/compiler/generic/parms               (0.027 sec)
+[ 18/313] src/compiler/x86-64/parms                (0.012 sec)
+[ 19/313] src/compiler/generic/early-vm            (0.006 sec)
+[ 20/313] src/compiler/generic/early-objdef        (0.026 sec)
+[ 21/313] src/code/barrier                         (0.004 sec)
+[ 22/313] src/code/parse-body                      (0.002 sec)
+[ 23/313] src/compiler/policy                      (0.075 sec)
+[ 24/313] src/code/early-extensions                (0.314 sec)
+[ 25/313] src/code/ansi-stream                     (0.179 sec)
+[ 26/313] src/code/restart                         (0.046 sec)
+[ 27/313] src/code/early-pprint                    (0.076 sec)
+[ 28/313] src/code/early-package                   (0.005 sec)
+[ 29/313] src/code/early-raw-slots                 (0.031 sec)
+[ 30/313] src/code/maphash                         (0.026 sec)
+[ 31/313] src/code/sysmacs                         (0.036 sec)
+[ 32/313] src/code/hashset                         (0.085 sec)
+[ 33/313] src/code/string-hash                     (0.035 sec)
+[ 34/313] src/code/xset                            (0.052 sec)
+[ 35/313] src/code/type-class                      (0.487 sec)
+[ 36/313] src/code/cas                             (0.016 sec)
+[ 37/313] src/code/thread-structs                  (0.075 sec)
+[ 38/313] src/compiler/early-c                     (0.082 sec)
+[ 39/313] src/pcl/slot-name                        (0.005 sec)
+[ 40/313] src/code/early-classoid                  (0.239 sec)
+[ 41/313] src/code/initial-method                  (0.020 sec)
+[ 42/313] src/compiler/generic/pinned-objects      (0.009 sec)
+[ 43/313] src/compiler/generic/layout-ids          (0.005 sec)
+[ 44/313] src/code/signal                          (0.007 sec)
+[ 45/313] src/code/cold-error                      (0.026 sec)
+[ 46/313] src/code/early-full-eval                 (0.015 sec)
+[ 47/313] src/code/debug-var-io                    (0.108 sec)
+[ 48/313] src/code/number-dispatch                 (0.038 sec)
+[ 49/313] src/code/float-from-bits                 (0.005 sec)
+[ 50/313] src/code/float                           (0.158 sec)
+[ 51/313] src/code/early-time                      (0.002 sec)
+[ 52/313] src/code/misc                            (0.001 sec)
+[ 53/313] src/code/target-error                    (0.369 sec)
+[ 54/313] src/code/target-extensions               (0.061 sec)
+[ 55/313] src/compiler/parse-lambda-list           (0.161 sec)
+[ 56/313] src/compiler/macros                      (0.206 sec)
+[ 57/313] src/compiler/fun-info                    (0.053 sec)
+[ 58/313] src/compiler/generic/vm-macs             (0.082 sec)
+[ 59/313] src/compiler/policies                    (0.109 sec)
+[ 60/313] src/code/target-lfhash                   (0.077 sec)
+[ 61/313] src/compiler/info-vector                 (0.128 sec)
+[ 62/313] src/compiler/globaldb                    (0.103 sec)
+[ 63/313] src/compiler/generic/objdef              (0.047 sec)
+[ 64/313] src/code/lockfree-list                   (0.051 sec)
+[ 65/313] src/compiler/generic/vm-array            (0.044 sec)
+[ 66/313] src/code/primordial-type                 (0.013 sec)
+[ 67/313] src/compiler/sset                        (0.054 sec)
+[ 68/313] src/compiler/struct-flags                (0.039 sec)
+[ 69/313] src/compiler/node                        (2.837 sec)
+[ 70/313] src/compiler/early-assem                 (0.016 sec)
+[ 71/313] src/compiler/vop                         (1.388 sec)
+[ 72/313] src/compiler/backend                     (0.007 sec)
+[ 73/313] src/code/sc-offset                       (0.006 sec)
+[ 74/313] src/compiler/vmdef                       (0.053 sec)
+[ 75/313] src/code/defmacro                        (0.008 sec)
+[ 76/313] src/compiler/meta-vmdef                  (0.545 sec)
+[ 77/313] src/compiler/x86-64/vm                   (0.250 sec)
+[ 78/313] src/code/alieneval                       (0.604 sec)
+[ 79/313] output/stuff-groveled-from-headers       (0.011 sec)
+[ 80/313] src/code/target-alieneval                (0.154 sec)
+[ 81/313] src/code/target-c-call                   (0.010 sec)
+[ 82/313] src/code/misc-aliens                     (0.041 sec)
+[ 83/313] src/code/weak                            (0.008 sec)
+[ 84/313] src/code/array                           (0.546 sec)
+[ 85/313] src/code/list                            (0.410 sec)
+[ 86/313] src/code/seq                             (2.110 sec)
+[ 87/313] src/code/coerce                          (0.050 sec)
+[ 88/313] src/code/thread                          (0.049 sec)
+[ 89/313] src/code/bignum                          (0.652 sec)
+[ 90/313] src/code/target-random                   (0.098 sec)
+[ 91/313] src/code/class                           (0.148 sec)
+[ 92/313] src/pcl/pre-warm                         (0.024 sec)
+[ 93/313] src/code/pathname                        (0.035 sec)
+[ 94/313] src/code/target-sxhash                   (0.165 sec)
+[ 95/313] src/code/debug-info                      (0.147 sec)
+[ 96/313] src/code/source-location                 (0.026 sec)
+[ 97/313] src/compiler/proclaim                    (0.061 sec)
+[ 98/313] src/compiler/constantp                   (0.046 sec)
+[ 99/313] src/code/deftype                         (0.029 sec)
+[100/313] src/code/type                            (1.124 sec)
+[101/313] src/compiler/generic/vm-type             (0.076 sec)
+[102/313] src/code/pred                            (0.154 sec)
+[103/313] src/compiler/generic/primtype            (0.100 sec)
+[104/313] src/code/deftypes-for-target             (0.047 sec)
+[105/313] src/code/type-init                       (0.007 sec)
+[106/313] src/code/defstruct                       (0.406 sec)
+[107/313] src/code/alien-type                      (0.008 sec)
+[108/313] src/compiler/compiler-error              (0.011 sec)
+[109/313] src/compiler/fixup-type                  (0.005 sec)
+[110/313] src/code/package                         (0.059 sec)
+[111/313] src/code/typep                           (0.088 sec)
+[112/313] src/code/random                          (0.008 sec)
+[113/313] src/code/hash-table                      (0.046 sec)
+[114/313] src/code/readtable                       (0.018 sec)
+[115/313] src/code/host-pprint                     (0.008 sec)
+[116/313] src/compiler/knownfun                    (0.123 sec)
+[117/313] src/compiler/ctype                       (0.225 sec)
+[118/313] src/compiler/fndb                        (0.177 sec)
+[119/313] src/compiler/generic/vm-fndb             (0.042 sec)
+[120/313] src/compiler/generic/late-objdef         (0.028 sec)
+[121/313] src/compiler/generic/interr              (0.040 sec)
+[122/313] src/compiler/bit-util                    (0.011 sec)
+[123/313] src/code/foreign                         (0.027 sec)
+[124/313] src/code/unix                            (0.215 sec)
+[125/313] src/code/symbol                          (0.078 sec)
+[126/313] src/code/numbers                         (1.267 sec)
+[127/313] src/code/float-trap                      (0.046 sec)
+[128/313] src/code/target-float                    (0.017 sec)
+[129/313] src/code/irrat                           (0.549 sec)
+[130/313] src/code/alloc                           (0.023 sec)
+[131/313] src/code/fd-stream                       (0.749 sec)
+[132/313] src/code/target-char                     (0.293 sec)
+[133/313] src/code/stream                          (0.907 sec)
+[134/313] src/code/load                            (0.464 sec)
+[135/313] src/code/deadline                        (0.040 sec)
+[136/313] src/code/common-os                       (0.013 sec)
+[137/313] src/code/format-directive                (0.032 sec)
+[138/313] src/code/c-call                          (0.024 sec)
+[139/313] src/code/foreign-load                    (0.020 sec)
+[140/313] src/code/unix-foreign-load               (0.026 sec)
+[141/313] src/compiler/disassem                    (0.093 sec)
+[142/313] src/compiler/assem                       (0.367 sec)
+[143/313] src/compiler/codegen                     (0.085 sec)
+[144/313] src/compiler/dump                        (0.231 sec)
+[145/313] src/compiler/generic/core                (0.047 sec)
+[146/313] src/compiler/ir1report                   (0.112 sec)
+[147/313] src/compiler/main                        (0.214 sec)
+[148/313] src/compiler/xref                        (0.072 sec)
+[149/313] src/compiler/target-main                 (0.039 sec)
+[150/313] src/compiler/ir1tran                     (0.358 sec)
+[151/313] src/compiler/ir1tran-lambda              (0.231 sec)
+[152/313] src/compiler/ir1-translators             (0.338 sec)
+[153/313] src/compiler/combination-match           (0.207 sec)
+[154/313] src/compiler/ir1util                     (0.702 sec)
+[155/313] src/compiler/callable-args               (0.076 sec)
+[156/313] src/compiler/locall                      (0.250 sec)
+[157/313] src/compiler/ir1opt                      (0.634 sec)
+[158/313] src/compiler/loop                        (0.018 sec)
+[159/313] src/compiler/constraint                  (0.396 sec)
+[160/313] src/compiler/equality-constraints        (0.291 sec)
+[161/313] src/compiler/constraint-back             (0.111 sec)
+[162/313] src/compiler/saptran                     (0.065 sec)
+[163/313] src/compiler/modarith                    (0.203 sec)
+[164/313] src/compiler/perfect-hash                (0.390 sec)
+[165/313] src/compiler/sxhash                      (0.060 sec)
+[166/313] src/code/quantifiers                     (0.010 sec)
+[167/313] src/compiler/bitops-derive-type          (0.058 sec)
+[168/313] src/compiler/dfo                         (0.072 sec)
+[169/313] src/compiler/checkgen                    (0.095 sec)
+[170/313] src/compiler/tn                          (0.111 sec)
+[171/313] src/compiler/life                        (0.230 sec)
+[172/313] src/compiler/debug-dump                  (0.231 sec)
+[173/313] src/compiler/generic/static-syms         (0.005 sec)
+[174/313] src/compiler/generic/utils               (0.098 sec)
+[175/313] src/compiler/target-dstate               (0.065 sec)
+[176/313] src/compiler/x86-64/insts                (0.620 sec)
+[177/313] src/compiler/x86-64/avx2-insts           (0.612 sec)
+[178/313] src/compiler/x86-64/avx512-insts         (1.267 sec)
+[179/313] src/compiler/x86-64/macros               (0.117 sec)
+[180/313] src/assembly/x86-64/support              (0.042 sec)
+[181/313] src/compiler/x86-64/move                 (0.292 sec)
+[182/313] src/compiler/x86-64/float                (0.816 sec)
+[183/313] src/compiler/x86-64/sap                  (0.308 sec)
+[184/313] src/compiler/x86-64/simd-pack            (0.301 sec)
+[185/313] src/compiler/x86-64/simd-pack-256        (0.344 sec)
+[186/313] src/compiler/x86-64/simd-pack-512        (0.472 sec)
+[187/313] src/compiler/x86-64/char                 (0.102 sec)
+[188/313] src/compiler/x86-64/system               (0.162 sec)
+[189/313] src/compiler/x86-64/memory               (0.096 sec)
+[190/313] src/compiler/x86-64/c-call               (0.214 sec)
+[191/313] src/assembly/x86-64/assem-rtns           (0.032 sec)
+[192/313] src/assembly/x86-64/array                (0.032 sec)
+[193/313] src/assembly/x86-64/arith                (0.093 sec)
+[194/313] src/assembly/x86-64/alloc                (0.005 sec)
+[195/313] src/compiler/float-tran                  (0.516 sec)
+[196/313] src/compiler/array-tran                  (0.516 sec)
+[197/313] src/compiler/generic/vm-tran             (0.089 sec)
+[198/313] src/compiler/type-vop-macros             (0.073 sec)
+[199/313] src/compiler/x86-64/arith                (2.240 sec)
+[200/313] src/compiler/x86-64/pred                 (0.170 sec)
+[201/313] src/compiler/x86-64/type-vops            (0.480 sec)
+[202/313] src/compiler/generic/type-vops           (0.409 sec)
+[203/313] src/compiler/ir1final                    (0.097 sec)
+[204/313] src/compiler/x86-64/alloc                (0.226 sec)
+[205/313] src/compiler/x86-64/values               (0.036 sec)
+[206/313] src/compiler/srctran                     (2.073 sec)
+[207/313] src/compiler/seqtran                     (0.877 sec)
+[208/313] src/compiler/typetran                    (0.256 sec)
+[209/313] src/compiler/generic/vm-typetran         (0.025 sec)
+[210/313] src/compiler/x86-64/subprim              (0.010 sec)
+[211/313] src/compiler/x86-64/debug                (0.038 sec)
+[212/313] src/compiler/x86-64/cell                 (0.363 sec)
+[213/313] src/compiler/x86-64/tls                  (0.076 sec)
+[214/313] src/compiler/x86-64/call                 (0.409 sec)
+[215/313] src/compiler/x86-64/nlx                  (0.058 sec)
+[216/313] src/compiler/x86-64/show                 (0.006 sec)
+[217/313] src/compiler/x86-64/array                (0.813 sec)
+[218/313] src/compiler/generic/type-error          (0.209 sec)
+[219/313] src/compiler/envanal                     (0.097 sec)
+[220/313] src/compiler/pseudo-vops                 (0.008 sec)
+[221/313] src/compiler/aliencomp                   (0.118 sec)
+[222/313] src/compiler/coverage                    (0.025 sec)
+[223/313] src/compiler/ltv                         (0.008 sec)
+[224/313] src/compiler/gtn                         (0.030 sec)
+[225/313] src/compiler/ltn                         (0.143 sec)
+[226/313] src/compiler/select-tagging              (0.080 sec)
+[227/313] src/compiler/stack                       (0.032 sec)
+[228/313] src/compiler/control                     (0.020 sec)
+[229/313] src/compiler/entry                       (0.017 sec)
+[230/313] src/compiler/generic/generic-vops        (0.027 sec)
+[231/313] src/compiler/ir2tran                     (0.292 sec)
+[232/313] src/compiler/generic/vm-ir2tran          (0.108 sec)
+[233/313] src/compiler/copyprop                    (0.021 sec)
+[234/313] src/compiler/represent                   (0.114 sec)
+[235/313] src/compiler/ir2opt                      (0.236 sec)
+[236/313] src/compiler/pack                        (0.352 sec)
+[237/313] src/compiler/pack-iterative              (0.133 sec)
+[238/313] src/compiler/debug                       (0.436 sec)
+[239/313] src/code/format-time                     (0.121 sec)
+[240/313] src/code/error                           (0.050 sec)
+[241/313] src/code/parse-defmacro-errors           (0.013 sec)
+[242/313] src/code/macroexpand                     (0.013 sec)
+[243/313] src/code/funutils                        (0.004 sec)
+[244/313] src/code/linux-os                        (0.003 sec)
+[245/313] src/code/share-vm                        (0.070 sec)
+[246/313] src/code/x86-64-vm                       (0.059 sec)
+[247/313] src/code/simd-fndb                       (0.003 sec)
+[248/313] src/code/x86-64-simd                     (0.433 sec)
+[249/313] src/code/unicode-norm                    (0.123 sec)
+[250/313] src/code/mipsstrops                      (0.012 sec)
+[251/313] src/code/string                          (0.690 sec)
+[252/313] src/code/target-signal-common            (0.015 sec)
+[253/313] src/code/target-signal                   (0.035 sec)
+[254/313] src/code/serve-event                     (0.095 sec)
+[255/313] src/code/late-extensions                 (0.015 sec)
+[256/313] src/code/brothertree                     (0.061 sec)
+[257/313] src/code/simple-fun                      (0.096 sec)
+[258/313] src/code/eval                            (0.030 sec)
+[259/313] src/code/toplevel                        (0.120 sec)
+[260/313] src/code/time                            (0.073 sec)
+[261/313] src/code/target-package                  (0.398 sec)
+[262/313] src/code/bignum-random                   (0.100 sec)
+[263/313] src/code/target-hash-table               (0.707 sec)
+[264/313] src/code/linkage-space                   (0.028 sec)
+[265/313] src/code/fdefinition                     (0.043 sec)
+[266/313] src/code/sort                            (0.190 sec)
+[267/313] src/code/target-lflist                   (0.117 sec)
+[268/313] src/code/solist                          (0.125 sec)
+[269/313] src/code/final                           (0.046 sec)
+[270/313] src/code/reader                          (0.703 sec)
+[271/313] src/code/print                           (0.718 sec)
+[272/313] src/code/pprint                          (0.495 sec)
+[273/313] src/code/target-defstruct                (0.165 sec)
+[274/313] src/code/target-stream                   (0.053 sec)
+[275/313] src/code/target-pathname                 (0.455 sec)
+[276/313] src/code/unix-pathname                   (0.080 sec)
+[277/313] src/code/filesys                         (0.264 sec)
+[278/313] src/code/target-misc                     (0.065 sec)
+[279/313] src/code/early-step                      (0.006 sec)
+[280/313] src/code/avltree                         (0.030 sec)
+[281/313] src/code/target-thread                   (0.346 sec)
+[282/313] src/code/error-error                     (0.006 sec)
+[283/313] src/code/debug-int                       (0.660 sec)
+[284/313] src/code/gc                              (0.095 sec)
+[285/313] src/code/arena                           (0.051 sec)
+[286/313] src/code/interr                          (0.118 sec)
+[287/313] src/code/sharpm                          (0.073 sec)
+[288/313] src/code/target-load                     (0.071 sec)
+[289/313] src/compiler/target-disassem             (0.467 sec)
+[290/313] src/compiler/x86-64/target-insts         (0.152 sec)
+[291/313] src/compiler/x86-64/target-avx2-insts    (0.012 sec)
+[292/313] src/code/debug                           (0.328 sec)
+[293/313] src/code/octets                          (0.092 sec)
+[294/313] src/code/external-formats/enc-basic      (1.455 sec)
+[295/313] src/code/external-formats/enc-ucs        (0.324 sec)
+[296/313] src/code/bit-bash                        (0.702 sec)
+[297/313] src/pcl/walk                             (0.122 sec)
+[298/313] src/pcl/low                              (0.027 sec)
+[299/313] src/pcl/macros                           (0.041 sec)
+[300/313] src/pcl/ecd                              (0.020 sec)
+[301/313] src/pcl/compiler-support                 (0.024 sec)
+[302/313] src/pcl/defs                             (0.078 sec)
+[303/313] src/pcl/wrapper                          (0.032 sec)
+[304/313] src/pcl/class-init                       (0.074 sec)
+[305/313] src/code/cold-init                       (0.042 sec)
+[306/313] src/code/setf                            (0.122 sec)
+[307/313] src/code/macros                          (0.328 sec)
+[308/313] src/code/loop                            (0.279 sec)
+[309/313] src/pcl/defclass                         (0.038 sec)
+[310/313] src/code/early-defmethod                 (0.016 sec)
+[311/313] src/code/format                          (0.367 sec)
+[312/313] src/code/target-format                   (0.349 sec)
+[313/313] src/code/late-globaldb                   (0.027 sec)
+                                                   61.266777
+; Math journal: wrote #P"obj/from-host/xfloat-math.lisp-expr" (9560 entries)
+Math journal: replaced from #P"obj/from-host/xfloat-math.lisp-expr"
+
+Possibly suspicious calls:
+ 218 SB-KERNEL:%COERCE-CALLABLE-TO-FUN
+ 149 SB-KERNEL:%SINGLE-FLOAT
+ 145 SB-KERNEL:SPECIFIER-TYPE
+ 134 SB-KERNEL:%DOUBLE-FLOAT
+  85 (SETF SB-INT:INFO)
+  39 SB-KERNEL:%DPB
+  26 SB-KERNEL:RANGE<=
+  12 SB-INT:INFO
+   7 SB-KERNEL:VALUES-SPECIFIER-TYPE
+   5 SB-KERNEL:RANGE<
+   4 SB-KERNEL:%SIMD-PACK-256-3
+   4 SB-KERNEL:%SIMD-PACK-256-2
+   4 SB-KERNEL:%SIMD-PACK-256-1
+   4 SB-KERNEL:%SIMD-PACK-256-0
+   4 SB-KERNEL:%SIMD-PACK-HIGH
+   4 SB-KERNEL:%SIMD-PACK-LOW
+   2 SB-KERNEL:%SIMD-PACK-512-7
+   2 SB-KERNEL:%SIMD-PACK-512-6
+   2 SB-KERNEL:%SIMD-PACK-512-5
+   2 SB-KERNEL:%SIMD-PACK-512-4
+   2 SB-KERNEL:%SIMD-PACK-512-3
+   2 SB-KERNEL:%SIMD-PACK-512-2
+   2 SB-KERNEL:%SIMD-PACK-512-1
+   2 SB-KERNEL:%SIMD-PACK-512-0
+   2 SB-KERNEL:RANGE<=<
+   1 SB-VM::ASH-LEFT-MOD64
+   1 SB-KERNEL:COUNT-TRAILING-ZEROS
+   1 SB-C::MASK-SIGNED-FIELD
+   1 SB-KERNEL:RANGE<<=
+   1 SB-C::%STRUCTURE-IS-A
+   1 SB-SYS:FOREIGN-SYMBOL-SAP
+[undoing binding stack and other enclosing state... done]
+[performing final GC... done]
+[defragmenting immobile space... (inst,code,sym)=1039+33276+24541... done]
+[saving current Lisp image into output/after-xc.core:
+writing 98304 bytes from the linkage space at 0xb7ffb00000
+writing 1323008 bytes from the fixedobj space at 0x50000000
+writing 2752 bytes from the static space at 0x520000000000
+writing 53182464 bytes from the dynamic space at 0x1200000000
+writing 13383040 bytes from the read-only space at 0x11ff338000
+writing 20402176 bytes from the text space at 0xb800000000
+done]
+make-genesis-2.sh: 2: set: can't access tty; job control turned off
+//entering make-genesis-2.sh
+//loading and running GENESIS to create cold-sbcl.core
+This is SBCL 2.6.0.debian, an implementation of ANSI Common Lisp.
+More information about SBCL is available at <http://www.sbcl.org/>.
+
+SBCL is free software, provided as is, with absolutely no warranty.
+It is mostly in the public domain; some portions are provided under
+BSD-style licenses.  See the CREDITS and COPYING files in the
+distribution for more information.
+* T
+* ; in: LAMBDA (FEATURES)
+;     (SET-DIFFERENCE
+;      (UNION SB-COLD::FEATURES
+;             (LIST :X86-64 :SB-THREAD :OS-PROVIDES-CLOCK-GETTIME :UNIX :LINUX :ELF
+;                   :GCC-TLS :USE-SYS-MMAP :LARGEFILE :SB-SIMD-PACK
+;                   :SB-SIMD-PACK-256 ...))
+;      (LIST))
+; 
+; note: deleting unreachable code
+; 
+; compilation unit finished
+;   printed 1 note
+; Math journal: prefilled 9560 entries from #P"obj/from-host/xfloat-math.lisp-expr"
+;; loading #P"/home/crf/Projects/sbcl+/sbcl/tests/type.before-xc.lisp"
+;; loading #P"/home/crf/Projects/sbcl+/sbcl/tests/info.before-xc.lisp"
+;; loading #P"/home/crf/Projects/sbcl+/sbcl/tests/vm.before-xc.lisp"
+; compiling file "/home/crf/Projects/sbcl+/sbcl/src/compiler/generic/genesis.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; file: /home/crf/Projects/sbcl+/sbcl/src/compiler/generic/genesis.lisp
+; in: DEFUN WRITE-BIGVEC-AS-SEQUENCE
+;     (LOOP SB-FASL::REPEAT (- SB-FASL::DATA-LENGTH SB-FASL::BVLENGTH)
+;           DO (WRITE-BYTE 0 STREAM))
+; 
+; note: deleting unreachable code
+
+; in: DEFUN COLD-FDEFN-FUN
+;     (IF (SB-XC:ZEROP (SB-FASL::DESCRIPTOR-BITS SB-FASL::FUN))
+;         SB-FASL::*NIL-DESCRIPTOR*
+;         SB-FASL::FUN)
+; 
+; note: deleting unreachable code
+
+; in: DEFVAR *COLD-SYMBOL-GSPACE*
+;     'SB-FASL::*DYNAMIC*
+; 
+; note: deleting unreachable code
+
+; in: DEFINE-COLD-FOP (FOP-LOAD-CODE (HEADER N-CODE-BYTES N-FIXUP-ELTS))
+;     (SB-FASL::DESCRIPTOR-BITS SB-FASL::FN)
+; 
+; note: deleting unreachable code
+
+; in: DEFUN GC-STRATEGY-ID
+;     (ERROR "Missing a GC feature")
+; 
+; note: deleting unreachable code
+
+; in: DEFUN WRITE-STRUCTURE-TYPE
+;     (FORMAT T "    lispobj _layout;~%")
+; 
+; note: deleting unreachable code
+
+; in: DEFUN WRITE-STATIC-SYMBOLS
+;     (OR (SB-INT:ENSURE-LINKAGE-INDEX SYMBOL) SB-FASL::I)
+; --> IF 
+; ==>
+;   SB-FASL::I
+; 
+; note: deleting unreachable code
+
+; in: DEFCONSTANT BITMAP-BYTES-PER-PAGE
+;     (/ SB-VM:GENCGC-PAGE-BYTES (* SB-VM:CONS-SIZE SB-VM:N-WORD-BYTES)
+;        SB-VM:N-BYTE-BITS)
+; 
+; note: deleting unreachable code
+; 
+; compilation unit finished
+;   printed 8 notes
+
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-host/src/compiler/generic/genesis.fasl-tmp
+; compilation finished in 0:00:00.744
+beginning GENESIS, creating core "output/cold-sbcl.core"
+obj/from-xc/src/assembly/master.assem-obj
+obj/from-xc/src/code/show.lisp-obj
+obj/from-xc/src/compiler/early-constantp.lisp-obj
+obj/from-xc/src/compiler/vop-existsp.lisp-obj
+obj/from-xc/src/code/defsetfs.lisp-obj
+obj/from-xc/src/code/cl-specials.lisp-obj
+obj/from-xc/src/code/primordial-extensions.lisp-obj
+obj/from-xc/src/code/cold-init-helper-macros.lisp-obj
+obj/from-xc/src/code/backq.lisp-obj
+obj/from-xc/src/code/globals.lisp-obj
+obj/from-xc/src/code/cmacros.lisp-obj
+obj/from-xc/src/code/uncross.lisp-obj
+obj/from-xc/src/code/defbangtype.lisp-obj
+obj/from-xc/src/code/early-constants.lisp-obj
+obj/from-xc/src/code/function-names.lisp-obj
+obj/from-xc/src/compiler/early-globaldb.lisp-obj
+obj/from-xc/src/compiler/generic/parms.lisp-obj
+obj/from-xc/src/compiler/x86-64/parms.lisp-obj
+obj/from-xc/src/compiler/generic/early-vm.lisp-obj
+obj/from-xc/src/compiler/generic/early-objdef.lisp-obj
+obj/from-xc/src/code/barrier.lisp-obj
+obj/from-xc/src/code/parse-body.lisp-obj
+obj/from-xc/src/compiler/policy.lisp-obj
+obj/from-xc/src/code/early-extensions.lisp-obj
+obj/from-xc/src/code/ansi-stream.lisp-obj
+obj/from-xc/src/code/restart.lisp-obj
+obj/from-xc/src/code/early-pprint.lisp-obj
+obj/from-xc/src/code/early-package.lisp-obj
+obj/from-xc/src/code/early-raw-slots.lisp-obj
+obj/from-xc/src/code/maphash.lisp-obj
+obj/from-xc/src/code/sysmacs.lisp-obj
+obj/from-xc/src/code/hashset.lisp-obj
+obj/from-xc/src/code/string-hash.lisp-obj
+obj/from-xc/src/code/xset.lisp-obj
+obj/from-xc/src/code/type-class.lisp-obj
+obj/from-xc/src/code/cas.lisp-obj
+obj/from-xc/src/code/thread-structs.lisp-obj
+obj/from-xc/src/compiler/early-c.lisp-obj
+obj/from-xc/src/pcl/slot-name.lisp-obj
+obj/from-xc/src/code/early-classoid.lisp-obj
+obj/from-xc/src/code/initial-method.lisp-obj
+obj/from-xc/src/compiler/generic/pinned-objects.lisp-obj
+obj/from-xc/src/compiler/generic/layout-ids.lisp-obj
+obj/from-xc/src/code/signal.lisp-obj
+obj/from-xc/src/code/cold-error.lisp-obj
+obj/from-xc/src/code/early-full-eval.lisp-obj
+obj/from-xc/src/code/debug-var-io.lisp-obj
+obj/from-xc/src/code/number-dispatch.lisp-obj
+obj/from-xc/src/code/float-from-bits.lisp-obj
+obj/from-xc/src/code/float.lisp-obj
+obj/from-xc/src/code/early-time.lisp-obj
+obj/from-xc/src/code/misc.lisp-obj
+obj/from-xc/src/code/target-error.lisp-obj
+obj/from-xc/src/code/target-extensions.lisp-obj
+obj/from-xc/src/compiler/parse-lambda-list.lisp-obj
+obj/from-xc/src/compiler/macros.lisp-obj
+obj/from-xc/src/compiler/fun-info.lisp-obj
+obj/from-xc/src/compiler/generic/vm-macs.lisp-obj
+obj/from-xc/src/compiler/policies.lisp-obj
+obj/from-xc/src/code/target-lfhash.lisp-obj
+obj/from-xc/src/compiler/info-vector.lisp-obj
+obj/from-xc/src/compiler/globaldb.lisp-obj
+obj/from-xc/src/compiler/generic/objdef.lisp-obj
+obj/from-xc/src/code/lockfree-list.lisp-obj
+obj/from-xc/src/compiler/generic/vm-array.lisp-obj
+obj/from-xc/src/code/primordial-type.lisp-obj
+obj/from-xc/src/compiler/sset.lisp-obj
+obj/from-xc/src/compiler/struct-flags.lisp-obj
+obj/from-xc/src/compiler/node.lisp-obj
+obj/from-xc/src/compiler/early-assem.lisp-obj
+obj/from-xc/src/compiler/vop.lisp-obj
+obj/from-xc/src/compiler/backend.lisp-obj
+obj/from-xc/src/code/sc-offset.lisp-obj
+obj/from-xc/src/compiler/vmdef.lisp-obj
+obj/from-xc/src/code/defmacro.lisp-obj
+obj/from-xc/src/compiler/meta-vmdef.lisp-obj
+obj/from-xc/src/compiler/x86-64/vm.lisp-obj
+obj/from-xc/src/code/alieneval.lisp-obj
+obj/from-xc/output/stuff-groveled-from-headers.lisp-obj
+obj/from-xc/src/code/target-alieneval.lisp-obj
+obj/from-xc/src/code/target-c-call.lisp-obj
+obj/from-xc/src/code/misc-aliens.lisp-obj
+obj/from-xc/src/code/weak.lisp-obj
+obj/from-xc/src/code/array.lisp-obj
+obj/from-xc/src/code/list.lisp-obj
+obj/from-xc/src/code/seq.lisp-obj
+obj/from-xc/src/code/coerce.lisp-obj
+obj/from-xc/src/code/thread.lisp-obj
+obj/from-xc/src/code/bignum.lisp-obj
+obj/from-xc/src/code/target-random.lisp-obj
+obj/from-xc/src/code/class.lisp-obj
+obj/from-xc/src/pcl/pre-warm.lisp-obj
+obj/from-xc/src/code/pathname.lisp-obj
+obj/from-xc/src/code/target-sxhash.lisp-obj
+obj/from-xc/src/code/debug-info.lisp-obj
+obj/from-xc/src/code/source-location.lisp-obj
+obj/from-xc/src/compiler/proclaim.lisp-obj
+obj/from-xc/src/compiler/constantp.lisp-obj
+obj/from-xc/src/code/deftype.lisp-obj
+obj/from-xc/src/code/type.lisp-obj
+obj/from-xc/src/compiler/generic/vm-type.lisp-obj
+obj/from-xc/src/code/pred.lisp-obj
+obj/from-xc/src/compiler/generic/primtype.lisp-obj
+obj/from-xc/src/code/deftypes-for-target.lisp-obj
+obj/from-xc/src/code/type-init.lisp-obj
+obj/from-xc/src/code/defstruct.lisp-obj
+obj/from-xc/src/code/alien-type.lisp-obj
+obj/from-xc/src/compiler/compiler-error.lisp-obj
+obj/from-xc/src/compiler/fixup-type.lisp-obj
+obj/from-xc/src/code/package.lisp-obj
+obj/from-xc/src/code/typep.lisp-obj
+obj/from-xc/src/code/random.lisp-obj
+obj/from-xc/src/code/hash-table.lisp-obj
+obj/from-xc/src/code/readtable.lisp-obj
+obj/from-xc/src/code/host-pprint.lisp-obj
+obj/from-xc/src/compiler/knownfun.lisp-obj
+obj/from-xc/src/compiler/ctype.lisp-obj
+obj/from-xc/src/compiler/fndb.lisp-obj
+obj/from-xc/src/compiler/generic/vm-fndb.lisp-obj
+obj/from-xc/src/compiler/generic/late-objdef.lisp-obj
+obj/from-xc/src/compiler/generic/interr.lisp-obj
+obj/from-xc/src/compiler/bit-util.lisp-obj
+obj/from-xc/src/code/foreign.lisp-obj
+obj/from-xc/src/code/unix.lisp-obj
+obj/from-xc/src/code/symbol.lisp-obj
+obj/from-xc/src/code/numbers.lisp-obj
+obj/from-xc/src/code/float-trap.lisp-obj
+obj/from-xc/src/code/target-float.lisp-obj
+obj/from-xc/src/code/irrat.lisp-obj
+obj/from-xc/src/code/alloc.lisp-obj
+obj/from-xc/src/code/fd-stream.lisp-obj
+obj/from-xc/src/code/target-char.lisp-obj
+obj/from-xc/src/code/stream.lisp-obj
+obj/from-xc/src/code/load.lisp-obj
+obj/from-xc/src/code/deadline.lisp-obj
+obj/from-xc/src/code/common-os.lisp-obj
+obj/from-xc/src/code/format-directive.lisp-obj
+obj/from-xc/src/code/c-call.lisp-obj
+obj/from-xc/src/code/foreign-load.lisp-obj
+obj/from-xc/src/code/unix-foreign-load.lisp-obj
+obj/from-xc/src/compiler/disassem.lisp-obj
+obj/from-xc/src/compiler/assem.lisp-obj
+obj/from-xc/src/compiler/codegen.lisp-obj
+obj/from-xc/src/compiler/dump.lisp-obj
+obj/from-xc/src/compiler/generic/core.lisp-obj
+obj/from-xc/src/compiler/ir1report.lisp-obj
+obj/from-xc/src/compiler/main.lisp-obj
+obj/from-xc/src/compiler/xref.lisp-obj
+obj/from-xc/src/compiler/target-main.lisp-obj
+obj/from-xc/src/compiler/ir1tran.lisp-obj
+obj/from-xc/src/compiler/ir1tran-lambda.lisp-obj
+obj/from-xc/src/compiler/ir1-translators.lisp-obj
+obj/from-xc/src/compiler/combination-match.lisp-obj
+obj/from-xc/src/compiler/ir1util.lisp-obj
+obj/from-xc/src/compiler/callable-args.lisp-obj
+obj/from-xc/src/compiler/locall.lisp-obj
+obj/from-xc/src/compiler/ir1opt.lisp-obj
+obj/from-xc/src/compiler/loop.lisp-obj
+obj/from-xc/src/compiler/constraint.lisp-obj
+obj/from-xc/src/compiler/equality-constraints.lisp-obj
+obj/from-xc/src/compiler/constraint-back.lisp-obj
+obj/from-xc/src/compiler/saptran.lisp-obj
+obj/from-xc/src/compiler/modarith.lisp-obj
+obj/from-xc/src/compiler/perfect-hash.lisp-obj
+obj/from-xc/src/compiler/sxhash.lisp-obj
+obj/from-xc/src/code/quantifiers.lisp-obj
+obj/from-xc/src/compiler/bitops-derive-type.lisp-obj
+obj/from-xc/src/compiler/dfo.lisp-obj
+obj/from-xc/src/compiler/checkgen.lisp-obj
+obj/from-xc/src/compiler/tn.lisp-obj
+obj/from-xc/src/compiler/life.lisp-obj
+obj/from-xc/src/compiler/debug-dump.lisp-obj
+obj/from-xc/src/compiler/generic/static-syms.lisp-obj
+obj/from-xc/src/compiler/generic/utils.lisp-obj
+obj/from-xc/src/compiler/target-dstate.lisp-obj
+obj/from-xc/src/compiler/x86-64/insts.lisp-obj
+obj/from-xc/src/compiler/x86-64/avx2-insts.lisp-obj
+obj/from-xc/src/compiler/x86-64/avx512-insts.lisp-obj
+obj/from-xc/src/compiler/x86-64/macros.lisp-obj
+obj/from-xc/src/assembly/x86-64/support.lisp-obj
+obj/from-xc/src/compiler/x86-64/move.lisp-obj
+obj/from-xc/src/compiler/x86-64/float.lisp-obj
+obj/from-xc/src/compiler/x86-64/sap.lisp-obj
+obj/from-xc/src/compiler/x86-64/simd-pack.lisp-obj
+obj/from-xc/src/compiler/x86-64/simd-pack-256.lisp-obj
+obj/from-xc/src/compiler/x86-64/simd-pack-512.lisp-obj
+obj/from-xc/src/compiler/x86-64/char.lisp-obj
+obj/from-xc/src/compiler/x86-64/system.lisp-obj
+obj/from-xc/src/compiler/x86-64/memory.lisp-obj
+obj/from-xc/src/compiler/x86-64/c-call.lisp-obj
+obj/from-xc/src/assembly/x86-64/assem-rtns.lisp-obj
+obj/from-xc/src/assembly/x86-64/array.lisp-obj
+obj/from-xc/src/assembly/x86-64/arith.lisp-obj
+obj/from-xc/src/assembly/x86-64/alloc.lisp-obj
+obj/from-xc/src/compiler/float-tran.lisp-obj
+obj/from-xc/src/compiler/array-tran.lisp-obj
+obj/from-xc/src/compiler/generic/vm-tran.lisp-obj
+obj/from-xc/src/compiler/type-vop-macros.lisp-obj
+obj/from-xc/src/compiler/x86-64/arith.lisp-obj
+obj/from-xc/src/compiler/x86-64/pred.lisp-obj
+obj/from-xc/src/compiler/x86-64/type-vops.lisp-obj
+obj/from-xc/src/compiler/generic/type-vops.lisp-obj
+obj/from-xc/src/compiler/ir1final.lisp-obj
+obj/from-xc/src/compiler/x86-64/alloc.lisp-obj
+obj/from-xc/src/compiler/x86-64/values.lisp-obj
+obj/from-xc/src/compiler/srctran.lisp-obj
+obj/from-xc/src/compiler/seqtran.lisp-obj
+obj/from-xc/src/compiler/typetran.lisp-obj
+obj/from-xc/src/compiler/generic/vm-typetran.lisp-obj
+obj/from-xc/src/compiler/x86-64/subprim.lisp-obj
+obj/from-xc/src/compiler/x86-64/debug.lisp-obj
+obj/from-xc/src/compiler/x86-64/cell.lisp-obj
+obj/from-xc/src/compiler/x86-64/tls.lisp-obj
+obj/from-xc/src/compiler/x86-64/call.lisp-obj
+obj/from-xc/src/compiler/x86-64/nlx.lisp-obj
+obj/from-xc/src/compiler/x86-64/show.lisp-obj
+obj/from-xc/src/compiler/x86-64/array.lisp-obj
+obj/from-xc/src/compiler/generic/type-error.lisp-obj
+obj/from-xc/src/compiler/envanal.lisp-obj
+obj/from-xc/src/compiler/pseudo-vops.lisp-obj
+obj/from-xc/src/compiler/aliencomp.lisp-obj
+obj/from-xc/src/compiler/coverage.lisp-obj
+obj/from-xc/src/compiler/ltv.lisp-obj
+obj/from-xc/src/compiler/gtn.lisp-obj
+obj/from-xc/src/compiler/ltn.lisp-obj
+obj/from-xc/src/compiler/select-tagging.lisp-obj
+obj/from-xc/src/compiler/stack.lisp-obj
+obj/from-xc/src/compiler/control.lisp-obj
+obj/from-xc/src/compiler/entry.lisp-obj
+obj/from-xc/src/compiler/generic/generic-vops.lisp-obj
+obj/from-xc/src/compiler/ir2tran.lisp-obj
+obj/from-xc/src/compiler/generic/vm-ir2tran.lisp-obj
+obj/from-xc/src/compiler/copyprop.lisp-obj
+obj/from-xc/src/compiler/represent.lisp-obj
+obj/from-xc/src/compiler/ir2opt.lisp-obj
+obj/from-xc/src/compiler/pack.lisp-obj
+obj/from-xc/src/compiler/pack-iterative.lisp-obj
+obj/from-xc/src/compiler/debug.lisp-obj
+obj/from-xc/src/code/format-time.lisp-obj
+obj/from-xc/src/code/error.lisp-obj
+obj/from-xc/src/code/parse-defmacro-errors.lisp-obj
+obj/from-xc/src/code/macroexpand.lisp-obj
+obj/from-xc/src/code/funutils.lisp-obj
+obj/from-xc/src/code/linux-os.lisp-obj
+obj/from-xc/src/code/share-vm.lisp-obj
+obj/from-xc/src/code/x86-64-vm.lisp-obj
+obj/from-xc/src/code/simd-fndb.lisp-obj
+obj/from-xc/src/code/x86-64-simd.lisp-obj
+obj/from-xc/src/code/unicode-norm.lisp-obj
+obj/from-xc/src/code/mipsstrops.lisp-obj
+obj/from-xc/src/code/string.lisp-obj
+obj/from-xc/src/code/target-signal-common.lisp-obj
+obj/from-xc/src/code/target-signal.lisp-obj
+obj/from-xc/src/code/serve-event.lisp-obj
+obj/from-xc/src/code/late-extensions.lisp-obj
+obj/from-xc/src/code/brothertree.lisp-obj
+obj/from-xc/src/code/simple-fun.lisp-obj
+obj/from-xc/src/code/eval.lisp-obj
+obj/from-xc/src/code/toplevel.lisp-obj
+obj/from-xc/src/code/time.lisp-obj
+obj/from-xc/src/code/target-package.lisp-obj
+obj/from-xc/src/code/bignum-random.lisp-obj
+obj/from-xc/src/code/target-hash-table.lisp-obj
+obj/from-xc/src/code/linkage-space.lisp-obj
+obj/from-xc/src/code/fdefinition.lisp-obj
+obj/from-xc/src/code/sort.lisp-obj
+obj/from-xc/src/code/target-lflist.lisp-obj
+obj/from-xc/src/code/solist.lisp-obj
+obj/from-xc/src/code/final.lisp-obj
+obj/from-xc/src/code/reader.lisp-obj
+obj/from-xc/src/code/print.lisp-obj
+obj/from-xc/src/code/pprint.lisp-obj
+obj/from-xc/src/code/target-defstruct.lisp-obj
+obj/from-xc/src/code/target-stream.lisp-obj
+obj/from-xc/src/code/target-pathname.lisp-obj
+obj/from-xc/src/code/unix-pathname.lisp-obj
+obj/from-xc/src/code/filesys.lisp-obj
+obj/from-xc/src/code/target-misc.lisp-obj
+obj/from-xc/src/code/early-step.lisp-obj
+obj/from-xc/src/code/avltree.lisp-obj
+obj/from-xc/src/code/target-thread.lisp-obj
+obj/from-xc/src/code/error-error.lisp-obj
+obj/from-xc/src/code/debug-int.lisp-obj
+obj/from-xc/src/code/gc.lisp-obj
+obj/from-xc/src/code/arena.lisp-obj
+obj/from-xc/src/code/interr.lisp-obj
+obj/from-xc/src/code/sharpm.lisp-obj
+obj/from-xc/src/code/target-load.lisp-obj
+obj/from-xc/src/compiler/target-disassem.lisp-obj
+obj/from-xc/src/compiler/x86-64/target-insts.lisp-obj
+obj/from-xc/src/compiler/x86-64/target-avx2-insts.lisp-obj
+obj/from-xc/src/code/debug.lisp-obj
+obj/from-xc/src/code/octets.lisp-obj
+obj/from-xc/src/code/external-formats/enc-basic.lisp-obj
+obj/from-xc/src/code/external-formats/enc-ucs.lisp-obj
+obj/from-xc/src/code/bit-bash.lisp-obj
+obj/from-xc/src/pcl/walk.lisp-obj
+obj/from-xc/src/pcl/low.lisp-obj
+obj/from-xc/src/pcl/macros.lisp-obj
+obj/from-xc/src/pcl/ecd.lisp-obj
+obj/from-xc/src/pcl/compiler-support.lisp-obj
+obj/from-xc/src/pcl/defs.lisp-obj
+obj/from-xc/src/pcl/wrapper.lisp-obj
+obj/from-xc/src/pcl/class-init.lisp-obj
+obj/from-xc/src/code/cold-init.lisp-obj
+obj/from-xc/src/code/setf.lisp-obj
+obj/from-xc/src/code/macros.lisp-obj
+obj/from-xc/src/code/loop.lisp-obj
+obj/from-xc/src/pcl/defclass.lisp-obj
+obj/from-xc/src/code/early-defmethod.lisp-obj
+obj/from-xc/src/code/format.lisp-obj
+obj/from-xc/src/code/target-format.lisp-obj
+obj/from-xc/src/code/late-globaldb.lisp-obj
+; SB-Loader: (181+6906) methods/other
+SB-XC:*FEATURES* =
+(:X86-64 :GENCGC :64-BIT :ALIEN-CALLBACKS :ANSI-CL
+ :ANSI-COMPLIANT-LOAD-TRUENAME :AVX2 :AVX512 :BITMAPPED-CONSET :BITPACKED-MUTEX
+ :C-STACK-IS-CONTROL-STACK :CALL-SYMBOL :COMMON-LISP :COMPACT-INSTANCE-HEADER
+ :COMPARE-AND-SWAP-VOPS :CYCLE-COUNTER :ELF :EXECUTABLE-FUNINSTANCES
+ :FP-AND-PC-STANDARD-SAVE :GCC-TLS :GENERATIONAL :IEEE-FLOATING-POINT
+ :IMMOBILE-CODE :IMMOBILE-SPACE :INT3-BREAKPOINTS :LARGEFILE :LINKAGE-SPACE
+ :LINUX :LITTLE-ENDIAN :OS-PROVIDES-BLKSIZE-T :OS-PROVIDES-CLOCK-GETTIME
+ :OS-PROVIDES-CLOSE-RANGE-WRAPPER :OS-PROVIDES-DLADDR :OS-PROVIDES-DLOPEN
+ :OS-PROVIDES-GETPROTOBY-R :OS-PROVIDES-POLL :OS-PROVIDES-POSIX-SPAWN
+ :PACKAGE-LOCAL-NICKNAMES :RELOCATABLE-STATIC-SPACE :SB-DOC :SB-EVAL :SB-FUTEX
+ :SB-LDB :SB-PACKAGE-LOCKS :SB-SIMD-PACK :SB-SIMD-PACK-256 :SB-SIMD-PACK-512
+ :SB-SOURCE-LOCATIONS :SB-THREAD :SB-UNICODE :SBCL :SOFT-CARD-MARKS
+ :STACK-GROWS-DOWNWARD-NOT-UPWARD :SYSTEM-TLABS :TLS-LOAD-INDIRECT
+ :UNDEFINED-FUN-RESTARTS :UNIX :UNWIND-TO-FRAME-AND-CALL-VOP :USE-CONS-REGION
+ :USE-SYS-MMAP)
+[building initial core file in "output/cold-sbcl.core": 
+writing 32768 bytes [1 page] from #<SB-FASL::GSPACE @#x520000000000 :STATIC>
+writing 1441792 bytes [44 pages] from #<SB-FASL::GSPACE @#x50000000 :IMMOBILE-FIXEDOBJ>
+writing 15794176 bytes [482 pages] from #<SB-FASL::GSPACE @#xB800000000 :IMMOBILE-TEXT>
+writing 18448384 bytes [563 pages] from #<SB-FASL::GSPACE @#x1200000000 :DYNAMIC>
+writing 0 bytes [0 pages] from #<SB-FASL::GSPACE @#x520000000000 :READ-ONLY>
+movable dynamic space: 127 + 0 + 436 cons/code/mixed pages
+/INITIAL-FUN=#XB800E90BFB
+done]
+//testing for consistency of first and second GENESIS passes
+//header files match between first and second GENESIS -- good
+62.04user 4.51system 1:06.58elapsed 99%CPU (0avgtext+0avgdata 382488maxresident)k
+952inputs+309592outputs (6major+1795647minor)pagefaults 0swaps
+make-target-2.sh: 2: set: can't access tty; job control turned off
+//entering make-target-2.sh
+//doing warm init - compilation phase
+This is SBCL 2.6.10, an implementation of ANSI Common Lisp.
+More information about SBCL is available at <http://www.sbcl.org/>.
+
+SBCL is free software, provided as is, with absolutely no warranty.
+It is mostly in the public domain; some portions are provided under
+BSD-style licenses.  See the CREDITS and COPYING files in the
+distribution for more information.
+Initial page table:
+     | Immobile Objects |
+ Gen layout symbol   code  Boxed   Cons    Raw   Code  SmMix  Mixed  LgRaw LgCode  LgMix Waste%       Alloc        Trig   Dirty GCs Mem-age
+  6    561  27719  23279      0    127      0      0      2    434      0      0      0    0.3    18396416     2000000       0   0  0.0000
+Tot    561  27719  23279      0    127      0      0      2    434      0      0      0    0.3    18396416 [1.7% of 1073741824 max]
+COLD-INIT... Checking symbol printer: T
+(Length(TLFs)= 6906)
+"obj/from-xc/src/code/show.lisp-obj" 
+"obj/from-xc/src/compiler/early-constantp.lisp-obj" 
+"obj/from-xc/src/compiler/vop-existsp.lisp-obj" 
+"obj/from-xc/src/code/defsetfs.lisp-obj" 
+"obj/from-xc/src/code/cl-specials.lisp-obj" 
+"obj/from-xc/src/code/primordial-extensions.lisp-obj" 
+"obj/from-xc/src/code/cold-init-helper-macros.lisp-obj" 
+"obj/from-xc/src/code/backq.lisp-obj" 
+"obj/from-xc/src/code/globals.lisp-obj" 
+"obj/from-xc/src/code/cmacros.lisp-obj" 
+"obj/from-xc/src/code/uncross.lisp-obj" 
+"obj/from-xc/src/code/defbangtype.lisp-obj" 
+"obj/from-xc/src/code/early-constants.lisp-obj" 
+"obj/from-xc/src/code/function-names.lisp-obj" 
+"obj/from-xc/src/compiler/early-globaldb.lisp-obj" 
+"obj/from-xc/src/compiler/generic/parms.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/parms.lisp-obj" 
+"obj/from-xc/src/compiler/generic/early-vm.lisp-obj" 
+"obj/from-xc/src/compiler/generic/early-objdef.lisp-obj" 
+"obj/from-xc/src/code/barrier.lisp-obj" 
+"obj/from-xc/src/code/parse-body.lisp-obj" 
+"obj/from-xc/src/compiler/policy.lisp-obj" 
+"obj/from-xc/src/code/early-extensions.lisp-obj" 
+"obj/from-xc/src/code/ansi-stream.lisp-obj" 
+"obj/from-xc/src/code/restart.lisp-obj" 
+"obj/from-xc/src/code/early-pprint.lisp-obj" 
+"obj/from-xc/src/code/early-package.lisp-obj" 
+"obj/from-xc/src/code/early-raw-slots.lisp-obj" 
+"obj/from-xc/src/code/maphash.lisp-obj" 
+"obj/from-xc/src/code/sysmacs.lisp-obj" 
+"obj/from-xc/src/code/hashset.lisp-obj" 
+"obj/from-xc/src/code/string-hash.lisp-obj" 
+"obj/from-xc/src/code/xset.lisp-obj" 
+"obj/from-xc/src/code/type-class.lisp-obj" 
+"obj/from-xc/src/code/cas.lisp-obj" 
+"obj/from-xc/src/code/thread-structs.lisp-obj" 
+"obj/from-xc/src/compiler/early-c.lisp-obj" 
+"obj/from-xc/src/pcl/slot-name.lisp-obj" 
+"obj/from-xc/src/code/early-classoid.lisp-obj" 
+"obj/from-xc/src/code/initial-method.lisp-obj" 
+"obj/from-xc/src/compiler/generic/pinned-objects.lisp-obj" 
+"obj/from-xc/src/compiler/generic/layout-ids.lisp-obj" 
+"obj/from-xc/src/code/signal.lisp-obj" 
+"obj/from-xc/src/code/cold-error.lisp-obj" 
+"obj/from-xc/src/code/early-full-eval.lisp-obj" 
+"obj/from-xc/src/code/debug-var-io.lisp-obj" 
+"obj/from-xc/src/code/number-dispatch.lisp-obj" 
+"obj/from-xc/src/code/float-from-bits.lisp-obj" 
+"obj/from-xc/src/code/float.lisp-obj" 
+"obj/from-xc/src/code/early-time.lisp-obj" 
+"obj/from-xc/src/code/misc.lisp-obj" 
+"obj/from-xc/src/code/target-error.lisp-obj" 
+"obj/from-xc/src/code/target-extensions.lisp-obj" 
+"obj/from-xc/src/compiler/parse-lambda-list.lisp-obj" 
+"obj/from-xc/src/compiler/macros.lisp-obj" 
+"obj/from-xc/src/compiler/fun-info.lisp-obj" 
+"obj/from-xc/src/compiler/generic/vm-macs.lisp-obj" 
+"obj/from-xc/src/compiler/policies.lisp-obj" 
+"obj/from-xc/src/code/target-lfhash.lisp-obj" 
+"obj/from-xc/src/compiler/info-vector.lisp-obj" 
+"obj/from-xc/src/compiler/globaldb.lisp-obj" 
+"obj/from-xc/src/compiler/generic/objdef.lisp-obj" 
+"obj/from-xc/src/code/lockfree-list.lisp-obj" 
+"obj/from-xc/src/compiler/generic/vm-array.lisp-obj" 
+"obj/from-xc/src/code/primordial-type.lisp-obj" 
+"obj/from-xc/src/compiler/sset.lisp-obj" 
+"obj/from-xc/src/compiler/struct-flags.lisp-obj" 
+"obj/from-xc/src/compiler/node.lisp-obj" 
+"obj/from-xc/src/compiler/early-assem.lisp-obj" 
+"obj/from-xc/src/compiler/vop.lisp-obj" 
+"obj/from-xc/src/compiler/backend.lisp-obj" 
+"obj/from-xc/src/code/sc-offset.lisp-obj" 
+"obj/from-xc/src/compiler/vmdef.lisp-obj" 
+"obj/from-xc/src/code/defmacro.lisp-obj" 
+"obj/from-xc/src/compiler/meta-vmdef.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/vm.lisp-obj" 
+"obj/from-xc/src/code/alieneval.lisp-obj" 
+"obj/from-xc/output/stuff-groveled-from-headers.lisp-obj" 
+"obj/from-xc/src/code/target-alieneval.lisp-obj" 
+"obj/from-xc/src/code/target-c-call.lisp-obj" 
+"obj/from-xc/src/code/misc-aliens.lisp-obj" 
+"obj/from-xc/src/code/weak.lisp-obj" 
+"obj/from-xc/src/code/array.lisp-obj" 
+"obj/from-xc/src/code/list.lisp-obj" 
+"obj/from-xc/src/code/seq.lisp-obj" 
+"obj/from-xc/src/code/coerce.lisp-obj" 
+"obj/from-xc/src/code/thread.lisp-obj" 
+"obj/from-xc/src/code/bignum.lisp-obj" 
+"obj/from-xc/src/code/target-random.lisp-obj" 
+"obj/from-xc/src/code/class.lisp-obj" 
+"obj/from-xc/src/pcl/pre-warm.lisp-obj" 
+"obj/from-xc/src/code/pathname.lisp-obj" 
+"obj/from-xc/src/code/target-sxhash.lisp-obj" 
+"obj/from-xc/src/code/debug-info.lisp-obj" 
+"obj/from-xc/src/code/source-location.lisp-obj" 
+"obj/from-xc/src/compiler/proclaim.lisp-obj" 
+"obj/from-xc/src/compiler/constantp.lisp-obj" 
+"obj/from-xc/src/code/deftype.lisp-obj" 
+"obj/from-xc/src/code/type.lisp-obj" 
+"obj/from-xc/src/compiler/generic/vm-type.lisp-obj" 
+"obj/from-xc/src/code/pred.lisp-obj" 
+"obj/from-xc/src/compiler/generic/primtype.lisp-obj" 
+"obj/from-xc/src/code/deftypes-for-target.lisp-obj" 
+"obj/from-xc/src/code/type-init.lisp-obj" 
+"obj/from-xc/src/code/defstruct.lisp-obj" 
+"obj/from-xc/src/code/alien-type.lisp-obj" 
+"obj/from-xc/src/compiler/compiler-error.lisp-obj" 
+"obj/from-xc/src/compiler/fixup-type.lisp-obj" 
+"obj/from-xc/src/code/package.lisp-obj" 
+"obj/from-xc/src/code/typep.lisp-obj" 
+"obj/from-xc/src/code/random.lisp-obj" 
+"obj/from-xc/src/code/hash-table.lisp-obj" 
+"obj/from-xc/src/code/readtable.lisp-obj" 
+"obj/from-xc/src/code/host-pprint.lisp-obj" 
+"obj/from-xc/src/compiler/knownfun.lisp-obj" 
+"obj/from-xc/src/compiler/ctype.lisp-obj" 
+"obj/from-xc/src/compiler/fndb.lisp-obj" 
+"obj/from-xc/src/compiler/generic/vm-fndb.lisp-obj" 
+"obj/from-xc/src/compiler/generic/late-objdef.lisp-obj" 
+"obj/from-xc/src/compiler/generic/interr.lisp-obj" 
+"obj/from-xc/src/compiler/bit-util.lisp-obj" 
+"obj/from-xc/src/code/foreign.lisp-obj" 
+"obj/from-xc/src/code/unix.lisp-obj" 
+"obj/from-xc/src/code/symbol.lisp-obj" 
+"obj/from-xc/src/code/numbers.lisp-obj" 
+"obj/from-xc/src/code/float-trap.lisp-obj" 
+"obj/from-xc/src/code/target-float.lisp-obj" 
+"obj/from-xc/src/code/irrat.lisp-obj" 
+"obj/from-xc/src/code/alloc.lisp-obj" 
+"obj/from-xc/src/code/fd-stream.lisp-obj" 
+"obj/from-xc/src/code/target-char.lisp-obj" 
+"obj/from-xc/src/code/stream.lisp-obj" 
+"obj/from-xc/src/code/load.lisp-obj" 
+"obj/from-xc/src/code/deadline.lisp-obj" 
+"obj/from-xc/src/code/common-os.lisp-obj" 
+"obj/from-xc/src/code/format-directive.lisp-obj" 
+"obj/from-xc/src/code/c-call.lisp-obj" 
+"obj/from-xc/src/code/foreign-load.lisp-obj" 
+"obj/from-xc/src/code/unix-foreign-load.lisp-obj" 
+"obj/from-xc/src/compiler/disassem.lisp-obj" 
+"obj/from-xc/src/compiler/assem.lisp-obj" 
+"obj/from-xc/src/compiler/codegen.lisp-obj" 
+"obj/from-xc/src/compiler/dump.lisp-obj" 
+"obj/from-xc/src/compiler/generic/core.lisp-obj" 
+"obj/from-xc/src/compiler/ir1report.lisp-obj" 
+"obj/from-xc/src/compiler/main.lisp-obj" 
+"obj/from-xc/src/compiler/xref.lisp-obj" 
+"obj/from-xc/src/compiler/target-main.lisp-obj" 
+"obj/from-xc/src/compiler/ir1tran.lisp-obj" 
+"obj/from-xc/src/compiler/ir1tran-lambda.lisp-obj" 
+"obj/from-xc/src/compiler/ir1-translators.lisp-obj" 
+"obj/from-xc/src/compiler/combination-match.lisp-obj" 
+"obj/from-xc/src/compiler/ir1util.lisp-obj" 
+"obj/from-xc/src/compiler/callable-args.lisp-obj" 
+"obj/from-xc/src/compiler/locall.lisp-obj" 
+"obj/from-xc/src/compiler/ir1opt.lisp-obj" 
+"obj/from-xc/src/compiler/loop.lisp-obj" 
+"obj/from-xc/src/compiler/constraint.lisp-obj" 
+"obj/from-xc/src/compiler/equality-constraints.lisp-obj" 
+"obj/from-xc/src/compiler/constraint-back.lisp-obj" 
+"obj/from-xc/src/compiler/saptran.lisp-obj" 
+"obj/from-xc/src/compiler/modarith.lisp-obj" 
+"obj/from-xc/src/compiler/perfect-hash.lisp-obj" 
+"obj/from-xc/src/compiler/sxhash.lisp-obj" 
+"obj/from-xc/src/code/quantifiers.lisp-obj" 
+"obj/from-xc/src/compiler/bitops-derive-type.lisp-obj" 
+"obj/from-xc/src/compiler/dfo.lisp-obj" 
+"obj/from-xc/src/compiler/checkgen.lisp-obj" 
+"obj/from-xc/src/compiler/tn.lisp-obj" 
+"obj/from-xc/src/compiler/life.lisp-obj" 
+"obj/from-xc/src/compiler/debug-dump.lisp-obj" 
+"obj/from-xc/src/compiler/generic/static-syms.lisp-obj" 
+"obj/from-xc/src/compiler/generic/utils.lisp-obj" 
+"obj/from-xc/src/compiler/target-dstate.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/insts.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/avx2-insts.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/avx512-insts.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/macros.lisp-obj" 
+"obj/from-xc/src/assembly/x86-64/support.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/move.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/float.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/sap.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/simd-pack.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/simd-pack-256.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/simd-pack-512.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/char.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/system.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/memory.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/c-call.lisp-obj" 
+"obj/from-xc/src/assembly/x86-64/assem-rtns.lisp-obj" 
+"obj/from-xc/src/assembly/x86-64/array.lisp-obj" 
+"obj/from-xc/src/assembly/x86-64/arith.lisp-obj" 
+"obj/from-xc/src/assembly/x86-64/alloc.lisp-obj" 
+"obj/from-xc/src/compiler/float-tran.lisp-obj" 
+"obj/from-xc/src/compiler/array-tran.lisp-obj" 
+"obj/from-xc/src/compiler/generic/vm-tran.lisp-obj" 
+"obj/from-xc/src/compiler/type-vop-macros.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/arith.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/pred.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/type-vops.lisp-obj" 
+"obj/from-xc/src/compiler/generic/type-vops.lisp-obj" 
+"obj/from-xc/src/compiler/ir1final.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/alloc.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/values.lisp-obj" 
+"obj/from-xc/src/compiler/srctran.lisp-obj" 
+"obj/from-xc/src/compiler/seqtran.lisp-obj" 
+"obj/from-xc/src/compiler/typetran.lisp-obj" 
+"obj/from-xc/src/compiler/generic/vm-typetran.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/subprim.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/debug.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/cell.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/tls.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/call.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/nlx.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/show.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/array.lisp-obj" 
+"obj/from-xc/src/compiler/generic/type-error.lisp-obj" 
+"obj/from-xc/src/compiler/envanal.lisp-obj" 
+"obj/from-xc/src/compiler/pseudo-vops.lisp-obj" 
+"obj/from-xc/src/compiler/aliencomp.lisp-obj" 
+"obj/from-xc/src/compiler/coverage.lisp-obj" 
+"obj/from-xc/src/compiler/ltv.lisp-obj" 
+"obj/from-xc/src/compiler/gtn.lisp-obj" 
+"obj/from-xc/src/compiler/ltn.lisp-obj" 
+"obj/from-xc/src/compiler/select-tagging.lisp-obj" 
+"obj/from-xc/src/compiler/stack.lisp-obj" 
+"obj/from-xc/src/compiler/control.lisp-obj" 
+"obj/from-xc/src/compiler/entry.lisp-obj" 
+"obj/from-xc/src/compiler/generic/generic-vops.lisp-obj" 
+"obj/from-xc/src/compiler/ir2tran.lisp-obj" 
+"obj/from-xc/src/compiler/generic/vm-ir2tran.lisp-obj" 
+"obj/from-xc/src/compiler/copyprop.lisp-obj" 
+"obj/from-xc/src/compiler/represent.lisp-obj" 
+"obj/from-xc/src/compiler/ir2opt.lisp-obj" 
+"obj/from-xc/src/compiler/pack.lisp-obj" 
+"obj/from-xc/src/compiler/pack-iterative.lisp-obj" 
+"obj/from-xc/src/compiler/debug.lisp-obj" 
+"obj/from-xc/src/code/format-time.lisp-obj" 
+"obj/from-xc/src/code/error.lisp-obj" 
+"obj/from-xc/src/code/parse-defmacro-errors.lisp-obj" 
+"obj/from-xc/src/code/macroexpand.lisp-obj" 
+"obj/from-xc/src/code/funutils.lisp-obj" 
+"obj/from-xc/src/code/linux-os.lisp-obj" 
+"obj/from-xc/src/code/share-vm.lisp-obj" 
+"obj/from-xc/src/code/x86-64-vm.lisp-obj" 
+"obj/from-xc/src/code/simd-fndb.lisp-obj" 
+"obj/from-xc/src/code/x86-64-simd.lisp-obj" 
+"obj/from-xc/src/code/unicode-norm.lisp-obj" 
+"obj/from-xc/src/code/mipsstrops.lisp-obj" 
+"obj/from-xc/src/code/string.lisp-obj" 
+"obj/from-xc/src/code/target-signal-common.lisp-obj" 
+"obj/from-xc/src/code/target-signal.lisp-obj" 
+"obj/from-xc/src/code/serve-event.lisp-obj" 
+"obj/from-xc/src/code/late-extensions.lisp-obj" 
+"obj/from-xc/src/code/brothertree.lisp-obj" 
+"obj/from-xc/src/code/simple-fun.lisp-obj" 
+"obj/from-xc/src/code/eval.lisp-obj" 
+"obj/from-xc/src/code/toplevel.lisp-obj" 
+"obj/from-xc/src/code/time.lisp-obj" 
+"obj/from-xc/src/code/target-package.lisp-obj" 
+"obj/from-xc/src/code/bignum-random.lisp-obj" 
+"obj/from-xc/src/code/target-hash-table.lisp-obj" 
+"obj/from-xc/src/code/linkage-space.lisp-obj" 
+"obj/from-xc/src/code/fdefinition.lisp-obj" 
+"obj/from-xc/src/code/sort.lisp-obj" 
+"obj/from-xc/src/code/target-lflist.lisp-obj" 
+"obj/from-xc/src/code/solist.lisp-obj" 
+"obj/from-xc/src/code/final.lisp-obj" 
+"obj/from-xc/src/code/reader.lisp-obj" 
+"obj/from-xc/src/code/print.lisp-obj" 
+"obj/from-xc/src/code/pprint.lisp-obj" 
+"obj/from-xc/src/code/target-defstruct.lisp-obj" 
+"obj/from-xc/src/code/target-stream.lisp-obj" 
+"obj/from-xc/src/code/target-pathname.lisp-obj" 
+"obj/from-xc/src/code/unix-pathname.lisp-obj" 
+"obj/from-xc/src/code/filesys.lisp-obj" 
+"obj/from-xc/src/code/target-misc.lisp-obj" 
+"obj/from-xc/src/code/early-step.lisp-obj" 
+"obj/from-xc/src/code/avltree.lisp-obj" 
+"obj/from-xc/src/code/target-thread.lisp-obj" 
+"obj/from-xc/src/code/error-error.lisp-obj" 
+"obj/from-xc/src/code/debug-int.lisp-obj" 
+"obj/from-xc/src/code/gc.lisp-obj" 
+"obj/from-xc/src/code/arena.lisp-obj" 
+"obj/from-xc/src/code/interr.lisp-obj" 
+"obj/from-xc/src/code/sharpm.lisp-obj" 
+"obj/from-xc/src/code/target-load.lisp-obj" 
+"obj/from-xc/src/compiler/target-disassem.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/target-insts.lisp-obj" 
+"obj/from-xc/src/compiler/x86-64/target-avx2-insts.lisp-obj" 
+"obj/from-xc/src/code/debug.lisp-obj" 
+"obj/from-xc/src/code/octets.lisp-obj" 
+"obj/from-xc/src/code/external-formats/enc-basic.lisp-obj" 
+"obj/from-xc/src/code/external-formats/enc-ucs.lisp-obj" 
+"obj/from-xc/src/code/bit-bash.lisp-obj" 
+"obj/from-xc/src/pcl/walk.lisp-obj" 
+"obj/from-xc/src/pcl/low.lisp-obj" 
+"obj/from-xc/src/pcl/macros.lisp-obj" 
+"obj/from-xc/src/pcl/ecd.lisp-obj" 
+"obj/from-xc/src/pcl/compiler-support.lisp-obj" 
+"obj/from-xc/src/pcl/defs.lisp-obj" 
+"obj/from-xc/src/pcl/wrapper.lisp-obj" 
+"obj/from-xc/src/pcl/class-init.lisp-obj" 
+"obj/from-xc/src/code/cold-init.lisp-obj" 
+"obj/from-xc/src/code/setf.lisp-obj" 
+"obj/from-xc/src/code/macros.lisp-obj" 
+"obj/from-xc/src/code/loop.lisp-obj" 
+"obj/from-xc/src/pcl/defclass.lisp-obj" 
+"obj/from-xc/src/code/early-defmethod.lisp-obj" 
+"obj/from-xc/src/code/format.lisp-obj" 
+"obj/from-xc/src/code/target-format.lisp-obj" 
+"obj/from-xc/src/code/late-globaldb.lisp-obj" 
+Disassembler: 200 printers, 76 prefilters, 4 labelers
+; compiling file "src/code/room.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/room.fasl
+; compilation finished in 0:00:00.240
+; compiling file "src/code/text-space.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/text-space.fasl
+; compilation finished in 0:00:00.014
+; compiling file "src/code/warm-error.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/warm-error.fasl
+; compilation finished in 0:00:00.023
+; compiling file "src/code/rwlock.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/rwlock.fasl
+; compilation finished in 0:00:00.047
+; compiling file "src/code/icf.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/icf.fasl
+; compilation finished in 0:00:00.056
+; compiling file "src/code/defpackage.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/defpackage.fasl
+; compilation finished in 0:00:00.084
+; compiling file "src/code/huffman.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/huffman.fasl
+; compilation finished in 0:00:00.029
+; compiling file "src/code/target-unicode.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/target-unicode.fasl
+; compilation finished in 0:00:02.930
+; compiling file "src/code/external-formats/enc-utf.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-utf.fasl
+; compilation finished in 0:00:00.369
+; compiling file "src/code/external-formats/enc-ebcdic.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-ebcdic.fasl
+; compilation finished in 0:00:00.131
+; compiling file "src/code/external-formats/enc-cyr.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-cyr.fasl
+; compilation finished in 0:00:00.388
+; compiling file "src/code/external-formats/enc-dos.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-dos.fasl
+; compilation finished in 0:00:01.902
+; compiling file "src/code/external-formats/enc-iso.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-iso.fasl
+; compilation finished in 0:00:01.946
+; compiling file "src/code/external-formats/enc-win.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-win.fasl
+; compilation finished in 0:00:01.327
+; compiling file "src/code/external-formats/enc-mac.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-mac.fasl
+; compilation finished in 0:00:00.138
+; compiling file "src/code/external-formats/mb-util.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/mb-util.fasl
+; compilation finished in 0:00:00.021
+; compiling file "src/code/external-formats/enc-cn-tbl.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-cn-tbl.fasl
+; compilation finished in 0:00:00.029
+; compiling file "src/code/external-formats/enc-cn.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-cn.fasl
+; compilation finished in 0:00:00.084
+; compiling file "src/code/external-formats/enc-jpn-tbl.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-jpn-tbl.fasl
+; compilation finished in 0:00:00.031
+; compiling file "src/code/external-formats/enc-jpn.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/external-formats/enc-jpn.fasl
+; compilation finished in 0:00:00.222
+; compiling file "src/code/stubs.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/stubs.fasl
+; compilation finished in 0:00:00.090
+; compiling file "src/pcl/fngen.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/fngen.fasl
+; compilation finished in 0:00:00.044
+; compiling file "src/pcl/cache.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/cache.fasl
+; compilation finished in 0:00:00.093
+; compiling file "src/pcl/dlisp.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/dlisp.fasl
+; compilation finished in 0:00:00.037
+; compiling file "src/pcl/dlisp2.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/dlisp2.fasl
+; compilation finished in 0:00:00.033
+; compiling file "src/pcl/boot.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/boot.fasl
+; compilation finished in 0:00:00.284
+; compiling file "src/pcl/vector.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/vector.fasl
+; compilation finished in 0:00:00.123
+; compiling file "src/pcl/slots-boot.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/slots-boot.fasl
+; compilation finished in 0:00:00.112
+; compiling file "src/pcl/combin.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/combin.fasl
+; compilation finished in 0:00:00.042
+; compiling file "src/pcl/dfun.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/dfun.fasl
+; compilation finished in 0:00:00.279
+; compiling file "src/pcl/ctor.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/ctor.fasl
+; compilation finished in 0:00:00.110
+; compiling file "src/pcl/braid.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/braid.fasl
+; compilation finished in 0:00:00.057
+; compiling file "src/pcl/dlisp3.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/dlisp3.fasl
+; compilation finished in 0:00:00.002
+; compiling file "src/pcl/generic-functions.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/generic-functions.fasl
+; compilation finished in 0:00:00.015
+; compiling file "src/pcl/slots.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/slots.fasl
+; compilation finished in 0:00:00.061
+; compiling file "src/pcl/init.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/init.fasl
+; compilation finished in 0:00:00.040
+; compiling file "src/pcl/std-class.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/std-class.fasl
+; compilation finished in 0:00:00.225
+; compiling file "src/pcl/cpl.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/cpl.fasl
+; compilation finished in 0:00:00.018
+; compiling file "src/pcl/fsc.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/fsc.fasl
+; compilation finished in 0:00:00.003
+; compiling file "src/pcl/methods.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/methods.fasl
+; compilation finished in 0:00:00.152
+; compiling file "src/pcl/fixup.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/fixup.fasl
+; compilation finished in 0:00:00.008
+; compiling file "src/pcl/call-next-method.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/call-next-method.fasl
+; compilation finished in 0:00:00.009
+; compiling file "src/pcl/defcombin.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/defcombin.fasl
+; compilation finished in 0:00:00.067
+; compiling file "src/pcl/env.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/env.fasl
+; compilation finished in 0:00:00.011
+; compiling file "src/pcl/documentation.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/documentation.fasl
+; compilation finished in 0:00:00.090
+; compiling file "src/pcl/print-object.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/print-object.fasl
+; compilation finished in 0:00:00.030
+; Removing placeholder PRINT-OBJECT ... done
+; compiling file "src/pcl/precom1.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/precom1.fasl
+; compilation finished in 0:00:00.000
+; compiling file "src/pcl/precom2.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/precom2.fasl
+; compilation finished in 0:00:00.145
+; compiling file "src/code/ntrace.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/ntrace.fasl
+; compilation finished in 0:00:00.126
+; compiling file "src/code/full-eval.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/full-eval.fasl
+; compilation finished in 0:00:00.149
+; compiling file "src/code/setf-funs.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/setf-funs.fasl
+; compilation finished in 0:00:00.033
+; compiling file "src/code/late-condition.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/late-condition.fasl
+; compilation finished in 0:00:00.005
+; compiling file "src/pcl/gray-streams-class.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/gray-streams-class.fasl
+; compilation finished in 0:00:00.001
+; compiling file "src/pcl/gray-streams.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/gray-streams.fasl
+; compilation finished in 0:00:00.032
+; compiling file "src/pcl/sequence.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/pcl/sequence.fasl
+; compilation finished in 0:00:00.180
+; compiling file "src/code/describe-policy.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/describe-policy.fasl
+; compilation finished in 0:00:00.004
+; compiling file "src/code/inspect.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/inspect.fasl
+; compilation finished in 0:00:00.051
+; compiling file "src/code/profile.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/profile.fasl
+; compilation finished in 0:00:00.050
+; compiling file "src/code/aprof.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/aprof.fasl
+; compilation finished in 0:00:00.080
+; compiling file "src/code/step.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/step.fasl
+; compilation finished in 0:00:00.010
+; compiling file "src/code/warm-lib.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/warm-lib.fasl
+; compilation finished in 0:00:00.000
+; compiling file "src/code/alien-callback.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/alien-callback.fasl
+; compilation finished in 0:00:00.035
+; compiling file "src/code/describe.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/describe.fasl
+; compilation finished in 0:00:00.138
+; compiling file "src/code/run-program.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/run-program.fasl
+; compilation finished in 0:00:00.141
+; compiling file "src/code/traceroot.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/traceroot.fasl
+; compilation finished in 0:00:00.031
+; compiling file "src/code/query.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/query.fasl
+; compilation finished in 0:00:00.005
+; compiling file "src/code/timer.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/timer.fasl
+; compilation finished in 0:00:00.075
+; compiling file "src/code/repack-xref.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/repack-xref.fasl
+; compilation finished in 0:00:00.012
+; compiling file "src/code/module.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/module.fasl
+; compilation finished in 0:00:00.005
+; compiling file "src/code/save.lisp" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/obj/from-self/src/code/save.fasl
+; compilation finished in 0:00:00.045
+Done with warm.lisp. INTERNAL-REAL-TIME=15.024926s
+//doing warm init - load and dump phase
+; Checking #P"/home/crf/Projects/sbcl+/sbcl/output/xfloat-math.lisp-expr"
+16.72user 1.32system 0:18.05elapsed 99%CPU (0avgtext+0avgdata 355688maxresident)k
+0inputs+90488outputs (1major+515530minor)pagefaults 0swaps
+//entering make-target-contrib.sh
+make: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib'
+make MODULE_REQUIRES="" -C sb-posix
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-posix'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-posix"  </dev/null
+; Note: Building "sb-posix"
+STYLE-WARNING: Couldn't grovel for SIGEMT (unknown to the C compiler).
+STYLE-WARNING: Couldn't grovel for S_IFWHT (unknown to the C compiler).
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-posix'
+make MODULE_REQUIRES="" -C sb-bsd-sockets
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-bsd-sockets'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-bsd-sockets"  </dev/null
+; Note: Building "sb-bsd-sockets"
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-bsd-sockets'
+make MODULE_REQUIRES="" -C sb-introspect
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-introspect'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-introspect"  </dev/null
+; Note: Building "sb-introspect"
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-introspect'
+make MODULE_REQUIRES="" -C sb-cltl2
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-cltl2'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-cltl2"  </dev/null
+; Note: Building "sb-cltl2"
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-cltl2'
+make MODULE_REQUIRES="" -C sb-aclrepl
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-aclrepl'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-aclrepl"  </dev/null
+; Note: Building "sb-aclrepl"
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-aclrepl'
+make MODULE_REQUIRES="" -C sb-sprof
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-sprof'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-sprof"  </dev/null
+; Note: Building "sb-sprof"
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-sprof'
+make MODULE_REQUIRES="" -C sb-capstone
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-capstone'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-capstone"  </dev/null
+; Note: Building "sb-capstone"
+WARNING: Capstone not loaded.
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-capstone'
+make MODULE_REQUIRES="" -C sb-rotate-byte
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-rotate-byte'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-rotate-byte"  </dev/null
+; Note: Building "sb-rotate-byte"
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-rotate-byte'
+make MODULE_REQUIRES="sb-rotate-byte.fasl" -C sb-md5
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-md5'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-md5" sb-rotate-byte.fasl </dev/null
+; Note: Building "sb-md5", deps=("SB-ROTATE-BYTE")
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-md5'
+make MODULE_REQUIRES="" -C sb-executable
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-executable'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-executable"  </dev/null
+; Note: Building "sb-executable"
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-executable'
+make MODULE_REQUIRES="" -C sb-gmp
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-gmp'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-gmp"  </dev/null
+; Note: Building "sb-gmp"
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-gmp'
+make MODULE_REQUIRES="sb-gmp.fasl" -C sb-mpfr
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-mpfr'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-mpfr" sb-gmp.fasl </dev/null
+; Note: Building "sb-mpfr", deps=("SB-GMP")
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-mpfr'
+make MODULE_REQUIRES="" -C sb-concurrency
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-concurrency'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-concurrency"  </dev/null
+; Note: Building "sb-concurrency"
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-concurrency'
+make MODULE_REQUIRES="sb-concurrency.fasl" -C sb-queue
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-queue'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-queue" sb-concurrency.fasl </dev/null
+; Note: Building "sb-queue", deps=("SB-CONCURRENCY")
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-queue'
+make MODULE_REQUIRES="" -C sb-rt
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-rt'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-rt"  </dev/null
+; Note: Building "sb-rt"
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-rt'
+make MODULE_REQUIRES="sb-posix.fasl sb-bsd-sockets.fasl" -C sb-simple-streams
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-simple-streams'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-simple-streams" sb-posix.fasl sb-bsd-sockets.fasl </dev/null
+; Note: Building "sb-simple-streams", deps=("SB-POSIX" "SB-BSD-SOCKETS")
+WARNING: redefining COMMON-LISP:OPEN in DEFUN
+WARNING: redefining COMMON-LISP:LISTEN in DEFUN
+WARNING: redefining COMMON-LISP:READ-SEQUENCE in DEFUN
+WARNING: redefining COMMON-LISP:CLEAR-INPUT in DEFUN
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-simple-streams'
+make MODULE_REQUIRES="sb-md5.fasl" -C sb-cover
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-cover'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-cover" sb-md5.fasl </dev/null
+; Note: Building "sb-cover", deps=("SB-MD5")
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-cover'
+make MODULE_REQUIRES="" -C sb-simd
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-simd'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-simd"  </dev/null
+; Note: Building "sb-simd"
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;PACKAGES.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/packages.fasl
+; compilation finished in 0:00:00.390
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;CONSTANTS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/constants.fasl
+; compilation finished in 0:00:00.002
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;UTILITIES.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/utilities.fasl
+; compilation finished in 0:00:00.017
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;PRINTABLE.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/printable.fasl
+; compilation finished in 0:00:00.004
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;CPU-IDENTIFICATION.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/cpu-identification.fasl
+; compilation finished in 0:00:00.008
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SET.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-set.fasl
+; compilation finished in 0:00:00.016
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SET-CASE.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-set-case.fasl
+; compilation finished in 0:00:00.017
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;RECORD.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/record.fasl
+; compilation finished in 0:00:00.072
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;MISSING-INSTRUCTION.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/missing-instruction.fasl
+; compilation finished in 0:00:00.003
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;SB-SIMD.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/sb-simd.fasl
+; compilation finished in 0:00:00.014
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;X86-64.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/x86-64.fasl
+; compilation finished in 0:00:00.001
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;SSE.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/sse.fasl
+; compilation finished in 0:00:00.004
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;SSE2.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/sse2.fasl
+; compilation finished in 0:00:00.006
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;SSE3.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/sse3.fasl
+; compilation finished in 0:00:00.000
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;SSSE3.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/ssse3.fasl
+; compilation finished in 0:00:00.001
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;SSE4-1.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/sse4-1.fasl
+; compilation finished in 0:00:00.006
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;SSE4-2.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/sse4-2.fasl
+; compilation finished in 0:00:00.001
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;AVX.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/avx.fasl
+; compilation finished in 0:00:00.014
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;AVX2.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/avx2.fasl
+; compilation finished in 0:00:00.008
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;FMA.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/fma.fasl
+; compilation finished in 0:00:00.001
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;AVX512F.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/avx512f.fasl
+; compilation finished in 0:00:00.005
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;AVX512BW.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/avx512bw.fasl
+; compilation finished in 0:00:00.014
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;AVX512DQ.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/avx512dq.fasl
+; compilation finished in 0:00:00.001
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;AVX512FP16.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/avx512fp16.fasl
+; compilation finished in 0:00:00.004
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;AVX10-1.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/avx10-1.fasl
+; compilation finished in 0:00:00.001
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;INSTRUCTION-SETS;AVX10-2.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/instruction-sets/avx10-2.fasl
+; compilation finished in 0:00:00.001
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-TYPES.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-types.fasl
+; compilation finished in 0:00:00.007
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-INSTRUCTION-VOPS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-instruction-vops.fasl
+; compilation finished in 0:00:02.343
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-VREF-VOPS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-vref-vops.fasl
+; compilation finished in 0:00:02.074
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-CUSTOM-VOPS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-custom-vops.fasl
+; compilation finished in 0:00:00.095
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-VOP-FUNCTIONS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-vop-functions.fasl
+; compilation finished in 0:00:02.669
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-SCALAR-CASTS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-scalar-casts.fasl
+; compilation finished in 0:00:00.058
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-FAKE-VOPS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-fake-vops.fasl
+; compilation finished in 0:00:00.095
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;X86-64-FAKE-VOPS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/x86-64-fake-vops.fasl
+; compilation finished in 0:00:00.238
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-SIMD-CASTS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-simd-casts.fasl
+; compilation finished in 0:00:00.175
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-INSTRUCTIONS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-instructions.fasl
+; compilation finished in 0:00:03.281
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-VREFS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-vrefs.fasl
+; compilation finished in 0:00:00.301
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-REFFERS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-reffers.fasl
+; compilation finished in 0:00:00.069
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-AREFS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-arefs.fasl
+; compilation finished in 0:00:01.537
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-IFS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-ifs.fasl
+; compilation finished in 0:00:00.018
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-ASSOCIATIVES.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-associatives.fasl
+; compilation finished in 0:00:00.712
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-REDUCERS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-reducers.fasl
+; compilation finished in 0:00:00.121
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-COMPARISONS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-comparisons.fasl
+; compilation finished in 0:00:01.445
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-UNEQUALS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-unequals.fasl
+; compilation finished in 0:00:00.292
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;X86-64-ROUNDERS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/x86-64-rounders.fasl
+; compilation finished in 0:00:00.010
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;DEFINE-MODIFY-MACROS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/define-modify-macros.fasl
+; compilation finished in 0:00:00.020
+; compiling file "SYS:CONTRIB;SB-SIMD;CODE;X86-64-MODIFY-MACROS.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/sb-simd/../../obj/from-self/contrib/sb-simd/code/x86-64-modify-macros.fasl
+; compilation finished in 0:00:00.094
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-simd'
+make MODULE_REQUIRES="" -C asdf
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/asdf'
+mkdir -p ../..//obj/sbcl-home/contrib/
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit --eval '(setf (sb-ext:readtable-base-char-preference *readtable*) :both)' --eval '(compile-file #p"SYS:CONTRIB;ASDF;UIOP.LISP" :print nil :output-file (merge-pathnames (parse-native-namestring "../..//obj/sbcl-home/contrib//uiop.fasl")))' </dev/null
+; compiling file "SYS:CONTRIB;ASDF;UIOP.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/asdf/../../obj/sbcl-home/contrib/uiop.fasl
+; compilation finished in 0:00:01.136
+* if [ -d asdf-upstream ] ; then rm -rf asdf-upstream ; fi
+mkdir -p ../..//obj/sbcl-home/contrib/
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit --eval '(setf (sb-ext:readtable-base-char-preference *readtable*) :both)' --eval '(compile-file #p"SYS:CONTRIB;ASDF;ASDF.LISP" :print nil :output-file (merge-pathnames (parse-native-namestring "../..//obj/sbcl-home/contrib//asdf.fasl")))' </dev/null
+; compiling file "SYS:CONTRIB;ASDF;ASDF.LISP.NEWEST" (written 29 OCT 2026 09:17:54 PM):
+
+; wrote /home/crf/Projects/sbcl+/sbcl/contrib/asdf/../../obj/sbcl-home/contrib/asdf.fasl
+; compilation finished in 0:00:01.354
+* make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/asdf'
+make MODULE_REQUIRES="asdf.fasl" -C sb-grovel
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-grovel'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-grovel" asdf.fasl </dev/null
+; Note: Building "sb-grovel", deps=("ASDF")
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-grovel'
+make MODULE_REQUIRES="sb-posix.fasl" -C sb-perf
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-perf'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-perf" sb-posix.fasl </dev/null
+; Note: Building "sb-perf", deps=("SB-POSIX")
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-perf'
+make MODULE_REQUIRES="sb-aclrepl.fasl sb-bsd-sockets.fasl sb-cltl2.fasl sb-concurrency.fasl sb-cover.fasl sb-grovel.fasl sb-introspect.fasl sb-md5.fasl sb-posix.fasl sb-rotate-byte.fasl sb-queue.fasl sb-sprof.fasl sb-simd.fasl sb-simple-streams.fasl" -C sb-manual
+make[1]: Entering directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-manual'
+../..//src/runtime/sbcl --noinform --core ../..//output/sbcl.core --lose-on-corruption --disable-debugger --no-sysinit --no-userinit	--load ../make-contrib.lisp "sb-manual" sb-aclrepl.fasl sb-bsd-sockets.fasl sb-cltl2.fasl sb-concurrency.fasl sb-cover.fasl sb-grovel.fasl sb-introspect.fasl sb-md5.fasl sb-posix.fasl sb-rotate-byte.fasl sb-queue.fasl sb-sprof.fasl sb-simd.fasl sb-simple-streams.fasl </dev/null
+; Note: Building "sb-manual", deps=("SB-ACLREPL" "SB-BSD-SOCKETS" "SB-CLTL2"
+                                    "SB-CONCURRENCY" "SB-COVER" "SB-GROVEL"
+                                    "SB-INTROSPECT" "SB-MD5" "SB-POSIX"
+                                    "SB-ROTATE-BYTE" "SB-QUEUE" "SB-SPROF"
+                                    "SB-SIMD" "SB-SIMPLE-STREAMS")
+make[1]: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib/sb-manual'
+make: Leaving directory '/home/crf/Projects/sbcl+/sbcl/contrib'
+23.50user 3.06system 0:26.56elapsed 99%CPU (0avgtext+0avgdata 351808maxresident)k
+192inputs+70368outputs (0major+1108634minor)pagefaults 0swaps
+Found 8:
+(#:!BOOTSTRAP-SET-SLOT #:!BOOTSTRAP-SLOT-INDEX #:!DECODE-FOP #:!CLOCK-GETTIME
+ #:!HAIRY-DATA-VECTOR-REFFER-INIT #:*!COLD-WARN-ACTION*
+ #:*!DELAYED-DEFMETHOD-ARGS* #:!MAKE-FOREIGN-THREAD)
+Leftover from [disabled?] tree-shaker:
+(SB-VM::BIGNUM-NEGATE-LOOP)
+
+The build seems to have finished successfully, including 21
+contributed modules. If you would like to run more extensive tests on
+the new SBCL, you can try:
+
+  cd ./tests && sh ./run-tests.sh
+
+To build documentation:
+
+  cd ./doc/manual && make
+
+To install SBCL (more information in INSTALL):
+
+  sh install.sh
+
+//build started:  Thu Dec 24 19:39:55 CST 2026
+//build finished: Thu Dec 24 19:42:29 CST 2026
+BASELINE_EXIT=0

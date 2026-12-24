@@ -1,0 +1,71 @@
+sbcl+ — license and scope
+=========================
+
+sbcl+ is an unofficial fork of Steel Bank Common Lisp (SBCL) with
+modern-mode changes. The repository name is "sbcl+".
+
+This file describes the licensing of the sbcl+ repository. It does not
+replace the license files, copyright notices, or third-party notices in
+the sbcl/ directory. Those continue to apply to the upstream SBCL source
+tree and its bundled components.
+
+1. Upstream SBCL and bundled components
+---------------------------------------
+Everything under sbcl/ comes from SBCL and its bundled contribs unless
+otherwise noted. It remains under its existing licenses and copyright
+notices, including:
+
+  - sbcl/COPYING
+  - sbcl/CREDITS
+  - notices in individual source files
+  - license files under sbcl/contrib/ and sbcl/tlsf-bsd/
+  - THIRD-PARTY-NOTICES.md and LICENSES/
+
+SBCL is in the public domain where possible, and under a FreeBSD-style
+license where not, subject to retained third-party notices. Those terms
+are not changed by this file.
+
+2. sbcl+ additions and modifications
+------------------------------------
+To the extent permitted by law, the original additions and modifications
+made for sbcl+ (including README.md, docs/, tools/, root-level notices,
+and modifications to SBCL code that is itself public-domain or
+FreeBSD-licensed) are released into the public domain. Where dedication
+to the public domain is not possible or effective, they are licensed
+under the BSD 2-Clause License. This does not change the license of
+third-party components, which remain under their own terms; see
+THIRD-PARTY-NOTICES.md.
+
+Copyright (c) 2026 sbcl+ contributors
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+3. Third-party components
+-------------------------
+Third-party components bundled with SBCL or referenced by sbcl+ remain
+under their own licenses. See THIRD-PARTY-NOTICES.md and LICENSES/ for
+the notices and license texts that supplement sbcl/COPYING and
+sbcl/CREDITS.
+
+This repository is not an official SBCL project and is not endorsed by
+the SBCL maintainers.

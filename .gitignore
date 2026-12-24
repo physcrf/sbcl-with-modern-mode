@@ -1,0 +1,16 @@
+# Local reference material, not part of the published repository.
+/.reference/
+
+# Build artifacts. These are also covered by sbcl/.gitignore, but duplicating
+# the most important rules here keeps the root repository clean if the tree is
+# initialized or reorganized.
+/sbcl/output/
+/sbcl/obj/
+/sbcl/src/runtime/sbcl
+/sbcl/local-target-features.lisp-expr
+/sbcl/version.lisp-expr
+
+# Editor and OS files.
+.DS_Store
+*~
+*.swp

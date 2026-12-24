@@ -1,0 +1,17 @@
+:int3-breakpoints
+:64-bit
+:linkage-space
+:gencgc
+:use-cons-region
+:relocatable-static-space
+:soft-card-marks
+:stack-grows-downward-not-upward
+:c-stack-is-control-stack
+:compare-and-swap-vops
+:unwind-to-frame-and-call-vop
+:fp-and-pc-standard-save
+:alien-callbacks
+:cycle-counter
+:undefined-fun-restarts
+:call-symbol
+:executable-funinstances
