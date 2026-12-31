@@ -42,20 +42,20 @@
   (:generator 6
     (inst lea :dword temp (ea -3 object))
     (inst test :byte temp 3)
-    (inst jmp :nz IMMEDIATE)
+    (inst jmp :nz immediate)
     (inst and :byte temp lowtag-mask)
     (inst cmp :byte temp (- list-pointer-lowtag 3))
-    (inst jmp :e IMMEDIATE)
+    (inst jmp :e immediate)
     ;; It's a function, instance, or other pointer.
     (inst mov temp object)
     ;; OBJECT is implicitly pinned, TEMP can GC-safely point to it
     ;; with no lowtag.
     (inst and temp (lognot lowtag-mask)) ; native pointer
     (inst movzx '(:byte :dword) result (ea temp))
-    (inst jmp DONE)
-    IMMEDIATE
+    (inst jmp done)
+    immediate
     (inst movzx '(:byte :dword) result object)
-    DONE))
+    done))
 
 #+compact-instance-header
 (progn
@@ -78,14 +78,14 @@
       (inst and  :byte rax #b11110111)
       (inst mov  :dword result (ea 4 rax))
       (inst jmp  done)
-      TRY-OTHER
+      try-other
       (inst xor  :byte rax #b1100)
       (inst test :byte rax #b1111)
       (inst jmp  :ne imm-or-list)
       ;; It's an other-pointer. Read the widetag.
       (inst movzx '(:byte :dword) rax (ea rax))
       (inst jmp  load-from-vector)
-      IMM-OR-LIST
+      imm-or-list
 ;;; There is a way to reduce these next 4 instructions to 3, but the encodings are longer
 ;;; and have an extra memory read. The trick is to cleverly use the header of NIL to CMOV
 ;;; from a constant 1, since CMOV can't take an immediate operand. (There are in fact a
@@ -97,13 +97,13 @@
 ;;;  50000110: 0000000050000117 = NIL-VALUE
 ;;;  50000118: 0000000050000117
       (inst cmp  object null-tn)
-      (inst mov :byte rax sb-kernel::index-of-layout-for-NULL)
+      (inst mov :byte rax sb-kernel::index-of-layout-for-null)
       (inst cmov :dword :ne rax object)
       (inst movzx '(:byte :dword) rax rax) ; same as "AND EAX,255" but shorter encoding
-      LOAD-FROM-VECTOR
+      load-from-vector
       (inst mov :dword result (ea (- (ash vector-data-offset word-shift) nil-value-offset)
                                   null-tn rax 8))
-      DONE))
+      done))
 (define-vop ()
     (:translate %instanceoid-layout)
     (:args (object :scs (descriptor-reg) :to :save))
@@ -114,9 +114,9 @@
       (inst and temp (lognot #b1000))
       (inst mov :dword result (make-fixup 't :layout))
       (inst test :byte temp 15)
-      (inst jmp :ne DONE)
+      (inst jmp :ne done)
       (inst mov :dword result (ea 4 temp))
-      DONE)))
+      done)))
 
 (macrolet ((load-type (target source lowtag)
              `(inst movzx '(:byte :dword) ,target (ea (- ,lowtag) ,source))))

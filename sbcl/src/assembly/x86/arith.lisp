@@ -35,13 +35,13 @@
                       (inst or ,reg y)
                       (inst test ,byte fixnum-tag-mask))) ; both fixnums?
 
-                (inst jmp :nz DO-STATIC-FUN)     ; no - do generic
+                (inst jmp :nz do-static-fun)     ; no - do generic
 
                 ,@body
                 (inst clc) ; single-value return
                 (inst ret)
 
-                DO-STATIC-FUN
+                do-static-fun
                 ;; Same as: (inst enter (fixnumize 1))
                 (inst push ebp-tn)
                 (inst mov ebp-tn esp-tn)
@@ -58,7 +58,7 @@
   (define-generic-arith-routine (+ 10)
     (move res x)
     (inst add res y)
-    (inst jmp :no OKAY)
+    (inst jmp :no okay)
     (inst rcr res 1)                  ; carry has correct sign
     (inst sar res 1)                  ; remove type bits
 
@@ -67,12 +67,12 @@
     (alloc-other res bignum-widetag (1+ bignum-digits-offset) nil)
     (storew ecx res bignum-digits-offset other-pointer-lowtag)
 
-    OKAY)
+    okay)
 
   (define-generic-arith-routine (- 10)
     (move res x)
     (inst sub res y)
-    (inst jmp :no OKAY)
+    (inst jmp :no okay)
     (inst cmc)                        ; carry has correct sign now
     (inst rcr res 1)
     (inst sar res 1)                  ; remove type bits
@@ -81,13 +81,13 @@
 
     (alloc-other res bignum-widetag (1+ bignum-digits-offset) nil)
     (storew ecx res bignum-digits-offset other-pointer-lowtag)
-    OKAY)
+    okay)
 
   (define-generic-arith-routine (* 30)
     (move eax x)                          ; must use eax for 64-bit result
     (inst sar eax n-fixnum-tag-bits)      ; remove *4 fixnum bias
     (inst imul y)                         ; result in edx:eax
-    (inst jmp :no OKAY)                   ; still fixnum
+    (inst jmp :no okay)                   ; still fixnum
 
     ;; zzz jrd changed edx to ebx in here, as edx isn't listed as a temp, above
     ;;     pfw says that loses big -- edx is target for arg x and result res
@@ -98,22 +98,22 @@
     (move ecx x)                           ; save high bits from cdq
     (inst cdq)                             ; edx:eax <- sign-extend of eax
     (inst cmp x ecx)
-    (inst jmp :e SINGLE-WORD-BIGNUM)
+    (inst jmp :e single-word-bignum)
 
     (alloc-other res bignum-widetag (+ bignum-digits-offset 2) nil)
     (storew eax res bignum-digits-offset other-pointer-lowtag)
     (storew ecx res (1+ bignum-digits-offset) other-pointer-lowtag)
-    (inst jmp DONE)
+    (inst jmp done)
 
-    SINGLE-WORD-BIGNUM
+    single-word-bignum
 
     (alloc-other res bignum-widetag (1+ bignum-digits-offset) nil)
     (storew eax res bignum-digits-offset other-pointer-lowtag)
-    (inst jmp DONE)
+    (inst jmp done)
 
-    OKAY
+    okay
     (move res eax)
-    DONE))
+    done))
 
 ;;;; negation
 
@@ -127,7 +127,7 @@
                           (:res res (descriptor-reg any-reg) (:lisp-reg 0))
                           (:temp ecx unsigned-reg ecx-offset))
   (inst test x fixnum-tag-mask)
-  (inst jmp :z FIXNUM)
+  (inst jmp :z fixnum)
 
   (inst push ebp-tn)
   (inst mov ebp-tn esp-tn)
@@ -138,17 +138,17 @@
   (inst jmp (make-ea :dword
                      :disp (+ nil-value (static-fun-offset '%negate))))
 
-  FIXNUM
+  fixnum
   (move res x)
   (inst neg res)                        ; (- most-negative-fixnum) is BIGNUM
-  (inst jmp :no OKAY)
+  (inst jmp :no okay)
   (inst shr res n-fixnum-tag-bits)      ; sign bit is data - remove type bits
   (move ecx res)
 
   (alloc-other res bignum-widetag (1+ bignum-digits-offset) nil)
   (storew ecx res bignum-digits-offset other-pointer-lowtag)
 
-  OKAY)
+  okay)
 
 ;;;; comparison
 
@@ -167,12 +167,12 @@
                 (inst mov ecx x)
                 (inst or ecx y)
                 (inst test ecx fixnum-tag-mask)
-                (inst jmp :nz DO-STATIC-FUN)  ; are both fixnums?
+                (inst jmp :nz do-static-fun)  ; are both fixnums?
 
                 (inst cmp x y)
                 (inst ret)
 
-                DO-STATIC-FUN
+                do-static-fun
                 (inst push ebp-tn)
                 (inst mov ebp-tn esp-tn)
                 (inst sub esp-tn (fixnumize 3))
@@ -215,17 +215,17 @@
   (inst and ecx y)
   (inst and ecx lowtag-mask)
   (inst cmp ecx other-pointer-lowtag)
-  (inst jmp :e DO-STATIC-FUN)
+  (inst jmp :e do-static-fun)
 
   ;; At least one fixnum
   (inst cmp x y)
-  RET
+  ret
   (inst ret)
 
-  DO-STATIC-FUN
+  do-static-fun
   ;; Might as well fast path that...
   (inst cmp x y)
-  (inst jmp :e RET)
+  (inst jmp :e ret)
 
   (inst push ebp-tn)
   (inst mov ebp-tn esp-tn)
@@ -261,13 +261,13 @@
   (inst mov ecx x)
   (inst or ecx y)
   (inst test ecx fixnum-tag-mask)
-  (inst jmp :nz DO-STATIC-FUN)
+  (inst jmp :nz do-static-fun)
 
   ;; Both fixnums
   (inst cmp x y)
   (inst ret)
 
-  DO-STATIC-FUN
+  do-static-fun
   (inst push ebp-tn)
   (inst mov ebp-tn esp-tn)
   (inst sub esp-tn (fixnumize 3))
@@ -321,7 +321,7 @@
 
   ;; Generate a new set of results.
   (inst xor k k)
-  LOOP1
+  loop1
   (inst mov y (make-ea-for-vector-data state :index k :offset 3))
   (inst mov tmp (make-ea-for-vector-data state :index k :offset (+ 1 3)))
   (inst and y #x80000000)
@@ -330,13 +330,13 @@
   (inst shr y 1)
   (inst jmp :nc skip1)
   (inst xor y #x9908b0df)
-  SKIP1
+  skip1
   (inst xor y (make-ea-for-vector-data state :index k :offset (+ 397 3)))
   (inst mov (make-ea-for-vector-data state :index k :offset 3) y)
   (inst inc k)
   (inst cmp k (- 624 397))
   (inst jmp :b loop1)
-  LOOP2
+  loop2
   (inst mov y (make-ea-for-vector-data state :index k :offset 3))
   (inst mov tmp (make-ea-for-vector-data state :index k :offset (+ 1 3)))
   (inst and y #x80000000)
@@ -345,7 +345,7 @@
   (inst shr y 1)
   (inst jmp :nc skip2)
   (inst xor y #x9908b0df)
-  SKIP2
+  skip2
   (inst xor y (make-ea-for-vector-data state :index k :offset (+ (- 397 624) 3)))
   (inst mov (make-ea-for-vector-data state :index k :offset 3) y)
   (inst inc k)
@@ -360,7 +360,7 @@
   (inst shr y 1)
   (inst jmp :nc skip3)
   (inst xor y #x9908b0df)
-  SKIP3
+  skip3
   (inst xor y (make-ea-for-vector-data state :offset (+ (- 397 1) 3)))
   (inst mov (make-ea-for-vector-data state :offset (+ (- 624 1) 3)) y)
 

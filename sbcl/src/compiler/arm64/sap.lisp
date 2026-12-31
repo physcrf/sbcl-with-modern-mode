@@ -162,7 +162,7 @@
                           (:result-types ,type)
                           (:generator 5
                            (inst add addr sap offset)
-                           LOOP
+                           loop
                            (inst ,load ,(if (eq size :word) '(32-bit-reg result) 'result) addr)
                            ;; There is no instruction to perform signed load-acquire-exclusive,
                            ;; Therefore the loaded value has to get sign-extend in order for CMP not to fail
@@ -174,11 +174,11 @@
                                 `((inst sbfm result result 0 ,(1- bits)))))
                            (inst cmp ,(if (eq size :long) 'result '(32-bit-reg result))
                                      ,(if (eq size :long) 'oldval '(32-bit-reg oldval)))
-                           (inst b :ne EXIT)
+                           (inst b :ne exit)
                            (inst ,store (32-bit-reg tmp-tn)
                                  ,(if (eq size :word) '(32-bit-reg newval) 'newval) addr)
-                           (inst cbnz (32-bit-reg tmp-tn) LOOP)
-                           EXIT ; cargo-culted from WORD-INDEX-CAS
+                           (inst cbnz (32-bit-reg tmp-tn) loop)
+                           exit ; cargo-culted from WORD-INDEX-CAS
                            (inst clrex)
                            (inst dmb)))
                         (define-vop (,(symbolicate "CAS-" ref-name "-8.1"))
@@ -238,7 +238,7 @@
                   (:args (sap :scs (sap-reg)))
                   (:info offset)
                   (:arg-types system-area-pointer (:constant (satisfies ,offset-test)))
-                  (:RESULTS (result :scs (,sc)))
+                  (:results (result :scs (,sc)))
                   (:result-types ,type)
                   (:generator 4
                     (inst ,(case size

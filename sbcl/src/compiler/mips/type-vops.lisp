@@ -125,7 +125,7 @@
   (:translate signed-byte-32-p)
   (:generator 10
     (signed-byte-32-test value temp not-p target not-target)
-    NOT-TARGET))
+    not-target))
 
 ;;; An (UNSIGNED-BYTE 32) can be represented with either a positive
 ;;; fixnum, a bignum with exactly one positive digit, or a bignum with
@@ -162,12 +162,12 @@
       (inst nop)
       (inst b nope)
 
-      SINGLE-WORD
+      single-word
       ;; Get the single digit.
       (loadw temp value bignum-digits-offset other-pointer-lowtag)
 
       ;; positive implies (unsigned-byte 32).
-      FIXNUM
+      fixnum
       (if not-p
           (inst bltz temp target)
           (inst bgez temp target))
@@ -178,7 +178,7 @@
   (:translate unsigned-byte-32-p)
   (:generator 10
     (unsigned-byte-32-test value temp not-p target not-target)
-    NOT-TARGET))
+    not-target))
 
 ;;; Because of our LOWTAG representation, SYMBOLP and CONSP are
 ;;; slightly more complex:
@@ -196,11 +196,11 @@
   (:generator 12
     (inst beq value null-tn (if not-p drop-thru target))
     (test-type value temp target not-p (symbol-widetag))
-    DROP-THRU))
+    drop-thru))
 
 (define-vop (consp type-predicate)
   (:translate consp)
   (:generator 8
     (inst beq value null-tn (if not-p target drop-thru))
     (test-type value temp target not-p (list-pointer-lowtag))
-    DROP-THRU))
+    drop-thru))

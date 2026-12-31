@@ -30,14 +30,14 @@
 ;;;; these symbols are bound.
 
 (declaim (list *dfun-arg-symbols*))
-(define-load-time-global *dfun-arg-symbols* '(.ARG0. .ARG1. .ARG2. .ARG3.))
+(define-load-time-global *dfun-arg-symbols* '(.arg0. .arg1. .arg2. .arg3.))
 
 (defun dfun-arg-symbol (arg-number)
   (or (nth arg-number *dfun-arg-symbols*)
       (pcl-symbolicate ".ARG" arg-number ".")))
 
 (declaim (list *slot-vector-symbols*))
-(define-load-time-global *slot-vector-symbols* '(.SLOTS0. .SLOTS1. .SLOTS2. .SLOTS3.))
+(define-load-time-global *slot-vector-symbols* '(.slots0. .slots1. .slots2. .slots3.))
 
 (defun slot-vector-symbol (arg-number)
   (or (nth arg-number *slot-vector-symbols*)

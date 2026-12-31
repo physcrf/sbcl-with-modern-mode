@@ -26,10 +26,10 @@
     (list
      (value-record-name scalar-record)
      width
-     (or (find-symbol (format nil "MAKE-~A" (symbol-name name))
+     (or (find-symbol (format nil "make-~A" (symbol-name name))
                       (symbol-package name))
          (error "No constructor found for ~S." name))
-     (or (find-symbol (format nil "~A-VALUES" (symbol-name name))
+     (or (find-symbol (format nil "~A-values" (symbol-name name))
                       (symbol-package name))
          (error "No unpacker found for ~S." name)))))
 
@@ -138,7 +138,7 @@ specifiers satisfies the argument type specification given by ARGTYPES."
 ;;; Generators
 
 (defun find-generator (type)
-  (intern (format nil "RANDOM-~A" (symbol-name type))
+  (intern (format nil "random-~A" (symbol-name type))
           #.*package*))
 
 (macrolet ((define-generators ()

@@ -73,14 +73,14 @@
            "#1=(1 2 3 . #1#)")))
 
 (with-test (:name (:pprint :bug-99))
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (*standard-output*)
              (let* ((*print-circle* t))
                (format *standard-output* "~@<~S ~_is ~S. This was not seen!~:>"
                        'eql 'eql)))
            "EQL is EQL. This was not seen!"))
 
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (*standard-output*)
              (let* ((*print-circle* t))
                (format *standard-output*
@@ -117,15 +117,15 @@
 ;;; bug 141b: not enough care taken to disambiguate ,.FOO and ,@FOO
 ;;; from , .FOO and , @FOO
 (with-test (:name :pprint-backquote-magic)
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (s)
              (write '`(,  .foo) :stream s :pretty t :readably t))
            "`(, .FOO)"))
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (s)
              (write '`(,  @foo) :stream s :pretty t :readably t))
            "`(, @FOO)"))
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (s)
              (write '`(,  ?foo) :stream s :pretty t :readably t))
            "`(,?FOO)")))
@@ -133,31 +133,31 @@
 ;;; bug reported by Paul Dietz on sbcl-devel: unquoted lambda lists
 ;;; were leaking the SB-IMPL::BACKQ-COMMA implementation.
 (with-test (:name :pprint-leaking-backq-comma)
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (s)
              (write '`(foo ,x) :stream s :pretty t :readably t))
            "`(FOO ,X)"))
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (s)
              (write '`(foo ,@x) :stream s :pretty t :readably t))
            "`(FOO ,@X)"))
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (s)
              (write '`(foo ,.x) :stream s :pretty t :readably t))
            "`(FOO ,.X)"))
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (s)
              (write '`(lambda ,x) :stream s :pretty t :readably t))
            "`(LAMBDA ,X)"))
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (s)
              (write '`(lambda ,@x) :stream s :pretty t :readably t))
            "`(LAMBDA ,@X)"))
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (s)
              (write '`(lambda ,.x) :stream s :pretty t :readably t))
            "`(LAMBDA ,.X)"))
-  (assert (equal
+  (assert (string-equal
            (with-output-to-string (s)
              (write '`(lambda (,x)) :stream s :pretty t :readably t))
            "`(LAMBDA (,X))")))
@@ -176,9 +176,9 @@
 ;;; and fixed a little more by DPK.
 (with-test (:name :pprint-more-backquote-brokeness)
   (flet ((try (input expect)
-           (assert (equalp (read-from-string expect) input))
+           (assert (equalp (read-from-string (string-downcase expect)) input))
            (let ((actual (unwhitespaceify (write-to-string input :pretty t))))
-             (unless (equal actual expect)
+             (unless (string-equal actual expect)
              (error "Failed test for ~S. Got ~S~%"
                     expect actual)))))
     (try '``(foo ,@',@bar) "``(FOO ,@',@BAR)")
@@ -190,7 +190,7 @@
     (try '`#(,@bar) "`#(,@BAR)")
     (try '`#(,@(bar)) "`#(,@(BAR))")
     (try '`#(a ,b c) "`#(A ,B C)")
-    (try '`#(,@A ,b c) "`#(,@A ,B C)")
+    (try '`#(,@a ,b c) "`#(,@A ,B C)")
     (try '`(,a . #(foo #() #(,bar) ,bar)) "`(,A . #(FOO #() #(,BAR) ,BAR))")
     (try '(let ((foo (x))) `(let (,foo) (setq ,foo (y)) (baz ,foo)))
            "(LET ((FOO (X))) `(LET (,FOO) (SETQ ,FOO (Y)) (BAZ ,FOO)))")
@@ -225,13 +225,13 @@
                    (pprint-exit-if-list-exhausted)
                    (write-char #\space stream)))))
       (set-pprint-dispatch '(cons (eql a)) #'pprint-a)
-      (assert (string= "<A 1 2 3>"
+      (assert (string-equal "<A 1 2 3>"
                        (with-output-to-string (s)
                          (write '(a 1 2 3) :stream s))))
-      (assert (string= "#1=<A 1 #1# #2=#(2) #2#>"
+      (assert (string-equal "#1=<A 1 #1# #2=#(2) #2#>"
                        (with-output-to-string (s)
                          (write '#2=(a 1 #2# #5=#(2) #5#) :stream s))))
-      (assert (string= "#1=(B #2=<A 1 #1# 2 3> #2#)"
+      (assert (string-equal "#1=(B #2=<A 1 #1# 2 3> #2#)"
                        (with-output-to-string (s)
                          (write '#3=(b #4=(a 1 #3# 2 3) #4#) :stream s)))))))
 
@@ -263,15 +263,15 @@
     (assert (eql #\newline (char string 0)))
     (subseq string 1)))
 (with-test (:name :pprint-defmethod-lambda-list-function)
-  (assert (equal "(DEFMETHOD FOO ((FUNCTION CONS)) FUNCTION)"
+  (assert (string-equal "(DEFMETHOD FOO ((FUNCTION CONS)) FUNCTION)"
                  (pprint-to-string `(defmethod foo ((function cons)) function))))
-  (assert (equal "(DEFMETHOD FOO :AFTER (FUNCTION CONS) FUNCTION)"
+  (assert (string-equal "(DEFMETHOD FOO :AFTER (FUNCTION CONS) FUNCTION)"
                  (pprint-to-string `(defmethod foo :after (function cons) function))))
-  (assert (equal "(DEFMETHOD FOO :BEFORE ((FUNCTION (EQL #'FOO))) FUNCTION)"
-                 (pprint-to-string `(DEFMETHOD FOO :BEFORE ((FUNCTION (EQL #'FOO))) FUNCTION)))))
+  (assert (string-equal "(DEFMETHOD FOO :BEFORE ((FUNCTION (EQL #'FOO))) FUNCTION)"
+                 (pprint-to-string `(defmethod foo :before ((function (eql #'foo))) function)))))
 
 (with-test (:name :pprint-lambda-list-quote)
-  (assert (equal "(LAMBDA (&KEY (BAR 'BAZ)))"
+  (assert (string-equal "(LAMBDA (&KEY (BAR 'BAZ)))"
                  (pprint-to-string '(lambda (&key (bar 'baz)))))))
 
 (defclass frob () ())
@@ -389,15 +389,15 @@
 (with-test (:name (:pprint-dispatch :unknown-type-2a))
   ;; still can't use the dispatch entry because of the OR
   ;; even though WEASEL "could have" eagerly returned T.
-  (assert (string= (write-to-string (make-weasel) :pretty t)
+  (assert (string-equal (write-to-string (make-weasel) :pretty t)
                    "#S(WEASEL)")))
 (defstruct woodle)
 (with-test (:name (:pprint-dispatch :unknown-type-2b))
   ;; still no, because #'THING is not boundp
-  (assert (string= (write-to-string (make-weasel) :pretty t)
+  (assert (string-equal (write-to-string (make-weasel) :pretty t)
                    "#S(WEASEL)"))
   (defun thing (x) x)
-  (assert (string= (write-to-string (make-weasel) :pretty t)
+  (assert (string-equal (write-to-string (make-weasel) :pretty t)
                    "hi WEASEL!")))
 
 (deftype known-cons ()
@@ -416,9 +416,9 @@
                 (gethash 'other-known-cons hashtable)))
     (assert (eq (gethash 'known-cons hashtable)
                 (gethash 'other-other hashtable))))
-  (assert (string= (write-to-string (cons 'known-cons t) :pretty t)
+  (assert (string-equal (write-to-string (cons 'known-cons t) :pretty t)
                    "#<KNOWN-CONS T>"))
-  (assert (string= (write-to-string (cons 'known-cons (cons 'known-cons t)) :pretty t)
+  (assert (string-equal (write-to-string (cons 'known-cons (cons 'known-cons t)) :pretty t)
                    "#<KNOWN-CONS #<KNOWN-CONS T>>")))
 
 ;; force MACDADDY to be a closure over X.

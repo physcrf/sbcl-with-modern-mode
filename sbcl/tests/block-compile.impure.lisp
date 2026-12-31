@@ -23,7 +23,7 @@
 
      (in-package :block-defpackage)
 
-     (defstruct (struct-foo (:conc-name "FOO-"))
+     (defstruct (struct-foo (:conc-name "foo-"))
        (bar 0 :type number)
        (baz nil :type list)))
    :block-compile t
@@ -35,11 +35,11 @@
 
 (with-test (:name :block-defpackage-top-level-form-order)
   (ctu:file-compile
-   `((setq *x* (find-package "BLOCK-DEFPACKAGE"))
+   `((setq *x* (find-package "block-defpackage"))
 
      (defpackage block-defpackage (:use :cl :cl-user))
 
-     (setq *y* (find-package "BLOCK-DEFPACKAGE")))
+     (setq *y* (find-package "block-defpackage")))
    :block-compile t
    :before-load (lambda () (delete-package :block-defpackage))
    :load t)
@@ -60,7 +60,7 @@
                   (delete-package :block-defpackage2)
                   (defpackage block-defpackage2 (:use :cl)))
    :load t)
-  (assert (not (eq (fdefinition (find-symbol "+" "BLOCK-DEFPACKAGE2"))
+  (assert (not (eq (fdefinition (find-symbol "+" "block-defpackage2"))
                    #'cl:+))))
 
 (defpackage block-defpackage3
@@ -80,7 +80,7 @@
      (export '(block-defpackage3::f)))
    :block-compile t
    :load t)
-  (assert (eq (nth-value 1 (find-symbol "F" "BLOCK-DEFPACKAGE3"))
+  (assert (eq (nth-value 1 (find-symbol "f" "block-defpackage3"))
               :external)))
 
 ;;; Similar to the above test case, but with RENAME-PACKAGE. This is
@@ -90,65 +90,65 @@
 (with-test (:name :block-defpackage-rename-package-redefpackage)
   (ctu:file-compile
    `((eval-when (:compile-toplevel :load-toplevel :execute)
-       (when (find-package "BLOCK-DEFPACKAGE4")
-         (rename-package "BLOCK-DEFPACKAGE4" "OLD-BLOCK-DEFPACKAGE4")))
-     (defpackage "BLOCK-DEFPACKAGE4"
+       (when (find-package "block-defpackage4")
+         (rename-package "block-defpackage4" "old-block-defpackage4")))
+     (defpackage "block-defpackage4"
        (:use :cl))
-     (in-package "BLOCK-DEFPACKAGE4")
+     (in-package "block-defpackage4")
      (eval-when (:compile-toplevel :load-toplevel :execute)
        (export '(f))))
    :block-compile t
    :load t)
-  (assert (eq (nth-value 1 (find-symbol "F" "BLOCK-DEFPACKAGE4"))
+  (assert (eq (nth-value 1 (find-symbol "f" "block-defpackage4"))
               :external)))
 
 (with-test (:name :block-defpackage-rename-package)
   (ctu:file-compile
    `((eval-when (:compile-toplevel :load-toplevel :execute)
        (cond
-         ((find-package "BLOCK-DEFPACKAGE-FOO")
-          (rename-package "BLOCK-DEFPACKAGE-FOO"
-                          "BLOCK-DEFPACKAGE-BAR"))
-         ((not (find-package "BLOCK-DEFPACKAGE-BAR"))
-          (make-package "BLOCK-DEFPACKAGE-BAR" :use '("CL")))))
+         ((find-package "block-defpackage-foo")
+          (rename-package "block-defpackage-foo"
+                          "block-defpackage-bar"))
+         ((not (find-package "block-defpackage-bar"))
+          (make-package "block-defpackage-bar" :use '("cl")))))
 
-     (in-package "BLOCK-DEFPACKAGE-BAR")
+     (in-package "block-defpackage-bar")
 
      (defun stable-union (bar) bar))
    :block-compile t
    :before-load (lambda ()
-                  (delete-package "BLOCK-DEFPACKAGE-BAR")
+                  (delete-package "block-defpackage-bar")
                   (defpackage block-defpackage-foo (:use :cl)))
    :load t)
-  (assert (find-symbol "STABLE-UNION" "BLOCK-DEFPACKAGE-BAR")))
+  (assert (find-symbol "stable-union" "block-defpackage-bar")))
 
 (with-test (:name :block-defpackage-rename-package-symbol-conflict)
   (with-scratch-file (fasl2 "fasl")
     (compile-file "package-test-2.lisp" :output-file fasl2
                                         :block-compile t)
-    (delete-package "BAR")
+    (delete-package "bar")
     (with-scratch-file (fasl1 "fasl")
       (compile-file "package-test-1.lisp" :output-file fasl1
                                           :block-compile t)
       (load fasl2)))
-  (assert (eq (symbol-package (find-symbol "BAZ" "BAR"))
-              (find-package "BAR")))
-  (assert (eq (funcall (find-symbol "BAZ" "BAR"))
+  (assert (eq (symbol-package (find-symbol "baz" "bar"))
+              (find-package "bar")))
+  (assert (eq (funcall (find-symbol "baz" "bar"))
               :good))
-  (delete-package "BAR"))
+  (delete-package "bar"))
 
 (with-test (:name :block-defpackage-rename-package-preserve-externals)
   (with-scratch-file (fasl4 "fasl")
     (compile-file "package-test-4.lisp" :output-file fasl4
                                         :block-compile t)
-    (delete-package "FOO-NEW")
+    (delete-package "foo-new")
     (with-scratch-file (fasl3 "fasl")
       (compile-file "package-test-3.lisp" :output-file fasl3
                                           :block-compile t)
       (load fasl4)))
-  (assert (eq (nth-value 1 (find-symbol "BAR" "FOO-NEW"))
+  (assert (eq (nth-value 1 (find-symbol "bar" "foo-new"))
               :external))
-  (delete-package "FOO-NEW"))
+  (delete-package "foo-new"))
 
 (with-test (:name :block-defconstant-then-load-fasl)
   (ctu:file-compile
@@ -157,7 +157,7 @@
      (defun foo ()
        (loop for i in testconstant collect i)))
    :block-compile t
-   :before-load (lambda () (unintern (find-symbol "TESTCONSTANT")))
+   :before-load (lambda () (unintern (find-symbol "testconstant")))
    :load t))
 
 (with-test (:name :block-defconstant-hairy-then-load-fasl)
@@ -169,7 +169,7 @@
      (defun bar ()
        (loop for i in testconstant2 collect i)))
    :block-compile t
-   :before-load (lambda () (unintern (find-symbol "TESTCONSTANT2")))
+   :before-load (lambda () (unintern (find-symbol "testconstant2")))
    :load t))
 
 (with-test (:name :block-defconstant-same-component)
@@ -178,7 +178,7 @@
      (defconstant +testconstant3+ '(1 2 3 4 5 6))
      (defun bar-after-defconstant () (foo-before-defconstant +testconstant3+)))
    :block-compile t
-   :before-load (lambda () (unintern (find-symbol "+TESTCONSTANT3+")))
+   :before-load (lambda () (unintern (find-symbol "+testconstant3+")))
    :load t)
   (assert (eq (sb-kernel::fun-code-header #'foo-before-defconstant)
               (sb-kernel::fun-code-header #'bar-after-defconstant))))
@@ -206,7 +206,7 @@
          (,@+stuff+ 1 2 (3 . 4))
          (5 6 ,+stuff+))))
    :block-compile t
-   :before-load (lambda () (unintern (find-symbol "+STUFF+")))
+   :before-load (lambda () (unintern (find-symbol "+stuff+")))
    :load t)
   (assert (= 0 (first (third (third (symbol-value '*backq-stuff*)))))))
 

@@ -261,12 +261,12 @@
 ;;; the 3 bits of least significance are NOT pseudorandom, so it's best
 ;;; not to use them directly in the hash index.
 (defconstant ctype-hash-size  30)  ; all significant bits, for the slot type specifier
-(defconstant ctype-PRNG-nbits 25)  ; from pseudorandom number generator
+(defconstant ctype-prng-nbits 25)  ; from pseudorandom number generator
 (defconstant ctype-contains-unknown #b001)
 (defconstant ctype-contains-hairy   #b010) ; any hairy type, including UNKNOWN
 (defconstant ctype-contains-class   #b100) ; standard-class
 (defconstant +ctype-flag-mask+ #b111)
-(defconstant +ctype-hash-mask+ (logandc2 (1- (ash 1 ctype-PRNG-nbits)) #b111))
+(defconstant +ctype-hash-mask+ (logandc2 (1- (ash 1 ctype-prng-nbits)) #b111))
 
 (defstruct (ctype (:conc-name type-)
                    (:constructor nil)
@@ -296,7 +296,7 @@
              (when (logtest (type-%bits elt) ctype-contains-unknown)
                (return nil))))))
 
-(defmacro type-class-id (ctype) `(ldb (byte 5 ,ctype-PRNG-nbits) (type-%bits ,ctype)))
+(defmacro type-class-id (ctype) `(ldb (byte 5 ,ctype-prng-nbits) (type-%bits ,ctype)))
 (defmacro type-id->type-class (id) `(truly-the type-class (aref *type-classes* ,id)))
 (defmacro type-class (ctype) `(type-id->type-class (type-class-id ,ctype)))
 
@@ -320,10 +320,10 @@
     (let* ((index (type-class-name->id type-class))
            (shifted
             (dpb index
-                 (byte 5 ctype-PRNG-nbits)
+                 (byte 5 ctype-prng-nbits)
                  ;; ensure that the result is a (SIGNED-BYTE 30) by depositing
                  ;; into a -1 if the high bit of the class ID is on.
-                 (if (logbitp 4 index) (ash -1 ctype-PRNG-nbits) 0))))
+                 (if (logbitp 4 index) (ash -1 ctype-prng-nbits) 0))))
       (the (signed-byte #.ctype-hash-size) shifted)))
   (defvar *type-class-list*
     ;; type-class and ctype instance types in that class
@@ -556,20 +556,20 @@
                                         ; unless told otherwise.
                                       (complex-arg1 complex-arg2 complex-arg1-p))
   (declare (type keyword simple complex-arg1 complex-arg2))
-   `(let* ((.L ,type1) (id1 (type-class-id .L))
-           (.R ,type2) (id2 (type-class-id .R))
+   `(let* ((.l ,type1) (id1 (type-class-id .l))
+           (.r ,type2) (id2 (type-class-id .r))
            (c2 (type-id->type-class id2)))
       (if (/= id1 id2)
           (acond ((,(type-class-fun-slot complex-arg2) c2)
-                  (funcall it .L .R))
+                  (funcall it .l .r))
                  ((,(type-class-fun-slot complex-arg1) (type-id->type-class id1))
                    ;; if COMPLEX-ARG1 method was provided, the method accepts
                    ;; the arguments exactly as given. Otherwise, flip them.
-                  (funcall it ,@(if complex-arg1-p `(.L .R) `(.R .L))))
+                  (funcall it ,@(if complex-arg1-p `(.l .r) `(.r .l))))
                  (t ,default))
           ,(if (eq simple :none)
                '(bug "nope")
-               `(funcall (,(type-class-fun-slot simple) c2) .L .R)))))
+               `(funcall (,(type-class-fun-slot simple) c2) .l .r)))))
 
 ;;; This is a very specialized implementation of CLOS-style
 ;;; CALL-NEXT-METHOD within our twisty little type class object
@@ -904,7 +904,7 @@
 ;; 6 75FA4A37B3E5CD
 ;; 7 75FA4A37B3E5CD
              `(if (eql ,list '*)
-                  #x1980B71D ; = (ldb (byte 29 0) (sxhash '*)) not that it matters
+                  #x1980b71d ; = (ldb (byte 29 0) (sxhash '*)) not that it matters
                   (let ((h 0))
                     (dolist (dim ,list h)
                       (setq h (mix (sb-xc:sxhash dim) h)))))))
@@ -918,7 +918,7 @@
   (dimensions '* :type (or list (eql *)) :test equal :hasher hash-dims)
   ;; Is this not a simple array type? (:MAYBE means that we don't know.)
   (complexp :maybe :type (member t nil :maybe)
-            :hasher (lambda (s) (case s (:maybe #36rMAYBE) ((nil) #xffff) (t 1))))
+            :hasher (lambda (s) (case s (:maybe #36rmaybe) ((nil) #xffff) (t 1))))
   ;; the element type as originally specified
   (element-type nil :type ctype)
   ;; the element type as it is specialized in this implementation
@@ -1078,7 +1078,7 @@
                 (block nil
                   (multiple-value-bind (h v)
                       (if (listp x)
-                          (if x (values #x55AA55 (car x)) (return 0))
+                          (if x (values #x55aa55 (car x)) (return 0))
                           (values 0 x))
                     (logxor h (sb-c::number-hash v))))))
            (numbound-eql (a b)

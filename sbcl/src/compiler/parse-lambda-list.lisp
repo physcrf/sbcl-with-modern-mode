@@ -174,7 +174,7 @@
              (arg nil)
              (last-arg nil))
          (declare (type (mod 13) state saved-state))
-         LOOP
+         loop
          (when (atom input)
            (cond ((not input)
                   (if (logbitp state (bits &whole &rest &more &environment))
@@ -267,7 +267,7 @@
                                ~A must appear first in a lambda list~]:
                                ~/sb-impl:print-lambda-list/")
                              (state= to-state &whole) arg list)))
-               (go LOOP)))
+               (go loop)))
            ;; Fell through, so warn if desired, and fall through some more.
            (unless silent (report-suspicious "variable" arg)))
 
@@ -292,7 +292,7 @@
                               (state :post-env))))) ; Need a lambda-list-keyword
              (when next ; Advance to new state.
                (setq state next tail nil))))
-         (go LOOP))
+         (go loop))
 
       #-sb-xc-host ;; Supress &OPTIONAL + &KEY syle-warning on xc host
       (when (and (logtest (bits &key) seen) optional (not silent))
@@ -691,7 +691,7 @@
                ;; where the value of :ALLOW-OTHER-KEYS must apparently
                ;; be a cons. Yeesh.
                (prog ((allowp (if (pop template) t 0)) seen-other)
-                LOOP
+                loop
                   (when (null args)
                     (return (or (not seen-other) (eq allowp t))))
                   (unless (listp args) (return nil))

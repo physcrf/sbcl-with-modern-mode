@@ -21,7 +21,7 @@
   (:result-types positive-fixnum)
   (:temporary (:scs (non-descriptor-reg)) temp)
   (:generator 1
-    (inst li temp #x7FFFFFFC)
+    (inst li temp #x7ffffffc)
     (inst and res arg temp)))
 
 (define-vop (widetag-of)
@@ -51,19 +51,19 @@
     (inst b done)
     (inst and result object widetag-mask)
 
-    FUNCTION-PTR
+    function-ptr
     (load-type result object (- fun-pointer-lowtag))
     (inst b done)
     (inst nop)
 
-    LOWTAG-ONLY
+    lowtag-only
     (inst b done)
     (inst and result object lowtag-mask)
 
-    OTHER-PTR
+    other-ptr
     (load-type result object (- other-pointer-lowtag))
 
-    DONE))
+    done))
 
 (define-vop ()
   (:translate sb-c::%structure-is-a)

@@ -104,16 +104,16 @@
            (- other-pointer-lowtag))))
 
 (defmacro load-tl-symbol-value (reg symbol)
-  `(with-tls-ea (EA :base ,reg
+  `(with-tls-ea (ea :base ,reg
                     :disp-type :index
                     :disp (make-ea-for-symbol-tls-index ,symbol))
      (inst mov ,reg (make-ea :dword :base ,reg) :maybe-fs)))
 
 (defmacro store-tl-symbol-value (reg symbol temp)
-  `(with-tls-ea (EA :base ,temp
+  `(with-tls-ea (ea :base ,temp
                     :disp-type :index
                     :disp (make-ea-for-symbol-tls-index ,symbol))
-     (inst mov EA ,reg :maybe-fs))))
+     (inst mov ea ,reg :maybe-fs))))
 
 #-sb-thread
 (progn
@@ -124,10 +124,10 @@
 
 (defmacro load-binding-stack-pointer (reg)
   #+sb-thread
-  `(with-tls-ea (EA :base ,reg
+  `(with-tls-ea (ea :base ,reg
                     :disp-type :constant
                     :disp (* 4 thread-binding-stack-pointer-slot))
-     (inst mov ,reg EA :maybe-fs))
+     (inst mov ,reg ea :maybe-fs))
   #-sb-thread
   `(load-symbol-value ,reg *binding-stack-pointer*))
 
@@ -138,15 +138,15 @@
      (progn
        (inst push eax-tn)
        (inst push ,reg)
-       (with-tls-ea (EA :base eax-tn
+       (with-tls-ea (ea :base eax-tn
                         :disp-type :constant
                         :disp (* 4 thread-binding-stack-pointer-slot))
-         (inst pop EA))
+         (inst pop ea))
        (inst pop eax-tn))
      #-win32
-     (with-tls-ea (EA :disp-type :constant
+     (with-tls-ea (ea :disp-type :constant
                       :disp (* 4 thread-binding-stack-pointer-slot))
-       (inst mov EA ,reg :maybe-fs)))
+       (inst mov ea ,reg :maybe-fs)))
   #-sb-thread
   `(store-symbol-value ,reg *binding-stack-pointer*))
 

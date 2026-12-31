@@ -14,3 +14,8 @@
 .DS_Store
 *~
 *.swp
+
+# Pinned bootstrap hosts (stage-0, stage-1, stage-2) are local build artifacts.
+/stage0/
+/stage1/
+/stage2/

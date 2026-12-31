@@ -32,13 +32,13 @@
 
   ;; Pick off the cases where everything fits in register args.
   (inst test ecx ecx)
-  (inst jmp :z ZERO-VALUES)
+  (inst jmp :z zero-values)
   (inst cmp ecx (fixnumize 1))
-  (inst jmp :e ONE-VALUE)
+  (inst jmp :e one-value)
   (inst cmp ecx (fixnumize 2))
-  (inst jmp :e TWO-VALUES)
+  (inst jmp :e two-values)
   (inst cmp ecx (fixnumize 3))
-  (inst jmp :e THREE-VALUES)
+  (inst jmp :e three-values)
 
   ;; As per the calling convention EBX is expected to point at the SP
   ;; before the stack frame.
@@ -59,7 +59,7 @@
   ;; smaller addresses.
   (inst sub esi n-word-bytes)
   (inst lea edi (make-ea :dword :base ebx :disp (- n-word-bytes)))
-  COPY-LOOP
+  copy-loop
   (inst mov edx (make-ea :dword :base esi))
   (inst sub esi n-word-bytes)
   (inst mov (make-ea :dword :base edi) edx)
@@ -84,7 +84,7 @@
   (inst ret)
 
   ;; Handle the register arg cases.
-  ZERO-VALUES
+  zero-values
   (inst lea ebx (make-ea :dword :base ebp-tn
                          :disp (* sp->fp-offset n-word-bytes)))
   (inst mov edx nil-value)
@@ -97,14 +97,14 @@
 
   ;; Note: we can get this, because the return-multiple vop doesn't
   ;; check for this case when size > speed.
-  ONE-VALUE
+  one-value
   (loadw edx esi -1)
   (inst mov esp-tn ebp-tn)
   (inst clc)
   (inst pop ebp-tn)
   (inst ret)
 
-  TWO-VALUES
+  two-values
   (inst lea ebx (make-ea :dword :base ebp-tn
                          :disp (* sp->fp-offset n-word-bytes)))
   (loadw edx esi -1)
@@ -115,7 +115,7 @@
   (inst pop ebp-tn)
   (inst ret)
 
-  THREE-VALUES
+  three-values
   (inst lea ebx (make-ea :dword :base ebp-tn
                          :disp (* sp->fp-offset n-word-bytes)))
   (loadw edx esi -1)
@@ -156,7 +156,7 @@
 
   ;; Check for all the args fitting the registers.
   (inst cmp ecx (fixnumize 3))
-  (inst jmp :le REGISTER-ARGS)
+  (inst jmp :le register-args)
 
   ;; Save the OLD-FP and RETURN-PC because the blit is going to trash
   ;; those stack locations. Save ECX and EAX, because the loop is
@@ -171,7 +171,7 @@
   ;; our way down.
   (inst lea edi (make-ea :dword :base ebp-tn :disp (frame-byte-offset 0)))
   (inst sub esi (fixnumize 1))
-  COPY-LOOP
+  copy-loop
   (inst mov eax (make-ea :dword :base esi))
   (inst sub esi n-word-bytes)
   (inst mov (make-ea :dword :base edi) eax)
@@ -203,7 +203,7 @@
   (inst jmp (object-slot-ea eax closure-fun-slot fun-pointer-lowtag))
 
   ;; All the arguments fit in registers, so load them.
-  REGISTER-ARGS
+  register-args
   (loadw edx esi -1)
   (loadw edi esi -2)
   (loadw esi esi -3)
@@ -230,18 +230,18 @@
 
   (load-tl-symbol-value catch *current-catch-block*)
 
-  LOOP
+  loop
 
   (inst test catch catch)               ; check for NULL pointer
   (inst jmp :z (generate-error-code nil 'unseen-throw-tag-error target))
 
   (inst cmp target (object-slot-ea catch catch-block-tag-slot 0))
-  (inst jmp :e EXIT)
+  (inst jmp :e exit)
 
   (loadw catch catch catch-block-previous-catch-slot)
-  (inst jmp LOOP)
+  (inst jmp loop)
 
-  EXIT
+  exit
 
   ;; Here EAX points to catch block containing symbol pointed to by EDX.
   ;; An extra RET gets stuffed after the JMP, but oh well. You can't just change
@@ -272,7 +272,7 @@
   (inst test block block)               ; check for NULL pointer
   (inst jmp :z (generate-error-code nil 'invalid-unwind-error))
 
-  AGAIN
+  again
 
   (load-tl-symbol-value uwp *current-unwind-protect-block*)
 
@@ -286,7 +286,7 @@
   (inst push count)
 
   ;; If a match, return to context in arg block.
-  (inst jmp :e DO-EXIT)
+  (inst jmp :e do-exit)
 
   (loadw ebx-tn uwp unwind-block-bsp-slot)
   (unbind-to-here ebx-tn ecx-tn value temp)
@@ -304,9 +304,9 @@
   (inst pop count)
   (inst pop start)
   (inst pop block)
-  (inst jmp AGAIN)
+  (inst jmp again)
 
-  DO-EXIT
+  do-exit
   (loadw ebx-tn block unwind-block-bsp-slot)
   (unbind-to-here ebx-tn ecx-tn value temp)
 
@@ -344,7 +344,7 @@
     (inst test block block)             ; check for NULL pointer
     (inst jmp :z error))
 
-  AGAIN
+  again
 
   (load-tl-symbol-value uwp *current-unwind-protect-block*)
 
@@ -358,7 +358,7 @@
   (inst push count)
 
   ;; If a match, return to context in arg block.
-  (inst jmp :e DO-EXIT)
+  (inst jmp :e do-exit)
 
   (loadw ebx-tn uwp unwind-block-bsp-slot)
   (unbind-to-here ebx-tn ecx-tn value temp)
@@ -379,9 +379,9 @@
   (inst pop count)
   (inst pop start)
   (inst pop block)
-  (inst jmp AGAIN)
+  (inst jmp again)
 
-  DO-EXIT
+  do-exit
   (loadw ebx-tn block unwind-block-bsp-slot)
   (unbind-to-here ebx-tn ecx-tn value temp)
 
@@ -426,7 +426,7 @@
   (inst test (make-ea :byte :base eax-tn :disp 4) 6) ; EH_UNWINDING | EH_EXIT_UNWIND
 
   ;; To see if we're unwinding or not.
-  (inst jmp :nz UNWINDING)
+  (inst jmp :nz unwinding)
 
   ;; We're not unwinding, so we're not interested.
   (inst mov eax-tn 1) ;; exception-continue-search
@@ -452,7 +452,7 @@
   ;; We also must update *current-unwind-protect-block* before
   ;; calling the cleanup function.
 
-  UNWINDING
+  unwinding
 
   ;; Save all registers (overkill)
   (inst pusha)

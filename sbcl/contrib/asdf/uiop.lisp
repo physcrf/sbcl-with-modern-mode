@@ -262,7 +262,7 @@ or when loading the package is optional."
     (cons (package-name package) (package-nicknames package)))
   (defun packages-from-names (names)
     (remove-duplicates (remove nil (mapcar #'find-package names)) :from-end t))
-  (defun fresh-package-name (&key (prefix :%TO-BE-DELETED)
+  (defun fresh-package-name (&key (prefix :%to-be-deleted)
                                separator
                                (index (random most-positive-fixnum)))
     (loop :for i :from index
@@ -2010,7 +2010,7 @@ then returning the non-empty string value of the variable"
         (format nil "~d.~d-f~d" ; shorten for windows
                 ccl::*openmcl-major-version*
                 ccl::*openmcl-minor-version*
-                (logand (ccl-fasl-version) #xFF))
+                (logand (ccl-fasl-version) #xff))
         #+cmucl (substitute #\- #\/ s)
         #+scl (format nil "~A~A" s
                       ;; ANSI upper case vs lower case.

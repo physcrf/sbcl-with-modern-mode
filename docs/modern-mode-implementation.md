@@ -5,6 +5,10 @@
 
 ## 1. 总体流程
 
+本节描述转换式 modern 路径（`sh make.sh --with-modern`）：由 ANSI host 构建，
+在保存前调用 `modernize-image`。原生 modern 路径
+（`--with-modern-native`，符号从创生起为小写，不在最终化时改名）见第 7 节。
+
 - 构建特性 `:modern` 在 `src/cold/base-target-features.lisp-expr` 中作为
   可选公开特性加入，默认值为 NIL。通过 `sh make.sh --with-modern` 打开。
 - host 阶段和中间构建仍按 ANSI 方式自举，不改变 SBCL 的 host 启动过程。
@@ -121,3 +125,69 @@ bundled contrib 的源码保留了大量 ANSI 风格写法：全大写的字符�
   `readtable-case`、小写符号名和用户函数均保持。
 - 另外在独立副本中用未打开 `:modern` 的 `make.sh` 验证 ANSI 构建路径
   （见 `build-ansi-final.log`）。
+
+## 7. 原生 modern 构建（native）
+
+原生 modern 构建用固定的转换式 modern SBCL（stage-0）作为一次性的 bootstrap
+host，直接产生符号/包名从小写创生的 stage-1，并由 stage-1 自举 stage-2。与
+转换式路径不同，native 路径不在保存前改名。
+
+- 入口：`sh make.sh --with-modern-native --xc-host=<path>/tools/native-host.sh`。
+  [tools/native-host.sh](../tools/native-host.sh) 默认使用
+  [stage0/](../stage0/)；构建 stage-2 时设置
+  `SBCL_NATIVE_HOST=<path>/stage1`。
+- target 符号名从创生起为小写：构建期 host/target reader 折叠 legacy 转义
+  符号；target `INTERN`/`FIND-SYMBOL` 在构建期折叠字符串名；`SYMBOLICATE`/
+  `%SYMBOL-CONCAT` 折叠 interned 生成名。此前竖线转义的 `BACKQ-LIST` 等名字
+  在 host 读取时为大写、genesis/FASL 路径又将其小写化，导致构建期 ecase
+  perfect-hash 表与运行时符号 hash 不一致；在读取/名字生成阶段统一小写后
+  解决。只有 target 符号被折叠；host-only 源保留大小写，以免破坏 C 标识符
+  生成。最终镜像的 reader 仍为 `:preserve`。
+- 哈希：native 镜像使用大小写敏感的 target `calc-symbol-name-hash`，不安装
+  转换式的大小写折叠查询包装；包表和符号 hash slot 按小写名字建立。
+  NIL 的 name hash 为 0，`calc-symbol-name-hash` 同时识别 `"nil"` 和
+  `"NIL"`。
+- 构建期/最终化：`!cold-init` 一开始即绑定 `*modernized*`（native T，转换式
+  NIL），native 另绑定 `*fold-symbol-case*`；native 下 `modernize-image` 会
+  报错，target-2 改用 `initialize-native-modern-image`/
+  `finalize-native-modern-image`，后者在保存前关闭折叠并恢复 reader 为
+  `:preserve`。`:modern-native` 在 feature 清理后只保留在
+  `sb-impl:+internal-features+`，不作为最终公开特性。
+- 兼容层：`DEFPACKAGE`、`FIND-PACKAGE` 回退等保留给构建脚本、contrib 和
+  旧式源码；最终镜像的 `FIND-SYMBOL`/`INTERN` 仍严格区分大小写。
+- 验证：[tools/native-modern-verify.lisp](../tools/native-modern-verify.lisp)
+  检查 feature、reader/print-case、全部 interned 符号和包名大小写、hash slot
+  与 `calc-symbol-name-hash` 的一致性、NIL hash、quasiquote 及 legacy 包查找。
+  完整构建（含 21 个 contrib）、modern smoke test、ASDF/UIOP、临时 ASDF 系统、
+  contribs、save/restart 和 ANSI/转换式回归均已通过；日志见
+  [build-stage1-final.log](../build-stage1-final.log)、
+  [build-stage2-final.log](../build-stage2-final.log)、
+  [build-ansi-current2.log](../build-ansi-current2.log) 与
+  [build-modern-current2.log](../build-modern-current2.log)。
+
+## 8. Gate 2：测试与源码现代化
+
+Gate 2 在 x86-64 Linux 上完成了发布质量检查，详细验收结果与决策见
+[native-modern-mode-task.md](native-modern-mode-task.md) §5.1。
+
+- 完整 SBCL 测试套件在固定 stage-2 上通过：0 个 Failure/Unhandled Error/
+  Invalid exit status，仅保留上游已知 expected failure 和 skipped/broken；
+  日志见 [gate2-tests-final.log](../gate2-tests-final.log)。
+- 测试、源码和 contrib 中的 ANSI 大写符号 token 与 legacy 转义符号按现代
+  小写语义现代化；工具见 [tools/modernize-lisp-case.py](../tools/modernize-lisp-case.py)、
+  [tools/modernize-escaped-symbols.py](../tools/modernize-escaped-symbols.py) 与
+  [tools/modernize-shell-tests.py](../tools/modernize-shell-tests.py)。
+- 修复了现代 reader 下的字符串形式符号名/命令匹配问题，例如 readably 打印
+  数组的 `:element-type`、build-script feature 检查的 `"t nil"`、最终 native
+  镜像中 build-script designator 兼容层的自动启用，以及调试器命令大小写不敏感
+  匹配。
+- 性能基准见 [gate2-benchmark-native.log](../gate2-benchmark-native.log) 与
+  [gate2-benchmark-converted.log](../gate2-benchmark-converted.log)：native
+  `find-symbol`/`intern` 热路径 0 bytes consed；转换式 stage-0 的
+  case-folded name-hash 包装仍有分配。保存/线程/大堆验证记录见
+  [gate2-stress.log](../gate2-stress.log)。
+- 独立副本中的当前源码 ANSI 与转换式 modern 构建回归通过，日志见
+  [build-ansi-gate2.log](../build-ansi-gate2.log)、
+  [build-modern-gate2.log](../build-modern-gate2.log) 及对应 core 检查
+  [gate2-ansi-check.log](../gate2-ansi-check.log)、
+  [gate2-modern-check.log](../gate2-modern-check.log)。

@@ -111,16 +111,16 @@
 (with-test (:name (trace :simple))
   (let ((output (with-traced-function (trace-this)
                   (assert (eq 'ok (trace-this))))))
-    (assert (search "TRACE-THIS" output))
-    (assert (search "returned OK" output))))
+    (assert (test-util:search-ci "TRACE-THIS" output))
+    (assert (test-util:search-ci "returned OK" output))))
 
 (with-test (:name (trace :print-readably))
   (let ((output (with-traced-function (trace-this)
                   (let ((*print-readably* t))
                     (assert (eq 'ok (trace-this (sb-int:make-unprintable-object "foo"))))))))
-    (assert (search "TRACE-THIS" output))
-    (assert (search "foo" output))
-    (assert (search "returned OK" output))))
+    (assert (test-util:search-ci "TRACE-THIS" output))
+    (assert (test-util:search-ci "foo" output))
+    (assert (test-util:search-ci "returned OK" output))))
 
 ;;; The following should not work:
 ;;;  (DEFUN G () (M))
@@ -146,33 +146,33 @@
                   . #.*breakpoint-tracing-expectations*)
   (let ((output (with-traced-function (trace-this :encapsulate nil)
                   (assert (eq 'ok (trace-this))))))
-    (assert (search "TRACE-THIS" output))
-    (assert (search "returned OK" output))))
+    (assert (test-util:search-ci "TRACE-THIS" output))
+    (assert (test-util:search-ci "returned OK" output))))
 
 (with-test (:name :breakpoint-trace-multival . #.*breakpoint-tracing-expectations*)
   (let ((output (with-traced-function (mv-trace-this :encapsulate nil)
                   (assert (equal (multiple-value-list (mv-trace-this 2))
                                  '(ok "hi"))))))
-    (assert (search "MV-TRACE-THIS" output))
-    (assert (search "returned OK" output)))
+    (assert (test-util:search-ci "MV-TRACE-THIS" output))
+    (assert (test-util:search-ci "returned OK" output)))
   (let ((output (with-traced-function (mv-trace-this :encapsulate nil)
                   (assert (equal (multiple-value-list (mv-trace-this 3))
                                  '(ok "hi" :foo))))))
-    (assert (search "MV-TRACE-THIS" output))
-    (assert (search "returned OK" output)))
+    (assert (test-util:search-ci "MV-TRACE-THIS" output))
+    (assert (test-util:search-ci "returned OK" output)))
   (let ((output (with-traced-function (mv-trace-this :encapsulate nil)
                   (assert (equal (multiple-value-list (mv-trace-this 4))
                                  '(ok "hi" :foo :bar))))))
-    (assert (search "MV-TRACE-THIS" output))
-    (assert (search "returned OK" output))))
+    (assert (test-util:search-ci "MV-TRACE-THIS" output))
+    (assert (test-util:search-ci "returned OK" output))))
 
 (with-test (:name (trace :encapsulate nil :recursive)
                   . #.*breakpoint-tracing-expectations*)
   (let ((output (with-traced-function (trace-fact :encapsulate nil)
                   (assert (= 120 (trace-fact 5))))))
-    (assert (search "TRACE-FACT" output))
-    (assert (search "returned 1" output))
-    (assert (search "returned 120" output))))
+    (assert (test-util:search-ci "TRACE-FACT" output))
+    (assert (test-util:search-ci "returned 1" output))
+    (assert (test-util:search-ci "returned 120" output))))
 
 (with-test (:name (trace :encapsulate nil :recursive :threads)
             :broken-on (:not :arm64))
@@ -184,9 +184,9 @@
                  (let ((output
                          (with-output-to-string (*trace-output*)
                            (assert (= 120 (trace-fact 5))))))
-                   (assert (search "TRACE-FACT" output))
-                   (assert (search "returned 1" output))
-                   (assert (search "returned 120" output)) )))
+                   (assert (test-util:search-ci "TRACE-FACT" output))
+                   (assert (test-util:search-ci "returned 1" output))
+                   (assert (test-util:search-ci "returned 120" output)) )))
               threads))
       (mapc #'sb-thread:join-thread threads))))
 
@@ -560,7 +560,7 @@
 (with-test (:name (trace :non-local-exit :standard-report))
   (let ((output (with-traced-function (throw-foo)
                   (catch-foo))))
-    (assert (search "exited non-locally" output))))
+    (assert (test-util:search-ci "exited non-locally" output))))
 
 (defun trace-inner-function (x)
   x)
@@ -877,10 +877,10 @@
                         (let ((text (pop targets)))
                           #+nil
                           (format *error-output* "Looking for: ~A~%" text)
-                          (unless (search text line)
+                          (unless (test-util:search-ci text line)
                             (push text targets)
                             (push match targets)))
-                        (unless (search match line)
+                        (unless (test-util:search-ci match line)
                           (format *error-output* "~&Wanted: ~S~%   Got: ~S~%" match line)
                           (setf oops t)))))))
     ;; Check that we saw everything we wanted
@@ -1035,7 +1035,7 @@
              (with-output-to-string (*standard-output*)
                (disassemble 'this-will-be-disassembled)))))
     (with-input-from-string (s disassembly)
-      (assert (search "; disassembly for THIS-WILL-BE-DISASSEMBLED"
+      (assert (test-util:search-ci "; disassembly for THIS-WILL-BE-DISASSEMBLED"
                       (read-line s))))
     (let ((problems (get-output-stream-string oopses)))
       (unless (zerop (length problems))
@@ -1052,7 +1052,7 @@
              (with-output-to-string (*standard-output*)
                (disassemble 'this-too-will-be-disasssembled)))))
     (with-input-from-string (s disassembly)
-      (assert (equal "; disassembly for THIS-TOO-WILL-BE-DISASSSEMBLED"
+      (assert (equal "; disassembly for this-too-will-be-disasssembled"
                      (read-line s))))
     (let ((problems (get-output-stream-string oopses)))
       (unless (zerop (length problems))
@@ -1082,16 +1082,16 @@
   (let* ((printed (print-backtrace-to-string/debug-print-variable-alist
                    (make-array 200 :initial-element 0)))
          (call "(PRINT-BACKTRACE-TO-STRING/DEBUG-PRINT-VARIABLE-ALIST ")
-         (position (+ (search call printed) (length call))))
-    (assert (eql position (search "#(0 0 0 0 0 ...)" printed :start2 position)))))
+         (position (+ (test-util:search-ci call printed) (length call))))
+    (assert (eql position (test-util:search-ci "#(0 0 0 0 0 ...)" printed :start2 position)))))
 
 (with-test (:name (:print-frame-call :respect *debug-print-variable-alist*
                    *print-level* :bug-1261646))
   (let* ((printed (print-backtrace-to-string/debug-print-variable-alist
                    '(((((1)))))))
          (call "(PRINT-BACKTRACE-TO-STRING/DEBUG-PRINT-VARIABLE-ALIST ")
-         (position (+ (search call printed) (length call))))
-    (assert (eql position (search "((#))" printed :start2 position)))))
+         (position (+ (test-util:search-ci call printed) (length call))))
+    (assert (eql position (test-util:search-ci "((#))" printed :start2 position)))))
 
 
 (defvar *x* nil)

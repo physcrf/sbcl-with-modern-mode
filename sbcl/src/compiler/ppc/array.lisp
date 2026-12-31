@@ -511,9 +511,9 @@
     ;; the original slot value, atomically, and include a memory
     ;; barrier.
     (inst sync)
-    LOOP
+    loop
     (inst lwarx result offset object)
     (inst add sum result diff)
     (inst stwcx. sum offset object)
-    (inst bne LOOP)
+    (inst bne loop)
     (inst isync)))

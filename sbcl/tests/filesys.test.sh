@@ -49,7 +49,7 @@ EOF
 run_sbcl <<EOF
   (in-package :cl-user)
   (let* ((directory (directory "./*.*"))
-         (truenames (sort directory #'string< :key #'pathname-name)))
+         (truenames (sort directory #'string< :key (lambda (p) (or (pathname-name p) "")))))
     ;(format t "~&TRUENAMES=~S~%" truenames)
     (finish-output)
     (assert (equal truenames $expected_truenames)))
@@ -71,7 +71,7 @@ cd "$SBCL_PWD"
 run_sbcl <<EOF
   (in-package :cl-user)
   (let* ((directory (directory "$testdir/*.*"))
-         (truenames (sort directory #'string< :key #'pathname-name)))
+         (truenames (sort directory #'string< :key (lambda (p) (or (pathname-name p) "")))))
     ;(format t "~&TRUENAMES=~S~%" truenames)
     (finish-output)
     (assert (equal truenames $expected_truenames)))

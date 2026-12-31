@@ -90,7 +90,7 @@
   (:generator 2
     (loadw res symbol symbol-hash-slot other-pointer-lowtag)
     ;; Clear the 3 highest bits, ensuring the result is positive fixnum
-    (inst bic res res #xE0000000)))
+    (inst bic res res #xe0000000)))
 
 (define-vop (symbol-name-hash symbol-hash)
   (:translate symbol-name-hash)
@@ -184,9 +184,9 @@
     (load-symbol-value bsp-temp *binding-stack-pointer*)
     (inst mov zero-temp 0)
     (inst cmp where bsp-temp)
-    (inst b :eq DONE)
+    (inst b :eq done)
 
-    LOOP
+    loop
     (loadw symbol bsp-temp (- binding-symbol-slot binding-size))
     (inst cmp symbol 0)
     (loadw value bsp-temp (- binding-value-slot binding-size) 0 :ne)
@@ -196,9 +196,9 @@
     (storew zero-temp bsp-temp (- binding-value-slot binding-size))
     (inst sub bsp-temp bsp-temp (* 2 n-word-bytes))
     (inst cmp where bsp-temp)
-    (inst b :ne LOOP)
+    (inst b :ne loop)
 
-    DONE
+    done
     (store-symbol-value bsp-temp *binding-stack-pointer*)))
 
 (define-vop (unbind-to-here)

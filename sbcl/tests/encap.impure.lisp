@@ -58,7 +58,7 @@
   ;; keeping the replaced fourth encapsulation, also replace the first
   (sb-int:encapsulate 'thing 'encap.a
    (lambda (realfun arg) (cons :new-a (funcall realfun arg))))
-  (assert (equal (thing :x) '(:new-a :b :c "D" :hi :x))))
+  (assert (equal (thing :x) '(:new-a :b :c "d" :hi :x))))
 
 ;;; Check that ENCAPSULATE on an undefined functions works, and that
 ;;; UNENCAPSULATE can make it undefined.  The use-case it to allow test-related

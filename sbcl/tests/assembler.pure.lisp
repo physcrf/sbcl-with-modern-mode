@@ -32,7 +32,7 @@
            (line (string-left-trim'(#\; #\ )
                                   (subseq string (1+ (position #\newline string))
                                           (1- (length string)))))) ; chop final newline
-      (assert (string= line expect)))))
+      (assert (string-equal line expect)))))
 
 (defun check-does-not-assemble (instruction)
   (handler-case (test-assemble instruction "")
@@ -109,7 +109,7 @@
 
 (test-util:with-test (:name :assemble-unsigned-qword-imm-to-mem :skipped-on (not :x86-64))
   ;; unsigned bits cast as signed bits
-  (let ((const #xffffffff801234BB))
+  (let ((const #xffffffff801234bb))
     (test-assemble `(mov :qword ,(ea rcx-tn) ,const)
                    "48C701BB341280   MOV QWORD PTR [RCX], -2146290501")
     ;; Do not truncate to just the lower bits
@@ -149,10 +149,10 @@
   (test-assemble `(movsx (:dword :qword) ,r8-tn ,ecx) "4C63C1           MOVSX R8, ECX"))
 
 (test-util:with-test (:name :disassemble-movabs-instruction :skipped-on (not :x86-64))
-  (let* ((bytes (coerce '(#x48 #xA1 8 7 6 5 4 3 2 1
-                          #xA1 8 7 6 5 4 3 2 1
-                          #x66 #xA1 8 7 6 5 4 3 2 1
-                          #xA0 8 7 6 5 4 3 2 1)
+  (let* ((bytes (coerce '(#x48 #xa1 8 7 6 5 4 3 2 1
+                          #xa1 8 7 6 5 4 3 2 1
+                          #x66 #xa1 8 7 6 5 4 3 2 1
+                          #xa0 8 7 6 5 4 3 2 1)
                         '(array (unsigned-byte 8) 1)))
          (lines
           (test-util:split-string
@@ -165,12 +165,12 @@
            #\newline)))
     (pop lines)
     (dolist (dest-reg '("RAX" "EAX" "AX" "AL"))
-      (assert (search (format nil "MOVABS ~A, [#x102030405060708]" dest-reg)
+      (assert (test-util:search-ci (format nil "MOVABS ~A, [#x102030405060708]" dest-reg)
                       (pop lines))))))
 
 (test-util:with-test (:name :disassemble-arith-insts :skipped-on (not (or :x86 :x86-64)))
   (flet ((try (inst expect)
-           (let ((p (search "$fp" expect)))
+           (let ((p (test-util:search-ci "$fp" expect)))
              (when p
                (setq expect
                      (concatenate 'string (subseq expect 0 p)
@@ -240,14 +240,14 @@
   (test-assemble `(imul ,edi 92) "6BFF5C           IMUL EDI, EDI, 92"))
 
 (test-util:with-test (:name :disassemble-fs-prefix :skipped-on (not (or :x86-64)))
-  (let ((bytes (coerce '(#x64 #xF0 #x44 #x08 #x04 #x25 #x00 #x04 #x10 #x20)
+  (let ((bytes (coerce '(#x64 #xf0 #x44 #x08 #x04 #x25 #x00 #x04 #x10 #x20)
                        '(array (unsigned-byte 8) 1)))
         (s (make-string-output-stream)))
     (sb-sys:with-pinned-objects (bytes)
       (sb-disassem::disassemble-memory (sb-sys:sap-int (sb-sys:vector-sap bytes))
                                        (length bytes)
                                        :stream s))
-    (assert (search "LOCK OR FS:[#x20100400], R8B"
+    (assert (test-util:search-ci "LOCK OR FS:[#x20100400], R8B"
                     (get-output-stream-string s)))))
 
 (test-util:with-test (:name :cast-reg-to-size :skipped-on (not :x86-64))

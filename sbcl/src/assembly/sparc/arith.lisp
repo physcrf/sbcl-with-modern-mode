@@ -30,9 +30,9 @@
                           (:temp nargs any-reg nargs-offset)
                           (:temp ocfp any-reg ocfp-offset))
   (inst andcc zero-tn x fixnum-tag-mask)
-  (inst b :ne DO-STATIC-FUN)
+  (inst b :ne do-static-fun)
   (inst andcc zero-tn y fixnum-tag-mask)
-  (inst b :ne DO-STATIC-FUN)
+  (inst b :ne do-static-fun)
   (inst nop)
   (inst addcc temp x y)
   (inst b :vc done)
@@ -45,7 +45,7 @@
     (storew temp2 res bignum-digits-offset other-pointer-lowtag))
   (lisp-return lra :offset 2)
 
-  DO-STATIC-FUN
+  do-static-fun
   (inst ld lip-tn null-tn (static-fun-offset 'two-arg-+))
   (inst li nargs (fixnumize 2))
   (inst move ocfp cfp-tn)
@@ -53,7 +53,7 @@
         (- (* simple-fun-insts-offset n-word-bytes) fun-pointer-lowtag))
   (inst move cfp-tn csp-tn)
 
-  DONE
+  done
   (move res temp))
 
 
@@ -74,9 +74,9 @@
                           (:temp nargs any-reg nargs-offset)
                           (:temp ocfp any-reg ocfp-offset))
   (inst andcc zero-tn x fixnum-tag-mask)
-  (inst b :ne DO-STATIC-FUN)
+  (inst b :ne do-static-fun)
   (inst andcc zero-tn y fixnum-tag-mask)
-  (inst b :ne DO-STATIC-FUN)
+  (inst b :ne do-static-fun)
   (inst nop)
   (inst subcc temp x y)
   (inst b :vc done)
@@ -89,7 +89,7 @@
     (storew temp2 res bignum-digits-offset other-pointer-lowtag))
   (lisp-return lra :offset 2)
 
-  DO-STATIC-FUN
+  do-static-fun
   (inst ld lip-tn null-tn (static-fun-offset 'two-arg--))
   (inst li nargs (fixnumize 2))
   (inst move ocfp cfp-tn)
@@ -97,7 +97,7 @@
         (- (* simple-fun-insts-offset n-word-bytes) fun-pointer-lowtag))
   (inst move cfp-tn csp-tn)
 
-  DONE
+  done
   (move res temp))
 
 
@@ -124,9 +124,9 @@
                           (:temp ocfp any-reg ocfp-offset))
   ;; If either arg is not a fixnum, call the static function.
   (inst andcc zero-tn x fixnum-tag-mask)
-  (inst b :ne DO-STATIC-FUN)
+  (inst b :ne do-static-fun)
   (inst andcc zero-tn y fixnum-tag-mask)
-  (inst b :ne DO-STATIC-FUN)
+  (inst b :ne do-static-fun)
   (inst nop)
 
   ;; Remove the tag from one arg so that the result will have the correct
@@ -147,7 +147,7 @@
      (inst smul lo temp y)
      (inst rdy hi))
     (t
-     (let ((MULTIPLIER-POSITIVE (gen-label)))
+     (let ((multiplier-positive (gen-label)))
        (inst wry temp)
        (inst andcc hi zero-tn)
        (inst nop)
@@ -156,16 +156,16 @@
          (inst mulscc hi y))
        (inst mulscc hi zero-tn)
        (inst cmp x)
-       (inst b :ge MULTIPLIER-POSITIVE)
+       (inst b :ge multiplier-positive)
        (inst nop)
        (inst sub hi y)
-       (emit-label MULTIPLIER-POSITIVE)
+       (emit-label multiplier-positive)
        (inst rdy lo))))
   ;; Check to see if the result will fit in a fixnum.  (I.e. the high word
   ;; is just 32 copies of the sign bit of the low word).
   (inst sra temp lo 31)
   (inst xorcc temp hi)
-  (inst b :eq LOW-FITS-IN-FIXNUM)
+  (inst b :eq low-fits-in-fixnum)
   ;; Shift the double word hi:lo down two bits to get rid of the fixnum tag.
   (inst sll temp hi 30)
   (inst srl lo n-fixnum-tag-bits)
@@ -192,7 +192,7 @@
   ;; Out of here
   (lisp-return lra :offset 2)
 
-  DO-STATIC-FUN
+  do-static-fun
   (inst ld lip-tn null-tn (static-fun-offset 'two-arg-*))
   (inst li nargs (fixnumize 2))
   (inst move ocfp cfp-tn)
@@ -200,7 +200,7 @@
         (- (* simple-fun-insts-offset n-word-bytes) fun-pointer-lowtag))
   (inst move cfp-tn csp-tn)
 
-  LOW-FITS-IN-FIXNUM
+  low-fits-in-fixnum
   (move res lo))
 
 (macrolet
@@ -402,12 +402,12 @@
                                   (:temp nargs any-reg nargs-offset)
                                   (:temp ocfp any-reg ocfp-offset))
           (inst andcc zero-tn x fixnum-tag-mask)
-          (inst b :ne DO-STATIC-FN)
+          (inst b :ne do-static-fn)
           (inst andcc zero-tn y fixnum-tag-mask)
-          (inst b :eq DO-COMPARE)
+          (inst b :eq do-compare)
           (inst cmp x y)
 
-          DO-STATIC-FN
+          do-static-fn
           (inst ld lip-tn null-tn (static-fun-offset ',static-fn))
           (inst li nargs (fixnumize 2))
           (inst move ocfp cfp-tn)
@@ -415,11 +415,11 @@
                 (- (* simple-fun-insts-offset n-word-bytes) fun-pointer-lowtag))
           (inst move cfp-tn csp-tn)
 
-          DO-COMPARE
+          do-compare
           (inst b ,cmp done)
           (load-symbol res t)
           (inst move res null-tn)
-          DONE)))
+          done)))
 
   (define-cond-assem-rtn generic-< < two-arg-< :lt)
   (define-cond-assem-rtn generic-<= <= two-arg-<= :le)
@@ -442,18 +442,18 @@
                           (:temp nargs any-reg nargs-offset)
                           (:temp ocfp any-reg ocfp-offset))
   (inst cmp x y)
-  (inst b :eq RETURN-T)
+  (inst b :eq return-t)
   (inst andcc zero-tn x fixnum-tag-mask)
-  (inst b :eq RETURN-NIL)
+  (inst b :eq return-nil)
   (inst andcc zero-tn y fixnum-tag-mask)
-  (inst b :ne DO-STATIC-FN)
+  (inst b :ne do-static-fn)
   (inst nop)
 
-  RETURN-NIL
+  return-nil
   (inst move res null-tn)
   (lisp-return lra :offset 2)
 
-  DO-STATIC-FN
+  do-static-fn
   (inst ld lip-tn null-tn (static-fun-offset 'eql))
   (inst li nargs (fixnumize 2))
   (inst move ocfp cfp-tn)
@@ -461,7 +461,7 @@
         (- (* simple-fun-insts-offset n-word-bytes) fun-pointer-lowtag))
   (inst move cfp-tn csp-tn)
 
-  RETURN-T
+  return-t
   (load-symbol res t))
 
 (define-assembly-routine (generic-=
@@ -479,17 +479,17 @@
                           (:temp nargs any-reg nargs-offset)
                           (:temp ocfp any-reg ocfp-offset))
   (inst andcc zero-tn x fixnum-tag-mask)
-  (inst b :ne DO-STATIC-FN)
+  (inst b :ne do-static-fn)
   (inst andcc zero-tn y fixnum-tag-mask)
-  (inst b :ne DO-STATIC-FN)
+  (inst b :ne do-static-fn)
   (inst cmp x y)
-  (inst b :eq RETURN-T)
+  (inst b :eq return-t)
   (inst nop)
 
   (inst move res null-tn)
   (lisp-return lra :offset 2)
 
-  DO-STATIC-FN
+  do-static-fn
   (inst ld lip-tn null-tn (static-fun-offset 'two-arg-=))
   (inst li nargs (fixnumize 2))
   (inst move ocfp cfp-tn)
@@ -497,5 +497,5 @@
         (- (* simple-fun-insts-offset n-word-bytes) fun-pointer-lowtag))
   (inst move cfp-tn csp-tn)
 
-  RETURN-T
+  return-t
   (load-symbol res t))

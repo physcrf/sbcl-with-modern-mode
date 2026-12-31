@@ -56,7 +56,7 @@
                   (list t t))
                 ,@(loop for i from 0 upto 128
                        collect
-                        (let ((c (intern (format nil "CACHE-TEST-CLASS-~S" i))))
+                        (let ((c (intern (format nil "cache-test-class-~S" i))))
                           `(progn
                              (defclass ,c () ())
                              (defmethod cache-test ((x ,c) (y ,c))

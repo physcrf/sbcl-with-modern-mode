@@ -179,7 +179,7 @@
      &optional invalid-bytes-p)
   `(progn
      (define-unibyte-external-format ,name ,other-names
-       (,code->-name (char-code |INTERNAL-CH|))
+       (,code->-name (char-code internal-ch))
        (let ((byte (,code->-name bits)))
          (if byte
              (setf (sap-ref-8 sap tail) byte)
@@ -206,11 +206,11 @@
                 '(if (= code 13) #\Newline (code-char code))))
          ,->string/cr-name
          ,string/cr->name
-         :char-encodable-p (,code->-name (char-code |INTERNAL-CH|))
+         :char-encodable-p (,code->-name (char-code internal-ch))
          :newline-variant :cr)
      (define-external-format/variable-width (,name)
          t #\?
-         (if (char= |INTERNAL-CH| #\Newline) 2 1)
+         (if (char= internal-ch #\Newline) 2 1)
          (let ((byte (,code->-name bits)))
            (cond
              ((null byte) (external-format-encoding-error stream bits))
@@ -236,7 +236,7 @@
                     '(code-char code))))
          ,->string/crlf-name
          ,string/crlf->name
-         :char-encodable-p (,code->-name (char-code |INTERNAL-CH|))
+         :char-encodable-p (,code->-name (char-code internal-ch))
          :newline-variant :crlf)))
 
 ;;; ASCII
@@ -1059,10 +1059,10 @@
             (block output-nothing
               (do* ()
                    ((or (= start end) (>= tail len)))
-                (let* ((|INTERNAL-CH| (aref string start))
-                       (bits (char-code |INTERNAL-CH|)))
+                (let* ((internal-ch (aref string start))
+                       (bits (char-code internal-ch)))
                   (declare (ignorable bits))
-                  (when (char= |INTERNAL-CH| #\Newline)
+                  (when (char= internal-ch #\Newline)
                     (setf last-newline start))
                   (cond ((< bits 128)
                          (setf (sap-ref-8 sap tail) bits) (incf tail))
@@ -1103,7 +1103,7 @@
 
 (define-external-format/variable-width (:utf-8 :utf8) t
   #+sb-unicode (code-char #xfffd) #-sb-unicode #\?
-  (let ((bits (char-code |INTERNAL-CH|)))
+  (let ((bits (char-code internal-ch)))
     (cond ((< bits #x80) 1)
           ((< bits #x800) 2)
           ((< bits #x10000) 3)
@@ -1165,7 +1165,7 @@
   #+sb-unicode :base-string-direct-mapping #+sb-unicode t
   :fd-stream-read-n-characters fd-stream-read-n-characters/utf-8
   :write-n-bytes-fun output-bytes/utf-8/lf
-  :char-encodable-p (let ((bits (char-code |INTERNAL-CH|))) (not (<= #xd800 bits #xdfff)))
+  :char-encodable-p (let ((bits (char-code internal-ch))) (not (<= #xd800 bits #xdfff)))
   :read-c-string-function read-from-c-string/utf-8/lf*
   :output-c-string-function output-to-c-string/utf-8/lf
   :handle-size nil
@@ -1173,7 +1173,7 @@
 
 (define-external-format/variable-width (:utf-8) t
   #+sb-unicode (code-char #xfffd) #-sb-unicode #\?
-  (let ((bits (char-code |INTERNAL-CH|)))
+  (let ((bits (char-code internal-ch)))
     (cond ((< bits #x80) 1)
           ((< bits #x800) 2)
           ((< bits #x10000) 3)
@@ -1232,13 +1232,13 @@
                               (dpb byte3 (byte 6 6) byte4)))))))
   utf8->string/cr-aref
   string/cr->utf8
-  :char-encodable-p (let ((bits (char-code |INTERNAL-CH|))) (not (<= #xd800 bits #xdfff)))
+  :char-encodable-p (let ((bits (char-code internal-ch))) (not (<= #xd800 bits #xdfff)))
   :newline-variant :cr
   :handle-size nil)
 
 (define-external-format/variable-width (:utf-8 :utf8) t
   #+sb-unicode (code-char #xfffd) #-sb-unicode #\?
-  (let ((bits (char-code |INTERNAL-CH|)))
+  (let ((bits (char-code internal-ch)))
     (cond ((= bits 10) 2)
           ((< bits #x80) 1)
           ((< bits #x800) 2)
@@ -1311,7 +1311,7 @@
                               (dpb byte3 (byte 6 6) byte4)))))))
   utf8->string/crlf-aref
   string/crlf->utf8
-  :char-encodable-p (let ((bits (char-code |INTERNAL-CH|))) (not (<= #xd800 bits #xdfff)))
+  :char-encodable-p (let ((bits (char-code internal-ch))) (not (<= #xd800 bits #xdfff)))
   :fd-stream-read-n-characters fd-stream-read-n-characters/utf-8/crlf
   :newline-variant :crlf
   :count-chars count-utf8-crlf-byte-to-chars
@@ -1342,7 +1342,7 @@
             (let ((word (sap-ref-16 sap head)))
               (when (logtest word ascii-mask)
                 (return))
-              (cond ((= word #x0A0D)
+              (cond ((= word #x0a0d)
                      (setf (sap-ref-8 string-sap string-offset) 10)
                      (incf head 2)
                      (incf string-offset 1))
@@ -1381,7 +1381,7 @@
             (let ((word (sap-ref-16 sap head)))
               (when (logtest word ascii-mask)
                 (return))
-              (cond ((= word #x0A0D)
+              (cond ((= word #x0a0d)
                      (setf (sap-ref-32 string-sap string-offset) 10)
                      (incf head 2)
                      (incf string-offset 4))
@@ -1400,7 +1400,7 @@
       (truly-the index (values (truncate string-offset 4))))))
 
 (defun find-bad-utf8 (sap)
-  (let* ((size 0) (head 0) (byte 0) (|INTERNAL-CH| nil) (decode-break-reason nil))
+  (let* ((size 0) (head 0) (byte 0) (internal-ch nil) (decode-break-reason nil))
     (dotimes (count (1- array-dimension-limit) count)
       (setf decode-break-reason
             (block decode-break-reason
@@ -1410,7 +1410,7 @@
                           ((< byte 194)
                            (return-from decode-break-reason 1))
                           ((< byte 224) 2) ((< byte 240) 3) (t 4))
-                    |INTERNAL-CH|
+                    internal-ch
                     (code-char
                      (ecase size
                        (1 byte)
@@ -1446,7 +1446,7 @@
               nil))
       (when decode-break-reason
         (c-string-decoding-error :utf-8 sap head decode-break-reason))
-      (when (zerop (char-code |INTERNAL-CH|)) (return count))))
+      (when (zerop (char-code internal-ch)) (return count))))
   (error "~s modified while validating UTF-8" sap))
 
 (declaim (inline word-has-zero-or-negative-bytes))
@@ -1470,7 +1470,7 @@
            (optimize speed (safety 0)))
   (macrolet ((return-if-not-cont (x)
                `(let ((x ,x))
-                  (unless (<= #x80 x #xBF)
+                  (unless (<= #x80 x #xbf)
                     (return (values nil 0)))
                   x)))
     (let ((index 0))
@@ -1499,32 +1499,32 @@
                 (return (values codepoints index nil)))
               (incf index 1))
              ;; 2 bytes
-             ((<= #xC2 b0 #xDF)
+             ((<= #xc2 b0 #xdf)
               (return-if-not-cont (sap-ref-8 sap (+ index 1)))
               (incf index 2))
 
              ;; 3 bytes
-             ((<= #xE0 b0 #xEF)
+             ((<= #xe0 b0 #xef)
               (let ((b1 (return-if-not-cont (sap-ref-8 sap (+ index 1))))
                     (b2 (return-if-not-cont (sap-ref-8 sap (+ index 2)))))
                 (declare (ignore b2))
-                (unless (if (= b0 #xE0)
-                            (<= #xA0 b1 #xBF) ; Overlong
-                            (if (= b0 #xED)
-                                (<= #x80 b1 #x9F) ; Surrogate halves
+                (unless (if (= b0 #xe0)
+                            (<= #xa0 b1 #xbf) ; Overlong
+                            (if (= b0 #xed)
+                                (<= #x80 b1 #x9f) ; Surrogate halves
                                 t))
                   (return (values nil 0 nil))))
               (incf index 3))
              ;; 4 bytes
-             ((<= #xF0 b0 #xF4)
+             ((<= #xf0 b0 #xf4)
               (let ((b1 (return-if-not-cont (sap-ref-8 sap (+ index 1))))
                     (b2 (return-if-not-cont (sap-ref-8 sap (+ index 2))))
                     (b3 (return-if-not-cont (sap-ref-8 sap (+ index 3)))))
                 (declare (ignore b2 b3))
-                (unless (if (= b0 #xF0)
-                            (<= #x90 b1 #xBF) ; Overlong
-                            (if (= b0 #xF4)
-                                (<= #x80 b1 #x8F) ; Too Large
+                (unless (if (= b0 #xf0)
+                            (<= #x90 b1 #xbf) ; Overlong
+                            (if (= b0 #xf4)
+                                (<= #x80 b1 #x8f) ; Too Large
                                 t))
                   (return (values nil 0 nil))))
               (incf index 4))
@@ -1552,12 +1552,12 @@
               ((< b0 #x80)
                (setf (schar string char-index) (code-char b0))
                (incf byte-index 1))
-              ((< b0 #xE0)
+              ((< b0 #xe0)
                (let ((b1 (sap-ref-8 sap (+ byte-index 1))))
                  (setf (schar string char-index)
                        (code-char (dpb b0 (byte 5 6) b1)))
                  (incf byte-index 2)))
-              ((< b0 #xF0)
+              ((< b0 #xf0)
                (let ((b1 (sap-ref-8 sap (+ byte-index 1)))
                      (b2 (sap-ref-8 sap (+ byte-index 2))))
                  (setf (schar string char-index)
@@ -1616,7 +1616,7 @@
     (let ((word-length (truncate string-length 2)))
       ;; SWAR ASCII
       (loop until (or (>= index word-length)
-                      (logtest (%vector-raw-bits string index) #xFFFFFF80FFFFFF80))
+                      (logtest (%vector-raw-bits string index) #xffffff80ffffff80))
             do (incf index)))
     (let ((index (* index 2)))
       (declare (index index))
@@ -1667,7 +1667,7 @@
                  (incf byte-index 2))))
     (loop for i from byte-index below length
           do (setf (aref byte-array i)
-                   (logand (char-code (aref string i)) #xFF)))))
+                   (logand (char-code (aref string i)) #xff)))))
 
 #-little-endian
 (defun sb-vm::character-string-to-utf8-byte-array (byte-array string length)
@@ -1718,7 +1718,7 @@
                      ((< bits 2048)
                       (setf (sap-ref-16 sap index)
                             (logior
-                             #x80C0
+                             #x80c0
                              (dpb (ldb (byte 6 0) bits)
                                   (byte 8 8)
                                   (ldb (byte 5 6) bits))))
@@ -1735,7 +1735,7 @@
                      (t
                       (setf (sap-ref-32 sap index)
                             (logior
-                             #x808080F0
+                             #x808080f0
                              (dpb (ldb (byte 6 0) bits)
                                   (byte 8 24)
                                   (dpb (ldb (byte 6 6) bits)

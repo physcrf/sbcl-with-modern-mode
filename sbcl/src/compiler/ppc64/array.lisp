@@ -579,9 +579,9 @@
     ;; the original slot value, atomically, and include a memory
     ;; barrier.
     (inst sync)
-    LOOP
+    loop
     (inst ldarx result offset object)
     (inst add sum result diff)
     (inst stdcx. sum offset object)
-    (inst bne LOOP)
+    (inst bne loop)
     (inst isync)))

@@ -378,7 +378,7 @@
                 (inst tbnz* temp (1- n-word-bits) target)
                 (inst tbz* temp (1- n-word-bits) target)))))
       (values))
-    NOT-TARGET))
+    not-target))
 
 (define-vop (unsigned-byte-x-p type-predicate)
   (:arg-types * (:constant t))
@@ -445,7 +445,7 @@
               (if not-p
                   (inst tbnz* last-digit (1- n-word-bits) target)
                   (inst tbz* last-digit (1- n-word-bits) target)))))))
-    NOT-TARGET))
+    not-target))
 
 (define-vop (unsigned-byte-64-p-move-to-word unsigned-byte-64-p)
   (:results (r :scs (signed-reg unsigned-reg) :load-if nil))
@@ -510,7 +510,7 @@
                 (inst tbnz* r (1- n-word-bits) target)
                 (inst tbz* r (1- n-word-bits) target)))))
       (values))
-    NOT-TARGET))
+    not-target))
 
 (define-vop (un/signed-byte-64-p-move-to-word signed-byte-64-p)
   ;; Ideally, this would use a single register but the rest of the stuff

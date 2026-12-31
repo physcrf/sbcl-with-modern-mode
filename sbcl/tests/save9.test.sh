@@ -15,7 +15,7 @@ set -e
 answer=`run_sbcl_with_core "$tmpcore" --noinform --disable-ldb --no-userinit --no-sysinit \
 --eval '(print (open-stream-p *s*))' --quit`
 rm "$tmpcore"
-if [ $answer = NIL ]
+if [ $answer = nil ]
 then
     exit $EXIT_TEST_WIN
 fi

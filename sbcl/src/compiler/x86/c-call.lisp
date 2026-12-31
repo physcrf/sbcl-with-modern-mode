@@ -363,10 +363,10 @@
     (aver (not (location= result esp-tn)))
     (unless (zerop amount)
       (let ((delta (align-up amount 4)))
-        (with-tls-ea (EA :base temp
+        (with-tls-ea (ea :base temp
                          :disp-type :index
                          :disp (make-ea-for-symbol-tls-index *alien-stack-pointer*))
-          (inst sub EA delta :maybe-fs))))
+          (inst sub ea delta :maybe-fs))))
     (load-tl-symbol-value result *alien-stack-pointer*))
   #-sb-thread
   (:generator 0

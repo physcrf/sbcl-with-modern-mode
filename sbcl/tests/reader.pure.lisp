@@ -404,7 +404,7 @@
     (test-reader-consing "#-sbcl(a (b c (d (e) (f) g)) h i j . x . y baz) 5"))
 (with-test (:name :read-symbol-does-not-cons-per-se
             :fails-on (or :mips :arm :ppc :sparc)) ; no idea why. does it vary by #+/-sb-thread?
-  (test-reader-consing "COMMON-LISP-USER::A-SYMBOL"))
+  (test-reader-consing "common-lisp-user::a-symbol"))
 (when (let ((s (find-symbol "ALLOCATE-VECTOR-ON-NUMBER-STACK" "SB-VM")))
         (and s (gethash s sb-c::*backend-parsed-vops*)))
   (push :simulated-dx-strings *features*))
@@ -465,7 +465,7 @@
 (with-test (:name :impossible-number-error)
   (locally
    (declare (optimize safety)) ; don't flush PRINC-TO-STRING
-   (princ-to-string (nth-value 1 (ignore-errors (READ-FROM-STRING "1/0"))))))
+   (princ-to-string (nth-value 1 (ignore-errors (read-from-string "1/0"))))))
 
 (with-test (:name :read-from-string-compiler-macro)
   ;; evaluation order should be the customary one. In particular,
@@ -638,7 +638,7 @@
   ;; This was accepted because the nested READ return the rational number 1
   ;; due to complex number canonicalization.
   (handler-case (values (read-from-string "#o#c(1 0)"))
-    (condition (c) (assert (equal (simple-condition-format-arguments c) '(#\o 8 |#C|))))
+    (condition (c) (assert (equal (simple-condition-format-arguments c) '(#\o 8 |#c|))))
     (:no-error (x) (error "Expected an error but got ~A" x)))
   ;; this was accepted because the nested READ returned rational 5
   (handler-case (values (read-from-string "#o#.(floor 5.0)"))

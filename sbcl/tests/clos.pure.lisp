@@ -110,7 +110,7 @@
 
 (with-test (:name :slot-table-of-builtin-classoids)
   (assert-no-such-slot 'some-symbol 'some-slot)
-  (assert-no-such-slot #P"foo" 'some-slot)
+  (assert-no-such-slot #p"foo" 'some-slot)
   (let ((lpn #p"sys:contrib;"))
     (assert (typep lpn 'logical-pathname))
     (assert-no-such-slot lpn 'some-slot)))

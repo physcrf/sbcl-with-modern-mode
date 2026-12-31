@@ -80,7 +80,7 @@
   (coerce (list* (sb-kernel:find-layout 't)
                  (sb-kernel:find-layout 'structure-object)
                  (loop for i from 2 to 15
-                    collect (sb-kernel:find-layout (intern (format nil "D~D" i)))))
+                    collect (sb-kernel:find-layout (intern (format nil "d~D" i)))))
           'vector))
 
 ;;; Assert that BITMAP-NWORDS is insensitive to depthoid

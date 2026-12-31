@@ -257,7 +257,7 @@
 
 (define-external-format/variable-width (:utf-16le :utf16le) t
   (code-char #xfffd)
-  (let ((bits (char-code |INTERNAL-CH|)))
+  (let ((bits (char-code internal-ch)))
     (if (< bits #x10000) 2 4))
   (cond
     ((< bits #x10000)
@@ -289,11 +289,11 @@
       (t (code-char bits))))
   utf-16le->string-aref
   string->utf-16le
-  :char-encodable-p (not (utf-noncharacter-code-p (char-code |INTERNAL-CH|))))
+  :char-encodable-p (not (utf-noncharacter-code-p (char-code internal-ch))))
 
 (define-external-format/variable-width (:utf-16be :utf16be) t
   (code-char #xfffd)
-  (let ((bits (char-code |INTERNAL-CH|)))
+  (let ((bits (char-code internal-ch)))
     (if (< bits #x10000) 2 4))
   (cond
     ((< bits #x10000)
@@ -325,7 +325,7 @@
       (t (code-char bits))))
   utf-16be->string-aref
   string->utf-16be
-  :char-encodable-p (not (utf-noncharacter-code-p (char-code |INTERNAL-CH|))))
+  :char-encodable-p (not (utf-noncharacter-code-p (char-code internal-ch))))
 
 (declaim (inline char->utf-32le))
 (defun char->utf-32le (char dest string pos replacement)
@@ -519,7 +519,7 @@
         (return-from decode-break-reason 4)))
   utf-32le->string-aref
   string->utf-32le
-  :char-encodable-p (not (utf-noncharacter-code-p (char-code |INTERNAL-CH|))))
+  :char-encodable-p (not (utf-noncharacter-code-p (char-code internal-ch))))
 
 (define-external-format/variable-width (:utf-32be :utf32be) t
   (code-char #xfffd)
@@ -535,4 +535,4 @@
         (return-from decode-break-reason 4)))
   utf-32be->string-aref
   string->utf-32be
-  :char-encodable-p (not (utf-noncharacter-code-p (char-code |INTERNAL-CH|))))
+  :char-encodable-p (not (utf-noncharacter-code-p (char-code internal-ch))))

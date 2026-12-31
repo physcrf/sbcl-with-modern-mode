@@ -930,20 +930,20 @@
                                  temp-reg-tn))))
              (inst add csp-tn result delta))
            (inst cmpwi nargs-tn 0)
-           (inst beq DONE))
+           (inst beq done))
           (t
            (inst addic. count nargs-tn (- (fixnumize fixed)))
            (inst ble (assemble (:elsewhere)
-                       FIX-CSP
+                       fix-csp
                        ;; If the fixed args aren't fully supplied, the
                        ;; (INST ADD CSP-TN RESULT COUNT) below could
                        ;; expose part of our stack area, so branch to
                        ;; *ELSEWHERE* and do a straight move instead.
                        (move csp-tn result)
-                       (inst b DONE)
+                       (inst b done)
                        ;; VALUES here to prevent ASSEMBLE from
                        ;; emitting it as a label (again).
-                       (values FIX-CSP)))
+                       (values fix-csp)))
            (inst slwi temp-reg-tn count (- word-shift n-fixnum-tag-bits))
            (inst add csp-tn result temp-reg-tn)))
     (when (< fixed register-arg-count)
@@ -951,11 +951,11 @@
       ;; more args.
       (inst addic. count nargs-tn (- (fixnumize register-arg-count)))
       ;; Everything of interest is in registers.
-      (inst ble DO-REGS))
+      (inst ble do-regs))
     ;; Initialize dst to be end of stack.
     (move dst csp-tn)
 
-    LOOP
+    loop
     ;; FIXME: This loop can end up copying more argument words than
     ;; strictly necessary.  This doesn't cause incorrect operation,
     ;; but is slightly wasteful.
@@ -972,7 +972,7 @@
              (inst ld temp dst (- (* (1+ delta) n-word-bytes)))
              (inst stdu temp dst (- n-word-bytes))
              (inst cmpd dst result)
-             (inst bgt LOOP))
+             (inst bgt loop))
             (t
              ;; If DELTA is negative then the start of the MORE args
              ;; is beyond the end of the allocated stack frame, and we
@@ -982,20 +982,20 @@
              (inst std temp result 0)
              (inst addi result result n-word-bytes)
              (inst cmpd dst result)
-             (inst bgt LOOP))))
+             (inst bgt loop))))
 
-    DO-REGS
+    do-regs
     (when (< fixed register-arg-count)
       ;; Now we have to deposit any more args that showed up in registers.
       (inst subic. count nargs-tn (fixnumize fixed))
       (do ((i fixed (1+ i)))
           ((>= i register-arg-count))
         ;; Don't deposit any more than there are.
-        (inst beq DONE)
+        (inst beq done)
         (inst subic. count count (fixnumize 1))
         ;; Store it relative to the pointer saved at the start.
         (storew (nth i *register-arg-tns*) result (- i fixed))))
-    DONE))
+    done))
 
 
 ;;; More args are stored consecutively on the stack, starting
@@ -1133,11 +1133,11 @@
     (loadw stepping thread-base-tn thread-stepping-slot)
     (inst cmpwi stepping 0)
     ;; If it's not zero, trap.
-    (inst beq DONE)
+    (inst beq done)
     ;; CONTEXT-PC will be pointing here when the interrupt is handled,
     ;; not after the UNIMP.
     (note-this-location vop :internal-error)
     ;; CALLEE-REGISTER-OFFSET isn't needed for before-traps, so we
     ;; can just use a bare SINGLE-STEP-BEFORE-TRAP as the code.
     (inst unimp single-step-before-trap)
-    DONE))
+    done))

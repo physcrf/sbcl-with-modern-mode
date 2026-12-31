@@ -77,7 +77,7 @@
 (declaim (inline qq-subform-splicing-p))
 (defun qq-subform-splicing-p (subform)
   (case (cdr subform)
-    (|BACKQ-APPEND| '|BACKQ-APPEND|)
+    (backq-append 'backq-append)
     (nconc 'nconc)))
 
 (defun expand-quasiquote (thing compiler-p)
@@ -114,7 +114,7 @@
         ((not (comma-p expr)) (values expr 'quote))
         ((zerop depth)
          (values (comma-expr expr)
-                 (svref #(eval nconc |BACKQ-APPEND|) (comma-kind expr))))
+                 (svref #(eval nconc backq-append) (comma-kind expr))))
         (t
          ;; A comma is "pure data" if deeper than the current backquote depth.
          ;; If its expression interpolates 1 item, reconstruct it using its
@@ -251,10 +251,10 @@
                (if (or compiler-p (eq fn-name 'nconc))
                    fn-name
                    (ecase fn-name
-                     (|BACKQ-APPEND| 'append)
-                     (|BACKQ-LIST|   'list)
-                     (|BACKQ-LIST*|  'list*)
-                     (|BACKQ-VECTOR| 'vector))))
+                     (backq-append 'append)
+                     (backq-list   'list)
+                     (backq-list*  'list*)
+                     (backq-vector 'vector))))
              (recurse (list &aux (elt (car list)) (rest (cdr list)))
                (if (endp rest)
                    (cond ((or dot-p (qq-subform-splicing-p elt))
@@ -262,13 +262,13 @@
                             (if (vectorp input)
                                 ;; When splicing pieces into a vector,
                                 ;; force the tail to be a list.
-                                (list (normalize-fn '|BACKQ-APPEND|) tail nil)
+                                (list (normalize-fn 'backq-append) tail nil)
                                 tail)))
                          ((const-p elt) (list 'quote (list (const-val elt))))
-                         (t (list (normalize-fn '|BACKQ-LIST|)
+                         (t (list (normalize-fn 'backq-list)
                                   (render elt)))) ; singleton list
                    (let ((fn (normalize-fn
-                              (or (qq-subform-splicing-p elt) '|BACKQ-LIST*|)))
+                              (or (qq-subform-splicing-p elt) 'backq-list*)))
                          (head (render elt))
                          (tail (recurse rest)))
                      (if (and (listp tail) (eq (car tail) fn))
@@ -279,7 +279,7 @@
         (if (some #'qq-subform-splicing-p (the list subforms))
             (let ((x (recurse subforms)))
               (values (if vect-p (list 'coerce x ''simple-vector) x) 'eval))
-            (let ((fn (cond (vect-p '|BACKQ-VECTOR|) (dot-p '|BACKQ-LIST*|) (t '|BACKQ-LIST|))))
+            (let ((fn (cond (vect-p 'backq-vector) (dot-p 'backq-list*) (t 'backq-list))))
               (if (every #'const-p subforms)
                   (values (apply fn (mapcar #'const-val subforms)) 'quote)
                   (values (cons (normalize-fn fn)
@@ -292,10 +292,10 @@
 ;;; Pretty-printing doesn't care about these names, only recognizing QUASIQUOTE.
 ;;; Generated code looks nicer to me without prepending BACKQ-.
 ;;; Also note there is no alter-ego of CONS or NCONC.
-(setf (symbol-function '|BACKQ-APPEND|) #'append
-      (symbol-function '|BACKQ-LIST|)   #'list
-      (symbol-function '|BACKQ-LIST*|)  #'list*
-      (symbol-function '|BACKQ-VECTOR|) #'vector)
+(setf (symbol-function 'backq-append) #'append
+      (symbol-function 'backq-list)   #'list
+      (symbol-function 'backq-list*)  #'list*
+      (symbol-function 'backq-vector) #'vector)
 
 ;;;; initialization
 

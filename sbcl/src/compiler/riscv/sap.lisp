@@ -195,16 +195,16 @@
                           (:result-types ,type)
                           (:generator 5
                            (inst add addr sap offset)
-                           LOOP
+                           loop
                            (inst ,load result addr :aq)
                            #+64-bit ,@(when (and (not signed) (eq size :word))
                                         ;; zero extend
                                         `((inst slli result result 32)
                                           (inst srli result result 32)))
-                           (inst bne result oldval EXIT)
+                           (inst bne result oldval exit)
                            (inst ,store temp newval addr :aq :rl)
-                           (inst bne temp zero-tn LOOP)
-                           EXIT)))))
+                           (inst bne temp zero-tn loop)
+                           exit)))))
                   (define-vop (,ref-name)
                     (:translate ,ref-name)
                     (:args (object :scs (sap-reg) :target sap)

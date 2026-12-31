@@ -204,16 +204,16 @@
       (restart-case
           (handler-bind ((error (lambda (c)
                                   (declare (ignore c))
-                                  (invoke-restart 'NOT-AN-ERROR))))
-            (tagbody :A :A) nil)
-        (NOT-AN-ERROR () t)))
+                                  (invoke-restart 'not-an-error))))
+            (tagbody :a :a) nil)
+        (not-an-error () t)))
     (assert (tagbody-dual-go-tags))))
 
 ;;; Ensure that NIL is a valid go tag.
 (with-test (:name :tagbody-nil-is-valid-tag)
   (progn
     (defun tagbody-nil-is-valid-tag ()
-      (tagbody (go NIL) NIL) t)
+      (tagbody (go nil) nil) t)
     (assert (tagbody-nil-is-valid-tag))))
 
 ;;; top-level DECLARE is formally undefined, but we want it to raise
@@ -256,7 +256,7 @@
                  (let ((*evaluator-mode* :compile))
                    (eval `(defun source-context-test (x) y))))))
     (with-input-from-string (s noise)
-      (assert (equal "; in: DEFUN SOURCE-CONTEXT-TEST" (read-line s))))))
+      (assert (equal "; in: defun source-context-test" (read-line s))))))
 
 (with-test (:name (eval :empty-let-is-not-toplevel))
   (let ((sb-ext:*evaluator-mode* :compile))

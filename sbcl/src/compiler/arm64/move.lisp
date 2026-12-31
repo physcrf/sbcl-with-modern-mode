@@ -21,7 +21,7 @@
     (labels ((single-mov ()
                (loop for i below 64 by 16
                      for part = (ldb (byte 16 i) val)
-                     count (/= part #xFFFF) into ffff
+                     count (/= part #xffff) into ffff
                      count (plusp part) into zero
                      finally
                      (setf ffff-count ffff
@@ -84,19 +84,19 @@
                                  t)))))
                  (loop for i below 64 by 16
                        for part = (ldb (byte 16 i) val)
-                       thereis (or (try i part #xFFFF)
+                       thereis (or (try i part #xffff)
                                    (try i part 0)
                                    (try i part (ldb (byte 16 (mod (+ i 16) 64)) val))
                                    (try i part (ldb (byte 16 (mod (+ i 32) 64)) val)))))
 
-               (loop for mask in '(#xFFFFFFFF00000000
-                                   #xFFFF0000FFFF0000
-                                   #xFF00FF00FF00FF00
-                                   #xF0F0F0F0F0F0F0F0
-                                   #x1E1E1E1E1E1E1E1E
-                                   #xCCCCCCCCCCCCCCCC
+               (loop for mask in '(#xffffffff00000000
+                                   #xffff0000ffff0000
+                                   #xff00ff00ff00ff00
+                                   #xf0f0f0f0f0f0f0f0
+                                   #x1e1e1e1e1e1e1e1e
+                                   #xcccccccccccccccc
                                    #x3333333333333333
-                                   #xAAAAAAAAAAAAAAAA
+                                   #xaaaaaaaaaaaaaaaa
                                    #x5555555555555555)
                      thereis (emit-eor (logxor val mask) mask))
 
@@ -156,15 +156,15 @@
                           (and (= a d) (try (rep16 a) 16 32))
                           (and (= b c) (try (rep16 b) 0  48))
                           (when (and (= low32 high32)
-                                     (/= a #xFFFF 0)
-                                     (/= b #xFFFF 0))
+                                     (/= a #xffff 0)
+                                     (/= b #xffff 0))
                             (inst movz y a)
                             (inst movk y b 16)
                             (inst orr y y (lsl y 32))
                             t)
                           (when (and (= a b) (= c d)
-                                     (/= a #xFFFF 0)
-                                     (/= c #xFFFF 0))
+                                     (/= a #xffff 0)
+                                     (/= c #xffff 0))
                             (inst movz y a 0)
                             (inst movk y c 32)
                             (inst orr y y (lsl y 16))
@@ -180,7 +180,7 @@
              (loop with first = t
                    for i below 64 by 16
                    for part = (ldb (byte 16 i) val)
-                   unless (= part #xFFFF)
+                   unless (= part #xffff)
                    do
                    (if (shiftf first nil)
                        (inst movn y (ldb (byte 16 0) (lognot part)) i)
@@ -534,9 +534,9 @@
          (inst asr y x n-fixnum-tag-bits))
         (unsigned-reg
          (inst lsr y x n-fixnum-tag-bits)))
-      (inst tbz x 0 DONE))
+      (inst tbz x 0 done))
     (loadw y x bignum-digits-offset other-pointer-lowtag)
-    DONE))
+    done))
 
 (define-move-vop move-to-word/integer :move
   (descriptor-reg) (signed-reg unsigned-reg))
@@ -563,14 +563,14 @@
   (:note "signed word to integer coercion")
   (:generator 20
     (inst adds y x x)
-    (inst b :vc DONE)
+    (inst b :vc done)
     (with-fixed-allocation (y lr bignum-widetag (1+ bignum-digits-offset)
                             :store-type-code nil)
       ;; TMP-TN has the untagged address coming from ALLOCATION
       ;; that way STP can be used on an aligned address.
       ;; LR has the widetag computed by WITH-FIXED-ALLOCATION
       (storew-pair lr 0 x bignum-digits-offset tmp-tn))
-    DONE))
+    done))
 (define-move-vop move-from-signed :move
   (signed-reg) (descriptor-reg))
 
@@ -580,18 +580,18 @@
   (:vop-var vop)
   (:generator 4
     (inst adds y x x)
-    (inst b :vc DONE)
+    (inst b :vc done)
     (load-constant vop (emit-constant (1+ most-positive-fixnum))
                    y)
-    DONE))
+    done))
 
 (define-vop (move-from-fixnum-1 move-from-fixnum+1)
   (:generator 4
     (inst adds y x x)
-    (inst b :vc DONE)
+    (inst b :vc done)
     (load-constant vop (emit-constant (1- most-negative-fixnum))
                    y)
-    DONE))
+    done))
 
 ;;; Check for fixnum, and possibly allocate one or two word bignum
 ;;; result.  Use a worst-case cost to make sure people know they may
@@ -606,7 +606,7 @@
                                    n-positive-fixnum-bits)))
                      n-positive-fixnum-bits))
     (inst lsl y x n-fixnum-tag-bits)
-    (inst b :eq DONE)
+    (inst b :eq done)
 
     (with-fixed-allocation
         (y lr bignum-widetag (+ 2 bignum-digits-offset)
@@ -616,12 +616,12 @@
       ;; case, configured for a 2-word bignum.  If the sign bit in the
       ;; value we're boxing is CLEAR, we need to shrink the bignum by
       ;; one word, hence the following:
-      (inst tbnz x (1- n-word-bits) STORE)
+      (inst tbnz x (1- n-word-bits) store)
       (load-immediate-word lr (bignum-header-for-length 1))
-      STORE
+      store
       ;; See the comment in move-from-signed
       (storew-pair lr 0 x bignum-digits-offset tmp-tn))
-    DONE))
+    done))
 (define-move-vop move-from-unsigned :move
   (unsigned-reg) (descriptor-reg))
 
@@ -752,25 +752,25 @@
              (assemble ()
                (inst mov hi-y 0)
                (inst asr lo-y x 1)
-               (inst tbz x 0 DONE)
+               (inst tbz x 0 done)
 
                (loadw lo-y x bignum-digits-offset other-pointer-lowtag)
                (inst ldrb tmp-tn (@ x (- 1 other-pointer-lowtag)))
-               (inst tbnz tmp-tn 0 DONE)
+               (inst tbnz tmp-tn 0 done)
 
                (loadw hi-y x (1+ bignum-digits-offset) other-pointer-lowtag))
              (assemble ()
                (inst asr lo-y x 1)
-               (inst tbz x 0 SIGN-EXTEND)
+               (inst tbz x 0 sign-extend)
 
                (loadw lo-y x bignum-digits-offset other-pointer-lowtag)
                (inst ldrb tmp-tn (@ x (- 1 other-pointer-lowtag)))
-               (inst tbnz tmp-tn 0 SIGN-EXTEND)
+               (inst tbnz tmp-tn 0 sign-extend)
 
                (loadw hi-y x (1+ bignum-digits-offset) other-pointer-lowtag)
-               (inst b DONE)
+               (inst b done)
 
-               SIGN-EXTEND
+               sign-extend
                (inst asr hi-y lo-y 63))))))
     done))
 
@@ -798,7 +798,7 @@
         (y lr nil (+ 2 bignum-digits-offset))
       (storew-pair header 0 lo bignum-digits-offset tmp-tn)
       (storew hi tmp-tn 2))
-    DONE))
+    done))
 
 (define-move-vop move-from-128 :move
   (signed-128-reg)
@@ -859,38 +859,38 @@
           (with-128-parts (lo-y hi-y y)
             (assemble ()
               (inst asr lo-y x 1)
-              (inst tbz x 0 SIGN-EXTEND)
+              (inst tbz x 0 sign-extend)
 
               (loadw lo-y x bignum-digits-offset other-pointer-lowtag)
               (inst ldrb tmp-tn (@ x (- 1 other-pointer-lowtag)))
-              (inst tbnz tmp-tn 0 SIGN-EXTEND)
+              (inst tbnz tmp-tn 0 sign-extend)
 
               (loadw hi-y x (1+ bignum-digits-offset) other-pointer-lowtag)
-              (inst b DONE)
+              (inst b done)
 
-              SIGN-EXTEND
+              sign-extend
               (inst asr hi-y lo-y 63)
-              DONE)))
+              done)))
          ((signed-128-stack)
           (let ((offset (tn-byte-offset y)))
             (assemble ()
               (inst asr tmp-tn x 1)
-              (inst tbz x 0 SIGN-EXTEND)
+              (inst tbz x 0 sign-extend)
 
               (loadw tmp-tn x bignum-digits-offset other-pointer-lowtag)
               (inst ldrb stack-offset-temp (@ x (- 1 other-pointer-lowtag)))
-              (inst tbnz stack-offset-temp 0 SIGN-EXTEND)
+              (inst tbnz stack-offset-temp 0 sign-extend)
               (inst str tmp-tn (@ fp (load-store-offset offset stack-offset-temp)))
               (loadw tmp-tn x (1+ bignum-digits-offset) other-pointer-lowtag)
               (inst str tmp-tn (@ fp (load-store-offset (+ offset 8) stack-offset-temp)))
-              (inst b DONE)
+              (inst b done)
 
-              SIGN-EXTEND
+              sign-extend
               (inst str tmp-tn (@ fp (load-store-offset offset stack-offset-temp)))
               (inst asr tmp-tn tmp-tn 63)
               (inst str tmp-tn (@ fp (load-store-offset (+ offset 8) stack-offset-temp)))
 
-              DONE)))))
+              done)))))
       (immediate
        (let ((lo (ldb (byte 64 0) (tn-value x)))
              (hi (ldb (byte 64 64) (tn-value x))))

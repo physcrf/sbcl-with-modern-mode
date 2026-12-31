@@ -733,7 +733,7 @@ default-value-8
                   (when step-instrumenting
                     (load-symbol-value stepping sb-impl::*stepping*)
                     ;; If it's not 0, trap.
-                    (inst beq stepping STEP-DONE-LABEL)
+                    (inst beq stepping step-done-label)
                     (inst nop)
                     ;; CONTEXT-PC will be pointing here when the
                     ;; interrupt is handled, not after the BREAK.
@@ -987,7 +987,7 @@ default-value-8
     (lisp-return lra lip-tn :offset 2)
 
     ;; Nope, not the single case.
-    NOT-SINGLE
+    not-single
     (move ocfp ocfp-arg)
     (move vals vals-arg)
 
@@ -1158,7 +1158,7 @@ default-value-8
                    ;; Encode CONTEXT into a dummy instruction
                    (inst addu zero-tn context context) ; ADDU never signals overflow
                    ;; If we return here, then skip the loop
-                   (inst beq zero-tn ALLOC-DONE)
+                   (inst beq zero-tn alloc-done)
                    (inst nop)
                    (emit-label continue)
                    (inst sw new-freeptr null-tn (- cons-region-offset nil-value-offset))
@@ -1170,11 +1170,11 @@ default-value-8
         (inst srl count 1)
 
         ;; Store the current cons in the cdr of the previous cons.
-        LOOP
+        loop
         (inst addu dst dst (* 2 n-word-bytes))
         (storew dst dst -1 list-pointer-lowtag)
 
-        ENTER
+        enter
         ;; Grab one value.
         (loadw temp context)
         (inst addu context n-word-bytes)
@@ -1188,8 +1188,8 @@ default-value-8
 
         ;; NIL out the last cons.
         (storew null-tn dst 1 list-pointer-lowtag)
-        ALLOC-DONE))
-      DONE))
+        alloc-done))
+      done))
 
 ;;; Return the location and size of the more arg glob created by Copy-More-Arg.
 ;;; Supplied is the total number of arguments supplied (originally passed in
@@ -1261,7 +1261,7 @@ default-value-8
   (:generator 3
     (load-symbol-value stepping sb-impl::*stepping*)
     ;; If it's not 0, trap.
-    (inst beq stepping DONE)
+    (inst beq stepping done)
     (inst nop)
     ;; CONTEXT-PC will be pointing here when the interrupt is handled,
     ;; not after the BREAK.
@@ -1269,4 +1269,4 @@ default-value-8
     ;; CALLEE-REGISTER-OFFSET isn't needed for before-traps, so we
     ;; can just use a bare SINGLE-STEP-BEFORE-TRAP as the code.
     (inst break 0 single-step-before-trap)
-    DONE))
+    done))

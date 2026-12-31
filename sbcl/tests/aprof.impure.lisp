@@ -115,8 +115,8 @@ sb-vm::
                    (with-output-to-string (s)
                      (sb-aprof:aprof-run #'make-structs :stream s))
                    #\newline))
-      (when (search "THIS-STRUCT" line) (setq seen-this t))
-      (when (search "THAT-STRUCT" line) (setq seen-that t)))
+      (when (test-util:search-ci "THIS-STRUCT" line) (setq seen-this t))
+      (when (test-util:search-ci "THAT-STRUCT" line) (setq seen-that t)))
     (assert (and seen-this seen-that))))
 
 (defun my-list (&rest x)

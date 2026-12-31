@@ -166,7 +166,7 @@
              (move (tn-ref-tn values) null-tn)
              (inst cbz count zero)
              (loadw (tn-ref-tn values) start)
-             ZERO))
+             zero))
           (t
            (do ((i 0 (1+ i))
                 (tn-ref values (tn-ref-across tn-ref)))
@@ -177,15 +177,15 @@
                  ((descriptor-reg any-reg)
                   (assemble ()
                     (move tn null-tn)
-                    (inst b :lt LESS-THAN)
+                    (inst b :lt less-than)
                     (loadw tn start i)
-                    LESS-THAN))
+                    less-than))
                  (control-stack
                   (assemble ()
                     (move move-temp null-tn)
-                    (inst b :lt LESS-THAN)
+                    (inst b :lt less-than)
                     (loadw move-temp start i)
-                    LESS-THAN
+                    less-than
                     (store-stack-tn tn move-temp))))))))
     (load-stack-tn csp-tn sp)))
 
@@ -229,22 +229,22 @@
     (inst mov num 0)
     ;; Shift and check for zero in one go
     (inst adds count-words zr-tn (lsl count (- word-shift n-fixnum-tag-bits)))
-    (inst b :eq DONE)
+    (inst b :eq done)
 
     ;; Compute dst as one slot down from result, because we inc the index
     ;; before we use it.
     (inst sub dst result n-word-bytes)
 
     ;; Copy stuff down the stack.
-    LOOP
+    loop
     (inst ldr temp (@ src num))
     (inst add num num n-word-bytes)
     (inst cmp num count-words)
     (inst str temp (@ dst num))
-    (inst b :ne LOOP)
+    (inst b :ne loop)
 
     ;; Reset the CSP.
-    DONE
+    done
     (inst add csp-tn result num)
     (unless (eq (tn-kind num) :unused)
       (inst lsr num num (- word-shift n-fixnum-tag-bits)))))
@@ -314,7 +314,7 @@
       ;; Run any required UWPs.
       (invoke-asm-routine 'unwind tmp-tn :tail t)
 
-      (emit-label ENTRY-LABEL)
+      (emit-label entry-label)
       (inst mov nargs 0)
 
       (move lexenv saved-function)

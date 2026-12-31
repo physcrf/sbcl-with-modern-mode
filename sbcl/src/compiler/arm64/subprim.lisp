@@ -30,7 +30,7 @@
         (move ptr object)
         (inst mov count 0)
 
-        LOOP
+        loop
 
         (inst cmp ptr null-tn)
         (inst b :eq done)
@@ -42,9 +42,9 @@
         (inst add count count (fixnumize 1))
         (inst b loop)
 
-        NOT-LIST
+        not-list
         (when safe
           (error-call vop 'object-not-list-error ptr))
 
-        DONE
+        done
         (move result count)))))

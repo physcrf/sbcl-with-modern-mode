@@ -35,7 +35,7 @@
                    (*read-eval* t))
                (prin1
                 `(defparameter ,var
-                   #.(sb-ext:%make-simd-pack-512-mask #x123456789ABCDEF0))
+                   #.(sb-ext:%make-simd-pack-512-mask #x123456789abcdef0))
                 s)))
 
            (multiple-value-bind (fasl-path warnings-p failure-p)
@@ -50,7 +50,7 @@
            (assert (boundp var))
            (let ((mask (symbol-value var)))
              (assert (sb-ext:simd-pack-512-mask-p mask))
-             (assert (= #x123456789ABCDEF0
+             (assert (= #x123456789abcdef0
                         (sb-kernel:%simd-pack-512-mask-value mask)))))
       (when fasl (delete-file fasl))
       (when file (delete-file file)))))
@@ -58,14 +58,14 @@
 (defun make-constant-masks ()
   (values (sb-ext:%make-simd-pack-512-mask 0)
           (sb-ext:%make-simd-pack-512-mask (ldb (byte 64 0) -1))
-          (sb-ext:%make-simd-pack-512-mask #x123456789ABCDEF0)))
+          (sb-ext:%make-simd-pack-512-mask #x123456789abcdef0)))
 
 (with-test (:name :compile-simd-pack-512-mask-identity)
   (multiple-value-bind (x y z) (make-constant-masks)
     (declare (type sb-ext:simd-pack-512-mask x))
     (assert (= 0 (sb-kernel:%simd-pack-512-mask-value x)))
     (assert (= (ldb (byte 64 0) -1) (sb-kernel:%simd-pack-512-mask-value y)))
-    (assert (= #x123456789ABCDEF0 (sb-kernel:%simd-pack-512-mask-value z)))))
+    (assert (= #x123456789abcdef0 (sb-kernel:%simd-pack-512-mask-value z)))))
 
 (with-test (:name (simd-pack-512-mask print :smoke))
   (let ((masks (multiple-value-list (make-constant-masks))))
@@ -78,7 +78,7 @@
 
 (with-test (:name :load-simd-pack-512-mask-fasl)
   (with-open-file (s *tmp-filename* :direction :output :if-exists :supersede :if-does-not-exist :create)
-    (print '(setq *mask* (sb-ext:%make-simd-pack-512-mask #xDEADBEEFCAFEBABE)) s))
+    (print '(setq *mask* (sb-ext:%make-simd-pack-512-mask #xdeadbeefcafebabe)) s))
   (let (tmp-fasl)
     (unwind-protect
          (progn
@@ -86,7 +86,7 @@
            (let ((*mask* nil))
              (load tmp-fasl)
              (assert (sb-ext:simd-pack-512-mask-p *mask*))
-             (assert (= #xDEADBEEFCAFEBABE (sb-kernel:%simd-pack-512-mask-value *mask*)))))
+             (assert (= #xdeadbeefcafebabe (sb-kernel:%simd-pack-512-mask-value *mask*)))))
       (when tmp-fasl (delete-file tmp-fasl))
       (delete-file *tmp-filename*))))
 
@@ -226,7 +226,7 @@
     `(lambda (x)
        (declare (type (unsigned-byte 64) x))
        (sb-vm::%mask-to-unsigned (sb-vm::%make-mask-from-unsigned x)))
-    ((#xDEADBEEFCAFEBABE) #xDEADBEEFCAFEBABE)))
+    ((#xdeadbeefcafebabe) #xdeadbeefcafebabe)))
 
 (with-test (:name :mask-gpr-to-kmask-to-boxed)
   (checked-compile-and-assert ()
@@ -250,10 +250,10 @@
                        '(lambda ()
                           (sb-kernel:%simd-pack-512-mask-value
                            (sb-ext:%make-simd-pack-512-mask
-                            #x123456789ABCDEF0)))))
+                            #x123456789abcdef0)))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (= (funcall fun) #x123456789ABCDEF0))
+    (assert (= (funcall fun) #x123456789abcdef0))
     ;; if constant folding works, the compiled body should not need
     ;; to allocate a mask object or move values through K registers.
     (assert (not (search "ALLOC" text)))
@@ -311,10 +311,10 @@
                     (funcall sc-locations sc))))
     (assert locs)
     ;; #xFE = #b11111110 -> K1-K7 only, K0 excluded.
-    (assert (= locs #xFE))))
+    (assert (= locs #xfe))))
 
 (with-test (:name :simd-pack-512-mask-print-readably)
-  (let* ((value #x123456789ABCDEF0)
+  (let* ((value #x123456789abcdef0)
          (mask (sb-ext:%make-simd-pack-512-mask value))
          (*print-readably* t)
          (*read-eval* t)
@@ -336,7 +336,7 @@
                     (funcall sc-locations sc))))
     (assert locs)
     ;; 254 = #b11111110, i.e. K1-K7 only.
-    (assert (= locs #xFE))))
+    (assert (= locs #xfe))))
 
 ;; This particular test does not test for avx512 feature per se
 ;; cpu-has-zmm-registers has a low constant number, 2, so

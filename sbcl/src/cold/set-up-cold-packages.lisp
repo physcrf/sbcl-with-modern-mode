@@ -55,19 +55,33 @@
 ;;;   That's conceptually the easiest to deal with - we've already ensured
 ;;;   that cross-compiled format strings dump their symbols correctly.
 ;;;
+(defun host-package-name (name)
+  ;; The host's package names are lowercase in a native build, but legacy
+  ;; build scripts refer to the renamed host packages with uppercase
+  ;; "HOST-" prefixes.  Keep the generated name consistently lowercase.
+  (concatenate 'string
+               (if *modern-native* "host-" "HOST-")
+               (if *modern-native* (string-downcase name) name)))
+
+(compile 'host-package-name)
+
 #+sbcl
 (defun hide-host-packages ()
   ;; Rename
   (sb-ext:without-package-locks
    (dolist (pkg (list-all-packages))
      (let ((name (package-name pkg)))
-       (unless (or (member name '("KEYWORD" "COMMON-LISP"  "COMMON-LISP-USER"
-                                  "XC-STRICT-CL" "SB-COLD" "SB-XC")
+       (unless (or (member name
+                           (if *modern-native*
+                               '("keyword" "common-lisp" "common-lisp-user"
+                                 "xc-strict-cl" "sb-cold" "sb-xc")
+                               '("KEYWORD" "COMMON-LISP" "COMMON-LISP-USER"
+                                 "XC-STRICT-CL" "SB-COLD" "SB-XC"))
                            :test #'string=)
                    #+swank
-                   (search "SWANK" name))
+                   (search (if *modern-native* "swank" "SWANK") name))
          ;; This also removes nicknames SEQUENCE and SB-C-CALL.
-         (rename-package pkg (concatenate 'string "HOST-" name)))))))
+         (rename-package pkg (host-package-name name)))))))
 
 #+sbcl
 (defun unhide-host-format-funs ()
@@ -78,7 +92,7 @@
     (dolist (symbol-name *host-format-function-names*)
       (dolist (package-name '("SB-EXT" "SB-IMPL"))
         (multiple-value-bind (host-symbol access)
-            (find-symbol symbol-name (concatenate 'string "HOST-" package-name))
+            (find-symbol symbol-name (host-package-name package-name))
           (when (and access (fboundp host-symbol))
             (let ((original-fun (fdefinition host-symbol)))
               (push (list* host-symbol original-fun package-name)
@@ -110,9 +124,9 @@
 (defun restore-host-function (name)
   (declare (ignorable name))
   #+sbcl
-  (let ((host-fun (second (assoc name *host-format-functions* :test #'string=))))
+  (let ((host-fun (second (assoc name *host-format-functions* :test #'string-equal))))
     (when host-fun
-      (if (string= name "PRINT-TYPE")
+      (if (string-equal name "PRINT-TYPE")
           (let* ((our-fun (fdefinition (intern name "SB-IMPL")))
                  (combined
                   (lambda (stream object &rest rest)
@@ -127,7 +141,7 @@
                   (unless (sb-impl::closurep (fdefinition symbol))
                     (setf (fdefinition symbol) combined))))))
           (dolist (entry *host-format-functions*)
-            (when (string= (car entry) name)
+            (when (string-equal (car entry) name)
               (setf (fdefinition (intern name (cddr entry))) host-fun)))))))
 
 ;;; A symbol in the "shadows" list ALWAYS refers to the symbol

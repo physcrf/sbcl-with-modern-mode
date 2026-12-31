@@ -1199,8 +1199,8 @@
             (declare ((unsigned-byte 64) j))
             (loop repeat 2
                   sum
-                  (+ (funcall m (logand j #xFFFFFF))
-                     (funcall m (logand j #xFFFFFF)))))))
+                  (+ (funcall m (logand j #xffffff))
+                     (funcall m (logand j #xffffff)))))))
    ((1234 #'+) 4936)
    ((3 #'-) -12))
   (checked-compile
@@ -1594,7 +1594,7 @@
         ()
         `(lambda (a)
            (cos (- a)))
-      ((#C(0 2)) (cos #C(0 -2))))))
+      ((#c(0 2)) (cos #c(0 -2))))))
 
 (with-test (:name :remove-negate.2)
   (flet ((test (form count)
@@ -1655,18 +1655,18 @@
         ()
         `(lambda (r)
            (- (- r) 5))
-      ((#C(.0 0)) #C(-5 -0.0)))
+      ((#c(.0 0)) #c(-5 -0.0)))
     (checked-compile-and-assert
         ()
         `(lambda (c)
-           (- (* #C(4.0 3) c)))
-      ((#C(-0.0 0)) #C(0 -0.0)))
+           (- (* #c(4.0 3) c)))
+      ((#c(-0.0 0)) #c(0 -0.0)))
     (checked-compile-and-assert
         ()
         `(lambda (a b)
            (declare ((complex float) a b))
            (- (* (- a) b)))
-      ((#C(-4.0 -3) #C(-0.0 0)) #C(0 -0.0)))
+      ((#c(-4.0 -3) #c(-0.0 0)) #c(0 -0.0)))
     (checked-compile-and-assert
         ()
         `(lambda (f i)
@@ -1676,13 +1676,13 @@
         ()
         `(lambda (r c)
            (+ (- (the (not (eql 0)) r)) c))
-      ((-2 #c(1.0 -0.0)) #C(3.0 0.0))
+      ((-2 #c(1.0 -0.0)) #c(3.0 0.0))
       ((-3 #c(1.0 -0.0)) (+ (opaque-identity 3) (opaque-identity #c(1.0 -0.0)))))
     (checked-compile-and-assert
         ()
         `(lambda (r c)
            (- c (- (the (not (eql 0)) r))))
-      ((-1 #c(1.0 -0.0)) #C(0.0 -0.0))
+      ((-1 #c(1.0 -0.0)) #c(0.0 -0.0))
       ((2.0 #c(1.0 -0.0)) (- (opaque-identity #c(1.0 -0.0)) (opaque-identity -2.0))))))
 
 (with-test (:name :abs-match)
@@ -1757,19 +1757,19 @@
   (checked-compile-and-assert
    ()
    `(lambda (p)
-      (dpb 0 (byte 1 (the (mod 95) p)) #xFFFFFFFFFFF))
-   ((0) #xFFFFFFFFFFE)
-   ((63) #xFFFFFFFFFFF)
-   ((64) #xFFFFFFFFFFF)
-   ((79) #xFFFFFFFFFFF))
+      (dpb 0 (byte 1 (the (mod 95) p)) #xfffffffffff))
+   ((0) #xffffffffffe)
+   ((63) #xfffffffffff)
+   ((64) #xfffffffffff)
+   ((79) #xfffffffffff))
   (checked-compile-and-assert
    ()
    `(lambda (p)
-      (dpb 0 (byte 1 (the (mod 95) p)) #xFFFFFFFFFFFFFFFF))
-   ((0) #xFFFFFFFFFFFFFFFE)
-   ((63) #x7FFFFFFFFFFFFFFF)
-   ((64) #xFFFFFFFFFFFFFFFF)
-   ((79) #xFFFFFFFFFFFFFFFF))
+      (dpb 0 (byte 1 (the (mod 95) p)) #xffffffffffffffff))
+   ((0) #xfffffffffffffffe)
+   ((63) #x7fffffffffffffff)
+   ((64) #xffffffffffffffff)
+   ((79) #xffffffffffffffff))
   (checked-compile-and-assert
    ()
    `(lambda (p)
@@ -1869,8 +1869,8 @@
          (+ (ash n 8) 8))
     ((0) 8)
     ((1) (+ (ash 1 8) 8))
-    ((#xFFFFFFFFFFFFFFF) (+ (ash #xFFFFFFFFFFFFFFF 8) 8))
-    ((#xFFFFFFFFFFFFFFFF) (+ (ash #xFFFFFFFFFFFFFFFF 8) 8)))
+    ((#xfffffffffffffff) (+ (ash #xfffffffffffffff 8) 8))
+    ((#xffffffffffffffff) (+ (ash #xffffffffffffffff 8) 8)))
   (checked-compile-and-assert
       ()
       `(lambda (n)
@@ -1879,9 +1879,9 @@
     ((0) 8)
     ((1) (+ (ash 1 8) 8))
     ((-1) (+ (ash -1 8) 8))
-    ((#xFFFFFFFFFFFFFFF) (+ (ash #xFFFFFFFFFFFFFFF 8) 8))
-    ((#x-FFFFFFFFFFFFFFF) (+ (ash #x-FFFFFFFFFFFFFFF 8) 8))
-    ((#x7FFFFFFFFFFFFFFF) (+ (ash #x7FFFFFFFFFFFFFFF 8) 8))
+    ((#xfffffffffffffff) (+ (ash #xfffffffffffffff 8) 8))
+    ((#x-fffffffffffffff) (+ (ash #x-fffffffffffffff 8) 8))
+    ((#x7fffffffffffffff) (+ (ash #x7fffffffffffffff 8) 8))
     (((- (expt 2 63))) (+ (ash (- (expt 2 63)) 8) 8)))
   (checked-compile-and-assert
       ()
@@ -1890,10 +1890,10 @@
     ((0) 8)
     ((1) (+ (ash 1 8) 8))
     ((-1) (+ (ash -1 8) 8))
-    ((#xFFFFFFFFFFFFFFF) (+ (ash #xFFFFFFFFFFFFFFF 8) 8))
-    ((#x-FFFFFFFFFFFFFFF) (+ (ash #x-FFFFFFFFFFFFFFF 8) 8))
-    ((#xFFFFFFFFFFFFFFFF) (+ (ash #xFFFFFFFFFFFFFFFF 8) 8))
-    ((#x7FFFFFFFFFFFFFFF) (+ (ash #x7FFFFFFFFFFFFFFF 8) 8))
+    ((#xfffffffffffffff) (+ (ash #xfffffffffffffff 8) 8))
+    ((#x-fffffffffffffff) (+ (ash #x-fffffffffffffff 8) 8))
+    ((#xffffffffffffffff) (+ (ash #xffffffffffffffff 8) 8))
+    ((#x7fffffffffffffff) (+ (ash #x7fffffffffffffff 8) 8))
     (((- (expt 2 63))) (+ (ash (- (expt 2 63)) 8) 8))))
 
 (with-test (:name :ash-right-two-words-transform
@@ -1976,7 +1976,7 @@
   (assert (= (count 'logand
                     (ctu:ir1-named-calls `(lambda (m)
                                             (declare ((unsigned-byte 8) m))
-                                            (logand m #xFFFF))
+                                            (logand m #xffff))
                                          nil))
              0))
   #+n
@@ -1989,19 +1989,19 @@
              0))
   (assert (= (count 'logior
                     (ctu:ir1-named-calls `(lambda (n)
-                                            (logand #xF0 (logior n 1)))
+                                            (logand #xf0 (logior n 1)))
                                          nil))
              0))
   (assert (= (count 'logxor
                     (ctu:ir1-named-calls `(lambda (n)
                                             (declare ((unsigned-byte 32) n))
-                                            (logand #xF (logxor n #xF0)))
+                                            (logand #xf (logxor n #xf0)))
                                          nil))
              0))
   (assert-type
    (lambda (n)
-     (logand #xFF (logior n #xFF)))
-   (eql #xFF))
+     (logand #xff (logior n #xff)))
+   (eql #xff))
   (checked-compile-and-assert
       ()
       `(lambda (b d)
@@ -2034,7 +2034,7 @@
                        (ctu:ir1-named-calls `(lambda (n m)
                                                (declare ((unsigned-byte 64) n)
                                                         ((unsigned-byte 8) m))
-                                               (logand m (logand n #xFFFF)))
+                                               (logand m (logand n #xffff)))
                                             nil))
              1))
   #-arm
@@ -2043,7 +2043,7 @@
                        (ctu:ir1-named-calls `(lambda (x m)
                                                (declare ((unsigned-byte 32) x)
                                                         ((unsigned-byte 8) m))
-                                               (logand m (logand x #xFF)))
+                                               (logand m (logand x #xff)))
                                             nil))
              1)))
 
@@ -2365,7 +2365,7 @@
       ()
       `(lambda (a b)
          (declare ((integer -3 3) b))
-         (logand #xF (+ (ash a b) 1)))
+         (logand #xf (+ (ash a b) 1)))
     ((-1 3) 9)
     ((-1 -3) 0)
     ((1 -3) 1))
@@ -2476,17 +2476,17 @@
 (with-test (:name :complex-division-minus-zero)
   (loop for x in (opaque-identity '(0 0.0 #c(0.0 0.0)))
         do (assert (eql (/ x #c(-1.0 3))
-                        (opaque-identity #C(0.0 -0.0)))))
+                        (opaque-identity #c(0.0 -0.0)))))
   (loop for x in (opaque-identity '(2 2.0 #c(2.0 0.0)))
         do (assert (eql (/ x #c(0.0 1.0))
-                        (opaque-identity #C(0.0 -2.0)))))
+                        (opaque-identity #c(0.0 -2.0)))))
   (checked-compile-and-assert
       ()
       `(lambda (f c)
          (declare (single-float f)
                   ((complex single-float) c))
          (/ f c))
-    ((-2.0 #c(0.0 1.0)) #C(0.0 2.0))
+    ((-2.0 #c(0.0 1.0)) #c(0.0 2.0))
     ((0.0 #c(1 -3.0)) (/ 0 #c(1 -3.0))))
   (checked-compile-and-assert
       ()
@@ -2494,9 +2494,9 @@
          (declare (real f)
                   ((complex single-float) c))
          (/ f c))
-    ((-2.0 #c(0.0 1.0)) #C(0.0 2.0))
+    ((-2.0 #c(0.0 1.0)) #c(0.0 2.0))
     ((0.0 #c(1 -3.0)) (/ 0 #c(1 -3.0)))
-    ((0  #C(3.0 -4)) (/ 0.0 #C(3.0 -4))))
+    ((0  #c(3.0 -4)) (/ 0.0 #c(3.0 -4))))
   (checked-compile-and-assert
       ()
       `(lambda (c)
@@ -2515,15 +2515,15 @@
       ()
       `(lambda (n)
          (declare (double-float n))
-         (/ n #C(1.0 2.0)))
-    ((5d0) #C(1.0d0 -2.0d0))))
+         (/ n #c(1.0 2.0)))
+    ((5d0) #c(1.0d0 -2.0d0))))
 
 (with-test (:name :truncate+/+complex)
   (checked-compile-and-assert
       ()
       `(lambda (a b)
          (values (truncate (/ a b))))
-    ((#C(3 6) #C(1 2)) 3)))
+    ((#c(3 6) #c(1 2)) 3)))
 
 (with-test (:name :ash-into-word
             :implemented-on (:vop-existsp sb-kernel:ash-right-two-words))
@@ -2848,7 +2848,7 @@
   (assert-type
    (lambda (a)
      (mask-field (byte 13 55) a))
-   (MOD 295111876382333861889)))
+   (mod 295111876382333861889)))
 
 (with-test (:name :rem-type)
   (assert-type
@@ -2864,7 +2864,7 @@
    (or (eql 2) (eql 121)))
   (assert-type
    (lambda (n)
-     (DECLARE ((member -121 256) n))
+     (declare ((member -121 256) n))
      (nth-value 1 (floor n 127)))
    (or (eql 2) (eql 6))))
 

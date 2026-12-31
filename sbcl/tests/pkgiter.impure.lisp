@@ -8,5 +8,5 @@
 
 (cl:assert (cl:find '*mmm* *mmm*))
 (cl:assert (cl:find 'sym *mmm*))
-(cl:assert (cl:eq (cl:nth-value 1 (cl:find-symbol "*MMM*" "SOM"))
+(cl:assert (cl:eq (cl:nth-value 1 (cl:find-symbol "*mmm*" "som"))
                   :external))

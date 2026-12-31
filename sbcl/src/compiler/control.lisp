@@ -79,11 +79,11 @@
            (null (cdr (block-succ pred))))
       (let ((current pred)
             (current-num (block-number pred)))
-        (block DONE
+        (block done
           (loop
-            (dolist (pred (block-pred current) (return-from DONE))
+            (dolist (pred (block-pred current) (return-from done))
               (when (eq pred block)
-                (return-from DONE))
+                (return-from done))
               (when (and (not (block-flag pred))
                          (eq (block-environment pred) env)
                          (> (block-number pred) current-num))

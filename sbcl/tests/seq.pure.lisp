@@ -555,7 +555,7 @@
            (checked-compile
             '(lambda (x)
               (fill (the (simple-array (unsigned-byte 32) (*)) x) 0))))
-          '(FUNCTION (T) (VALUES (SIMPLE-ARRAY (UNSIGNED-BYTE 32) (*)) &OPTIONAL)))))
+          '(function (t) (values (simple-array (unsigned-byte 32) (*)) &optional)))))
 
 
 (with-test (:name :fill-transform-print-case)
@@ -828,7 +828,7 @@
   (assert (equal  (ctu:ir1-named-calls `(lambda (x)
                                           (declare (optimize speed))
                                           (find 1 (the simple-bit-vector x))))
-                  '(SB-KERNEL:%BIT-POS-FWD/1))))
+                  '(sb-kernel:%bit-pos-fwd/1))))
 
 (with-test (:name :sort-inlining-warnings)
   (checked-compile `(lambda (x)
@@ -1102,9 +1102,9 @@
   (checked-compile-and-assert
       ()
       `(lambda (l)
-         (equalp l '(A . "FOO")))
-    (('(A . "FoO")) t)
-    (('(B . "FOO")) nil)))
+         (equalp l '(a . "FOO")))
+    (('(a . "FoO")) t)
+    (('(b . "FOO")) nil)))
 
 (with-test (:name :replace-vector-return)
   (let ((v (make-array 8 :fill-pointer 5)))

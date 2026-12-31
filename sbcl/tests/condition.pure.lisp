@@ -113,7 +113,7 @@
                       (opaque-identity #p"foo")
                       'condition 'feep))
     (declare (ignore c))
-    (assert (search "does not designate a condition"
+    (assert (test-util:search-ci "does not designate a condition"
                     (write-to-string err :escape nil)))))
 
 (with-test (:name (handler-bind :smoke))
@@ -314,14 +314,14 @@
   (declare (optimize (safety 3)))
   (assert
    (search
-    "Package NO-SUCH-PACKAGE does not exist"
+    "Package no-such-package does not exist"
     (handler-case
         (with-input-from-string (stream "no-such-package::symbol")
           (read stream))
       (reader-error (condition) (princ-to-string condition))))))
 
 (with-test (:name (make-condition :non-condition-class))
-  (assert (search "does not designate a condition class"
+  (assert (test-util:search-ci "does not designate a condition class"
                   (handler-case
                       (make-condition 'standard-class)
                     (type-error (condition)
@@ -332,7 +332,7 @@
 ;; not designate a condition class.".
 (with-test (:name (make-condition :correct-error-for-undefined-condition
                                   :bug-1199223))
-  (assert (search (string 'no-such-condition)
+  (assert (test-util:search-ci (string 'no-such-condition)
                   (handler-case
                       (make-condition 'no-such-condition)
                     (type-error (condition)
@@ -415,13 +415,13 @@
   (let ((error (make-condition 'type-error :datum 1 :expected-type 'string)))
     (assert (string= (let ((*print-pretty* nil))
                        (princ-to-string error))
-                     "The value 1 is not of type STRING"))
+                     "The value 1 is not of type string"))
     (assert (string= (let ((*print-pretty* t))
                        (princ-to-string error))
                      "The value
   1
 is not of type
-  STRING"))))
+  string"))))
 
 ;;; Instances of LAYOUT for condition classoids created by genesis
 ;;; should resemble ones created normally. Due to a bug, they did not.
@@ -439,7 +439,7 @@ is not of type
       (ignore-errors (make-condition 'warning :a 1 :b))
     (declare (ignore newcond))
     (assert (string= (write-to-string error :escape nil)
-                     "odd-length initializer list: (:A 1 :B)."))))
+                     "odd-length initializer list: (:a 1 :b)."))))
 
 (with-test (:name :type-error-on-dx-object
             :skipped-on :interpreter)

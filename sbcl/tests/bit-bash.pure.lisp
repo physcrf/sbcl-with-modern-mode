@@ -15,7 +15,7 @@
            (source
             (make-array len :element-type `(signed-byte ,bits-per-element)))
            (function
-            (intern (format nil "UB~D-BASH-COPY" bits-per-element) "SB-KERNEL"))
+            (intern (format nil "ub~D-bash-copy" bits-per-element) "SB-KERNEL"))
            (*print-pretty* nil))
       (loop for i from 0 below len
             for val downfrom -1 do (setf (aref source i) val))
@@ -114,9 +114,9 @@
 
 (defun compare (test arg1 arg2 bits-per-element)
   (let* ((a (symbol-function
-             (intern (format nil "UB~D-BASH-COPY" bits-per-element) "SB-KERNEL")))
+             (intern (format nil "ub~D-bash-copy" bits-per-element) "SB-KERNEL")))
          (b (symbol-function
-             (intern (format nil "NEW-UB~D-BASH-COPY" bits-per-element) "SB-KERNEL")))
+             (intern (format nil "new-ub~D-bash-copy" bits-per-element) "SB-KERNEL")))
          (t0 (get-internal-real-time))
          (dummy1 (funcall test a arg1 arg2))
          (t1 (get-internal-real-time))

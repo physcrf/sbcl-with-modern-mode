@@ -250,10 +250,12 @@
 ;;; :bug-800343
 (macrolet ((test (predicate fun
                             &optional (two-arg
-                                       (find-symbol (format nil "TWO-ARG-~A" fun)
-                                                    "SB-KERNEL")))
+                                       (let ((name (format nil "TWO-ARG-~A" fun)))
+                                         (find-symbol #+modern (string-downcase name)
+                                                      #-modern name
+                                                      "SB-KERNEL"))))
              (declare (ignorable predicate))
-             (let ((test-name (make-symbol (format nil "TEST-~A" fun))))
+             (let ((test-name (make-symbol (format nil "test-~A" fun))))
                `(flet ((,test-name (x y)
                          ;; make sure it's not in tail position
                          (list (,fun x y))))
@@ -265,7 +267,10 @@
                      '((,two-arg 42 t)
                        #+(or x86 x86-64)
                        ,@(and predicate
-                              `((,(find-symbol (format nil "GENERIC-~A" fun) "SB-VM"))))
+                              `((,(let ((name (format nil "GENERIC-~A" fun)))
+                                    (find-symbol #+modern (string-downcase name)
+                                                 #-modern name
+                                                 "SB-VM")))))
                        ((flet ,(string test-name) :in ,*p*) 42 t)))))))
            (test-predicates (&rest functions)
              `(progn ,@(mapcar (lambda (function)
@@ -301,14 +306,14 @@
      '(lambda ()
         (progn
           ;; normal debug info
-          (defun ,(intern (format nil "BT.~A.1" n)) ,ll
+          (defun ,(intern (format nil "bt.~A.1" n)) ,ll
             ,@body)
           ;; no arguments saved
-          (defun ,(intern (format nil "BT.~A.2" n)) ,ll
+          (defun ,(intern (format nil "bt.~A.2" n)) ,ll
             (declare (optimize (debug 1) (speed 3)))
             ,@body)
           ;; no lambda-list saved
-          (defun ,(intern (format nil "BT.~A.3" n)) ,ll
+          (defun ,(intern (format nil "bt.~A.3" n)) ,ll
             (declare (optimize (debug 0)))
             (let (*) ;; disable tail calls enabled by debug-0
               ,@body))))

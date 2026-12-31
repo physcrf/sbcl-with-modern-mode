@@ -224,7 +224,7 @@
 (defun validate-utf8 (vector)
   (macrolet ((return-if-not-cont (x)
                `(let ((x ,x))
-                  (unless (<= #x80 x #xBF)
+                  (unless (<= #x80 x #xbf)
                     (return index))
                   x)))
     (let ((index 0)
@@ -237,38 +237,38 @@
                 ((< b0 #x80)
                  (incf index 1))
                 ;; 2 bytes
-                ((<= #xC2 b0 #xDF)
+                ((<= #xc2 b0 #xdf)
                  (when (>= (+ index 1) length)
                    (return index))
                  (return-if-not-cont (aref vector (+ index 1)))
                  (incf index 2))
 
                 ;; 3 bytes
-                ((<= #xE0 b0 #xEF)
+                ((<= #xe0 b0 #xef)
                  (when (>= (+ index 2) length)
                    (return index))
                  (let ((b1 (return-if-not-cont (aref vector (+ index 1))))
                        (b2 (return-if-not-cont (aref vector (+ index 2)))))
                    (declare (ignore b2 ))
-                   (unless (if (= b0 #xE0)
-                               (<= #xA0 b1 #xBF) ; Overlong
-                               (if (= b0 #xED)
-                                   (<= #x80 b1 #x9F) ; Surrogate halves
+                   (unless (if (= b0 #xe0)
+                               (<= #xa0 b1 #xbf) ; Overlong
+                               (if (= b0 #xed)
+                                   (<= #x80 b1 #x9f) ; Surrogate halves
                                    t))
                      (return index)))
                  (incf index 3))
                 ;; 4 bytes
-                ((<= #xF0 b0 #xF4)
+                ((<= #xf0 b0 #xf4)
                  (when (>= (+ index 3) length)
                    (return index))
                  (let ((b1 (return-if-not-cont (aref vector (+ index 1))))
                        (b2 (return-if-not-cont (aref vector (+ index 2))))
                        (b3 (return-if-not-cont (aref vector (+ index 3)))))
                    (declare (ignore b2 b3))
-                   (unless (if (= b0 #xF0)
-                               (<= #x90 b1 #xBF) ; Overlong
-                               (if (= b0 #xF4)
-                                   (<= #x80 b1 #x8F) ; Too Large
+                   (unless (if (= b0 #xf0)
+                               (<= #x90 b1 #xbf) ; Overlong
+                               (if (= b0 #xf4)
+                                   (<= #x80 b1 #x8f) ; Too Large
                                    t))
                      (return index)))
                  (incf index 4))
@@ -354,7 +354,7 @@
                  ;; Surrogates
                  (dotimes (i (random 3))
                    (setf (char string (random (length string)))
-                         (code-char (+ #xD800 (random 2048)))))
+                         (code-char (+ #xd800 (random 2048)))))
 
                  (let* ((start (random 64))
                         (end (max start (- (length string) (random 64))))

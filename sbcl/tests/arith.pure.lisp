@@ -293,10 +293,12 @@
 (macrolet ((test (range type sign)
              `(let (ints
                     floats
-                    (start (- ,(find-symbol (format nil
-                                                    "MOST-~A-EXACTLY-~A-INTEGER"
-                                                    sign type)
-                                            :sb-kernel)
+                    (start (- ,(let ((name (format nil
+                                                   "MOST-~A-EXACTLY-~A-INTEGER"
+                                                   sign type)))
+                                 (find-symbol #+modern (string-downcase name)
+                                              #-modern name
+                                              :sb-kernel))
                               ,range)))
                 (dotimes (i (1+ (* ,range 2)))
                   (let* ((x (+ start i))
@@ -511,8 +513,8 @@
                           (disassemble foo :stream s))))
       ;; KLUDGE copied from test :float-division-using-exact-reciprocal
       ;; in compiler.pure.lisp.
-      (assert (and (not (search "DIV" disassembly))
-                   (search "MUL" disassembly))))))
+      (assert (and (not (search "div" disassembly))
+                   (search "mul" disassembly))))))
 
 (with-test (:name (:integer-division-using-multiplication :correctness))
   (let ((*random-state* (make-random-state t)))
@@ -828,13 +830,13 @@
                       ;; The asm code went wrong only if the result was not in the same
                       ;; register as the source, so make sure that X is live throughout
                       ;; the test so that each result is in a different register.
-                      (let ((a (logxor x #x9516A7))
+                      (let ((a (logxor x #x9516a7))
                             (b (logior x #x2531b4))
                             (c (ash x -1)))
                         (list a b c x))))))
     (let ((result (funcall f 0)))
       (assert (equal result
-                     '(#x9516A7 #x2531b4 0 0))))))
+                     '(#x9516a7 #x2531b4 0 0))))))
 
 (with-test (:name :truncate-by-zero-derivation)
   (assert-type
@@ -867,13 +869,13 @@
   (checked-compile-and-assert
       ()
       `(lambda (b)
-         (logand #xFF (ash 1 (the (integer -1000 1000) b))))
+         (logand #xff (ash 1 (the (integer -1000 1000) b))))
     ((1) 2)
     ((500) 0))
   (checked-compile-and-assert
       ()
       `(lambda (x b)
-         (logand #xFF (ash (the (unsigned-byte 64) x) (the (integer -1000 1000) b))))
+         (logand #xff (ash (the (unsigned-byte 64) x) (the (integer -1000 1000) b))))
     (((1- (expt 2 64)) -63) 1)
     (((1- (expt 2 64)) -64) 0)))
 
@@ -908,7 +910,7 @@
 (with-test (:name :ash-vop-liftimes)
   (checked-compile-and-assert
       ()
-      `(lambda (A C)
+      `(lambda (a c)
          (declare ((integer 18512171785636 25543390924355) a)
                   ((integer -20485927966480856 54446023204744213) c))
          (dpb a (byte 20 25) (ash a (min 2 c))))
@@ -1182,5 +1184,5 @@
              `(values ,type &optional)))))
     (test `(logand (ash -1 20) (the (integer 0 20) a))
           '(eql 0))
-    (test `(logand #xFF (the (integer -20 -1) a))
+    (test `(logand #xff (the (integer -20 -1) a))
           '(integer 236 255))))

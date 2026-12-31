@@ -814,11 +814,11 @@
     (inst jmp :o allocate)
     (move r rax)
     (inst shl r 1)
-    (inst jmp :no DONE)
+    (inst jmp :no done)
     (zeroize twodigit) ; = "no"
     allocate
     (wordpair-to-bignum r twodigit rax rdx scratch node)
-    DONE))
+    done))
 
 (define-vop (*/signed=>s128)
   (:translate *)
@@ -964,13 +964,13 @@
     (inst jmp :o allocate)
     (move r low)
     (inst shl r 1)
-    (inst jmp :no DONE)
+    (inst jmp :no done)
     (zeroize twodigit)
     allocate
     ;; high := CF broadcast into all bits. Ignored if single-digit
     (inst sbb high high)
     (wordpair-to-bignum r twodigit low high scratch node)
-    DONE))
+    done))
 
 (define-vop (+/unsigned=>integer)
   (:translate +)
@@ -987,10 +987,10 @@
           (t
            (move r x)))
     (inst add r y)
-    (inst jmp :c TWO)
-    (inst jmp :s TWO)
+    (inst jmp :c two)
+    (inst jmp :s two)
     (inst shl r 1)
-    (inst jmp :no DONE)
+    (inst jmp :no done)
     ;; This is a little like MOVE-FROM-SIGNED or MOVE-FROM-UNSIGNED
     ;; but not quite the same as either.
     ;; Restore the bits of R, but we don't need the carry - it has to be 0
@@ -999,10 +999,10 @@
     ;; "signed" meaning that bit index 63 which happens to be 0 is
     ;; in fact a sign bit and not the 64th bit of the significand.
     (signed=>bignum-in-reg node r)
-    (inst jmp DONE)
-    TWO
+    (inst jmp done)
+    two
     (two-word-bignum node r)
-    DONE))
+    done))
 
 (define-vop (-/unsigned=>integer)
   (:translate -)
@@ -1029,12 +1029,12 @@
 
     (move r low)
     (inst shl r 1)
-    (inst jmp :no DONE)
+    (inst jmp :no done)
     (zeroize twodigit)
     allocate
     (inst sbb high high)
     (wordpair-to-bignum r twodigit low high scratch node)
-    DONE))
+    done))
 
 (define-vop (+/signed=>s128)
   (:translate +)
@@ -1151,13 +1151,13 @@
     (inst jmp :o allocate)
     (move r low)
     (inst shl r 1)
-    (inst jmp :no DONE)
+    (inst jmp :no done)
     (zeroize twodigit)
     allocate
     (inst cmc)
     (inst sbb high high)
     (wordpair-to-bignum r twodigit low high scratch node)
-    DONE))
+    done))
 
 (define-vop (-/signed=>s128)
   (:translate -)
@@ -1318,11 +1318,11 @@
     (inst jmp :c allocate)
     ;; If not-CF and not-OF then the top 2 bits of the low digit are both zero
     ;; and the result is a fixnum, otherwise a 1-digit bignumm
-    (inst jmp :no DONE)
+    (inst jmp :no done)
     (zeroize multidigit)
     allocate
     (unsigned-wordpair-to-bignum r multidigit rax rdx scratch node)
-    DONE))
+    done))
 
 (defun signed=>bignum-in-reg (node reg) ; arg/result in same reg
   (call-reg-specific-asm-routine node "ALLOC-SIGNED-BIGNUM-IN-" reg))
@@ -1358,12 +1358,12 @@
 
     (move r low)
     (inst shl r 1)
-    (inst jmp :no DONE)
+    (inst jmp :no done)
     (zeroize twodigit)
     allocate
     (inst sbb high high)
     (wordpair-to-bignum r twodigit low high scratch node)
-    DONE))
+    done))
 
 (define-vop (%negate/signed=>integer)
   (:translate %negate)
@@ -1382,13 +1382,13 @@
     (inst jmp :o allocate)
     (move r low)
     (inst shl r 1)
-    (inst jmp :no DONE)
+    (inst jmp :no done)
     (zeroize twodigit)
     allocate
     (inst cmc)
     (inst sbb high high)
     (wordpair-to-bignum r twodigit low high scratch node)
-    DONE))
+    done))
 
 (define-vop (%negate/signed=>s128)
   (:translate %negate)
@@ -1542,10 +1542,10 @@
       (assemble ()
         (move rax x)
         (inst test y y)
-        (inst jmp :z SKIP)
+        (inst jmp :z skip)
         (inst test rax rax)
         (inst jmp :s error)
-        SKIP
+        skip
         (inst mul y)
         (inst test rdx rdx)
         (inst jmp :nz error)
@@ -1570,18 +1570,18 @@
         (inst imul r y)
         (inst set :o temp)
         (inst test y y)
-        (inst jmp :ns SKIP)
+        (inst jmp :ns skip)
         (inst test x x)
-        (inst jmp :z DONE)
+        (inst jmp :z done)
         (inst cmp x -1)
         (inst jmp :ne error)
         (inst cmp r y)
-        (inst jmp :e DONE)
+        (inst jmp :e done)
         (inst jmp error)
-        SKIP
+        skip
         (inst test :byte temp temp)
         (inst jmp :nz error)
-        DONE))))
+        done))))
 
 (define-vop (overflow+-unsigned)
   (:translate overflow+)
@@ -1985,18 +1985,18 @@
           (unless (fixnum-or-other-pointer-tn-ref-p x-ref t)
             (test-type x r error t (other-pointer-lowtag) :value-tn-ref x-ref))
           (inst cmp :qword (object-slot-ea x 0 other-pointer-lowtag) (bignum-header-for-length 1))
-          (inst jmp :ne ERROR)
+          (inst jmp :ne error)
           (inst mov r (- most-negative-fixnum))
           (inst cmp (object-slot-ea x bignum-digits-offset other-pointer-lowtag) r)
           (inst jmp :ne error)
           (inst shl r n-fixnum-tag-bits)
-          (inst jmp DONE)))
+          (inst jmp done)))
       (generate-fixnum-test x)
       (inst jmp :nz (or signed error))
       (move r x)
       (inst neg r)
       (inst jmp :o error))
-    DONE))
+    done))
 
 (define-vop (overflow-ash-unsigned)
   (:translate overflow-ash)
@@ -2069,16 +2069,16 @@
                                   (specifier-type 'unsigned-byte))
                  (assemble ()
                    (inst test amount-width ecx ecx)
-                   (inst jmp :ns POSITIVE)
+                   (inst jmp :ns positive)
                    (inst neg amount-width ecx)
                    (unless fits
                      (inst cmp amount-width ecx 63)
-                     (inst jmp :be OKAY)
+                     (inst jmp :be okay)
                      (zeroize result))
-                   OKAY
+                   okay
                    (inst shr result :cl)
-                   (inst jmp DONE)))
-               POSITIVE
+                   (inst jmp done)))
+               positive
                (unless fits
                  (inst test number number)
                  (inst jmp :z done)
@@ -2173,16 +2173,16 @@
                                   (specifier-type 'unsigned-byte))
                  (assemble ()
                    (inst test amount-width ecx ecx)
-                   (inst jmp :ns POSITIVE)
+                   (inst jmp :ns positive)
                    (inst neg amount-width ecx)
                    (unless fits
                      (inst cmp amount-width ecx 63)
-                     (inst jmp :be OKAY)
+                     (inst jmp :be okay)
                      (inst mov :byte ecx 63))
-                   OKAY
+                   okay
                    (inst sar result :cl)
-                   (inst jmp DONE)))
-               POSITIVE
+                   (inst jmp done)))
+               positive
 
                (unless fits
                  (inst test number number)
@@ -2248,17 +2248,17 @@
               (unless (fixnum-or-other-pointer-tn-ref-p x-ref t)
                 (test-type x temp error t (other-pointer-lowtag)))
               (inst cmp :qword (object-slot-ea x 0 other-pointer-lowtag) (bignum-header-for-length 1))
-              (inst jmp :ne ERROR)
+              (inst jmp :ne error)
               (cond (immediate
                      (loadw r x bignum-digits-offset other-pointer-lowtag)
                      (inst add r immediate))
                     (t
                      (inst sar r n-fixnum-tag-bits)
                      (inst add r (object-slot-ea x bignum-digits-offset other-pointer-lowtag))))
-              (inst jmp :o ERROR)
+              (inst jmp :o error)
               (inst shl r 1)
-              (inst jmp :o ERROR)
-              (inst jmp DONE))
+              (inst jmp :o error)
+              (inst jmp done))
 
             (generate-fixnum-test x)
             (inst jmp :nz signed)
@@ -2267,7 +2267,7 @@
                    (inst add r (fixnumize immediate)))
                   (t
                    (inst add r x)))
-            (inst jmp :o ERROR))
+            (inst jmp :o error))
 
           (progn
             (unless (csubtypep (tn-ref-type x-ref) (specifier-type 'fixnum))
@@ -2279,7 +2279,7 @@
                           (t
                            (fixnumize (tn-value y)))))
             (inst jmp :o error))))
-    DONE))
+    done))
 
 (define-vop (overflow-t overflow+t)
   (:temporary (:sc unsigned-reg) temp)
@@ -2300,17 +2300,17 @@
               (unless (fixnum-or-other-pointer-tn-ref-p x-ref t)
                 (test-type x temp error t (other-pointer-lowtag)))
               (inst cmp :qword (object-slot-ea x 0 other-pointer-lowtag) (bignum-header-for-length 1))
-              (inst jmp :ne ERROR)
+              (inst jmp :ne error)
               (loadw r x bignum-digits-offset other-pointer-lowtag)
               (inst sub r (cond (immediate)
                                 (t
                                  (move temp y)
                                  (inst sar temp 1)
                                  temp)))
-              (inst jmp :o ERROR)
+              (inst jmp :o error)
               (inst shl r 1)
-              (inst jmp :o ERROR)
-              (inst jmp DONE))
+              (inst jmp :o error)
+              (inst jmp done))
 
             (generate-fixnum-test x)
             (inst jmp :nz signed)
@@ -2318,7 +2318,7 @@
             (inst sub r (if immediate
                             (fixnumize immediate)
                             y))
-            (inst jmp :o ERROR))
+            (inst jmp :o error))
 
           (progn
             (unless (csubtypep (tn-ref-type x-ref) (specifier-type 'fixnum))
@@ -2330,7 +2330,7 @@
                           (t
                            (fixnumize (tn-value y)))))
             (inst jmp :o error))))
-    DONE))
+    done))
 
 (define-vop (overflow-t-y overflow-t)
   (:args (x :scs (any-reg (immediate
@@ -2356,19 +2356,19 @@
               (unless (fixnum-or-other-pointer-tn-ref-p y-ref t)
                 (test-type y temp error t (other-pointer-lowtag)))
               (inst cmp :qword (object-slot-ea y 0 other-pointer-lowtag) (bignum-header-for-length 1))
-              (inst jmp :ne ERROR)
+              (inst jmp :ne error)
               (inst sar r 1)
               (inst sub r (object-slot-ea y bignum-digits-offset other-pointer-lowtag))
-              (inst jmp :o ERROR)
+              (inst jmp :o error)
               (inst shl r 1)
-              (inst jmp :o ERROR)
-              (inst jmp DONE))
+              (inst jmp :o error)
+              (inst jmp done))
 
             (inst mov r x)
             (generate-fixnum-test y)
             (inst jmp :nz signed)
             (inst sub r y)
-            (inst jmp :o ERROR))
+            (inst jmp :o error))
           (progn
             (unless (csubtypep (tn-ref-type y-ref) (specifier-type 'fixnum))
               (generate-fixnum-test y)
@@ -2376,7 +2376,7 @@
             (inst mov r x)
             (inst sub r y)
             (inst jmp :o error))))
-    DONE))
+    done))
 
 (define-vop (overflow*t)
   (:translate overflow*)
@@ -2583,18 +2583,18 @@
     (move eax x)
 
     (inst cmp y -1)
-    (inst jmp :ne NO-OVERFLOW)
+    (inst jmp :ne no-overflow)
     (inst neg eax)
     (unless (eq (tn-kind rem) :unused)
       (zeroize rem))
-    (inst jmp DONE)
+    (inst jmp done)
 
-    NO-OVERFLOW
+    no-overflow
     (inst cqo)
     (inst idiv y)
     (unless (eq (tn-kind rem) :unused)
       (move rem edx))
-    DONE
+    done
     (move quo eax)))
 
 (define-vop (truncate/signed-unsigned=>signed)
@@ -2638,9 +2638,9 @@
        (t
         (assemble ()
           (inst test eax eax)
-          (inst jmp :ge POS1)
+          (inst jmp :ge pos1)
           (inst neg eax)
-          POS1
+          pos1
           (when zero
             (if (sc-is y unsigned-reg)
                 (inst test y y)
@@ -2649,13 +2649,13 @@
           (inst div y)
 
           (inst test x x)
-          (inst jmp :ge POS2)))))
+          (inst jmp :ge pos2)))))
 
     (unless (eq (tn-kind quo) :unused)
       (inst neg eax))
     (unless (eq (tn-kind rem) :unused)
          (inst neg edx))
-    POS2
+    pos2
     (unless (eq (tn-kind quo) :unused)
       (move quo eax))
     (unless (eq (tn-kind rem) :unused)
@@ -2920,9 +2920,9 @@
       (unless (csubtypep (tn-ref-type amount-ref)
                          (specifier-type '(mod 64)))
         (inst cmp amount 63)
-        (inst jmp :be OKAY)
+        (inst jmp :be okay)
         (zeroize result))
-      OKAY
+      okay
       (inst shl result :cl))))
 
 (define-vop (ash-left-mod64-c/unsigned=>unsigned
@@ -2943,9 +2943,9 @@
       (unless (csubtypep (tn-ref-type amount-ref)
                          (specifier-type '(mod 64)))
         (inst cmp amount 63)
-        (inst jmp :be OKAY)
+        (inst jmp :be okay)
         (zeroize result))
-      OKAY
+      okay
       (inst shl result :cl))))
 
 (define-vop (%ash/right/unsigned)
@@ -3016,33 +3016,33 @@
         (move result number)
         (move ecx amount amount-width)
         (inst test amount-width ecx ecx)
-        (inst jmp :ns POSITIVE)
+        (inst jmp :ns positive)
         (inst neg amount-width ecx)
         (unless (csubtypep (tn-ref-type amount-ref)
                            (specifier-type `(integer -63 *)))
           (inst cmp amount-width ecx 63)
-          (inst jmp :be OKAY)
+          (inst jmp :be okay)
           (cond (signed
                  (inst mov :byte ecx 63))
                 (t
                  (zeroize result))))
-        OKAY
+        okay
         (if signed
             (inst sar result :cl)
             (inst shr result :cl))
-        (inst jmp DONE)
+        (inst jmp done)
 
-        POSITIVE
+        positive
         (unless (or (not check-amount) ;; The result-type ensures us that this shift will not overflow.
                     (csubtypep (tn-ref-type amount-ref)
                                (specifier-type `(integer * 63))))
           (inst cmp amount-width ecx 63)
-          (inst jmp :be STILL-OKAY)
+          (inst jmp :be still-okay)
           (zeroize result))
-        STILL-OKAY
+        still-okay
         (inst shl result :cl)
 
-        DONE
+        done
         (when (sc-is result any-reg)
           (inst and result (lognot n-fixnum-tag-bits)))))))
 
@@ -3466,11 +3466,11 @@
     (inst lea :dword temp (ea rcx temp)) ; add 'q'
     (inst lea :dword rcx (ea -1 shift))
     (inst shr :dword temp :cl) ; shift by s-1
-    (inst jmp OUT)
-    NO-ADD
+    (inst jmp out)
+    no-add
     (inst lea :dword rcx (ea 32 shift))
     (inst shr temp :cl)
-    OUT
+    out
     (inst mov :dword quotient temp)))
 
 ;;; Given an unsigned 32-bit dividend and divisor, compute the remainder
@@ -3510,11 +3510,11 @@
            (inst lea :dword rax (ea rcx rax)) ; add 'q'
            (inst lea :dword rcx (ea -1 shift))
            (inst shr :dword rax :cl) ; shift by s-1
-           (inst jmp CALC-REMAINDER)))
-    NO-ADD
+           (inst jmp calc-remainder)))
+    no-add
     (inst lea :dword rcx (ea 32 shift))
     (inst shr rax :cl)
-    CALC-REMAINDER
+    calc-remainder
     ;; EAX is the quotient. Multiply it by the divisor, and then take
     ;; the difference of that and the divisor.
     (inst mul :dword divisor) ; clobbers EDX too
@@ -3618,19 +3618,19 @@
     (move result number)
     (move ecx amount)
     (inst test ecx ecx)
-    (inst jmp :ns POSITIVE)
+    (inst jmp :ns positive)
     (inst neg ecx)
     (zeroize zero)
     (inst shr result :cl)
     (inst cmp ecx 63)
     (inst cmov :nbe result zero)
-    (inst jmp DONE)
+    (inst jmp done)
 
-    POSITIVE
+    positive
     ;; The result-type ensures us that this shift will not overflow.
     (inst shl result :cl)
 
-    DONE))
+    done))
 
 (define-vop (signed-byte-64-len)
   (:translate integer-length)
@@ -3647,12 +3647,12 @@
         (move res arg)
         (inst sar res 63)
         (inst xor res arg) ;; invert if negative
-        POS
+        pos
         (when zerop
-          (inst jmp :z DONE))
+          (inst jmp :z done))
         (inst bsr res res)
         (inst inc :dword res)
-        DONE))))
+        done))))
 
 (define-vop (unsigned-byte-64-len)
   (:translate integer-length)
@@ -3671,9 +3671,9 @@
           (zeroize res))
         (inst bsr res arg)
         (when zerop
-          (inst jmp :z DONE))
+          (inst jmp :z done))
         (inst inc :dword res)
-        DONE))))
+        done))))
 
 (define-vop (positive-fixnum-len)
   (:translate integer-length)
@@ -3814,7 +3814,7 @@
          ;; in an 8-bit-aligned field. For now I'm only dealing with
          ;; the restricted case of 8 bits at (BYTE 8 8).
          (reducible-to-byte-p
-           (and (eq size :word) (not (logtest #xFF y))))
+           (and (eq size :word) (not (logtest #xff y))))
          (memory-p (sc-is x control-stack unsigned-stack signed-stack)))
     (cond ((and (not memory-p)
                 (case y
@@ -4835,20 +4835,20 @@
 
     (zeroize index) ;; clears CF as well
 
-    LOOP-B
+    loop-b
     (inst mov n (ea #1# b index 8))
     (inst adc n (ea #1# a index 8))
     (inst mov (ea #1# r index 8) n)
     (inst inc :dword index)
     (inst dec :dword length)
-    (inst jmp :nz LOOP-B)
+    (inst jmp :nz loop-b)
 
     ;; Add the sign digit with carry to the remaining digits of the longest bignum
     (move length remaining-length :dword) ;; remaining length + 1
     (inst dec :dword length)
-    (inst jmp :z DONE)
+    (inst jmp :z done)
 
-    LOOP-A
+    loop-a
     (inst mov n (ea #1# a index 8))
     (inst adc n sign-digit-b)
     (inst mov (ea #1# r index 8) n)
@@ -4856,9 +4856,9 @@
     (inst inc :dword index)
     (inst dec :dword length)
 
-    (inst jmp :nz LOOP-A)
+    (inst jmp :nz loop-a)
 
-    DONE
+    done
     (inst adc sign-digit-a sign-digit-b)
     (inst mov (ea #1# r index 8) sign-digit-a)))
 
@@ -4883,9 +4883,9 @@
     (inst mov (ea #1# r) n)
     (inst mov :dword index 1)
     (inst dec :dword length)
-    (inst jmp :z DONE)
+    (inst jmp :z done)
 
-    LOOP-A
+    loop-a
     (inst mov n (ea #1# a index 8))
     (inst adc n sign-digit-b)
     (inst mov (ea #1# r index 8) n)
@@ -4893,9 +4893,9 @@
     (inst inc :dword index)
     (inst dec :dword length)
 
-    (inst jmp :nz LOOP-A)
+    (inst jmp :nz loop-a)
 
-    DONE
+    done
     (inst adc sign-digit-a sign-digit-b)
     (inst mov (ea #1# r index 8) sign-digit-a)))
 
@@ -4922,18 +4922,18 @@
 
     (move length la)
     (inst dec length)
-    (inst jmp :z DONE)
+    (inst jmp :z done)
 
-    LOOP
+    loop
     (inst mov digit-a (ea #1# a index 8))
     (inst sbb digit-a sign-digit-b)
     (inst mov (ea #1# r index 8) digit-a)
 
     (inst inc index)
     (inst dec length)
-    (inst jmp :nz LOOP)
+    (inst jmp :nz loop)
 
-    DONE
+    done
     (inst sbb sign-digit-a sign-digit-b)
     (inst mov (ea #1# r index 8) sign-digit-a)))
 
@@ -4959,18 +4959,18 @@
 
     (move length lb)
     (inst dec length)
-    (inst jmp :z DONE)
+    (inst jmp :z done)
 
-    LOOP
+    loop
     (move n sign-digit-a)
     (inst sbb n (ea #1# b index 8))
     (inst mov (ea #1# r index 8) n)
 
     (inst inc index)
     (inst dec length)
-    (inst jmp :nz LOOP)
+    (inst jmp :nz loop)
 
-    DONE
+    done
     (inst sbb sign-digit-a sign-digit-b)
     (inst mov (ea #1# r index 8) sign-digit-a)))
 
@@ -4988,14 +4988,14 @@
     (zeroize last2)
     (zeroize index)
     (move length l :dword)
-    LOOP
+    loop
     (move last1 last2)
     (inst mov last2 0)
     (inst sbb last2 (ea #1=(- (* bignum-digits-offset n-word-bytes) other-pointer-lowtag) a index 8))
     (inst mov (ea #1# r index 8) last2)
     (inst inc :dword index)
     (inst dec :dword length)
-    (inst jmp :nz LOOP)))
+    (inst jmp :nz loop)))
 
 (define-vop (bignum-negate-in-place-loop)
   (:args (a :scs (descriptor-reg) :to :save)
@@ -5006,13 +5006,13 @@
   (:generator 10
     (zeroize index)
     (move length l :dword)
-    LOOP
+    loop
     (inst mov temp 0)
     (inst sbb temp #1=(ea (- (* bignum-digits-offset n-word-bytes) other-pointer-lowtag) a index 8))
     (inst mov #1# temp)
     (inst inc :dword index)
     (inst dec :dword length)
-    (inst jmp :nz LOOP)))
+    (inst jmp :nz loop)))
 
 (define-vop (bignum-negate-last-two-loop)
   (:args (a :scs (descriptor-reg) :to :save)
@@ -5027,13 +5027,13 @@
     (zeroize last2)
     (zeroize index)
     (move length l :dword)
-    LOOP
+    loop
     (move last1 last2)
     (inst mov last2 0)
     (inst sbb last2 (ea (- (* bignum-digits-offset n-word-bytes) other-pointer-lowtag) a index 8))
     (inst inc :dword index)
     (inst dec :dword length)
-    (inst jmp :nz LOOP)))
+    (inst jmp :nz loop)))
 
 (define-vop (bignum-mulx-and-add-word-loop)
   (:args (a :scs (descriptor-reg))
@@ -5051,7 +5051,7 @@
     (zeroize prev-hi)
     (zeroize index) ;; clears CF
 
-    LOOP
+    loop
     (inst mulx hi lo (ea #1=(- (* bignum-digits-offset n-word-bytes) other-pointer-lowtag) a index 8))
     (inst adc lo prev-hi)
     (move prev-hi hi)
@@ -5059,7 +5059,7 @@
 
     (inst inc :dword index)
     (inst dec :dword length)
-    (inst jmp :nz LOOP)
+    (inst jmp :nz loop)
 
     (inst adc hi 0)
     (inst mov (ea #1# r index 8) hi)))
@@ -5083,27 +5083,27 @@
     (inst neg index)
     (zeroize carry) ;; clears cf
 
-    ROW0-LOOP
+    row0-loop
     (inst mulx hi lo (ea 0 b-end index 8))
     (inst adc lo carry)
     (inst mov carry hi)
     (inst mov (ea 0 r-end index 8) lo)
 
     (inst inc index)
-    (inst jmp :nz ROW0-LOOP)
+    (inst jmp :nz row0-loop)
 
     (inst adc carry 0)
     (inst mov (ea r-end) carry)
 
     (inst mov :dword index la)
     (inst dec :dword index)
-    (inst jmp :z DONE)
+    (inst jmp :z done)
     (inst mov :dword outer-len index)
 
     (inst lea a (ea (+ #1# n-word-bytes) a*))
     (inst add r-end n-word-bytes)
 
-    OUTER-LOOP
+    outer-loop
     (inst mov rdx (ea a))
     (inst add a n-word-bytes)
 
@@ -5111,7 +5111,7 @@
     (inst neg index)
     (zeroize carry) ;; clears cf
 
-    INNER-LOOP
+    inner-loop
     (inst mulx hi lo (ea 0 b-end index 8))
 
     (inst adc lo carry)
@@ -5121,16 +5121,16 @@
     (inst mov carry hi)
 
     (inst inc index)
-    (inst jmp :nz INNER-LOOP)
+    (inst jmp :nz inner-loop)
 
     (inst adc carry 0)
     (inst mov (ea r-end) carry)
 
     (inst add r-end n-word-bytes)
     (inst dec :dword outer-len)
-    (inst jmp :nz OUTER-LOOP)
+    (inst jmp :nz outer-loop)
 
-    DONE))
+    done))
 
 (define-vop (bignum-mult-and-add-3-arg)
   (:translate sb-bignum:%multiply-and-add)
@@ -5439,12 +5439,12 @@
       (cond ((and (sc-is r any-reg)
                   (= width n-word-bits))
              (inst test :byte r fixnum-tag-mask)
-             (inst jmp :z DONE))
+             (inst jmp :z done))
             (t
              (inst sar r n-fixnum-tag-bits)
              (inst jmp :nc (if (> width n-fixnum-bits)
-                               DONE
-                               DO))))
+                               done
+                               do))))
 
       (let* ((integerp (eq (tn-kind temp) :unused))
              (error (unless integerp
@@ -5454,7 +5454,7 @@
                          :value-tn-ref x-ref
                          :immediate-tested '(fixnum))))
       (loadw r x bignum-digits-offset other-pointer-lowtag)
-      DO
+      do
       (case width
         ((8 16 32)
          (inst movsx `(,(bits->size width) :qword) r r)
@@ -5471,7 +5471,7 @@
               (inst sar r (if (sc-is r any-reg)
                               (- shift n-fixnum-tag-bits)
                               shift)))))))
-      DONE)))
+      done)))
 
 (define-vop (mask-signed-field-fixnum)
   (:translate sb-c::mask-signed-field)
@@ -5492,7 +5492,7 @@
   (:generator 5
     (move r x)
     (generate-fixnum-test r)
-    (inst jmp :z DONE)
+    (inst jmp :z done)
     (let* ((integerp (eq (tn-kind temp) :unused))
            (error (unless integerp
                     (generate-error-code vop 'object-not-integer-error x))))
@@ -5502,7 +5502,7 @@
                        :immediate-tested '(fixnum))))
     (loadw r r bignum-digits-offset other-pointer-lowtag)
     (inst shl r (- n-word-bits n-fixnum-bits))
-    DONE))
+    done))
 
 (define-vop (logand-word-mask)
   (:translate logand)
@@ -5528,14 +5528,14 @@
           (move r x)
           (unless (= n-fixnum-tag-bits 1)
             (generate-fixnum-test r)
-            (inst jmp :nz BIGNUM))
+            (inst jmp :nz bignum))
           (if fixnum-mask-p
               (inst shr r n-fixnum-tag-bits)
               (inst sar r n-fixnum-tag-bits))
           (if (= n-fixnum-tag-bits 1)
-              (inst jmp :nc DONE)
-              (inst jmp DONE)))
-        BIGNUM
+              (inst jmp :nc done)
+              (inst jmp done)))
+        bignum
         (let* ((integerp (eq (tn-kind temp) :unused))
                (error (unless integerp
                         (generate-error-code vop 'object-not-integer-error x))))
@@ -5546,7 +5546,7 @@
         (loadw r x bignum-digits-offset other-pointer-lowtag)
         (when fixnum-mask-p
           (inst btr r (1- n-word-bits)))
-        DONE
+        done
         (unless (or fixnum-mask-p
                     (= mask most-positive-word))
           (if (and (not (imm32-p mask))
@@ -5584,8 +5584,8 @@
                                          (specifier-type 'fixnum))
           (move r x)
           (inst sar (if 31-bit-mask-p :dword :qword) r n-fixnum-tag-bits)
-          (inst jmp :nc DONE))
-        BIGNUM
+          (inst jmp :nc done))
+        bignum
         (let* ((integerp (eq (tn-kind temp) :unused))
                (error (unless integerp
                         (generate-error-code vop 'object-not-integer-error x))))
@@ -5597,7 +5597,7 @@
                       :dword
                       :qword)
               r (object-slot-ea x bignum-digits-offset other-pointer-lowtag))
-        DONE
+        done
         (cond ((eql mask most-positive-word))
               ((eql mask (1- (expt 2 32)))
                (inst mov :dword r r))
@@ -6149,7 +6149,7 @@
     (if (logbitp 0 new)
         (inst bts res temp)
         (inst btr res temp))
-    DONE))
+    done))
 
 (define-vop (dpb-c/unsigned)
   (:translate %dpb)
@@ -6172,7 +6172,7 @@
     (if (logbitp 0 new)
         (inst bts res posn)
         (inst btr res posn))
-    DONE))
+    done))
 
 (define-vop (dpb-c/signed)
   (:translate %dpb)
@@ -6196,7 +6196,7 @@
     (if (logbitp 0 new)
         (inst bts res posn)
         (inst btr res posn))
-    DONE))
+    done))
 
 (defknown calc-phash ((unsigned-byte 32) (integer 1 4) simple-vector)
   (unsigned-byte 32) (flushable always-translatable))
@@ -6248,10 +6248,10 @@
             (setf (third stmt) arg2))
           ;; ANDing with #xFF or #xFFFF is MOVZX, and might subsume a MOV too,
           ;; but MOV / AND #xFF is so rare that I couldn't make it occur.
-          (when (and (eq op 'and) (or (eql arg2 #xFF) (eql arg2 #xFFFF)))
+          (when (and (eq op 'and) (or (eql arg2 #xff) (eql arg2 #xffff)))
             ;; Emit as MOVZX which avoids using a 4-byte immediate in the AND.
             ;; (A 1-byte immediate would get sign-extended)
-            (let ((size (if (eql arg2 #xFF) :byte :word)))
+            (let ((size (if (eql arg2 #xff) :byte :word)))
               (setf (svref steps i) `(movzx (,size :dword) ,arg1 ,arg1))))
           (setq prev-op op))))
     ;; Emit instructions
@@ -6275,7 +6275,7 @@
                ;; fixnum-untagging MOV is 64-bit to avoid losing 1 bit,
                ;; unless I can show that the expression doesn't care about bit 31
                (inst* op dest src))
-              ((and (eq op 'sb-c::xor) (eql src #xFFFFFFFF))
+              ((and (eq op 'sb-c::xor) (eql src #xffffffff))
                (inst not :dword dest))
               (t
                (inst* op :dword dest src)))))
@@ -6361,7 +6361,7 @@
     (inst bswap temp1)
     (inst mov temp2 temp1)
     (inst shr temp2 4)
-    (inst mov temp3 #xF0F0F0F0F0F0F0F)
+    (inst mov temp3 #xf0f0f0f0f0f0f0f)
     (inst and temp2 temp3)
     (inst and temp1 temp3)
     (inst shl temp1 4)

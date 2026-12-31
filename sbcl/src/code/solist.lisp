@@ -57,16 +57,16 @@
 
 ;; define this as truly-the when fully debugged
 ;(defmacro |INTERNAL-THE| (x y) `(the ,x ,y))
-(defmacro |INTERNAL-THE| (x y) `(truly-the ,x ,y))
+(defmacro internal-the (x y) `(truly-the ,x ,y))
 
 (defun %so-search/fixnum (head hash key)
   (declare (list-node head) (fixnum hash) (fixnum key))
   (macrolet ((compare (x y)
                (declare (ignore x y))
-               `(let ((x (node-hash (|INTERNAL-THE| so-node this))))
+               `(let ((x (node-hash (internal-the so-node this))))
                   (cond ((< x hash) t)
                         ((= x hash)
-                         (< (|INTERNAL-THE| fixnum (so-key (|INTERNAL-THE| so-key-node this))) key))))))
+                         (< (internal-the fixnum (so-key (internal-the so-key-node this))) key))))))
     (lfl-search-macro compare fixnum)))
 
 (defun %so-search/addr (head hash key)
@@ -77,10 +77,10 @@
                  `(get-lisp-obj-address ,x))
                (compare (x y)
                  (declare (ignore x y))
-                 `(let ((x (node-hash (|INTERNAL-THE| so-node this))))
+                 `(let ((x (node-hash (internal-the so-node this))))
                     (cond ((< x hash) t)
                           ((= x hash)
-                           (< (cast-to-word (so-key (|INTERNAL-THE| so-key-node this)))
+                           (< (cast-to-word (so-key (internal-the so-key-node this)))
                               (cast-to-word key)))))))
       (lfl-search-macro compare t))))
 
@@ -88,10 +88,10 @@
   (declare (list-node head) (fixnum hash) (string key))
   (macrolet ((compare (x y)
                (declare (ignore x y))
-               `(let ((x (node-hash (|INTERNAL-THE| so-node this))))
+               `(let ((x (node-hash (internal-the so-node this))))
                   (cond ((< x hash) t)
                         ((= x hash)
-                         (string< (so-key (|INTERNAL-THE| so-key-node this)) key))))))
+                         (string< (so-key (internal-the so-key-node this)) key))))))
     (lfl-search-macro compare string)))
 
 ;;; Ensure existence of dummy node having HASH.
@@ -134,7 +134,7 @@
                  (multiple-value-bind (right left) (,searcher start hash key)
                    (when (and (not (endp right))
                               (not (dummy-node-p right))
-                              (,equality-fn (|INTERNAL-THE| ,type (so-key right)) key))
+                              (,equality-fn (internal-the ,type (so-key right)) key))
                      (return (values right t))) ; 2nd value = T for "existed"
                    (when (eql new 0)
                      (setq new (make-so-node hash key datap data)))
@@ -246,7 +246,7 @@
       ;(format t "~&Deletion point: ~S and ~S (~D)~%" predecessor this (dummy-node-p this))
       (when (or (endp this)
                 (dummy-node-p this)
-                (not (,compare= key (|INTERNAL-THE| ,type (so-key this)))))
+                (not (,compare= key (internal-the ,type (so-key this)))))
         (return nil))
       (let ((succ (%node-next this)))
         ;; If THIS is already marked for deletion (its successor pointer is a fixnum),

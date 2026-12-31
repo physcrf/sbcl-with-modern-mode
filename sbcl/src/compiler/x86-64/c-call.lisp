@@ -672,7 +672,9 @@ Floats are passed in integer registers."
              for offset = (symbol-value
                            (intern (concatenate 'string
                                                 (symbol-name gpr)
-                                                "-OFFSET")
+                                                #+modern
+                                                (sb-impl::modernized-name "-OFFSET")
+                                                #-modern "-OFFSET")
                                    "SB-VM"))
              collect `(:temporary
                        (:sc any-reg :offset ,offset :from :eval :to :result)

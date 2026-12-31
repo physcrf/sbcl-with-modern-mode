@@ -17,7 +17,7 @@
             :skipped-on (not :sb-thread))
   (let ((thr (sb-thread:make-thread (lambda () (make-array 100)))))
     (sb-thread:join-thread thr)
-    (assert (search "#<(SIMPLE-VECTOR" (write-to-string thr)))))
+    (assert (test-util:search-ci "#<(SIMPLE-VECTOR" (write-to-string thr)))))
 
 (with-test (:name atomic-update
             :skipped-on (not :sb-thread))

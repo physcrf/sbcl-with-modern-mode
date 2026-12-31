@@ -1268,7 +1268,7 @@
 ;;; translation as well.
 
 (defun hash-alien-type-list (list)
-  (let ((h #36rALIEN))
+  (let ((h #36ralien))
     (dolist (type list h)
       (setq h (mix (alien-type-hash type) h)))))
 
@@ -1505,7 +1505,7 @@
                         (list 'quote (reduce (lambda (a b) `(mix ,a ,b)) items))))
              (ecase class-name
                ((alien-value mem-block) 0)
-               (pointer '(if to (alien-type-hash to) #xBAD))
+               (pointer '(if to (alien-type-hash to) #xbad))
                (c-string ; Don't need ALIEN-POINTER-TYPE-TO as it's invariant
                 (mix* (sb-kernel:symbol-hash element-type)
                       (sb-kernel:symbol-hash external-format)

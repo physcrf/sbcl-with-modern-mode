@@ -31,5 +31,5 @@
                   #+arm64 "test-arm64-regressions.lisp"
                   "test-hairy-simd-functions.lisp"
                   "test-packages.lisp"))
-    (load (merge-pathnames file #P"../contrib/sb-simd/test-suite/"))))
+    (load (merge-pathnames file #p"../contrib/sb-simd/test-suite/"))))
 (sb-simd-test-suite::run-test-suite)

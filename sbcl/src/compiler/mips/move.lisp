@@ -149,7 +149,7 @@
     (inst sra y x n-fixnum-tag-bits)
 
     (loadw y x bignum-digits-offset other-pointer-lowtag)
-    DONE))
+    done))
 ;;;
 (define-move-vop move-to-word/integer :move
   (descriptor-reg) (signed-reg unsigned-reg))
@@ -193,9 +193,9 @@
     (inst b done)
     (inst nop)
 
-    FIXNUM
+    fixnum
     (inst sll y x n-fixnum-tag-bits)
-    DONE))
+    done))
 ;;;
 (define-move-vop move-from-signed :move
   (signed-reg) (descriptor-reg))
@@ -217,9 +217,9 @@
     (inst b done)
     (inst nop)
 
-    FIXNUM
+    fixnum
     (inst sll y x n-fixnum-tag-bits)
-    DONE))
+    done))
 
 (define-vop (move-from-fixnum-1 move-from-fixnum+1)
   (:generator 4
@@ -234,9 +234,9 @@
     (inst b done)
     (inst nop)
 
-    FIXNUM
+    fixnum
     (inst sll y x n-fixnum-tag-bits)
-    DONE))
+    done))
 
 ;;; Check for fixnum, and possibly allocate one or two word bignum result.  Use
 ;;; a worst-case cost to make sure people know they may be number consing.
@@ -262,7 +262,7 @@
       (storew temp y 0 other-pointer-lowtag))
 
     (storew x y bignum-digits-offset other-pointer-lowtag)
-    DONE))
+    done))
 ;;;
 (define-move-vop move-from-unsigned :move
   (unsigned-reg) (descriptor-reg))

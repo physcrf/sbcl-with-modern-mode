@@ -233,20 +233,20 @@
                (composite-immediate-instruction add result-tn result-tn size)
                (inst add result-tn result-tn size))
            (inst cmp result-tn flag-tn)
-           (inst b :hi ALLOC)
+           (inst b :hi alloc)
            (inst str result-tn (@ null-tn region-disp)) ; free ptr
 
            (if (integerp size)
                (composite-immediate-instruction sub result-tn result-tn size)
                (inst sub result-tn result-tn size))
 
-           (emit-label BACK-FROM-ALLOC)
+           (emit-label back-from-alloc)
            (when lowtag
              (inst orr result-tn result-tn lowtag))
 
            (assemble (:elsewhere)
-             (emit-label ALLOC)
-             (allocation-tramp type result-tn size BACK-FROM-ALLOC))))))
+             (emit-label alloc)
+             (allocation-tramp type result-tn size back-from-alloc))))))
 
 (defmacro with-fixed-allocation ((result-tn flag-tn type-code size
                                             &key (lowtag other-pointer-lowtag)

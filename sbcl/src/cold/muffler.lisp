@@ -18,7 +18,7 @@
 ;; This avoids muffling "could not optimize away %SAP-ALIEN"
 ;; and "SAP to pointer conversion" in case we care.
 (defun unable-to-optimize-note-p (condition)
-  (and (string= (type-of condition) "SIMPLE-COMPILER-NOTE")
+  (and (string-equal (type-of condition) "SIMPLE-COMPILER-NOTE")
        (let ((fc (simple-condition-format-control condition)))
          (and (stringp fc)
               (or (search "unable to" fc)

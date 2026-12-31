@@ -104,7 +104,7 @@
                                            "NOSUCHPKG"))
                         return (code-header-ref code i))))
          (elements (cdr cache)))
-    (assert (or (equalp (cdr cache) #(NIL NIL NIL))
+    (assert (or (equalp (cdr cache) #(nil nil nil))
                 (search "#<weak array [3]" (write-to-string (cdr cache)))))
     (let* ((a (new-arena 1048576))
            (pkg (with-arena (a) (find-some-pkg))))
@@ -422,7 +422,7 @@
   `((integer ,(random 47) *)
     (and bignum (not (eql ,(random 1000))))
     (and bignum (not (eql ,(logior #x8000000000000001
-                                   (ash (1+ (random #xF00)) 10)))))
+                                   (ash (1+ (random #xf00)) 10)))))
     (member ,(complex (coerce (random 10) 'single-float)
                       (coerce (- (random 10)) 'single-float))
             (goo)
@@ -502,7 +502,7 @@
    (b :initarg :b)))
 (defvar *condition* (make-condition 'foo
                                     :format-control "hi there"
-                                    :a '(x y) :b #P"foofile"
+                                    :a '(x y) :b #p"foofile"
                                     :format-arguments '("Yes" "no")))
 (test-util:with-test (:name :arena-condition-slot-access)
   (assert (null (sb-kernel::condition-assigned-slots *condition*)))

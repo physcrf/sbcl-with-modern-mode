@@ -1088,7 +1088,7 @@ between the ~A definition and the ~A definition"
       :translation (complex long-float)
       :inherits (complex number)
       :codes (,sb-vm:complex-long-float-widetag)
-      :prototype-form ,(complex 0L0 0L0))
+      :prototype-form ,(complex 0l0 0l0))
      #+sb-simd-pack
      (simd-pack
       :translation simd-pack
@@ -1132,7 +1132,7 @@ between the ~A definition and the ~A definition"
       :translation long-float
       :inherits (float real number)
       :codes (,sb-vm:long-float-widetag)
-      :prototype-form 0L0)
+      :prototype-form 0l0)
      (rational
       :translation rational :inherits (real number) :prototype-form 0)
      (ratio

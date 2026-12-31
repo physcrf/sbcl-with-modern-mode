@@ -2,7 +2,7 @@
 
 (let ((*evaluator-mode* :compile)) (load "../src/code/redblack.lisp"))
 
-(add-package-local-nickname "REDBLACK" "SB-RBTREE.MAP")
+(add-package-local-nickname "redblack" "sb-rbtree.map")
 (use-package 'sb-int)
 (import 'sb-rbtree::(red black))
 (import 'redblack::(redp blackp
@@ -11,6 +11,9 @@
                     find= find<=))
 (load "bbtree-test-util.lisp")
 
+(defun intern-modern (name package)
+  (intern #+modern (string-downcase name) #-modern name package))
+
 (defmacro define-verifier (name package
                            key-decoder sentinel-min sentinel-max)
 `(defun ,name (root print)
@@ -18,12 +21,12 @@
      (return-from ,name))
   ;; Pick new names or else: "Lock on package SB-RBTREE.MAP violated when
   ;; binding NODE-KEY as a local function while in package TEST.." etc
-  (flet ((key (x) (,key-decoder (,(intern "NODE-KEY" package) x)))
-         (*left (x) (,(intern "LEFT" package) x))
-         (*right (x) (,(intern "RIGHT" package) x))
-         (*redp (x) (,(intern "REDP" package) x))
-         (*blackp (x) (,(intern "BLACKP" package) x))
-         (*color-of (x) (,(intern "COLOR-OF" package) x)))
+  (flet ((key (x) (,key-decoder (,(intern-modern "NODE-KEY" package) x)))
+         (*left (x) (,(intern-modern "LEFT" package) x))
+         (*right (x) (,(intern-modern "RIGHT" package) x))
+         (*redp (x) (,(intern-modern "REDP" package) x))
+         (*blackp (x) (,(intern-modern "BLACKP" package) x))
+         (*color-of (x) (,(intern-modern "COLOR-OF" package) x)))
   (declare (inline node-key left right redp blackp color-of))
   ;; Binary search tree invariant
   (named-let recurse ((node root) (min ,sentinel-min) (max ,sentinel-max))
@@ -62,9 +65,9 @@
                 count-red count-black count-nil
                 (black-height root))))))
 ))
-(define-verifier verify-invariants "SB-RBTREE.MAP"
+(define-verifier verify-invariants "sb-rbtree.map"
    identity most-negative-fixnum most-positive-fixnum)
-(define-verifier verify-invariants-word "SB-RBTREE.WORD"
+(define-verifier verify-invariants-word "sb-rbtree.word"
    sb-kernel:get-lisp-obj-address 0 sb-ext:most-positive-word)
 (compile 'verify-invariants)
 (compile 'verify-invariants-word)

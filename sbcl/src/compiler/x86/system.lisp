@@ -20,7 +20,7 @@
   (:result-types positive-fixnum)
   (:generator 1
     (move res arg)
-    (inst and res #x7FFFFFFC))) ; clear sign and fixnum tag bits
+    (inst and res #x7ffffffc))) ; clear sign and fixnum tag bits
 
 (define-vop (widetag-of)
   (:translate widetag-of)
@@ -31,23 +31,23 @@
   (:generator 6
     (inst mov eax object)
     (inst test al-tn 1)
-    (inst jmp :z IMMEDIATE)
+    (inst jmp :z immediate)
     (inst and al-tn lowtag-mask)
     (inst cmp al-tn list-pointer-lowtag)
-    (inst jmp :e IMMEDIATE)
+    (inst jmp :e immediate)
     ;; It's a function, instance, or other pointer.
     (inst mov eax object)
     ;; OBJECT is implicitly pinned, EAX can GC-safely point to it
     ;; with no lowtag.
     (inst and eax (lognot lowtag-mask)) ; native pointer
     (inst movzx result (make-ea :byte :base eax))
-    (inst jmp DONE)
-    IMMEDIATE
+    (inst jmp done)
+    immediate
     ;; If OBJECT is in ESI or EDI we can't do a MOVZX byte-to-dword
     ;; because there are no SIL,DIL registers. Use MOV + AND instead.
     (move result object)
-    (inst and result #xFF)
-    DONE))
+    (inst and result #xff)
+    done))
 
 (macrolet ((read-depthoid ()
              `(make-ea :dword
@@ -126,7 +126,7 @@
     ;; which is byte index 1 of the whole header word.
     (cond ((typep mask '(unsigned-byte 8))
            (inst test (make-ea :byte :disp (- 1 other-pointer-lowtag) :base array) mask))
-          ((and (typep mask '(unsigned-byte 16)) (not (logtest mask #xFF)))
+          ((and (typep mask '(unsigned-byte 16)) (not (logtest mask #xff)))
            (inst test (make-ea :byte :disp (- 2 other-pointer-lowtag) :base array)
                  (ash mask -8)))
           (t

@@ -223,10 +223,10 @@
 (defconstant hash-table-synchronized-flag 1)
 
 ;;; Keep in sync with weak_ht_alivep_funs[] in gc-common
-(defconstant +ht-weak-key-AND-value+ 0)
+(defconstant +ht-weak-key-and-value+ 0)
 (defconstant +ht-weak-key+           1)
 (defconstant +ht-weak-value+         2)
-(defconstant +ht-weak-key-OR-value+  3)
+(defconstant +ht-weak-key-or-value+  3)
 
 (sb-xc:defmacro hash-table-lock (table)
   `(let ((ht ,table)) (or (hash-table-%lock ht) (install-hash-table-lock ht))))
@@ -298,7 +298,7 @@
 ;; Address-sensitive keys can't store a precomputed hash. They instead
 ;; store this value that indicates address-sensitivity.
 (defconstant +magic-hash-vector-value+
-  (logandc2 #xFFFFFFFF
+  (logandc2 #xffffffff
             ;; Zero the highest bit in the hash table range for
             ;; SET-TRUNCATED-HASH-P.
             (ash 1 (1- +max-hash-table-bits+))))

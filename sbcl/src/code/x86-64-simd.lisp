@@ -101,10 +101,10 @@
       (inst mov l right)
       (inst sub l left)
       (inst cmp l 16)
-      (inst jmp :b BYTE)
+      (inst jmp :b byte)
       (inst sub right 8)
 
-      LOOP
+      loop
       (inst mov l (ea left))
       (inst mov r (ea right))
       (inst bswap l)
@@ -114,14 +114,14 @@
       (inst add left 8)
       (inst sub right 8)
       (inst cmp left right)
-      (inst jmp :b LOOP)
+      (inst jmp :b loop)
 
       (inst add right 8)
 
-      BYTE
+      byte
       (inst dec right)
       (inst cmp right left)
-      (inst jmp :b DONE)
+      (inst jmp :b done)
 
       ;; After the 16-element copy above there are at most 15
       ;; elements, have to swap 14 elements with one staying in the
@@ -135,8 +135,8 @@
             (inst inc left)
             (inst dec right)
             (inst cmp left right)
-            (inst jmp :ge DONE))
-      DONE))
+            (inst jmp :ge done))
+      done))
   result)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
@@ -206,11 +206,11 @@
           (inst mov l right)
           (inst sub l left)
           (inst cmp l 64)
-          (inst jmp :b XMM)
+          (inst jmp :b xmm)
           (inst sub right 32)
 
           (inst vmovdqu reverse-mask reverse-mask-c)
-          LOOP
+          loop
           (inst vmovdqu vl (ea left))
           (inst vmovdqu vr (ea right))
           (inst vperm2i128 vl vl vl 1)
@@ -222,16 +222,16 @@
           (inst add left 32)
           (inst sub right 32)
           (inst cmp left right)
-          (inst jmp :b LOOP)
+          (inst jmp :b loop)
 
           (inst vzeroupper)
           (inst add right 32)
 
           (inst mov l right)
           (inst sub l left)
-          XMM
+          xmm
           (inst cmp l 32)
-          (inst jmp :l WORD)
+          (inst jmp :l word)
           (inst sub right 16)
           (inst vmovdqu reverse-mask-xmm reverse-mask-c)
           (inst vmovdqu vl-xmm (ea left))
@@ -244,10 +244,10 @@
 
           (inst mov l right)
           (inst sub l left)
-          WORD
+          word
 
           (inst cmp l 16)
-          (inst jmp :l BYTE)
+          (inst jmp :l byte)
 
           (inst sub right 8)
           (inst mov l (ea left))
@@ -258,10 +258,10 @@
           (inst mov (ea right) l)
           (inst add left 8)
 
-          BYTE
+          byte
           (inst dec right)
           (inst cmp right left)
-          (inst jmp :b DONE)
+          (inst jmp :b done)
 
           (loop repeat 7
                 do
@@ -272,9 +272,9 @@
                 (inst inc left)
                 (inst dec right)
                 (inst cmp left right)
-                (inst jmp :ge DONE))
+                (inst jmp :ge done))
 
-          DONE))))
+          done))))
   result)
 
 (defun simd-nreverse32 (result vector start end)
@@ -294,10 +294,10 @@
       (inst mov l right)
       (inst sub l left)
       (inst cmp l 16)
-      (inst jmp :b SCALAR)
+      (inst jmp :b scalar)
       (inst sub right 8)
 
-      LOOP
+      loop
       (inst mov l (ea left))
       (inst mov r (ea right))
       (inst ror l 32)
@@ -307,20 +307,20 @@
       (inst add left 8)
       (inst sub right 8)
       (inst cmp left right)
-      (inst jmp :b LOOP)
+      (inst jmp :b loop)
 
       (inst add right 8)
 
-      SCALAR
+      scalar
       (inst sub right 4)
       (inst cmp right left)
-      (inst jmp :b DONE)
+      (inst jmp :b done)
 
       (inst mov :dword l (ea left))
       (inst mov :dword r (ea right))
       (inst mov :dword (ea left) r)
       (inst mov :dword (ea right) l)
-      DONE))
+      done))
   result)
 
 (def-variant simd-nreverse32 :avx2 (result vector start end)
@@ -345,11 +345,11 @@
       (inst mov l right)
       (inst sub l left)
       (inst cmp l 64)
-      (inst jmp :b XMM)
+      (inst jmp :b xmm)
       (inst sub right 32)
 
       (mov-const reverse-mask (concat-ub 32 (loop for i to 7 collect i)))
-      LOOP
+      loop
       (inst vmovdqu vl (ea left))
       (inst vmovdqu vr (ea right))
       (inst vpermd vl reverse-mask vl)
@@ -360,16 +360,16 @@
       (inst add left 32)
       (inst sub right 32)
       (inst cmp left right)
-      (inst jmp :b LOOP)
+      (inst jmp :b loop)
 
       (inst vzeroupper)
       (inst add right 32)
 
       (inst mov l right)
       (inst sub l left)
-      XMM
+      xmm
       (inst cmp l 32)
-      (inst jmp :l WORD)
+      (inst jmp :l word)
 
       (inst sub right 16)
       (inst vmovdqu vl-xmm (ea left))
@@ -382,9 +382,9 @@
 
       (inst mov l right)
       (inst sub l left)
-      WORD
+      word
       (inst cmp l 16)
-      (inst jmp :l SCALAR)
+      (inst jmp :l scalar)
 
       (inst sub right 8)
       (inst mov l (ea left))
@@ -395,16 +395,16 @@
       (inst mov (ea right) l)
       (inst add left 8)
 
-      SCALAR
+      scalar
       (inst sub right 4)
       (inst cmp right left)
-      (inst jmp :b DONE)
+      (inst jmp :b done)
 
       (inst mov :dword l (ea left))
       (inst mov :dword r (ea right))
       (inst mov :dword (ea left) r)
       (inst mov :dword (ea right) l)
-      DONE))
+      done))
   result)
 
 (defun simd-reverse8 (target source start length)
@@ -424,22 +424,22 @@
       (inst mov s-i length)
       (inst shr s-i 1)
       (inst cmp s-i 8)
-      (inst jmp :b SCALAR)
+      (inst jmp :b scalar)
       (inst sub s-i 8)
 
-      LOOP
+      loop
       (inst mov g (ea source s-i))
       (inst bswap g)
       (inst mov (ea target t-i) g)
 
       (inst add t-i 8)
       (inst sub s-i 8)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
       (inst add s-i 8)
 
-      SCALAR
+      scalar
       (inst sub s-i 1)
-      (inst jmp :b DONE)
+      (inst jmp :b done)
 
       (loop repeat 7
             do
@@ -447,8 +447,8 @@
             (inst mov :byte (ea target t-i) g)
             (inst inc t-i)
             (inst sub s-i 1)
-            (inst jmp :b DONE))
-      DONE))
+            (inst jmp :b done))
+      done))
   target)
 
 (def-variant simd-reverse8 :avx2 (target source start length)
@@ -473,24 +473,24 @@
           (inst mov s-i length)
           (inst shr s-i 1)
           (inst cmp s-i 32)
-          (inst jmp :b XMM)
+          (inst jmp :b xmm)
           (inst sub s-i 32)
 
           (inst vmovdqu reverse-mask reverse-mask-c)
-          LOOP
+          loop
           (inst vmovdqu v (ea source s-i))
           (inst vperm2i128 v v v 1)
           (inst vpshufb v v reverse-mask)
           (inst vmovdqu (ea target t-i) v)
           (inst add t-i 32)
           (inst sub s-i 32)
-          (inst jmp :ge LOOP)
+          (inst jmp :ge loop)
           (inst vzeroupper)
           (inst add s-i 32)
 
-          XMM
+          xmm
           (inst cmp s-i 16)
-          (inst jmp :b WORD)
+          (inst jmp :b word)
 
           (inst sub s-i 16)
           (inst vmovdqu v-xmm (ea source s-i))
@@ -498,9 +498,9 @@
           (inst vmovdqu (ea target t-i) v-xmm)
           (inst add t-i 16)
 
-          WORD
+          word
           (inst cmp s-i 8)
-          (inst jmp :b BYTE)
+          (inst jmp :b byte)
 
           (inst sub s-i 8)
           (inst mov g (ea source s-i))
@@ -508,9 +508,9 @@
           (inst mov (ea target t-i) g)
           (inst add t-i 8)
 
-          BYTE
+          byte
           (inst sub s-i 1)
-          (inst jmp :b DONE)
+          (inst jmp :b done)
 
           (loop repeat 7
                 do
@@ -518,8 +518,8 @@
                 (inst mov :byte (ea target t-i) g)
                 (inst inc t-i)
                 (inst sub s-i 1)
-                (inst jmp :b DONE))
-          DONE))))
+                (inst jmp :b done))
+          done))))
   target)
 
 (defun simd-reverse32 (target source start length)
@@ -539,26 +539,26 @@
       (inst mov s-i length)
       (inst shl s-i 1)
       (inst cmp s-i 8)
-      (inst jmp :b SCALAR)
+      (inst jmp :b scalar)
       (inst sub s-i 8)
 
-      LOOP
+      loop
       (inst mov g (ea source s-i))
       (inst ror g 32)
       (inst mov (ea target t-i) g)
 
       (inst add t-i 8)
       (inst sub s-i 8)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
       (inst add s-i 8)
 
-      SCALAR
+      scalar
       (inst sub s-i 4)
-      (inst jmp :b DONE)
+      (inst jmp :b done)
 
       (inst mov :dword g (ea source s-i))
       (inst mov :dword (ea target t-i) g)
-      DONE))
+      done))
   target)
 
 (def-variant simd-reverse32 :avx2 (target source start length)
@@ -581,23 +581,23 @@
       (inst mov s-i length)
       (inst shl s-i 1)
       (inst cmp s-i 32)
-      (inst jmp :b XMM)
+      (inst jmp :b xmm)
       (inst sub s-i 32)
 
       (mov-const reverse-mask (concat-ub 32 (loop for i to 7 collect i)))
-      LOOP
+      loop
       (inst vmovdqu v (ea source s-i))
       (inst vpermd v reverse-mask v)
       (inst vmovdqu (ea target t-i) v)
       (inst add t-i 32)
       (inst sub s-i 32)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
       (inst vzeroupper)
       (inst add s-i 32)
 
-      XMM
+      xmm
       (inst cmp s-i 16)
-      (inst jmp :b WORD)
+      (inst jmp :b word)
 
       (inst sub s-i 16)
       (inst vmovdqu v-xmm (ea source s-i))
@@ -605,9 +605,9 @@
       (inst vmovdqu (ea target t-i) v-xmm)
       (inst add t-i 16)
 
-      WORD
+      word
       (inst cmp s-i 8)
-      (inst jmp :b SCALAR)
+      (inst jmp :b scalar)
 
       (inst sub s-i 8)
       (inst mov g (ea source s-i))
@@ -615,13 +615,13 @@
       (inst mov (ea target t-i) g)
       (inst add t-i 8)
 
-      SCALAR
+      scalar
       (inst sub s-i 4)
-      (inst jmp :b DONE)
+      (inst jmp :b done)
 
       (inst mov :dword g (ea source s-i))
       (inst mov :dword (ea target t-i) g)
-      DONE))
+      done))
   target)
 
 (defun simd-cmp-8-32 (byte-array 32-bit-array length)
@@ -638,12 +638,12 @@
         ((res descriptor-reg t :from :load))
       (load-symbol res t)
       (inst test length length)
-      (inst jmp :z DONE)
+      (inst jmp :z done)
       (inst pxor zero zero)
       (inst shr length 1)
       (inst lea end (ea length byte-array))
 
-      LOOP
+      loop
       (inst movd bytes (ea byte-array))
       (inst movdqa 32-bits (ea 32-bit-array))
       (inst add byte-array 4)
@@ -655,16 +655,16 @@
       (inst punpcklwd bytes zero)
       (inst pcmpeqd bytes 32-bits)
       (inst pmovmskb cmp bytes)
-      (inst cmp :dword cmp #xFFFF)
-      (inst jmp :ne FALSE)
+      (inst cmp :dword cmp #xffff)
+      (inst jmp :ne false)
 
       (inst cmp byte-array end)
-      (inst jmp :b LOOP)
-      (inst jmp DONE)
+      (inst jmp :b loop)
+      (inst jmp done)
 
-      FALSE
+      false
       (load-symbol res nil)
-      DONE)))
+      done)))
 
 #+sb-unicode
 (defun utf8-to-character-string (start end string ibuf)
@@ -704,7 +704,7 @@
                   (inst jmp start)
 
 
-                  LOOP
+                  loop
                   (inst movdqu bytes (ea byte-array))
                   (inst pmovmskb head bytes) ;; any high bit set? not ascii
                   (inst test :dword head head)
@@ -742,11 +742,11 @@
 
                   (inst add string (* 16 4))
 
-                  START
+                  start
                   (inst cmp byte-array end)
-                  (inst jmp :l LOOP)
+                  (inst jmp :l loop)
 
-                  DONE))
+                  done))
 
                (inst sub byte-array byte-array*)
                (move res byte-array))))
@@ -803,12 +803,12 @@
 
             (inst jmp start)
 
-            LOOP
+            loop
             (inst vmovdqu bytes (ea byte-array))
 
             (inst vpmovmskb tmp bytes) ;; any high bit set? not ascii
             (inst test :dword tmp tmp)
-            (inst jmp :nz START-1-2)
+            (inst jmp :nz start-1-2)
 
             (inst add byte-array 16)
 
@@ -822,18 +822,18 @@
 
             (inst add string (* 16 4))
 
-            START
+            start
             (inst cmp byte-array byte-end)
-            (inst jmp :a DONE)
+            (inst jmp :a done)
 
             (inst cmp string string-end)
-            (inst jmp :a DONE)
-            (inst jmp LOOP)
+            (inst jmp :a done)
+            (inst jmp loop)
 
-            START-1-2
+            start-1-2
             (inst add string-end 32) ;; now it writes 32 bytes instead of 64
-            (broadcast c-c0 #xC0 8 tmp)
-            (lea-const table (let ((table (make-array (* #b10101011 16) :initial-element #xFF)))
+            (broadcast c-c0 #xc0 8 tmp)
+            (lea-const table (let ((table (make-array (* #b10101011 16) :initial-element #xff)))
                                (loop for row to #b10101010 ;; highest possible inverted index for compressing 1/2 bytes
                                      do (loop with indexes = (loop for i below 8
                                                                    unless (logbitp i row)
@@ -851,14 +851,14 @@
                   (c-41 high-nibbles))
               ;; Stop if the first byte is a continuation
               (inst cmp :byte (ea byte-array) -64)
-              (inst jmp :l DONE)
+              (inst jmp :l done)
 
               (broadcast c-3080 #x3080 16 tmp)
-              (broadcast c-bf #xBF 16 tmp)
-              (broadcast c-df #XDF 8 tmp)
+              (broadcast c-bf #xbf 16 tmp)
+              (broadcast c-df #xdf 8 tmp)
               (broadcast c-41 #x41 8 tmp)
               (assemble ()
-                1-2-LOOP
+                1-2-loop
                 (inst vmovq bytes (ea byte-array))
                 ;; Check for 3 or 4 bytes
                 (progn
@@ -873,7 +873,7 @@
                   (inst and tmp produced)
                   (inst test tmp (constantize #x8080808080808080)))
                 (inst jmp :z not-full)
-                GO-TO-FULL
+                go-to-full
                 ;; Advance by 1 if the first byte is a continuation
                 (inst cmp :byte (ea byte-array) -64)
                 (inst jmp :ge full-start)
@@ -899,7 +899,7 @@
                   (inst vpxor temp4 temp4 temp3) ;; error 1
 
                   ;; Find #xC0 or #xC1, which are overlong
-                  (inst vpcmpgtb temp2 temp2 (inline-const #x3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F))
+                  (inst vpcmpgtb temp2 temp2 (inline-const #x3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f))
                   (inst vpandn temp2 temp3 temp2)
 
                   (inst vpor temp4 temp4 temp2) ;; Combine errors
@@ -933,7 +933,7 @@
 
                 ;; Remove the gaps left over from using two bytes as one codepoint
                 (inst vpshufb temp3 temp3 (ea table produced))
-                (inst xor :dword produced #xFF0) ;; Count non-continuation bytes
+                (inst xor :dword produced #xff0) ;; Count non-continuation bytes
 
                 (inst popcnt :dword produced produced)
 
@@ -946,25 +946,25 @@
                 (inst lea string (ea string produced 4))
 
                 (inst cmp byte-array byte-end)
-                (inst jmp :a DONE-1-2)
+                (inst jmp :a done-1-2)
                 (inst cmp string string-end)
-                (inst jmp :a DONE-1-2)
-                (inst jmp 1-2-LOOP)
-                DONE-1-2
+                (inst jmp :a done-1-2)
+                (inst jmp 1-2-loop)
+                done-1-2
 
                 ;; Remove consumed continuations
                 (inst cmp :byte (ea byte-array) -64)
                 (inst jmp :ge done)
                 (inst inc byte-array)
                 (inst jmp done)))
-            FULL-START
+            full-start
 
-            (broadcast c-0f #x0F 8 tmp)
+            (broadcast c-0f #x0f 8 tmp)
             (mov-const tbl1 #x38060001000000000000000000000000)
-            (mov-const tbl2 #x2020242020202020202020100000010B)
-            (mov-const tbl3 #x202020203535332B2020202020202020)
+            (mov-const tbl2 #x2020242020202020202020100000010b)
+            (mov-const tbl3 #x202020203535332b2020202020202020)
             (mov-const tbl4 #x03020101000000000000000000000000)
-            (mov-const tag-clear #x070F1F1F3F3F3F3F7F7F7F7F7F7F7F7F)
+            (mov-const tag-clear #x070f1f1f3f3f3f3f7f7f7f7f7f7f7f7f)
             (inst vpxor prev prev prev)
             (inst vpxor prev-len prev-len prev-len)
             (zeroize tmp)
@@ -981,8 +981,8 @@
                                                                   (loop for i from (1- (or next (+ tmp 8))) downto start
                                                                         collect i))
                                                   append (loop for byte below 4
-                                                               collect (or (pop sources) #xFF))))))
-            FULL-LOOP
+                                                               collect (or (pop sources) #xff))))))
+            full-loop
             (flet ((validate ()
                      (assemble ()
                        ;; The Keiser, Lemire algorithm
@@ -1024,12 +1024,12 @@
 
                        (inst vptest temp2 temp2)
 
-                       (inst jmp :nz DONE-FULL)
+                       (inst jmp :nz done-full)
 
                        ;; convert-full consumes only 8
                        (inst vpalignr prev bytes prev 8)
                        (inst vpalignr prev-len len prev-len 8)
-                       VALIDATED)))
+                       validated)))
               (inst vmovdqu bytes (ea byte-array))
               (validate)
               (progn
@@ -1075,9 +1075,9 @@
                 (inst add byte-array 8)
                 (inst lea string (ea string produced 4))))
             (inst cmp byte-array byte-end)
-            (inst jmp :a DONE-FULL)
+            (inst jmp :a done-full)
             (inst cmp string string-end)
-            (inst jmp :a DONE-FULL)
+            (inst jmp :a done-full)
             #+nil
             (progn
               (inst mov produced (ea byte-array))
@@ -1088,13 +1088,13 @@
               (inst shl tmp 1)
               (inst and tmp produced)
               (inst test tmp (constantize #x8080808080808080))
-              (inst jmp :z START-1-2))
-            (inst jmp FULL-LOOP)
-            DONE-FULL
+              (inst jmp :z start-1-2))
+            (inst jmp full-loop)
+            done-full
             (inst shr :dword tmp 8)
 
             (inst add byte-array tmp) ;; strip any consumed continuation bytes
-            DONE
+            done
             (inst vzeroupper)
             (inst sub string string*)
             (inst shr string (- 2 n-fixnum-tag-bits))
@@ -1130,7 +1130,7 @@
             (inst jmp start)
 
 
-            LOOP
+            loop
             (inst movdqu bytes (ea byte-array))
             (inst add byte-array 16)
 
@@ -1165,11 +1165,11 @@
 
             (inst add 32-bit-array (* 16 4))
 
-            START
+            start
             (inst cmp byte-array end)
-            (inst jmp :l LOOP)
+            (inst jmp :l loop)
 
-            DONE))
+            done))
 
         (inst sub byte-array byte-array*)
         (move res byte-array)))
@@ -1190,9 +1190,9 @@
                  ((bytes2 int-avx2-reg)))
         ()
       (inst sub n 64)
-      (inst jmp :b TAIL)
+      (inst jmp :b tail)
 
-      LOOP
+      loop
       (inst vmovdqu bytes1 (ea 32-bit-array))
 
       (inst vpackusdw bytes1 bytes1 (ea 32 32-bit-array))
@@ -1205,30 +1205,30 @@
       (inst vmovdqa (ea byte-array) (reg-in-sc bytes1 'int-sse-reg))
       (inst add byte-array 16)
       (inst sub n 64)
-      (inst jmp :ae LOOP)
+      (inst jmp :ae loop)
 
-      TAIL
+      tail
       (inst add :dword n 64)
-      (inst jmp :z DONE)
+      (inst jmp :z done)
       (inst vpxor bytes2 bytes2 bytes2)
 
       (inst cmp :dword n 32)
-      (inst jmp :l ONE)
+      (inst jmp :l one)
       (inst vmovdqu bytes1 (ea 32-bit-array))
-      (inst jmp :e NARROW)
+      (inst jmp :e narrow)
       (inst vmovdqa (reg-in-sc bytes2 'int-sse-reg) (ea 32 32-bit-array))
-      (inst jmp NARROW)
-      ONE
+      (inst jmp narrow)
+      one
       (inst vmovdqa (reg-in-sc bytes1 'int-sse-reg) (ea 32-bit-array))
 
-      NARROW
+      narrow
       (inst vpackusdw bytes1 bytes1 bytes2)
       (inst vpermq bytes1 bytes1 216)
       (inst vpackuswb bytes1 bytes1 bytes1)
       (inst vpermq bytes1 bytes1 216)
       (inst vmovdqa (ea byte-array) (reg-in-sc bytes1 'int-sse-reg))
 
-      DONE
+      done
       (inst vzeroupper))))
 
 #+sb-unicode
@@ -1256,7 +1256,7 @@
                (inst add 32-bit-array string-start)
                (inst jmp start)
 
-               LOOP
+               loop
                (inst movdqu bytes (ea byte-array))
                (inst pmovmskb head bytes) ;; any high bit set? not ascii
                (inst test :dword head head)
@@ -1265,11 +1265,11 @@
                (inst add byte-array 16)
                (inst add 32-bit-array 16)
 
-               START
+               start
                (inst cmp byte-array end)
-               (inst jmp :l LOOP)
+               (inst jmp :l loop)
 
-               DONE
+               done
 
                (inst sub byte-array byte-array*)
                (move res byte-array))))
@@ -1320,8 +1320,8 @@
                            ((shuffle-mask2 complex-double-reg)))
                   ((new-head unsigned-reg positive-fixnum :from :load)
                    (copied unsigned-reg positive-fixnum :from :load))
-                (inst movdqa cr-mask (inline-const (concat-ub 8 (loop repeat 16 collect #x0D))))
-                (inst movdqa lf-mask (inline-const (concat-ub 8 (loop repeat 16 collect #x0A))))
+                (inst movdqa cr-mask (inline-const (concat-ub 8 (loop repeat 16 collect #x0d))))
+                (inst movdqa lf-mask (inline-const (concat-ub 8 (loop repeat 16 collect #x0a))))
                 (inst lea byte-array (ea head byte-array*))
                 (inst add end byte-array)
 
@@ -1329,7 +1329,7 @@
                 (inst mov char-array char-array*)
 
 
-                LOOP
+                loop
                 (inst movdqu bytes (ea byte-array))
                 ;; Shift bytes right to find CRLF starting at odd indexes
                 ;; grab the first byte from the next vector to check if it
@@ -1372,9 +1372,9 @@
                 (inst add byte-array 16)
 
                 (inst cmp byte-array end)
-                (inst jmp :l LOOP)
+                (inst jmp :l loop)
 
-                DONE
+                done
                 (inst mov copied char-array)
                 (inst sub copied char-array*)
                 (inst mov new-head byte-array)
@@ -1428,8 +1428,8 @@
                            ((zero int-sse-reg)))
                   ((new-head unsigned-reg positive-fixnum :from :load)
                    (copied unsigned-reg positive-fixnum :from :load))
-                (inst movdqa cr-mask (inline-const (concat-ub 8 (loop repeat 16 collect #x0D))))
-                (inst movdqa lf-mask (inline-const (concat-ub 8 (loop repeat 16 collect #x0A))))
+                (inst movdqa cr-mask (inline-const (concat-ub 8 (loop repeat 16 collect #x0d))))
+                (inst movdqa lf-mask (inline-const (concat-ub 8 (loop repeat 16 collect #x0a))))
 
                 (inst pxor zero zero)
                 (inst lea byte-array (ea head byte-array*))
@@ -1438,7 +1438,7 @@
                 (inst add char-array* string-start)
                 (inst mov char-array char-array*)
 
-                LOOP
+                loop
                 (inst movdqu bytes (ea byte-array))
                 ;; Shift bytes right to find CRLF starting at odd indexes
                 ;; grab the first byte from the next vector to check if it
@@ -1505,9 +1505,9 @@
                 (inst add byte-array 16)
 
                 (inst cmp byte-array end)
-                (inst jmp :l LOOP)
+                (inst jmp :l loop)
 
-                DONE
+                done
                 (inst mov copied char-array)
                 (inst sub copied char-array*)
                 (inst mov new-head byte-array)
@@ -1556,7 +1556,7 @@
             (inst add 32-bit-array string-start)
             (inst jmp start)
 
-            LOOP
+            loop
             (inst movdqu bytes1 (ea 32-bit-array))
             (inst movdqu bytes2 (ea 16 32-bit-array))
             (inst movdqu bytes3 (ea 32 32-bit-array))
@@ -1607,9 +1607,9 @@
 
             start
             (inst cmp byte-array end)
-            (inst jmp :l LOOP)
+            (inst jmp :l loop)
 
-            DONE
+            done
             (inst sub byte-array byte-array*)
             ;; Find the max last-newline...
             (progn
@@ -1674,7 +1674,7 @@
                              (row-size 16)
                              (total-size (* table-size row-size))
                              (table (make-array total-size :element-type '(unsigned-byte 8)
-                                                           :initial-element #xFF)))
+                                                           :initial-element #xff)))
                         (loop for row below table-size
                               for dest-index = 0
                               do (loop
@@ -1713,7 +1713,7 @@
 
                    (inst jmp start)
 
-                   LOOP
+                   loop
                    (inst vmovdqu bytes (ea string))
                    (inst vmovdqu bytes2 (ea 32 string))
 
@@ -1737,24 +1737,24 @@
 
                    start
                    (inst cmp byte-array byte-end)
-                   (inst jmp :a DONE)
+                   (inst jmp :a done)
                    (inst cmp string string-end)
-                   (inst jmp :a DONE)
+                   (inst jmp :a done)
 
                    (inst jmp loop)
 
-                   FULL-START
+                   full-start
                    (inst add string-end 48) ;; now it reads 16 bytes instead of 64
 
                    (lea-const full-table (make-full-table))
-                   (broadcast c-ffff #xFFFF 32 tmp)
+                   (broadcast c-ffff #xffff 32 tmp)
                    (broadcast c-7ff #x7ff 32 tmp)
                    (broadcast c-7f #x7f 32 tmp)
                    (inst vpmovzxbd newlines newlines)
                    (inst vpcmpeqd errors errors errors) ;; FF..FF
                    (mov-const c-d800 (concat-ub 32 (loop repeat 4 collect #xd800)))
 
-                   FULL-LOOP
+                   full-loop
                    (let ((t1 (reg-in-sc bytes2 'complex-double-reg))
                          (bytes (reg-in-sc bytes 'complex-double-reg))
                          (temp (reg-in-sc temp 'complex-double-reg)))
@@ -1782,7 +1782,7 @@
                      (inst vmovq tmp temp2)
 
                      ;; Create a tag mask from lengths
-                     (inst vpermd temp2 temp (inline-const #xF0808080F0E08080F080C080F0808000))
+                     (inst vpermd temp2 temp (inline-const #xf0808080f0e08080f080c080f0808000))
 
                      ;; Multiplying by 1 + 2^6 + 2^12 + 2^18
                      ;; shifts two bits per byte into the upper byte.
@@ -1798,7 +1798,7 @@
                      ;; t1 has a mask for bytes > 127, choose between #x7f and #x3f based on that.
                      ;; An ascii character doesn't need to clear anything,
                      ;; so this either clears nothing or clears ~3f bits.
-                     (inst vpand t1 t1 (inline-const #xFFFFFFC0FFFFFFC0FFFFFFC0FFFFFFC0))
+                     (inst vpand t1 t1 (inline-const #xffffffc0ffffffc0ffffffc0ffffffc0))
                      (inst vpandn temp t1 bytes)
 
                      (inst vpslld t1 bytes 6)
@@ -1806,8 +1806,8 @@
                      (inst vpslld t3 bytes 2)
 
                      (inst vpand t1 t1 (inline-const #x07000000070000000700000007000000))
-                     (inst vpand t2 t2 (inline-const #x003F0000003F0000003F0000003F0000))
-                     (inst vpand t3 t3 (inline-const #x00003F0000003F0000003F0000003F00))
+                     (inst vpand t2 t2 (inline-const #x003f0000003f0000003f0000003f0000))
+                     (inst vpand t3 t3 (inline-const #x00003f0000003f0000003f0000003f00))
 
                      (inst vpor t2 t2 t3)
                      (inst vpor bytes temp t1)
@@ -1819,7 +1819,7 @@
                      (inst vpshufb bytes bytes (ea full-table tmp))
 
                      (inst shr tmp2 48)
-                     (inst and :dword tmp2 #xF) ;; the sum of utf8 lengths - 4
+                     (inst and :dword tmp2 #xf) ;; the sum of utf8 lengths - 4
 
                      (inst vmovdqu (ea byte-array) bytes)
 
@@ -1827,26 +1827,26 @@
                      (inst add string 16)
 
                      (inst cmp byte-array byte-end)
-                     (inst jmp :a DONE-FULL)
+                     (inst jmp :a done-full)
                      (inst cmp string string-end)
-                     (inst jmp :a DONE-FULL)
+                     (inst jmp :a done-full)
                      (inst vmovdqu bytes (ea string)))
-                   (inst jmp FULL-LOOP)
+                   (inst jmp full-loop)
 
-                   DONE-FULL
+                   done-full
                    ;; Do an unsigned comparison with #x7FF
                    (inst vpxor t2 errors
                          (inline-const (concat-ub 32 (loop repeat 4 collect #x80000000)))) ;; flip the sign bit
                    (inst vpcmpgtd t2 t2
-                         (inline-const (concat-ub 32 (loop repeat 4 collect #x800007FF))))
+                         (inline-const (concat-ub 32 (loop repeat 4 collect #x800007ff))))
 
                    (inst vmovmskps tmp t2)
-                   (inst cmp :dword tmp #xF)
-                   (inst jmp :e DONE)
+                   (inst cmp :dword tmp #xf)
+                   (inst jmp :e done)
                    (inst vzeroupper)
                    (inst jmp error)
 
-                   DONE
+                   done
                    (inst test last-newline last-newline)
                    (inst jmp :s no-nl)
                    (inst sub last-newline string*)
@@ -1888,7 +1888,7 @@
       (inst sub left byte-array)
 
       (inst cmp left 16)
-      (inst jmp :l SCALAR)
+      (inst jmp :l scalar)
 
       (inst movd search element)
       (inst punpcklbw search search)
@@ -1896,38 +1896,38 @@
       (inst punpckldq search search)
       (inst punpcklqdq search search)
 
-      LOOP
+      loop
       (inst movdqu bytes (ea byte-array))
       (inst pcmpeqb bytes search)
       (inst pmovmskb left bytes)
       (inst test :dword left left)
-      (inst jmp :nz FOUND)
+      (inst jmp :nz found)
 
       (inst add byte-array 16)
       (move left end)
       (inst sub left byte-array)
       (inst cmp left 16)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
 
 
-      SCALAR
+      scalar
       (loop repeat 15
             do (inst cmp byte-array end)
-               (inst jmp :ge DONE)
+               (inst jmp :ge done)
                (inst cmp :byte element (ea byte-array))
-               (inst jmp :e FOUND-SCALAR)
+               (inst jmp :e found-scalar)
                (inst inc byte-array))
-      (inst jmp DONE)
+      (inst jmp done)
 
-      FOUND
+      found
       (inst bsf :dword left left)
       (inst add byte-array left)
 
-      FOUND-SCALAR
+      found-scalar
       (inst sub byte-array byte-array*)
       (move res byte-array)
       (inst shl res n-fixnum-tag-bits)
-      DONE)))
+      done)))
 
 (def-variant simd-position8 :avx2 (element vector start end)
   (declare (type index start end)
@@ -1951,27 +1951,27 @@
       (inst sub left byte-array)
 
       (inst cmp left 32)
-      (inst jmp :l SSE)
+      (inst jmp :l sse)
 
       (inst vmovd search element)
       (inst vpbroadcastb search search)
 
-      LOOP
+      loop
       (inst vpcmpeqb bytes search (ea byte-array))
       (inst vpmovmskb left bytes)
       (inst test :dword left left)
-      (inst jmp :nz FOUND)
+      (inst jmp :nz found)
 
       (inst add byte-array 32)
       (move left end)
       (inst sub left byte-array)
       (inst cmp left 32)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
       (inst vzeroupper)
 
-      SSE
+      sse
       (inst cmp left 16)
-      (inst jmp :l SCALAR)
+      (inst jmp :l scalar)
 
       (let ((bytes (reg-in-sc bytes 'complex-double-reg))
             (search (reg-in-sc search 'complex-double-reg)))
@@ -1980,29 +1980,29 @@
         (inst vpcmpeqb bytes search (ea byte-array))
         (inst vpmovmskb left bytes)
         (inst test :dword left left)
-        (inst jmp :nz FOUND)
+        (inst jmp :nz found)
 
         (inst add byte-array 16))
 
-      SCALAR
+      scalar
       (loop repeat 15
             do (inst cmp byte-array end)
-               (inst jmp :ge DONE)
+               (inst jmp :ge done)
                (inst cmp :byte element (ea byte-array))
-               (inst jmp :e FOUND-SCALAR)
+               (inst jmp :e found-scalar)
                (inst inc byte-array))
-      (inst jmp DONE)
+      (inst jmp done)
 
-      FOUND
+      found
       (inst vzeroupper)
       (inst bsf :dword left left)
       (inst add byte-array left)
 
-      FOUND-SCALAR
+      found-scalar
       (inst sub byte-array byte-array*)
       (move res byte-array)
       (inst shl res n-fixnum-tag-bits)
-      DONE)))
+      done)))
 
 (defun simd-position8-from-end (element vector start end)
   (declare (type index start end)
@@ -2026,7 +2026,7 @@
       (inst sub left start)
 
       (inst cmp left 16)
-      (inst jmp :l SCALAR)
+      (inst jmp :l scalar)
 
       (inst movd search element)
       (inst punpcklbw search search)
@@ -2034,38 +2034,38 @@
       (inst punpckldq search search)
       (inst punpcklqdq search search)
 
-      LOOP
+      loop
       (inst sub byte-array 16)
       (inst movdqu bytes (ea byte-array))
       (inst pcmpeqb bytes search)
       (inst pmovmskb left bytes)
       (inst test :dword left left)
-      (inst jmp :nz FOUND)
+      (inst jmp :nz found)
 
       (move left byte-array)
       (inst sub left start)
       (inst cmp left 16)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
 
 
-      SCALAR
+      scalar
       (loop repeat 15
             do (inst cmp byte-array start)
-               (inst jmp :le DONE)
+               (inst jmp :le done)
                (inst dec byte-array)
                (inst cmp :byte element (ea byte-array))
-               (inst jmp :e FOUND-SCALAR))
-      (inst jmp DONE)
+               (inst jmp :e found-scalar))
+      (inst jmp done)
 
-      FOUND
+      found
       (inst bsr :dword left left)
       (inst add byte-array left)
 
-      FOUND-SCALAR
+      found-scalar
       (inst sub byte-array byte-array*)
       (move res byte-array)
       (inst shl res n-fixnum-tag-bits)
-      DONE)))
+      done)))
 
 (def-variant simd-position8-from-end :avx2 (element vector start end)
   (declare (type index start end)
@@ -2089,28 +2089,28 @@
       (inst sub left start)
 
       (inst cmp left 32)
-      (inst jmp :l SSE)
+      (inst jmp :l sse)
 
       (inst vmovd search element)
       (inst vpbroadcastb search search)
 
 
-      LOOP
+      loop
       (inst sub byte-array 32)
       (inst vpcmpeqb bytes search (ea byte-array))
       (inst vpmovmskb left bytes)
       (inst test :dword left left)
-      (inst jmp :nz FOUND)
+      (inst jmp :nz found)
 
       (move left byte-array)
       (inst sub left start)
       (inst cmp left 32)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
       (inst vzeroupper)
 
-      SSE
+      sse
       (inst cmp left 16)
-      (inst jmp :l SCALAR)
+      (inst jmp :l scalar)
 
       (let ((bytes (reg-in-sc bytes 'complex-double-reg))
             (search (reg-in-sc search 'complex-double-reg)))
@@ -2120,27 +2120,27 @@
         (inst vpcmpeqb bytes search (ea byte-array))
         (inst vpmovmskb left bytes)
         (inst test :dword left left)
-        (inst jmp :nz FOUND))
+        (inst jmp :nz found))
 
-      SCALAR
+      scalar
       (loop repeat 15
             do (inst cmp byte-array start)
-               (inst jmp :le DONE)
+               (inst jmp :le done)
                (inst dec byte-array)
                (inst cmp :byte element (ea byte-array))
-               (inst jmp :e FOUND-SCALAR))
-      (inst jmp DONE)
+               (inst jmp :e found-scalar))
+      (inst jmp done)
 
-      FOUND
+      found
       (inst vzeroupper)
       (inst bsr :dword left left)
       (inst add byte-array left)
 
-      FOUND-SCALAR
+      found-scalar
       (inst sub byte-array byte-array*)
       (move res byte-array)
       (inst shl res n-fixnum-tag-bits)
-      DONE)))
+      done)))
 
 
 (defun simd-position32 (element vector start end)
@@ -2166,44 +2166,44 @@
       (inst sub left 32-bit-array)
 
       (inst cmp left 16)
-      (inst jmp :l SCALAR)
+      (inst jmp :l scalar)
 
       (inst movd search element)
       (inst pshufd search search 0)
 
-      LOOP
+      loop
       (inst movdqu bytes (ea 32-bit-array))
       (inst pcmpeqd bytes search)
       (inst movmskps left bytes)
       (inst test :dword left left)
-      (inst jmp :nz FOUND)
+      (inst jmp :nz found)
 
       (inst add 32-bit-array 16)
       (move left end)
       (inst sub left 32-bit-array)
       (inst cmp left 16)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
 
 
-      SCALAR
+      scalar
       (loop repeat 15
             do (inst cmp 32-bit-array end)
-               (inst jmp :ge DONE)
+               (inst jmp :ge done)
                (inst cmp :dword element (ea 32-bit-array))
-               (inst jmp :e FOUND-SCALAR)
+               (inst jmp :e found-scalar)
                (inst add 32-bit-array 4))
-      (inst jmp DONE)
+      (inst jmp done)
 
-      FOUND
+      found
       (inst bsf :dword left left)
       (inst shl left 2)
       (inst add 32-bit-array left)
 
-      FOUND-SCALAR
+      found-scalar
       (inst sub 32-bit-array 32-bit-array*)
       (move res 32-bit-array)
       (inst shr res 1)
-      DONE)))
+      done)))
 
 (def-variant simd-position32 :avx2 (element vector start end)
   (declare (type index start end)
@@ -2228,27 +2228,27 @@
       (inst sub left 32-bit-array)
 
       (inst cmp left 32)
-      (inst jmp :l SSE)
+      (inst jmp :l sse)
 
       (inst vmovd search element)
       (inst vpbroadcastd search search)
 
-      LOOP
+      loop
       (inst vpcmpeqd bytes search (ea 32-bit-array))
       (inst vmovmskps left bytes)
       (inst test :dword left left)
-      (inst jmp :nz FOUND)
+      (inst jmp :nz found)
 
       (inst add 32-bit-array 32)
       (move left end)
       (inst sub left 32-bit-array)
       (inst cmp left 32)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
       (inst vzeroupper)
 
-      SSE
+      sse
       (inst cmp left 16)
-      (inst jmp :l SCALAR)
+      (inst jmp :l scalar)
 
       (let ((bytes (reg-in-sc bytes 'complex-double-reg))
             (search (reg-in-sc search 'complex-double-reg)))
@@ -2257,29 +2257,29 @@
         (inst vpcmpeqd bytes search (ea 32-bit-array))
         (inst vmovmskps left bytes)
         (inst test :dword left left)
-        (inst jmp :nz FOUND)
+        (inst jmp :nz found)
 
         (inst add 32-bit-array 16))
 
-      SCALAR
+      scalar
       (loop repeat 15
             do (inst cmp 32-bit-array end)
-               (inst jmp :ge DONE)
+               (inst jmp :ge done)
                (inst cmp :dword element (ea 32-bit-array))
-               (inst jmp :e FOUND-SCALAR)
+               (inst jmp :e found-scalar)
                (inst add 32-bit-array 4))
-      (inst jmp DONE)
+      (inst jmp done)
 
-      FOUND
+      found
       (inst bsf :dword left left)
       (inst shl left 2)
       (inst add 32-bit-array left)
 
-      FOUND-SCALAR
+      found-scalar
       (inst sub 32-bit-array 32-bit-array*)
       (move res 32-bit-array)
       (inst shr res 1)
-      DONE)))
+      done)))
 
 (defun simd-position32-from-end (element vector start end)
   (declare (type index start end)
@@ -2304,44 +2304,44 @@
       (inst sub left start)
 
       (inst cmp left 16)
-      (inst jmp :l SCALAR)
+      (inst jmp :l scalar)
 
       (inst movd search element)
       (inst pshufd search search 0)
 
-      LOOP
+      loop
       (inst sub 32-bit-array 16)
       (inst movdqu bytes (ea 32-bit-array))
       (inst pcmpeqd bytes search)
       (inst movmskps left bytes)
       (inst test :dword left left)
-      (inst jmp :nz FOUND)
+      (inst jmp :nz found)
 
       (move left 32-bit-array)
       (inst sub left start)
       (inst cmp left 16)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
 
 
-      SCALAR
+      scalar
       (loop repeat 3
             do (inst cmp 32-bit-array start)
-               (inst jmp :le DONE)
+               (inst jmp :le done)
                (inst sub 32-bit-array 4)
                (inst cmp :dword element (ea 32-bit-array))
-               (inst jmp :e FOUND-SCALAR))
-      (inst jmp DONE)
+               (inst jmp :e found-scalar))
+      (inst jmp done)
 
-      FOUND
+      found
       (inst bsr :dword left left)
       (inst shl left 2)
       (inst add 32-bit-array left)
 
-      FOUND-SCALAR
+      found-scalar
       (inst sub 32-bit-array 32-bit-array*)
       (move res 32-bit-array)
       (inst shr res 1)
-      DONE)))
+      done)))
 
 (def-variant simd-position32-from-end :avx2 (element vector start end)
   (declare (type index start end)
@@ -2366,28 +2366,28 @@
       (inst sub left start)
 
       (inst cmp left 32)
-      (inst jmp :l SSE)
+      (inst jmp :l sse)
 
       (inst vmovd search element)
       (inst vpbroadcastd search search)
 
 
-      LOOP
+      loop
       (inst sub 32-bit-array 32)
       (inst vpcmpeqd bytes search (ea 32-bit-array))
       (inst vmovmskps left bytes)
       (inst test :dword left left)
-      (inst jmp :nz FOUND)
+      (inst jmp :nz found)
 
       (move left 32-bit-array)
       (inst sub left start)
       (inst cmp left 32)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
       (inst vzeroupper)
 
-      SSE
+      sse
       (inst cmp left 16)
-      (inst jmp :l SCALAR)
+      (inst jmp :l scalar)
 
       (let ((bytes (reg-in-sc bytes 'complex-double-reg))
             (search (reg-in-sc search 'complex-double-reg)))
@@ -2397,28 +2397,28 @@
         (inst vpcmpeqd bytes search (ea 32-bit-array))
         (inst vmovmskps left bytes)
         (inst test :dword left left)
-        (inst jmp :nz FOUND))
+        (inst jmp :nz found))
 
-      SCALAR
+      scalar
       (loop repeat 3
             do (inst cmp 32-bit-array start)
-               (inst jmp :le DONE)
+               (inst jmp :le done)
                (inst sub 32-bit-array 4)
                (inst cmp :dword element (ea 32-bit-array))
-               (inst jmp :e FOUND-SCALAR))
-      (inst jmp DONE)
+               (inst jmp :e found-scalar))
+      (inst jmp done)
 
-      FOUND
+      found
       (inst vzeroupper)
       (inst bsr :dword left left)
       (inst shl left 2)
       (inst add 32-bit-array left)
 
-      FOUND-SCALAR
+      found-scalar
       (inst sub 32-bit-array 32-bit-array*)
       (move res 32-bit-array)
       (inst shr res 1)
-      DONE)))
+      done)))
 
 (def-variant utf8-strlen :avx2 (sap)
   (declare (system-area-pointer sap)
@@ -2459,12 +2459,12 @@
                (inst vpmaxub tmp2 current prev)
                (inst vpmovmskb tmp tmp2)
                (inst test :dword tmp tmp)
-               (inst jmp :z VALIDATED)
+               (inst jmp :z validated)
 
                (inst vperm2i128 tmp1 prev current #x21)
                (inst vpalignr tmp1 current tmp1 15)
 
-               (inst vpsubusb tmp2 tmp2 (inline-const #xDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDFDF))
+               (inst vpsubusb tmp2 tmp2 (inline-const #xdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdf))
                (inst vptest tmp2 tmp2)
 
                (inst jmp :nz full)
@@ -2474,7 +2474,7 @@
 
                (inst vpcmpgtb tmp3 mask-c0 current) ;; continuations
                ;; 2-byte leading bytes
-               (inst vpcmpgtb tmp4 current (inline-const #xC1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1))
+               (inst vpcmpgtb tmp4 current (inline-const #xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1))
                (inst vpand tmp4 tmp4 tmp2) ;; it's a signed comparison, remove ascii
 
                ;; Find #xC0 or #xC1, which are overlong
@@ -2486,7 +2486,7 @@
 
                ;; Identify leading non-ascii bytes, shifted left by
                ;; one byte, with the previous byte shifted in
-               (inst vpsubusb tmp1 tmp1 (inline-const #xC1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1))
+               (inst vpsubusb tmp1 tmp1 (inline-const #xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1))
                (inst vpcmpgtb tmp1 tmp1 zeros)
                (inst vpxor tmp1 tmp1 tmp3)
 
@@ -2498,8 +2498,8 @@
                (inst vpaddq total-conts-vec total-conts-vec tmp2)
                (unless last
                  (inst vpsubb prev-len zeros tmp4)) ;; set to 1
-               (inst jmp VALIDATED)
-               FULL
+               (inst jmp validated)
+               full
                ;; The Keiser, Lemire algorithm
                (inst vpsrlw tmp2 tmp1 4)
                (inst vpand tmp2 tmp2 mask-0f)
@@ -2547,7 +2547,7 @@
                (inst vpsubb tmp4 zeros tmp3)
                (inst vpsadbw tmp4 tmp4 zeros)
                (inst vpaddq total-conts-vec total-conts-vec tmp4)
-               VALIDATED)))
+               validated)))
       (assemble ()
         ;; Align the start and then mask off the extra bits
         (inst mov ptr bytes)
@@ -2558,7 +2558,7 @@
 
         (inst vmovd tmp1 byte-length)
         (inst vpbroadcastb tmp1 tmp1)
-        (inst vpcmpgtb tmp1 tmp1 (inline-const #x1F1E1D1C1B1A191817161514131211100F0E0D0C0B0A09080706050403020100))
+        (inst vpcmpgtb tmp1 tmp1 (inline-const #x1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100))
 
         ;; Replace the aligned bits with ones, avoiding null termination
         (inst vmovdqa current (ea ptr))
@@ -2566,18 +2566,18 @@
         (inst vpsubb current current tmp1)
 
         (inst vpxor zeros zeros zeros)
-        ASCII
+        ascii
         ;; If everything is greater than zero then it's ascii without a null
         (inst vpcmpgtb tmp1 current zeros)
         (inst vpmovmskb tmp tmp1)
         (inst xor :dword tmp -1) ;; affects flags, unlike NOT
-        (inst jmp :nz ASCII-TAIL)
+        (inst jmp :nz ascii-tail)
 
         (inst add ptr 32)
         (inst vmovdqa current (ea ptr))
-        (inst jmp ASCII)
+        (inst jmp ascii)
 
-        ASCII-TAIL
+        ascii-tail
         (inst vpmovmskb byte-length current) ;; non-ascii mask
 
         (inst bsf :dword tmp tmp) ;; the first 0 or non-ascii bit
@@ -2585,7 +2585,7 @@
         ;; If the first set bit is present in the non-ascii mask then
         ;; the null-terminator is after it (or absent)
         (inst bt :dword byte-length tmp)
-        (inst jmp :c NON-ASCII)
+        (inst jmp :c non-ascii)
 
         (inst add ptr tmp)
         (inst sub ptr bytes)
@@ -2593,47 +2593,47 @@
         (inst mov char-length byte-length)
         (inst shl char-length 1)
         (zeroize all-ascii) ;; generalized boolean non-nil
-        (inst jmp DONE)
+        (inst jmp done)
 
-        NON-ASCII
+        non-ascii
         (inst mov char-length null-tn)
         (zeroize total-conts)
         (inst vpxor total-conts-vec total-conts-vec total-conts-vec)
 
         (mov-const tbl1 #x3806000100000000000000000000000038060001000000000000000000000000)
-        (mov-const tbl2 #x2020242020202020202020100000010B2020242020202020202020100000010B)
-        (mov-const tbl3 #x202020203535332B2020202020202020202020203535332B2020202020202020)
+        (mov-const tbl2 #x2020242020202020202020100000010b2020242020202020202020100000010b)
+        (mov-const tbl3 #x202020203535332b2020202020202020202020203535332b2020202020202020)
         (mov-const tbl4 #x0302010100000000000000000000000003020101000000000000000000000000)
-        (broadcast mask-0f #x0F 8 tmp)
-        (broadcast mask-c0 #xC0 8 tmp)
+        (broadcast mask-0f #x0f 8 tmp)
+        (broadcast mask-c0 #xc0 8 tmp)
         (inst vpxor errors errors errors)
         (inst vpxor prev prev prev)
         (inst vpxor prev-len prev-len prev-len)
 
-        (inst jmp START)
+        (inst jmp start)
 
-        LOOP
+        loop
         (inst vmovdqa current (ea ptr))
 
-        START
+        start
         (inst vpcmpeqb tmp1 current zeros)
         (inst vpmovmskb tmp tmp1)
         (inst test :dword tmp tmp)
-        (inst jmp :nz TAIL)
+        (inst jmp :nz tail)
 
         (validate)
 
         (inst vmovdqa prev current)
         (inst add ptr 32)
-        (inst jmp LOOP)
+        (inst jmp loop)
 
-        TAIL
+        tail
         (inst bsf :dword tmp tmp)
 
         (inst vmovd tmp2 tmp)
         (inst vpbroadcastb tmp2 tmp2)
 
-        (inst vpcmpgtb tmp1 tmp2 (inline-const #x1F1E1D1C1B1A191817161514131211100F0E0D0C0B0A09080706050403020100))
+        (inst vpcmpgtb tmp1 tmp2 (inline-const #x1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100))
         (inst vpand current current tmp1)
 
         (inst add ptr tmp)
@@ -2644,7 +2644,7 @@
         (inst mov byte-length ptr)
 
         (inst vptest errors errors)
-        (inst jmp :nz ERROR)
+        (inst jmp :nz error)
 
         (inst vextracti128 tmp1 total-conts-vec 1)
         (inst vpaddq tmp1 tmp1 total-conts-vec)
@@ -2656,9 +2656,9 @@
         (inst mov char-length byte-length)
         (inst sub char-length total-conts)
         (inst shl char-length 1)
-        ERROR
+        error
         (inst mov all-ascii null-tn)
-        DONE
+        done
         (inst vzeroupper)))))
 
 (def-variant sb-impl::character-string-utf8-length :avx2 (string)
@@ -2692,48 +2692,48 @@
       (zeroize all-ascii) ;; generalized boolean non-nil
 
       (inst test length length)
-      (inst jmp :z DONE)
+      (inst jmp :z done)
 
       (inst mov chars-left length)
       (inst shr chars-left n-fixnum-tag-bits)
 
-      (mov-const c-7f (concat-ub 32 (loop repeat 4 collect #x7F)))
+      (mov-const c-7f (concat-ub 32 (loop repeat 4 collect #x7f)))
 
-      ASCII-LOOP
+      ascii-loop
       (inst vmovdqa current (ea ptr))
       (inst add ptr 16)
 
       (inst vpcmpgtd tmp1 current c-7f)
       (inst vptest tmp1 tmp1)
-      (inst jmp :nz NON-ASCII)
+      (inst jmp :nz non-ascii)
 
       (inst sub chars-left 4)
-      (inst jmp :g ASCII-LOOP)
-      (inst jmp DONE)
+      (inst jmp :g ascii-loop)
+      (inst jmp done)
 
-      NON-ASCII
+      non-ascii
       (inst mov res null-tn)
       (inst mov all-ascii null-tn)
       (inst vpxor extra-len extra-len extra-len)
       (inst vpcmpeqd errors errors errors)
-      (mov-const c-7ff (concat-ub 32 (loop repeat 4 collect #x7FF)))
-      (mov-const c-ffff (concat-ub 32 (loop repeat 4 collect #xFFFF)))
+      (mov-const c-7ff (concat-ub 32 (loop repeat 4 collect #x7ff)))
+      (mov-const c-ffff (concat-ub 32 (loop repeat 4 collect #xffff)))
       (mov-const c-d800 (concat-ub 32 (loop repeat 4 collect #xd800)))
 
-      (inst jmp START)
+      (inst jmp start)
 
-      LOOP
+      loop
       (inst sub chars-left 4)
-      (inst jmp :le EXIT)
+      (inst jmp :le exit)
       (inst vmovdqa current (ea ptr))
       (inst add ptr 16)
 
       ;; ASCII fast path
       (inst vpcmpgtd tmp1 current c-7f)
       (inst vptest tmp1 tmp1)
-      (inst jmp :z LOOP)
+      (inst jmp :z loop)
 
-      START
+      start
       ;; Check for surrogates #xD800-#xDFFF
       (inst vpsubd tmp2 current c-d800)
       (inst vpminud errors errors tmp2)
@@ -2748,16 +2748,16 @@
         (inst vpmovsxdq tmp1 tmp1)
         (inst vpsubq extra-len extra-len tmp1))
 
-      (inst jmp LOOP)
+      (inst jmp loop)
 
-      EXIT
+      exit
       ;; Do an unsigned comparison with #x7FF
       (inst vpxor tmp1 errors (inline-const (concat-ub 32 (loop repeat 4 collect #x80000000)))) ;; flip the sign bit
-      (inst vpcmpgtd tmp1 tmp1 (inline-const (concat-ub 32 (loop repeat 4 collect #x800007FF))))
+      (inst vpcmpgtd tmp1 tmp1 (inline-const (concat-ub 32 (loop repeat 4 collect #x800007ff))))
 
       (inst vmovmskps tmp tmp1)
-      (inst cmp :dword tmp #xF)
-      (inst jmp :ne DONE-FULL)
+      (inst cmp :dword tmp #xf)
+      (inst jmp :ne done-full)
 
       (inst vextracti128 tmp1 extra-len 1)
       (inst vpaddq tmp1 tmp1 extra-len)
@@ -2769,10 +2769,10 @@
       (inst shl tmp n-fixnum-tag-bits)
       (inst add tmp length)
       (inst mov res tmp)
-      DONE-FULL
+      done-full
       (inst vzeroupper)
 
-      DONE)))
+      done)))
 
 (def-variant utf8-sap-to-character-string :avx2 (sap string byte-array-length)
   (declare (index byte-array-length)
@@ -2810,7 +2810,7 @@
           (assemble ()
             (move byte-array byte-array*)
             (lea-const table
-                       (let ((table (make-array (* #b10101011 16) :initial-element #xFF)))
+                       (let ((table (make-array (* #b10101011 16) :initial-element #xff)))
                          (loop for row to #b10101010 ;; highest possible inverted index for compressing 1/2 bytes
                                do (loop with indexes = (loop for i below 8
                                                              unless (logbitp i row)
@@ -2823,19 +2823,19 @@
                                         do
                                         (setf (aref table (+ (* row 16) column)) index)))
                          table))
-            (broadcast c-c0 #xC0 8 tmp)
-            (broadcast c-df #xDF 8 tmp)
+            (broadcast c-c0 #xc0 8 tmp)
+            (broadcast c-df #xdf 8 tmp)
             (broadcast c-3080 #x3080 16 tmp)
-            (broadcast c-bf #xBF 16 tmp)
+            (broadcast c-bf #xbf 16 tmp)
             (zeroize byte-index)
             (zeroize char-index)
             (flet ((convert-1-2 (full)
                      (assemble ()
-                       LOOP
+                       loop
                        (move tmp byte-array-length)
                        (inst sub tmp byte-index)
                        (inst cmp tmp 9)
-                       (inst jmp :l DONE)
+                       (inst jmp :l done)
 
                        (inst vmovq current (ea byte-array byte-index))
 
@@ -2867,12 +2867,12 @@
 
                        ;; Remove the gaps left over from using two bytes as one codepoint
                        (inst vpshufb x3 x3 (ea table tmp2))
-                       (inst xor :dword tmp2 #xFF0) ;; Count non-continuation bytes
+                       (inst xor :dword tmp2 #xff0) ;; Count non-continuation bytes
                        (move tmp string-length)
                        (inst sub tmp char-index)
                        (inst cmp tmp 8)
 
-                       (inst jmp :l TAIL-16)
+                       (inst jmp :l tail-16)
 
                        (inst popcnt :dword tmp2 tmp2)
 
@@ -2884,14 +2884,14 @@
                        (inst add byte-index 8)
                        (inst add char-index tmp2)
 
-                       (inst jmp LOOP))))
+                       (inst jmp loop))))
               (assemble ()
-                (convert-1-2 START-FULL)
-                START-FULL
+                (convert-1-2 start-full)
+                start-full
                 (broadcast c-4001 #x4001 16 tmp)
-                (broadcast c-0f #x0F 8 tmp)
+                (broadcast c-0f #x0f 8 tmp)
                 (broadcast c-10000001 #x10000001 32 tmp)
-                (mov-const tag-clear #x070F1F1F3F3F3F3F7F7F7F7F7F7F7F7F)
+                (mov-const tag-clear #x070f1f1f3f3f3f3f7f7f7f7f7f7f7f7f)
                 (lea-const full-table
                            (loop for index below (ash 1 10)
                                  for low-index = (ldb (byte 8 0) index)
@@ -2906,20 +2906,20 @@
                                                                 (loop for i from (1- (or next (+ tmp2 8))) downto start
                                                                       collect i))
                                                 append (loop for byte below 4
-                                                             collect (or (pop sources) #xFF))))))
+                                                             collect (or (pop sources) #xff))))))
 
-                FULL-LOOP
+                full-loop
                 (move tmp byte-array-length)
                 (inst sub tmp byte-index)
 
-                FULL-LOOP-LENGTH-COMPUTED
+                full-loop-length-computed
                 (inst cmp tmp 16)
-                (inst jmp :l DONE)
+                (inst jmp :l done)
 
                 (move tmp string-length)
                 (inst sub tmp char-index)
                 (inst cmp tmp 8)
-                (inst jmp :l DONE)
+                (inst jmp :l done)
 
                 ;; Process the leading bytes in the first 8 bytes, loading 16 bytes
                 ;; so that the last leading byte might drag in 3 more bytes
@@ -2971,14 +2971,14 @@
                 ;; add suffix to byte-index, as it will kill out of
                 ;; order execution)
                 (inst test :dword tmp tmp)
-                (inst jmp :nz FULL-LOOP)
-                (convert-1-2 FULL-LOOP-LENGTH-COMPUTED)))
+                (inst jmp :nz full-loop)
+                (convert-1-2 full-loop-length-computed)))
 
 
-            TAIL-16
+            tail-16
             (inst cmp :dword tmp 4)
-            (inst jmp :l DONE)
-            (inst and :dword tmp2 #xF0)
+            (inst jmp :l done)
+            (inst and :dword tmp2 #xf0)
             (inst popcnt :dword tmp2 tmp2)
 
             ;; Widen
@@ -2988,7 +2988,7 @@
             (inst add byte-index 4)
             (inst add char-index tmp2)
 
-            DONE
+            done
             (inst vzeroupper)))
 
       (loop while (and (< byte-index byte-array-length)
@@ -3002,12 +3002,12 @@
                 ((< b0 #x80)
                  (setf (schar string char-index) (code-char b0))
                  (incf byte-index))
-                ((< b0 #xE0)
+                ((< b0 #xe0)
                  (let ((b1 (sap-ref-8 sap (+ byte-index 1))))
                    (setf (schar string char-index)
                          (code-char (dpb b0 (byte 5 6) b1)))
                    (incf byte-index 2)))
-                ((< b0 #xF0)
+                ((< b0 #xf0)
                  (let ((b1 (sap-ref-8 sap (+ byte-index 1)))
                        (b2 (sap-ref-8 sap (+ byte-index 2))))
                    (setf (schar string char-index)
@@ -3056,7 +3056,7 @@
               ((byte-index unsigned-reg positive-fixnum :from :load)
                (char-index unsigned-reg positive-fixnum :from :load))
 
-            (lea-const table (let ((table (make-array (* 256 16) :initial-element #xFF)))
+            (lea-const table (let ((table (make-array (* 256 16) :initial-element #xff)))
                                (loop for row below 256
                                      do (loop with indexes = (loop for i below 8
                                                                    collect (* i 2)
@@ -3068,7 +3068,7 @@
                                               do
                                               (setf (aref table (+ (* row 16) column)) index)))
                                table))
-            (broadcast c-3f #x3F 16 tmp)
+            (broadcast c-3f #x3f 16 tmp)
             (broadcast c-80 #x80 16 tmp)
             (broadcast c-7ff #x7ff 32 tmp)
             (broadcast utf8-mask #b1000000011000000 16 tmp)
@@ -3087,25 +3087,25 @@
                                            for lead-p = (= b 0)
                                            for and-mask = (if lead-p
                                                               (case bytes
-                                                                (1 #x7F) (2 #x1F) (3 #x0F) (4 #x07))
-                                                              #x3F)
+                                                                (1 #x7f) (2 #x1f) (3 #x0f) (4 #x07))
+                                                              #x3f)
                                            for orr-mask = (if lead-p
                                                               (case bytes
-                                                                (1 #x00) (2 #xC0) (3 #xE0) (4 #xF0))
+                                                                (1 #x00) (2 #xc0) (3 #xe0) (4 #xf0))
                                                               #x80)
                                            do (setf (aref table (+ (* row row-size) dest-index)) src-index)
                                               (setf (aref table (+ (* row row-size) 16 dest-index)) and-mask)
                                               (setf (aref table (+ (* row row-size) 32 dest-index)) orr-mask)
                                               (incf dest-index)))
                                 (loop for i from dest-index below 16
-                                      do (setf (aref table (+ (* row row-size) i)) #xFF)
+                                      do (setf (aref table (+ (* row row-size) i)) #xff)
                                          (setf (aref table (+ (* row row-size) 16 i)) 0)
                                          (setf (aref table (+ (* row row-size) 32 i)) 0))
                                 (setf (aref table (+ (* row row-size) 48)) dest-index))
                        table))
                    (convert (size full)
                      (inst cmp byte-array-length (/ size 2))
-                     (inst jmp :l DONE)
+                     (inst jmp :l done)
                      (let* ((sc (ecase size
                                   (32 'int-avx2-reg)
                                   (16 'int-sse-reg)))
@@ -3160,7 +3160,7 @@
                        (inst sub n size)))
                    (convert-full ()
                      (inst cmp byte-array-length 16)
-                     (inst jmp :l DONE)
+                     (inst jmp :l done)
                      (symbol-macrolet ((t1 low-bytes)
                                        (t2 high-bytes)
                                        (t3 ascii))
@@ -3191,10 +3191,10 @@
                        (inst vpslld t2 bytes 4)
                        (inst vpslld t3 bytes 2)
 
-                       (inst vpand t1 t1 (inline-const #xFF000000FF000000FF000000FF000000))
-                       (inst vpand t2 t2 (inline-const #x00FF000000FF000000FF000000FF0000))
-                       (inst vpand t3 t3 (inline-const #x0000FF000000FF000000FF000000FF00))
-                       (inst vpand bytes bytes (inline-const #x000000FF000000FF000000FF000000FF))
+                       (inst vpand t1 t1 (inline-const #xff000000ff000000ff000000ff000000))
+                       (inst vpand t2 t2 (inline-const #x00ff000000ff000000ff000000ff0000))
+                       (inst vpand t3 t3 (inline-const #x0000ff000000ff000000ff000000ff00))
+                       (inst vpand bytes bytes (inline-const #x000000ff000000ff000000ff000000ff))
 
                        (inst vpor t2 t2 t3)
                        (inst vpor bytes bytes t1)
@@ -3218,39 +3218,39 @@
                 (zeroize char-index)
 
                 (inst cmp n 32)
-                (inst jmp :l TAIL)
-                LOOP
-                (convert 32 START-FULL-LENGTH)
+                (inst jmp :l tail)
+                loop
+                (convert 32 start-full-length)
                 (inst cmp n 32)
-                (inst jmp :ge LOOP)
+                (inst jmp :ge loop)
 
-                TAIL
+                tail
                 (inst test n n)
-                (inst jmp :z DONE)
+                (inst jmp :z done)
 
-                (convert 16 START-FULL-LENGTH)
-                (inst jmp DONE)
+                (convert 16 start-full-length)
+                (inst jmp done)
 
-                START-FULL-LENGTH
+                start-full-length
                 (lea-const full-table (make-full-table))
-                (broadcast c-ffff #xFFFF 32 tmp)
+                (broadcast c-ffff #xffff 32 tmp)
                 (broadcast c-7f #x7f 32 tmp)
                 (inst mov multiplier #x0100040010004000)
-                FULL-LENGTH
+                full-length
                 (convert-full)
 
                 (inst cmp n 32)
-                (inst jmp :l TAIL2)
-                LOOP2
-                (convert 32 FULL-LENGTH)
+                (inst jmp :l tail2)
+                loop2
+                (convert 32 full-length)
                 (inst cmp n 32)
-                (inst jmp :ge LOOP2)
+                (inst jmp :ge loop2)
 
-                TAIL2
+                tail2
                 (inst test n n)
-                (inst jmp :z DONE)
-                (convert 16 FULL-LENGTH)))
-            DONE
+                (inst jmp :z done)
+                (convert 16 full-length)))
+            done
             (inst vzeroupper))
         (setf char-index (truncate char-index 4))
         (let ((sap (vector-sap byte-array)))
@@ -3263,7 +3263,7 @@
                         ((< bits 2048)
                          (setf (sap-ref-16 sap byte-index)
                                (logior
-                                #x80C0
+                                #x80c0
                                 (dpb (ldb (byte 6 0) bits)
                                      (byte 8 8)
                                      (ldb (byte 5 6) bits))))
@@ -3280,7 +3280,7 @@
                         (t
                          (setf (sap-ref-32 sap byte-index)
                                (logior
-                                #x808080F0
+                                #x808080f0
                                 (dpb (ldb (byte 6 0) bits)
                                      (byte 8 24)
                                      (dpb (ldb (byte 6 6) bits)

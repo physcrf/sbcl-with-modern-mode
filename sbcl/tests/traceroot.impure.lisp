@@ -110,10 +110,10 @@
          (lines (split-string string #\newline)))
     (assert
      (loop for line in lines
-             thereis (search "[   6] a cons = (P Q R ...)" line)))
+             thereis (test-util:search-ci "[   6] a cons = (P Q R ...)" line)))
     (assert
      (loop for line in lines
-             thereis (search "[   3] a cons = (A B C ...)" line)))))
+             thereis (test-util:search-ci "[   3] a cons = (A B C ...)" line)))))
 
 (defun something ()
   (let ((a (make-symbol "x")))
@@ -157,4 +157,4 @@
            (with-output-to-string (*standard-output*)
              (search-roots *stringweakptr*))))
       ;; firstly it just shouldn't crash, secondly we should find an answer
-      (assert (search "SB-IMPL::SYMBOL-TABLE" path)))))
+      (assert (test-util:search-ci "SB-IMPL::SYMBOL-TABLE" path)))))

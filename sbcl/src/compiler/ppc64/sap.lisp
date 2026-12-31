@@ -160,16 +160,16 @@
                            ;; but make sure, because 0 as RA means the immediate value 0.
                            (aver (/= (tn-offset sap) 0))
                            (inst sync)
-                           LOOP
+                           loop
                            (inst ,load result sap offset)
                            ;; The load-and-reserve forms shorter than 'Doubleword' clear
                            ;; all the remaining bits of the destination register,
                            ;; so it's always OK to use a doubleword comparison.
                            (inst cmpd result oldval)
-                           (inst bne EXIT)
+                           (inst bne exit)
                            (inst ,store newval sap offset)
-                           (inst bne LOOP)
-                           EXIT
+                           (inst bne loop)
+                           exit
                            (inst isync))))))
                 (define-vop (,ref-name)
                      (:translate ,ref-name)

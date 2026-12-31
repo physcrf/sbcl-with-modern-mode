@@ -339,11 +339,11 @@
       (inst li result 0)
       (inst b done)
 
-      POSITIVE
+      positive
       ;; The result-type assures us that this shift will not overflow.
       (inst sld result number amount)
 
-      DONE))
+      done))
 
 (define-vop (ash-c/unsigned=>unsigned)
   (:note "inline constant ASH")
@@ -440,7 +440,7 @@
     (inst bne nonneg)
     (inst not res arg)
     (inst cntlzd res res)
-    NONNEG
+    nonneg
     (inst subfic res res 64)))
 
 (define-vop (unsigned-byte-64-len)
@@ -754,10 +754,10 @@
   (:generator 5
     (move r x)
     (inst andi. temp-reg-tn r fixnum-tag-mask)
-    (inst beq DONE)
+    (inst beq done)
     (loadw temp-reg-tn r bignum-digits-offset other-pointer-lowtag)
     (inst sldi r temp-reg-tn (- n-word-bits n-fixnum-bits))
-    DONE))
+    done))
 
 (define-vop (if-</fixnum conditional/fixnum)
   (:translate <)
@@ -946,7 +946,7 @@
       (move result null-tn)
       (inst blt done)
       (load-symbol result t)
-      DONE))
+      done))
 
 (define-vop (add-w/carry)
   (:translate sb-bignum:%add-with-carry)
@@ -1061,12 +1061,12 @@
   ;; I tried to tighten up the TN lifetimes for better packing
   ;; (in fewer physical registers), but I got it wrong and everything broke.
   ;; We have enough non-descriptor registers that this isn't a problem.
-  (:args (Dh :scs (unsigned-reg)) ; dividend high
-         (Dl :scs (unsigned-reg)) ; dividend low
-         (Dv :scs (unsigned-reg) :to :save)) ; divisor
+  (:args (dh :scs (unsigned-reg)) ; dividend high
+         (dl :scs (unsigned-reg)) ; dividend low
+         (dv :scs (unsigned-reg) :to :save)) ; divisor
   (:arg-types unsigned-num unsigned-num unsigned-num)
-  (:results (Q :scs (unsigned-reg))  ; quotient
-            (R :scs (unsigned-reg))) ; remainder
+  (:results (q :scs (unsigned-reg))  ; quotient
+            (r :scs (unsigned-reg))) ; remainder
   (:result-types unsigned-num unsigned-num)
   (:temporary (:scs (non-descriptor-reg)) q1)
   (:temporary (:scs (non-descriptor-reg)) q2)
@@ -1076,22 +1076,22 @@
     ;; I don't know how we know when utilizing this vop
     ;; that overflow won't occur. But the code for x86[-64]
     ;; does not check for overflow either.
-    (inst divdeu q1 Dh Dv)   ; q1
-    (inst divdu  q2 Dl Dv)   ; q2
-    (inst mulld -r1 q1 Dv)   ; -r1 = q1 * Dv
-    (inst mulld r2 q2 Dv)    ; temp = q2 * Dv
-    (inst subf r2 r2 Dl)     ; r2 = Dl - (q2 * Dv)
+    (inst divdeu q1 dh dv)   ; q1
+    (inst divdu  q2 dl dv)   ; q2
+    (inst mulld -r1 q1 dv)   ; -r1 = q1 * Dv
+    (inst mulld r2 q2 dv)    ; temp = q2 * Dv
+    (inst subf r2 r2 dl)     ; r2 = Dl - (q2 * Dv)
     ;; move to result TNs
-    (inst add Q q1 q2)       ; Q = q1 + q2
-    (inst subf R -r1 r2)     ; R = r1 + r2
-    (inst cmpld R r2)        ; R < r2 ?
-    (inst blt ADJ)           ; must adjust Q and R if yes
-    (inst cmpld R Dv)        ; R >= Dv ?
-    (inst blt DONE)          ; must adjust Q and R if yes
-    ADJ
-    (inst addi Q Q 1)        ; Q = Q + 1
-    (inst subf R Dv R)       ; R = R - Dv
-    DONE))
+    (inst add q q1 q2)       ; Q = q1 + q2
+    (inst subf r -r1 r2)     ; R = r1 + r2
+    (inst cmpld r r2)        ; R < r2 ?
+    (inst blt adj)           ; must adjust Q and R if yes
+    (inst cmpld r dv)        ; R >= Dv ?
+    (inst blt done)          ; must adjust Q and R if yes
+    adj
+    (inst addi q q 1)        ; Q = Q + 1
+    (inst subf r dv r)       ; R = R - Dv
+    done))
 
 (define-vop (signify-digit)
   (:translate sb-bignum:%fixnum-digit-with-correct-sign)

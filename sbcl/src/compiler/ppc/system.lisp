@@ -46,14 +46,14 @@
     (inst andi. result object widetag-mask)
     (inst b done)
 
-    FUNCTION-POINTER
+    function-pointer
     (load-type result object (- fun-pointer-lowtag))
     (inst b done)
 
-    OTHER-POINTER
+    other-pointer
     (load-type result object (- other-pointer-lowtag))
 
-    DONE))
+    done))
 
 (define-vop ()
   (:translate sb-c::%structure-is-a)

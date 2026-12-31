@@ -13,7 +13,7 @@
 (defmacro maybe-call-static-fun ()
   '(progn (inst or temp x y)
           (inst andi. temp temp fixnum-tag-mask)
-          (inst bne DO-STATIC-FUN)))
+          (inst bne do-static-fun)))
 
 (defmacro tail-call-fallback-fun (name)
   `(progn
@@ -57,9 +57,9 @@
     (storew temp2 res bignum-digits-offset other-pointer-lowtag))
   (lisp-return lra :mtlr nil)
 
-  DO-STATIC-FUN (tail-call-fallback-fun two-arg-+)
+  do-static-fun (tail-call-fallback-fun two-arg-+)
 
-  DONE
+  done
   (move res temp))
 
 
@@ -95,9 +95,9 @@
     (storew temp2 res bignum-digits-offset other-pointer-lowtag))
   (lisp-return lra :mtlr nil)
 
-  DO-STATIC-FUN (tail-call-fallback-fun two-arg--)
+  do-static-fun (tail-call-fallback-fun two-arg--)
 
-  DONE
+  done
   (move res temp))
 
 
@@ -130,7 +130,7 @@
   (inst sradi temp x n-fixnum-tag-bits) ; Remove the tag from X
   (inst li temp-reg-tn 0) (inst mtxer temp-reg-tn) ; clear XER
   (inst mulldo. lo y temp)
-  (inst bns DONE)
+  (inst bns done)
 
   ;; Compute upper bits of the double-precision product.
   (inst mulhd hi y temp)
@@ -142,20 +142,20 @@
   ;; Determine whether 'hi' is just the extension of lo's sign bit.
   (inst sradi temp lo 63) ; temp <- 64 replicas of sign bit
   (inst cmpd hi temp)
-  (inst bne TWO-WORD-BIGNUM)
+  (inst bne two-word-bignum)
   ;; one word bignum
   (with-fixed-allocation (res pa-flag temp bignum-widetag (1+ bignum-digits-offset))
     (storew lo res bignum-digits-offset other-pointer-lowtag))
   (lisp-return lra :mtlr nil)
-  TWO-WORD-BIGNUM
+  two-word-bignum
   (with-fixed-allocation (res pa-flag temp bignum-widetag (+ bignum-digits-offset 2))
     (storew lo res bignum-digits-offset other-pointer-lowtag)
     (storew hi res (1+ bignum-digits-offset) other-pointer-lowtag))
   (lisp-return lra :mtlr nil)
 
-  DO-STATIC-FUN (tail-call-fallback-fun two-arg-*)
+  do-static-fun (tail-call-fallback-fun two-arg-*)
 
-  DONE
+  done
   (move res lo))
 
 (macrolet
@@ -198,15 +198,15 @@
 
           (inst or nargs x y) ; (x|y) tag is 0 if both are fixnums
           (inst andi. nargs nargs fixnum-tag-mask)
-          (inst beq FIXNUM)
+          (inst beq fixnum)
 
           (tail-call-fallback-fun ,static-fn)
 
-          FIXNUM
+          fixnum
           (inst cmpd x y) ; RES and X are the same register, so do this first
           (load-symbol res t)
           ,inst
-          DONE)))
+          done)))
 
   (define-cond-assem-rtn generic-= = two-arg-=    (inst isel res res null-tn :eq))
   (define-cond-assem-rtn generic-< < two-arg-<    (inst isel res res null-tn :lt))
@@ -230,11 +230,11 @@
                           (:temp ocfp any-reg ocfp-offset))
   (inst and nargs x y) ; (x&y) tag is 0 if at least one is fixnum
   (inst andi. nargs nargs fixnum-tag-mask)
-  (inst beq FIXNUM)
+  (inst beq fixnum)
 
   (tail-call-fallback-fun eql)
 
-  FIXNUM
+  fixnum
   (inst cmpd x y)
   (load-symbol res t)
   (inst isel res res null-tn :eq))

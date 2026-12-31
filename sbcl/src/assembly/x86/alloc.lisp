@@ -130,7 +130,7 @@
                   (alloc-other ,tn bignum-widetag (+ bignum-digits-offset 2) nil)
                   (popw ,tn bignum-digits-offset other-pointer-lowtag)
                   (inst ret)
-                  ONE-WORD-BIGNUM
+                  one-word-bignum
                   (alloc-other ,tn bignum-widetag (+ bignum-digits-offset 1) nil)
                   (popw ,tn bignum-digits-offset other-pointer-lowtag)))))
   (def eax)
@@ -161,26 +161,26 @@
     ;; but would not be if we recycled tls indices of garbage symbols.
     (pseudo-atomic ()
      (assemble () ; for conversion of tagbody-like labels to assembler labels
-     RETRY
+     retry
        (inst bts free-tls-index-ea lock-bit :lock)
        (inst jmp :nc got-tls-index-lock)
        (inst pause) ; spin loop hint
        ;; TODO: yielding the CPU here might be a good idea
        (inst jmp retry)
-     GOT-TLS-INDEX-LOCK
+     got-tls-index-lock
        ;; Now we hold the spinlock. With it held, see if the symbol's
        ;; tls-index has been set in the meantime.
        (inst cmp (tls-index-of symbol) 0)
        (inst jmp :e new-tls-index)
        ;; TLS index is valid, so use it.
-       (inst and (make-ea :byte :disp (+ (ea-disp free-tls-index-ea) 3)) #x7F
+       (inst and (make-ea :byte :disp (+ (ea-disp free-tls-index-ea) 3)) #x7f
              :lock) ; set the spinlock bit to 0
        (inst jmp done)
-     NEW-TLS-INDEX
+     new-tls-index
        ;; Allocate a new tls-index.
        (inst push scratch-reg)
        (inst mov scratch-reg free-tls-index-ea)
-       (inst and scratch-reg #x7FFFFFFF) ; mask off the sign
+       (inst and scratch-reg #x7fffffff) ; mask off the sign
        #+win32
        (progn ; need to use another register
          (inst push edx-tn)
@@ -196,7 +196,7 @@
        (inst add scratch-reg n-word-bytes)
        (inst mov free-tls-index-ea scratch-reg)
        (inst pop scratch-reg)
-     DONE
+     done
        (inst mov result (tls-index-of symbol)))) ; end PSEUDO-ATOMIC
     (inst ret)
     (emit-label tls-full)

@@ -160,10 +160,10 @@
     (inst jmp :z fixnum)
     (loadw y eax bignum-digits-offset other-pointer-lowtag)
     (inst jmp done)
-    FIXNUM
+    fixnum
     (inst sar eax n-fixnum-tag-bits)
     (move y eax)
-    DONE))
+    done))
 (define-move-vop move-to-word/integer :move
   (descriptor-reg) (signed-reg unsigned-reg))
 
@@ -211,7 +211,7 @@
                               (#.esi-offset 'alloc-signed-bignum-in-esi)
                               (#.edi-offset 'alloc-signed-bignum-in-edi))
                             :assembly-routine))
-     DONE))
+     done))
 (define-move-vop move-from-signed :move
   (signed-reg) (descriptor-reg))
 
@@ -258,7 +258,7 @@
                              (#.edi-offset 'alloc-unsigned-bignum-in-edi)
                              (#.esi-offset 'alloc-unsigned-bignum-in-esi))
                            :assembly-routine))
-    DONE))
+    done))
 (define-move-vop move-from-unsigned :move
   (unsigned-reg) (descriptor-reg))
 

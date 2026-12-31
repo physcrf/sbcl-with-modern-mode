@@ -256,7 +256,7 @@
 ;;; Detection of duplicate bindings, reported by Bruno Haible for CMUCL.
 (multiple-value-bind (_ condition)
     (ignore-errors
-      (macroexpand '(LOOP WITH A = 0 FOR A DOWNFROM 10 TO 0 DO (PRINT A))))
+      (macroexpand '(loop with a = 0 for a downfrom 10 to 0 do (print a))))
   (declare (ignore _))
   (assert (typep condition 'program-error)))
 
@@ -362,7 +362,7 @@
 
 (with-test (:name :destructuring-less)
   (assert (equal (loop with (a b) = '() repeat 1 collect (list a b))
-                 '((NIL NIL)))))
+                 '((nil nil)))))
 
 (with-test (:name :count-with-sum)
   (assert (= (loop repeat 1 count 1 sum #c(1 2))
@@ -374,7 +374,7 @@
   (assert
    (equal
     (loop for c from #c(0 1) repeat 5 collect c)
-    '(#C(0 1) #C(1 1) #C(2 1) #C(3 1) #C(4 1)))))
+    '(#c(0 1) #c(1 1) #c(2 1) #c(3 1) #c(4 1)))))
 
 (with-test (:name :side-effecting-start-form)
   (assert (equal (let ((n 0))

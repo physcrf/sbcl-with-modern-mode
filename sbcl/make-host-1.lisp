@@ -1,10 +1,10 @@
+(load "src/cold/shared.lisp")
 (progn
-  (load "src/cold/shared.lisp")
   (let ((*print-pretty* nil)
         (*print-length* nil))
     (dolist (thing '(("SB-XC" "*FEATURES*")
                      ("SB-COLD" "BACKEND-SUBFEATURES")))
-      (let* ((sym (intern (cadr thing) (car thing)))
+      (let* ((sym (sb-cold::target-symbol (cadr thing) (car thing)))
              (val (symbol-value sym)))
         (when val
           (format t "~&target ~S = ~S~%" sym  val))))))

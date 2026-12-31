@@ -47,6 +47,7 @@ SBCL_CONTRIB_BLOCKLIST=${SBCL_CONTRIB_BLOCKLIST:-""}
 
 perform_host_lisp_check=no
 fancy=false
+modern_native=false
 some_options=false
 android=false
 if [ -z "$ANDROID_API" ]; then
@@ -99,6 +100,15 @@ do
         if [ "$optarg" = "android" ]
         then
             android=true
+        fi
+        if [ "$optarg" = "modern-native" ]
+        then
+            # :modern-native implies :modern; the latter is the public
+            # "this image uses modern semantics" feature while the former
+            # tells the build that target names were born lowercase and
+            # that the finalization must not rename anything.
+            WITH_FEATURES="$WITH_FEATURES :modern"
+            modern_native=true
         fi
         ;;
       --without)
@@ -285,6 +295,7 @@ find_gnumake
 
 echo "GNUMAKE=\"$GNUMAKE\"; export GNUMAKE" >> output/build-config
 echo "SBCL_XC_HOST=\"$SBCL_XC_HOST\"; export SBCL_XC_HOST" >> output/build-config
+echo "SBCL_MODERN_NATIVE=\"$modern_native\"; export SBCL_MODERN_NATIVE" >> output/build-config
 if [ -n "$SBCL_HOST_LOCATION" ]; then
     echo "SBCL_HOST_LOCATION=\"$SBCL_HOST_LOCATION\"; export SBCL_HOST_LOCATION" >> output/build-config
 fi

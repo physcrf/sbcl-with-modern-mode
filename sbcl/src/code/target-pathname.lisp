@@ -1767,8 +1767,8 @@ unspecified elements into a completed to-pathname based on the to-wildname."
                  (let ((str (expecting "a positive integer, * or NEWEST"
                                        chunks)))
                    (cond
-                    ((string= str "*") (setq version :wild))
-                    ((string= str "NEWEST") (setq version :newest))
+                    ((string-equal str "*") (setq version :wild))
+                    ((string-equal str "NEWEST") (setq version :newest))
                     (t
                      (multiple-value-bind (res pos)
                          (parse-integer str :junk-allowed t)

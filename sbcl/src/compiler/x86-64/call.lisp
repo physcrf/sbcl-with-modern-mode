@@ -309,7 +309,7 @@
                      last-used-i i))
       (flet ((check-nargs ()
                (assemble ()
-                 (let* ((*location-context* (list* (make-restart-location SKIP)
+                 (let* ((*location-context* (list* (make-restart-location skip)
                                                    name
                                                    (type-specifier type)))
                         (err-lab (generate-error-code vop 'invalid-arg-count-error))
@@ -335,7 +335,7 @@
                                 ((plusp min)
                                  (inst cmp :dword rcx-tn (fixnumize min))
                                  (inst jmp :b err-lab))))))
-                 SKIP)))
+                 skip)))
         (cond
           ((<= nvals 1)
            (note-this-location vop :single-value-return)
@@ -399,7 +399,7 @@
                      (unless (and trust
                                   (> min-values 1))
                        (inst jmp :nc default-stack-slots))
-                     REGS-DEFAULTED
+                     regs-defaulted
                      (do ((i register-arg-count (1+ i))
                           (val values (tn-ref-across val))
                           (prev-cmp))
@@ -423,10 +423,10 @@
                              (inst mov tn (sc-case tn
                                             (control-stack (inst mov move-temp src) move-temp)
                                             (t src)))))))
-                     DEFAULTING-DONE
+                     defaulting-done
                      (unless trust
                        (check-nargs))
-                     DONE
+                     done
                      (let ((defaults (defaults)))
                        (when defaults
                          (assemble (:elsewhere)
@@ -461,7 +461,7 @@
                       (not verify))))
       (flet ((check-nargs ()
                (assemble ()
-                 (let* ((*location-context* (list* (make-restart-location SKIP)
+                 (let* ((*location-context* (list* (make-restart-location skip)
                                                    name
                                                    (type-specifier type)))
                         (err-lab (generate-error-code vop 'invalid-arg-count-error))
@@ -487,7 +487,7 @@
                                 ((plusp min)
                                  (inst cmp :dword rcx-tn (fixnumize min))
                                  (inst jmp :b err-lab))))))
-                 SKIP)))
+                 skip)))
         (cond
           ((<= nvals 1)
            (note-this-location vop :single-value-return)
@@ -568,7 +568,7 @@
                         (loop for reg in used-registers
                               do (inst mov reg null-tn))
                         (inst jmp done)))
-                 REGS-DEFAULTED
+                 regs-defaulted
                  (do ((i register-arg-count (1+ i))
                       (val values (tn-ref-across val)))
                      ((null val))
@@ -588,11 +588,11 @@
                           (inst mov tn move-temp))
                          (t
                           (loadw tn rbx (frame-word-offset (+ sp->fp-offset i))))))))
-                 DEFAULTING-DONE
+                 defaulting-done
                  (move rsp-tn rbx)
                  (unless trust
                    (check-nargs))
-                 DONE
+                 done
                  (let ((defaults (defaults)))
                    (when defaults
                      (assemble (:elsewhere)
@@ -717,7 +717,7 @@
           (inst lea :dword countdown (ea (fixnumize (- register-arg-count)) nargs))
           (inst lea stack-ptr (ea (- (* (1+ register-arg-count) n-word-bytes)) args))
           (zeroize index)
-          COPY-LOOP
+          copy-loop
           (inst mov scratch
                 (ea (+ (ash thread-mv-return-values-slot word-shift)) thread-tn index 8))
           (inst mov (ea stack-ptr) scratch)
@@ -727,7 +727,7 @@
           (inst jmp :nz copy-loop)
           ;; Restore a0 (rdi) from [args - 8]
           (loadw (first *register-arg-tns*) args -1)
-          COPY-DONE)))
+          copy-done)))
     (unless (eq (tn-kind start) :unused)
       (move start args))
     (unless unused-count-p
@@ -1104,24 +1104,24 @@
            `((assemble ()
                (move rcx direct-arg-count :dword)
                (inst mov counter (fixnumize register-arg-count))
-               (inst jmp TEST)
-               LOOP
+               (inst jmp test)
+               loop
                (inst push
                      (ea (+ (ash thread-mv-return-values-slot word-shift)
                             (* register-arg-count (- n-word-bytes)))
                          thread-tn counter 4))
                (inst add :dword counter 2)
-               TEST
+               test
                (inst cmp :dword counter rcx)
-               (inst jmp :l LOOP)
+               (inst jmp :l loop)
                (unless (zerop n-fixed)
                  (inst add :dword rcx (fixnumize n-fixed))))))
        (when step-instrumenting
          ,@(when named '((compute-linkage-cell node fun rax)))
          (emit-single-step-test)
-         (inst jmp :e DONE)
+         (inst jmp :e done)
          (inst break single-step-around-trap))
-       DONE
+       done
        (note-this-location vop :call-site)
        ,(cond (named
                `(emit-direct-call fun ',(if (eq return :tail) 'jmp 'call)
@@ -1455,14 +1455,14 @@
     ;; Avoid the copy if there are no more args.
     (cond ((zerop fixed)
            (inst test :dword rcx-tn rcx-tn)
-           (inst jmp :z JUST-ALLOC-FRAME))
+           (inst jmp :z just-alloc-frame))
           ((and (eql min-verified fixed)
                 (> fixed 1))
            ;; verify-arg-count will do a CMP
-           (inst jmp :e JUST-ALLOC-FRAME))
+           (inst jmp :e just-alloc-frame))
           (t
            (inst cmp :dword rcx-tn (fixnumize fixed))
-           (inst jmp :be JUST-ALLOC-FRAME)))
+           (inst jmp :be just-alloc-frame)))
 
     ;; Create a negated copy of the number of arguments to allow us to
     ;; use EA calculations in order to do scaled subtraction.
@@ -1499,7 +1499,7 @@
              (inst mov rbx-tn rcx-tn)
              (inst sub rbx-tn (fixnumize register-arg-count))
              ;; Everything of interest in registers.
-             (inst jmp :be DO-REGS))
+             (inst jmp :be do-regs))
             (t
              ;; Number to copy = nargs-fixed
              (inst lea rbx-tn (ea (- (fixnumize fixed)) rcx-tn))))
@@ -1536,7 +1536,7 @@
              ;; done with the stack--stack copy. Reset RSP to its final
              ;; value
              (inst mov rsp-tn source))))
-    DO-REGS
+    do-regs
 
     ;; Here: nargs>=1 && nargs>fixed
     (when (< fixed register-arg-count)
@@ -1559,23 +1559,23 @@
         #.(assert (= register-arg-count 3))
         (cond ((> fixed 0)
                (inst cmp :dword rcx-tn (fixnumize i))
-               (inst jmp :e DONE))
+               (inst jmp :e done))
               ;; Use a single comparison for 1 and 2
               ((= i 1)
                (inst cmp :dword rcx-tn (fixnumize 2))
-               (inst jmp :l DONE))
+               (inst jmp :l done))
               (t
-               (inst jmp :e DONE)))))
+               (inst jmp :e done)))))
 
-    (inst jmp DONE)
+    (inst jmp done)
 
-    JUST-ALLOC-FRAME
+    just-alloc-frame
     (emit-lea rsp-tn rbp-tn
                          (* n-word-bytes
                             (- sp->fp-offset
                                (sb-allocated-size 'stack))))
 
-    DONE))
+    done))
 
 (define-vop ()
   (:translate sb-c::%more-kw-arg)
@@ -1659,7 +1659,7 @@
     ;; Setup for the CDR of the last cons (or the entire result) being NIL.
     (inst mov result null-tn)
     (cond ((not (member :allocation-size-histogram sb-xc:*features*))
-           (inst jrcxz DONE))
+           (inst jrcxz done))
           (t ; jumps too far for JRCXZ sometimes
            (inst test rcx rcx)
            (inst jmp :z done)))
@@ -1697,7 +1697,7 @@
        ;; The rightmost arguments are at lower addresses.
        ;; Start by indexing the last argument
        (inst neg rcx) ; :QWORD because it's negative
-       LOOP
+       loop
        ;; Grab one value and store into this cons. Use RCX as an index into the
        ;; vector of values in CONTEXT, but add 8 because CONTEXT points exactly at
        ;; the 0th value, which means that the index is 1 word too low.
@@ -1712,8 +1712,8 @@
        (inst sub dst (* cons-size n-word-bytes)) ; get the preceding cons
        (inst inc rcx) ; :QWORD because it's negative
        (inst jmp :nz loop)
-       ALLOC-DONE)
-    DONE))
+       alloc-done)
+    done))
 
 ;;; Return the location and size of the &MORE arg glob created by
 ;;; COPY-MORE-ARG. SUPPLIED is the total number of arguments supplied
@@ -1753,11 +1753,11 @@
   (:node-var node)
   (:save-p :compute-only)
   (:generator 3
-    RESTART
+    restart
     ;; NOTE: copy-more-arg expects this to issue a CMP for min > 1
     (let* ((*location-context* (and max
                                     (policy node (> debug 1))
-                                    (cons (make-restart-location RESTART) max)))
+                                    (cons (make-restart-location restart) max)))
            (err-lab
              (generate-error-code vop 'invalid-arg-count-error nargs)))
       (cond ((not min)
@@ -1796,7 +1796,7 @@
   (:vop-var vop)
   (:generator 3
      (emit-single-step-test)
-     (inst jmp :e DONE)
+     (inst jmp :e done)
      (inst break single-step-before-trap)
-     DONE
+     done
      (note-this-location vop :internal-error)))

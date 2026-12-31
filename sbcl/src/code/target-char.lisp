@@ -70,7 +70,7 @@
                       (sb-cold:find-bootstrap-file (format nil "output/ucd/~A.~A" name type)))
                     (make-ubn-vector (raw-bytes n)
                       (aver (member n '(1 2)))
-                      (ubN-array-from-octets raw-bytes `(unsigned-byte ,(* 8 n)) n)))
+                      (ubn-array-from-octets raw-bytes `(unsigned-byte ,(* 8 n)) n)))
               (let* ((misc-database (read-ub8-vector (file "ucdmisc" "dat")))
                      (ucd-high-pages (read-ub8-vector (file "ucdhigh" "dat")))
                      (ucd-low-pages (read-ub8-vector (file "ucdlow" "dat")))

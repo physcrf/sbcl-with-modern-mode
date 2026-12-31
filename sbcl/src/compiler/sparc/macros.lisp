@@ -217,7 +217,7 @@
               ;; which is never executed.
               (inst or (make-random-tn (sc-or-lose 'unsigned-reg) (if (eq type 'list) 1 0))
                     result-tn size)
-              (emit-label FULL-ALLOC)
+              (emit-label full-alloc)
               ;; Trap into the C allocator
               (inst unimp allocation-trap)
               (inst b done)

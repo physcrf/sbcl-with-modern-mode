@@ -49,7 +49,7 @@
           (alloc-other bignum-widetag (+ bignum-digits-offset 2) number)
           (popw number bignum-digits-offset other-pointer-lowtag)
           (inst ret)
-          ONE-WORD-BIGNUM
+          one-word-bignum
           (alloc-other bignum-widetag (+ bignum-digits-offset 1) number)
           (popw number bignum-digits-offset other-pointer-lowtag)))
      (from-digits (reg)
@@ -65,7 +65,7 @@
           (inst movdqu (float-scratch) (ea 8 rsp-tn))
           (inst movdqu (object-slot-ea result 1 other-pointer-lowtag) (float-scratch))
           (inst ret 16)                 ; pop args
-          ONE-WORD-BIGNUM
+          one-word-bignum
           (alloc-other bignum-widetag (+ bignum-digits-offset 1) result)
           (inst movq (float-scratch) (ea 8 rsp-tn))
           (inst movq (object-slot-ea result 1 other-pointer-lowtag) (float-scratch))
@@ -91,12 +91,12 @@
           ;; Test sign bit of digit index 1
           (inst test :byte (ea (+ 7 (ash (+ bignum-digits-offset 1) word-shift)
                                   (- other-pointer-lowtag)) result) #xff)
-          (inst jmp :s SKIP)       ; if signed, then keep all 3 digits
+          (inst jmp :s skip)       ; if signed, then keep all 3 digits
           ;; else, no sign bit, so change it to 2-digit bignum
           (inst mov :byte (ea (- 1 other-pointer-lowtag) result) 2)
-          SKIP
+          skip
           (inst ret 16)                 ; pop args
-          ONE-WORD-BIGNUM
+          one-word-bignum
           (alloc-other bignum-widetag (+ bignum-digits-offset 1) result)
           (inst movq (float-scratch) (ea 8 rsp-tn))
           (inst movq (object-slot-ea result 1 other-pointer-lowtag) (float-scratch))
@@ -147,13 +147,13 @@
     ;; acquisition and release of the spinlock. Preventing GC is irrelevant,
     ;; but would not be if we recycled tls indices of garbage symbols.
     (pseudo-atomic ()
-     RETRY
+     retry
        (inst bts :qword :lock free-tls-index-ea lock-bit)
        (inst jmp :nc got-tls-index-lock)
        (inst pause) ; spin loop hint
        ;; TODO: yielding the CPU here might be a good idea
        (inst jmp retry)
-     GOT-TLS-INDEX-LOCK
+     got-tls-index-lock
        ;; Now we hold the spinlock. With it held, see if the symbol's
        ;; tls-index has been set in the meantime.
        (inst cmp :dword (tls-index-of symbol) 0)
@@ -164,7 +164,7 @@
        (inst btr :qword :lock free-tls-index-ea lock-bit)
        (inst mov :dword symbol (tls-index-of symbol))
        (inst jmp done)
-     NEW-TLS-INDEX
+     new-tls-index
        ;; Allocate a new tls-index.
        (inst push scratch-reg)
        (inst mov scratch-reg free-tls-index-ea)
@@ -195,7 +195,7 @@
          (inst mov scratch-reg (+ (- (ash 1 lock-bit)) increment)))
        (inst add :qword :lock free-tls-index-ea scratch-reg)
        (inst pop scratch-reg)
-     DONE) ; end PSEUDO-ATOMIC
+     done) ; end PSEUDO-ATOMIC
     (inst ret)
     (emit-label tls-full)
     ;; The disassembly of this code looks nicer when the failure path

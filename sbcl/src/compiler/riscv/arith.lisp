@@ -252,18 +252,18 @@
       (:unsigned (move result zero-tn)))
     (inst j done)
 
-    NO-OVERFLOW
+    no-overflow
     (inst sub ndesc zero-tn amount)
     (ecase variant
       (:signed (inst sra result number ndesc))
       (:unsigned (inst srl result number ndesc)))
     (inst j done)
 
-    POSITIVE
+    positive
     ;; The result-type assures us that this shift will not overflow.
     (inst sll result number amount)
 
-    DONE))
+    done))
 
 (define-vop (ash/unsigned=>unsigned ash/signed/unsigned)
   (:args (number :scs (unsigned-reg) :to :save)

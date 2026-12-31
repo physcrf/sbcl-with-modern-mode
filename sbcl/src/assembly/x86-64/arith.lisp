@@ -57,20 +57,20 @@
                  (:temp rcx unsigned-reg rcx-offset))
                 ;; AL encodes in one byte less than CL
                 (both-fixnum-p ,(if (eq fun '*) 'rax 'rcx) x y)
-                (inst jmp :nz DO-STATIC-FUN)    ; no - do generic
+                (inst jmp :nz do-static-fun)    ; no - do generic
 
                 ,@body
                 (inst ret)
 
-                DO-STATIC-FUN
+                do-static-fun
                 (tail-call-lisp-fun ',(symbolicate "TWO-ARG-" fun) 2))))
 
   (define-generic-arith-routine (+ 30)
     (move res x)
     (inst add res y)
-    (inst jmp :o BIGNUM)
+    (inst jmp :o bignum)
     (inst ret)
-    BIGNUM
+    bignum
     ;; Unbox the overflowed result, recovering the correct sign from
     ;; the carry flag, then re-box as a bignum.
     (inst rcr res 1)
@@ -81,9 +81,9 @@
   (define-generic-arith-routine (- 30)
     (move res x)
     (inst sub res y)
-    (inst jmp :o BIGNUM)
+    (inst jmp :o bignum)
     (inst ret)
-    BIGNUM
+    bignum
     ;; Unbox the overflowed result, recovering the correct sign from
     ;; the carry flag, then re-box as a bignum.
     (inst cmc)                        ; carry has correct sign now
@@ -96,25 +96,25 @@
     (move rax x)                     ; must use eax for 64-bit result
     (inst sar rax n-fixnum-tag-bits) ; remove *8 fixnum bias
     (inst imul y)                    ; result in edx:eax
-    (inst jmp :o BIGNUM)
+    (inst jmp :o bignum)
     (move res rax)
     (inst ret)
 
-    BIGNUM
+    bignum
     (inst shrd rax rdx-tn n-fixnum-tag-bits) ; high bits from edx
     (inst sar rdx-tn n-fixnum-tag-bits)      ; now shift edx too
 
     (move rcx rdx-tn)              ; save high bits from cqo
     (inst cqo)                     ; edx:eax <- sign-extend of eax
     (inst cmp rdx-tn rcx)
-    (inst jmp :e SINGLE-WORD-BIGNUM)
+    (inst jmp :e single-word-bignum)
 
     (emit-alloc-other nil thread-tn bignum-widetag (+ bignum-digits-offset 2) res)
     (storew rax res bignum-digits-offset other-pointer-lowtag)
     (storew rcx res (1+ bignum-digits-offset) other-pointer-lowtag)
     (inst ret)
 
-    SINGLE-WORD-BIGNUM
+    single-word-bignum
     (return-single-word-bignum res res rax)))
 
 ;;;; negation
@@ -128,7 +128,7 @@
                          ((:arg x (descriptor-reg any-reg) (:lisp-reg 0))
                           (:res res (descriptor-reg any-reg) (:lisp-reg 0)))
   (inst test :byte x fixnum-tag-mask)
-  (inst jmp :nz GENERIC)
+  (inst jmp :nz generic)
   (move res x)
   (inst neg res)                        ; (- most-negative-fixnum) is BIGNUM
   ;; This constant isn't really a fixup, but it's easiest for me to think about it
@@ -138,7 +138,7 @@
                                        (- other-pointer-lowtag)))
                         rip-tn))
   (inst ret)
-  GENERIC
+  generic
   (tail-call-lisp-fun '%negate 1))
 
 ;;;; comparison
@@ -159,12 +159,12 @@
                    (:temp rcx unsigned-reg rcx-offset))
 
                 (both-fixnum-p rcx x y)
-                (inst jmp :nz DO-STATIC-FUN)
+                (inst jmp :nz do-static-fun)
 
                 (inst cmp x y)
                 (inst ret)
 
-                DO-STATIC-FUN
+                do-static-fun
                 (call-lisp-fun ',static-fn 2)
                 ;; X now holds T or NIL corresponding to the answer, but it needs to
                 ;; get returned in EFLAGS according to the stated :CONDITIONAL result.
@@ -197,13 +197,13 @@
 
                           (:temp rcx unsigned-reg rcx-offset))
   (both-fixnum-p rcx x y)
-  (inst jmp :nz DO-STATIC-FUN)
+  (inst jmp :nz do-static-fun)
 
   ;; Both fixnums
   (inst cmp x y)
   (inst ret)
 
-  DO-STATIC-FUN
+  do-static-fun
   (call-lisp-fun 'two-arg-= 2)
   (inst sub x null-tn)
   (inst cmp x (static-symbol-offset t)))
@@ -288,9 +288,9 @@
                  ,(if (eq arg-type 'fixnum)
                       `(inst sar rdx n-fixnum-tag-bits)
                       `(inst test rdx rdx))
-                 (inst jmp :ge POSITIVE)
+                 (inst jmp :ge positive)
                  (inst not rdx)
-                 POSITIVE))
+                 positive))
            (when (memq :popcnt *backend-subfeatures*) ; always use POPCNT
            ;; Intel's implementation of POPCNT on some models treats it as
            ;; a 2-operand ALU op in the manner of ADD,SUB,etc which means that
@@ -370,27 +370,27 @@
   ;; widetags are spaced 4 apart, and we've subtracted BIGNUM_WIDETAG,
   ;; so scaling by 2 gets a multiple of 8 with bignum at offset 0 etc.
   ;; But the upper 3 bytes of EAX hold junk presently, so clear them.
-  GENERIC-EQL*
+  generic-eql*
   (inst and :dword rax #x7f)
   (inst lea r11 eql-dispatch)
   (inst jmp (ea r11 rax 2))
 
-  EQL-SINGLE-FLOAT       ; should not get here
+  eql-single-float       ; should not get here
   (inst xor :dword rax rax)
-  FLIP-ZF-AND-RETURN
+  flip-zf-and-return
   (inst xor :byte rax 1) ;  ZF <- 0, i.e. not EQL
   (inst ret)
 
   ;; for either of these two types, do a bitwise comparison of 8 bytes
   (inst .align 4 :long-nop)
-  EQL-DOUBLE-FLOAT
-  EQL-COMPLEX-SINGLE
+  eql-double-float
+  eql-complex-single
   (inst mov rax (ea -7 rsi))
   (inst cmp rax (ea -7 rdi))
   (inst ret) ; if ZF set then EQL
 
   (inst .align 4 :long-nop)
-  EQL-COMPLEX-DOUBLE
+  eql-complex-double
   ;;; This could be done as one XMM register comparison.
   ;;; It's just as well to use GPRs though since the vop
   ;;; does not specify any xmm register temps.
@@ -403,7 +403,7 @@
   (inst ret) ; if ZF set then realpart and imagpart were each EQL
 
   (inst .align 4 :long-nop)
-  EQL-RATIO
+  eql-ratio
   (inst push rsi)
   (inst push rdi)
   (loadw rdi rdi ratio-numerator-slot other-pointer-lowtag)
@@ -415,7 +415,7 @@
   (loadw rdi rdi ratio-denominator-slot other-pointer-lowtag)
   (loadw rsi rsi ratio-denominator-slot other-pointer-lowtag)
   ;; fall into eql-integer
-  EQL-INTEGER
+  eql-integer
   (inst cmp rdi rsi)
   (inst jmp :e done)
   ;; both have to be non-fixnum to be EQL now. To test for that,
@@ -425,8 +425,8 @@
   (inst and :byte rax 1)
   ;; %al is 1 if they are both bignums, or 0 if not. 0 is failure (*not* EQL)
   ;; so we have to do an operation that inverts the Z flag.
-  (inst jmp :e flip-ZF-and-return)
-  EQL-BIGNUM
+  (inst jmp :e flip-zf-and-return)
+  eql-bignum
   (inst mov rax (ea (- other-pointer-lowtag) rdi))
   (inst xor rax (ea (- other-pointer-lowtag) rsi))
   (inst jmp :ne done) ; not equal
@@ -462,7 +462,7 @@
   (inst ret)
 
   (inst .align 4 :long-nop)
-  EQL-COMPLEX-RATIONAL
+  eql-complex-rational
   (inst push rsi)
   (inst push rdi)
   (loadw rdi rdi complex-real-slot other-pointer-lowtag)
@@ -474,7 +474,7 @@
   (loadw rdi rdi complex-imag-slot other-pointer-lowtag)
   (loadw rsi rsi complex-imag-slot other-pointer-lowtag)
   ;; fall into eql-rational
-  EQL-RATIONAL
+  eql-rational
   ;; First pick off fixnums like in eql_integer
   (inst cmp rdi rsi)
   (inst jmp :e done)
@@ -482,7 +482,7 @@
   (inst and :dword rax rsi)
   (inst and :dword rax 1)
   ;; %eax is 1 if they are both other-pointer objects, 0 if not
-  (inst jmp :e flip-ZF-and-return)
+  (inst jmp :e flip-zf-and-return)
   (inst mov :byte rax (ea (- other-pointer-lowtag) rsi))
   (inst cmp :byte rax (ea (- other-pointer-lowtag) rdi))
   (inst jmp :ne done)

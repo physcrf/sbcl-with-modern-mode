@@ -195,13 +195,13 @@
             ((= value (log 10l0 2l0))
              (inst fldl2t))
             #+long-float
-            ((= value (log 2.718281828459045235360287471352662L0 2l0))
+            ((= value (log 2.718281828459045235360287471352662l0 2l0))
              (inst fldl2e))
             #+long-float
             ((= value (log 2l0 10l0))
              (inst fldlg2))
             #+long-float
-            ((= value (log 2l0 2.718281828459045235360287471352662L0))
+            ((= value (log 2l0 2.718281828459045235360287471352662l0))
              (inst fldln2))
             (t (warn "ignoring bogus i387 constant ~A" value))))))
 
@@ -449,12 +449,12 @@
        #+long-float
        (#.(log 10l0 2l0) (load-symbol-value y *fp-constant-l2t*))
        #+long-float
-       (#.(log 2.718281828459045235360287471352662L0 2l0)
+       (#.(log 2.718281828459045235360287471352662l0 2l0)
           (load-symbol-value y *fp-constant-l2e*))
        #+long-float
        (#.(log 2l0 10l0) (load-symbol-value y *fp-constant-lg2*))
        #+long-float
-       (#.(log 2l0 2.718281828459045235360287471352662L0)
+       (#.(log 2l0 2.718281828459045235360287471352662l0)
           (load-symbol-value y *fp-constant-ln2*)))))
 (define-move-vop move-from-fp-constant :move
   (fp-constant) (descriptor-reg))

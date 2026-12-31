@@ -1071,7 +1071,7 @@
       (move result null-tn)
       (inst blt done)
       (load-symbol result t)
-      DONE))
+      done))
 
 (define-vop (add-w/carry)
   (:translate sb-bignum:%add-with-carry)

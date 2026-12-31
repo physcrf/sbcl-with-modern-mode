@@ -754,7 +754,7 @@
               (single-float -0f0)
               (double-float -0d0)
               #+long-float
-              (long-float   -0L0))
+              (long-float   -0l0))
             arg-hi-val arg-hi))
     (flet ((fp-neg-zero-p (f)           ; Is F -0.0?
              (and (floatp f) (zerop f) (float-sign-bit-set-p f)))
@@ -2105,14 +2105,14 @@
 
 ;;; Dummy functions to test that complex number are dumped correctly in genesis.
 (defun try-folding-complex-single ()
-  (let ((re (make-single-float #x4E000000))
+  (let ((re (make-single-float #x4e000000))
         (im (make-single-float #x-21800000)))
     (values (complex re im)
             (locally (declare (notinline complex)) (complex re im)))))
 
 (defun try-folding-complex-double ()
-  (let ((re (make-double-float #X3FE62E42 #xFEFA39EF))
-        (im (make-double-float #X43CFFFFF #XFFFFFFFF)))
+  (let ((re (make-double-float #x3fe62e42 #xfefa39ef))
+        (im (make-double-float #x43cfffff #xffffffff)))
     (values (complex re im)
             (locally (declare (notinline complex)) (complex re im)))))
 

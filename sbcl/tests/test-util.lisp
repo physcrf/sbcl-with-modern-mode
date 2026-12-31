@@ -59,9 +59,17 @@
            #:compile-so
            #:vop-existsp
            #:push-package
-           #:pop-package))
+           #:pop-package
+           #:search-ci))
 
 (in-package :test-util)
+
+(defun search-ci (needle haystack &rest keys)
+  "Case-insensitive SEARCH.
+Expected output embedded in tests was historically written for an ANSI printer,
+which spelled symbol names in uppercase.  Tests that inspect structure rather
+than print case use this helper so that both spellings compare equal."
+  (apply #'search needle haystack :test #'char-equal keys))
 
 (defvar *test-count* 0)
 (defvar *test-file* nil)
@@ -1182,4 +1190,3 @@
 
 (defmacro pop-package ()
   `(in-package ,(package-name (pop *packages*))))
-

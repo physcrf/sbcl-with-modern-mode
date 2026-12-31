@@ -67,7 +67,10 @@
   ;; for each symbol read. That does not occur in cross-compilation.
   (assert (= length (length string)))
   (cond #+64-bit
-        ((string= string "NIL") ; :NIL must hash the same as NIL
+        ;; The target's SYMBOL-NAME-HASH for NIL is 0 (it XORs the NIL hash
+        ;; slot with NIL itself).  Match that for both ANSI "NIL" and the
+        ;; native lowercase "nil".
+        ((string-equal string "NIL") ; :NIL must hash the same as NIL
          (sb-vm::get-nil-symbol-name-hash))
         (t
          (ldb (byte 32 0) ; discard high bits for 64-bit builds
@@ -107,7 +110,7 @@
     ;; because SXHASH is not the best hasher for that purpose, like say an XSET
     ;; that contains 100 symbols all of whose print names are the same.
     (let ((s (string obj)))
-      (unless (member s '("*" "NIL" "UNSPECIFIED") :test 'string=)
+      (unless (member s '("*" "NIL" "UNSPECIFIED") :test 'string-equal)
         (error "don't call SB-XC:SXHASH on ~S" obj))
       ;; !PACKAGE-COLD-INIT will cross-check this hash
       (return-from sb-xc:sxhash #.(sxhash-symbol-xform 'obj))))
@@ -154,7 +157,7 @@
          (output-bits
           ;; All the 32-bit backends do the same thing: mask off the sign and 2 fixnum lowtag bits.
           ;; Whatever that yields is interpreted as a fixnum.
-          #-64-bit (logand input-bits #x7FFFFFFC)
+          #-64-bit (logand input-bits #x7ffffffc)
           ;; x86-64 has 32 physical result bits, of which 31 are significant.
           ;; (this can be done without using a raw constant as the mask)
           #+x86-64 (ldb (byte 32 0) (logandc2 input-bits sb-vm:fixnum-tag-mask))

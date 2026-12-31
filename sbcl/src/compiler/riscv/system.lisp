@@ -64,7 +64,7 @@
     ;; And, finally, pick out the widetag from the header.
     (inst sub lip object result)
     (load-type result lip)
-    DONE))
+    done))
 
 (define-vop ()
   (:translate sb-c::%structure-is-a)

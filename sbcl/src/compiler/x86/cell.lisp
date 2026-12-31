@@ -70,8 +70,8 @@
       (progn
         (loadw tls symbol symbol-tls-index-slot other-pointer-lowtag)
         ;; Thread-local area, no LOCK needed.
-        (with-tls-ea (EA :base tls :base-already-live-p t)
-          (inst cmpxchg EA new :maybe-fs))
+        (with-tls-ea (ea :base tls :base-already-live-p t)
+          (inst cmpxchg ea new :maybe-fs))
         (inst cmp eax no-tls-value-marker)
         (inst jmp :ne check)
         (move eax old))
@@ -79,7 +79,7 @@
                              :disp (- (* symbol-value-slot n-word-bytes)
                                       other-pointer-lowtag))
             new :lock)
-      CHECK
+      check
       (move result eax)
       (inst cmp result unbound-marker-widetag)
       (inst jmp :e (generate-error-code vop 'unbound-symbol-error symbol))))
@@ -112,14 +112,14 @@
     (:temporary (:sc descriptor-reg) tls)
     (:generator 4
         (loadw tls symbol symbol-tls-index-slot other-pointer-lowtag)
-        (with-tls-ea (EA :base tls :base-already-live-p t)
-          (inst cmp EA no-tls-value-marker :maybe-fs)
+        (with-tls-ea (ea :base tls :base-already-live-p t)
+          (inst cmp ea no-tls-value-marker :maybe-fs)
           (inst jmp :z global-val)
-          (inst mov EA value :maybe-fs))
+          (inst mov ea value :maybe-fs))
         (inst jmp done)
-        GLOBAL-VAL
+        global-val
         (storew value symbol symbol-value-slot other-pointer-lowtag)
-        DONE))
+        done))
 
   ;; With Symbol-Value, we check that the value isn't the trap object.
   (define-vop (symbol-value)
@@ -130,12 +130,12 @@
     (:save-p :compute-only)
     (:generator 9
         (loadw value object symbol-tls-index-slot other-pointer-lowtag)
-        (with-tls-ea (EA :base value :base-already-live-p t)
-          (inst mov value EA :maybe-fs))
+        (with-tls-ea (ea :base value :base-already-live-p t)
+          (inst mov value ea :maybe-fs))
         (inst cmp value no-tls-value-marker)
         (inst jmp :ne check-unbound-label)
         (loadw value object symbol-value-slot other-pointer-lowtag)
-        CHECK-UNBOUND-LABEL
+        check-unbound-label
         (inst cmp value unbound-marker-widetag)
         (inst jmp :e (generate-error-code vop 'unbound-symbol-error object))))
 
@@ -149,12 +149,12 @@
     (:translate symbol-value)
     (:generator 8
         (loadw value object symbol-tls-index-slot other-pointer-lowtag)
-        (with-tls-ea (EA :base value :base-already-live-p t)
-          (inst mov value EA :maybe-fs))
+        (with-tls-ea (ea :base value :base-already-live-p t)
+          (inst mov value ea :maybe-fs))
         (inst cmp value no-tls-value-marker)
         (inst jmp :ne done)
         (loadw value object symbol-value-slot other-pointer-lowtag)
-        DONE)))
+        done)))
 
 #-sb-thread
 (progn
@@ -172,12 +172,12 @@
   (:temporary (:sc descriptor-reg #+nil(:from (:argument 0))) value)
   (:generator 9
       (loadw value object symbol-tls-index-slot other-pointer-lowtag)
-      (with-tls-ea (EA :base value :base-already-live-p t)
-        (inst mov value EA :maybe-fs))
+      (with-tls-ea (ea :base value :base-already-live-p t)
+        (inst mov value ea :maybe-fs))
       (inst cmp value no-tls-value-marker)
       (inst jmp :ne check-unbound-label)
       (loadw value object symbol-value-slot other-pointer-lowtag)
-      CHECK-UNBOUND-LABEL
+      check-unbound-label
       (inst cmp value unbound-marker-widetag)))
 
 #-sb-thread
@@ -266,13 +266,13 @@
      ;; with-tls-ea on win32 causes tls-index to be an absolute address
      ;; which is problematic when UNBIND uses with-tls-ea too.
            #+win32(move temp tls-index)
-           (with-tls-ea (EA :base tls-index :base-already-live-p t)
-            (inst push EA :maybe-fs)
+           (with-tls-ea (ea :base tls-index :base-already-live-p t)
+            (inst push ea :maybe-fs)
             (popw bsp (- binding-value-slot binding-size))
             (storew #-win32 tls-index
                     #+win32 temp
                     bsp (- binding-symbol-slot binding-size))
-            (inst mov EA val :maybe-fs))))))
+            (inst mov ea val :maybe-fs))))))
   (def bind ; bind a known symbol
        nil ((:info symbol)) nil
        ((inst mov tls-index (make-fixup symbol :symbol-tls-index))))
@@ -283,7 +283,7 @@
         (inst jmp :ne tls-index-valid)
         (inst mov tls-index symbol)
         (inst call (make-fixup 'alloc-tls-index :assembly-routine))
-        TLS-INDEX-VALID)))
+        tls-index-valid)))
 
 #-sb-thread
 (define-vop (dynbind)
@@ -308,8 +308,8 @@
     (loadw tls-index bsp (- binding-symbol-slot binding-size))
     ;; Load VALUE from stack, then restore it to the TLS area.
     (loadw temp bsp (- binding-value-slot binding-size))
-    (with-tls-ea (EA :base tls-index :base-already-live-p t)
-      (inst mov EA temp :maybe-fs))
+    (with-tls-ea (ea :base tls-index :base-already-live-p t)
+      (inst mov ea temp :maybe-fs))
     ;; Zero out the stack.
     (inst sub bsp (* binding-size n-word-bytes))
     (storew 0 bsp binding-symbol-slot)
@@ -335,7 +335,7 @@
     (inst cmp where bsp)
     (inst jmp :e done)
 
-    LOOP
+    loop
     (inst sub bsp (* binding-size n-word-bytes))
     (loadw symbol bsp binding-symbol-slot)
     (inst test symbol symbol)
@@ -345,17 +345,17 @@
     (inst jmp :e skip)
     (loadw value bsp binding-value-slot)
     #-sb-thread (storew value symbol symbol-value-slot other-pointer-lowtag)
-    #+sb-thread (with-tls-ea (EA :base symbol :base-already-live-p t)
-                  (inst mov EA value :maybe-fs))
+    #+sb-thread (with-tls-ea (ea :base symbol :base-already-live-p t)
+                  (inst mov ea value :maybe-fs))
     (storew 0 bsp binding-symbol-slot)
 
-    SKIP
+    skip
     (storew 0 bsp binding-value-slot)
     (inst cmp where bsp)
     (inst jmp :ne loop)
     (store-binding-stack-pointer bsp)
 
-    DONE))
+    done))
 
 (define-vop (unbind-to-here)
   (:args (where :scs (descriptor-reg any-reg)))
@@ -458,13 +458,13 @@
     (pseudo-atomic ()
       (let ((do-not-mark (gen-label)))
         (inst cmp object (+ static-space-start static-space-size)) ; = static-space-end
-        (inst jmp :b DO-NOT-MARK)
+        (inst jmp :b do-not-mark)
         ;; Compute card mark index and touch the mark byte
         (inst mov card object)
         (inst shr card gencgc-card-shift)
         (inst and card (make-fixup nil :card-table-index-mask))
         (inst mov (make-ea :byte :base table :index card) 1) ; CARD_MARKED
-        (emit-label DO-NOT-MARK)
+        (emit-label do-not-mark)
         ;; set 'written' flag in the code header
         ;; this doesn't need to use :LOCK because the only other writer
         ;; would be a GCing thread, but we're pseudo-atomic here.

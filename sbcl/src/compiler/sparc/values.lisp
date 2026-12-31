@@ -29,17 +29,17 @@
     (inst move dest last-nipped-ptr)
     (inst move src last-preserved-ptr)
     (inst cmp csp-tn src)
-    (inst b :le DONE)
+    (inst b :le done)
     (inst nop) ; not strictly necessary
-    LOOP
+    loop
     (loadw temp src)
     (inst add dest dest n-word-bytes)
     (inst add src src n-word-bytes)
     (storew temp dest -1)
     (inst cmp csp-tn src)
-    (inst b :gt LOOP)
+    (inst b :gt loop)
     (inst nop)
-    DONE
+    done
     (inst move csp-tn dest)
     (inst sub src src dest)
     (loop for moved = moved-ptrs then (tn-ref-across moved)
@@ -136,9 +136,9 @@
     (inst move dst csp-tn)
     (inst add csp-tn count)
     (inst move i count)
-    LOOP
+    loop
     (inst subcc i 4)
     (inst ld temp src i)
     (inst b :ne loop)
     (inst st temp dst i)
-    DONE))
+    done))

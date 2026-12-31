@@ -190,18 +190,18 @@
                           (:result-types ,type)
                           (:generator 5
                            (inst add.d addr sap offset)
-                          LOOP
+                          loop
                            (inst dbar #x14)
                            (inst ,load result addr 0)
                            ,@(when (and (not signed) (eq size :word))
                                ;; zero extend
                                `((inst bstrpick.d result result 31 0)))
-                           (inst bne result oldval EXIT)
+                           (inst bne result oldval exit)
                            (inst move temp newval)
                            (inst ,store temp addr 0)
-                           (inst beq temp zero-tn LOOP)
+                           (inst beq temp zero-tn loop)
                            (inst dbar #x12)
-                          EXIT)))))
+                          exit)))))
                   (define-vop (,ref-name)
                     (:translate ,ref-name)
                     (:args (object :scs (sap-reg) :target sap)

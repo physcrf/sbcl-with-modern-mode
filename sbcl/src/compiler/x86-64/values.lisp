@@ -33,15 +33,15 @@
     (inst sub rsi n-word-bytes)
     (inst sub rdi n-word-bytes)
     (inst cmp rsp-tn rsi)
-    (inst jmp :a DONE)
-    LOOP
+    (inst jmp :a done)
+    loop
     (inst mov temp-qword (ea rsi))
     (inst mov (ea rdi) temp-qword)
     (inst sub rsi n-word-bytes)
     (inst sub rdi n-word-bytes)
     (inst cmp rsp-tn rsi)
     (inst jmp :be loop)
-    DONE
+    done
     (inst lea rsp-tn (ea n-word-bytes rdi))
     (inst sub rdi rsi)
     (loop for moved = moved-ptrs then (tn-ref-across moved)
@@ -102,19 +102,19 @@
     (when (and (policy node (> safety 0))
                (not (csubtypep (tn-ref-type arg-ref) (specifier-type 'list))))
       (inst jmp type-check))
-    LOOP
+    loop
     (inst cmp list null-tn)
-    (inst jmp :e DONE)
+    (inst jmp :e done)
     (pushw list cons-car-slot list-pointer-lowtag)
     (loadw list list cons-cdr-slot list-pointer-lowtag)
-    TYPE-CHECK
+    type-check
     (cond ((policy node (> safety 0))
-           (%test-lowtag list rax LOOP nil list-pointer-lowtag)
+           (%test-lowtag list rax loop nil list-pointer-lowtag)
            (cerror-call vop 'bogus-arg-to-values-list-error list))
           (t
-           (inst jmp LOOP)))
+           (inst jmp loop)))
 
-    DONE
+    done
     (unless (eq (tn-kind count) :unused)
       (inst mov count start)            ; start is high address
       (inst sub count rsp-tn)           ; stackp is low address
@@ -146,18 +146,18 @@
         (inst lea loop-index (ea nil num (ash 1 (- word-shift n-fixnum-tag-bits)))))
     (unless (eq (tn-kind start) :unused)
       (inst mov start rsp-tn))
-    (inst jrcxz DONE)  ; check for 0 count?
+    (inst jrcxz done)  ; check for 0 count?
 
     (inst sub rsp-tn loop-index)
     (inst sub src loop-index)
 
-    LOOP
+    loop
     (inst mov temp (ea src loop-index))
     (inst sub loop-index n-word-bytes)
     (inst mov (ea rsp-tn loop-index) temp)
-    (inst jmp :nz LOOP)
+    (inst jmp :nz loop)
 
-    DONE))
+    done))
 
 (define-vop (%more-arg-values-skip)
   (:args (context :scs (descriptor-reg any-reg) :target src)
@@ -186,16 +186,16 @@
       (inst mov start rsp-tn))
     (unless (eq (tn-kind count) :unused)
       (inst cmov :g count loop-index))
-    (inst jmp :le DONE)
+    (inst jmp :le done)
     (inst shl loop-index (- word-shift n-fixnum-tag-bits))
 
     (inst sub rsp-tn loop-index)
     (inst sub src loop-index)
 
-    LOOP
+    loop
     (inst mov temp (ea src loop-index))
     (inst sub loop-index n-word-bytes)
     (inst mov (ea rsp-tn loop-index) temp)
-    (inst jmp :nz LOOP)
+    (inst jmp :nz loop)
 
-    DONE))
+    done))

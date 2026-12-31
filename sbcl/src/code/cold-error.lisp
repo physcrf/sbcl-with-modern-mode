@@ -121,7 +121,7 @@
 
 ;;; a helper function for INFINITE-ERROR-PROTECT
 (defun infinite-error-protector ()
-  (/show "entering INFINITE-ERROR-PROTECTOR" *CURRENT-ERROR-DEPTH*)
+  (/show "entering INFINITE-ERROR-PROTECTOR" *current-error-depth*)
   ;; *MAXIMUM-ERROR-DEPTH* is not bound during cold-init, and testing BOUNDP
   ;; is superfluous since REALP will return false either way.
   (let ((cur (locally (declare (optimize (safety 0))) *current-error-depth*))

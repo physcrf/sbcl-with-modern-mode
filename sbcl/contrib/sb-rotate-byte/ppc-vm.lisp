@@ -49,9 +49,9 @@
                   (inst addi realcount count 32)
                   (inst rotlw res integer realcount)
                   (inst b end)
-                  LABEL
+                  label
                   (inst rotlw res integer count)
-                  END))))
+                  end))))
   (def %32bit-rotate-byte sb-vm::unsigned-byte-32)
   ;; FIXME: see x86-vm.lisp
   (def %32bit-rotate-byte-fixnum sb-vm::positive-fixnum))

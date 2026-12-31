@@ -31,7 +31,7 @@
   (assert (string= (string-upcase '|String designator|) "STRING DESIGNATOR"))
   (assert (string= (string-downcase #\S) "s"))
   (assert (string= (string-downcase #\.) "."))
-  (assert (string= (string-capitalize 'ya-str-desig :end 5) "Ya-StR-DESIG")))
+  (assert (string= (string-capitalize 'ya-str-desig :end 5) "Ya-Str-desig")))
 
 ;;; basic destructive case operations
 (with-test (:name (nstring-upcase nstring-downcase nstring-capitalize :smoke))

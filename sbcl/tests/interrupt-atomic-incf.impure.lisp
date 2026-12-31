@@ -12,7 +12,7 @@
   (unless (typep i 'fixnum)
     (error "!!!!!!!!!!!")))
 
-(with-test (:name (interrupt-thread :interrupt-ATOMIC-INCF))
+(with-test (:name (interrupt-thread :interrupt-atomic-incf))
   (let ((c (make-thread
             (lambda ()
               (handler-bind ((error #'(lambda (cond)

@@ -265,7 +265,7 @@
                        :if-exists :append :if-does-not-exist :create
                        :initial-content *dumb-string*)
       (= (file-length s) (file-position s)))
-  T)
+  t)
 
 (deftest write-read-unflushed-sc-1
     ;; Write something into a single-channel stream and read it back
@@ -322,7 +322,7 @@
                          :direction :input :if-does-not-exist :error)
         (read-line s)))
   "XooX"
-  T)
+  t)
 
 (deftest write-read-append-sc-1
     ;; Test writing in the middle of a stream opened in append mode
@@ -339,7 +339,7 @@
                          :direction :input :if-does-not-exist :error)
         (read-line s)))
   "XooX"
-  T)
+  t)
 
 (deftest write-read-mixed-sc-1
     ;; Test read/write-sequence of types string and (unsigned-byte 8)
@@ -368,7 +368,7 @@
       (and (string= *dumb-string* result-string)
            (equalp uvector result-uvector)
            (equalp svector result-svector)))
-  T)
+  t)
 
 (defparameter *multi-line-string*
   "This file was created by simple-stream-tests.lisp.
@@ -399,12 +399,12 @@ Nothing to see here, move along.")
 (deftest listen-dc-1
     ;; LISTEN with filled buffer
     (with-dc-test-stream (s) (read-char s) (listen s))
-  T)
+  t)
 
 (deftest listen-dc-2
     ;; LISTEN with empty buffer
     (with-dc-test-stream (s) (listen s))
-  T)
+  t)
 
 (deftest listen-dc-3
     ;; LISTEN at EOF
@@ -412,7 +412,7 @@ Nothing to see here, move along.")
       (read-line s)
       (read-line s)
       (listen s))
-  NIL)
+  nil)
 
 ;;; the following tests are for problems fixed in SBCL 0.8.6.2:
 
@@ -441,21 +441,21 @@ Nothing to see here, move along.")
       (read-char s)
       (and (eql (sb-kernel:charpos s) 0)
            (eql (sb-simple-streams:charpos s) 0)))
-  T)
+  t)
 
 (deftest reader-1
     ;; does the reader support simple streams?  Note that, say, "123" instead
     ;; of "(1 2)" does not trigger the bugs present in SBCL 0.8.6.
     (with-dc-test-stream (s :initial-content "(1 2)")
       (equal (read s) '(1 2)))
-  T)
+  t)
 
 (deftest line-length-dc-1
     ;; does LINE-LENGTH support simple streams?
     (with-dc-test-stream (s)
       (eql (sb-simple-streams:line-length s)
            (sb-kernel:line-length s)))
-  T)
+  t)
 
 (defvar *synonym*)
 
@@ -511,77 +511,77 @@ Nothing to see here, move along.")
         (file-position s 0)
         (and (char= (read-char s) #\a)
              (char= (read-char s) #\b))))
-  T)
+  t)
 
 (deftest synonym-stream-7
     ;; LISTEN (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (let ((s (make-synonym-stream '*synonym*)))
         (and (listen s) t)))
-  T)
+  t)
 
 (deftest synonym-stream-8
     ;; CLEAR-INPUT (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (let ((s (make-synonym-stream '*synonym*)))
         (clear-input s)))
-  NIL)
+  nil)
 
 (deftest synonym-stream-9
     ;; FORCE-OUTPUT (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       ;; could test more here
       (force-output (make-synonym-stream '*synonym*)))
-  NIL)
+  nil)
 
 (deftest synonym-stream-10
     ;; FINISH-OUTPUT (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       ;; could test more here
       (finish-output (make-synonym-stream '*synonym*)))
-  NIL)
+  nil)
 
 (deftest synonym-stream-11
     ;; STREAM-ELEMENT-TYPE (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (equal (stream-element-type (make-synonym-stream '*synonym*))
              (stream-element-type *synonym*)))
-  T)
+  t)
 
 (deftest synonym-stream-12
     ;; INTERACTIVE-STREAM-P (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (interactive-stream-p (make-synonym-stream '*synonym*))
            (interactive-stream-p *synonym*)))
-  T)
+  t)
 
 (deftest synonym-stream-13
     ;; LINE-LENGTH (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (sb-kernel:line-length (make-synonym-stream '*synonym*))
            (sb-kernel:line-length *synonym*)))
-  T)
+  t)
 
 (deftest synonym-stream-14
     ;; CHARPOS (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (sb-kernel:charpos (make-synonym-stream '*synonym*))
            (sb-kernel:charpos *synonym*)))
-  T)
+  t)
 
 (deftest synonym-stream-15
     ;; FILE-LENGTH (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (file-length (make-synonym-stream '*synonym*))
            (file-length *synonym*)))
-  T)
+  t)
 
 (deftest synonym-stream-16
     ;; FILE-POSITION (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (file-position (make-synonym-stream '*synonym*))
            (file-position *synonym*)))
-  T)
+  t)
 
 ;; SYNONYM-STREAM tests repeated for BROADCAST-STREAM, where applicable
 
@@ -615,56 +615,56 @@ Nothing to see here, move along.")
       (file-position synonym 0)
       (and (char= (read-char synonym) #\a)
            (char= (read-char synonym) #\b)))
-  T)
+  t)
 
 (deftest broadcast-stream-9
     ;; FORCE-OUTPUT (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       ;; could test more here
       (force-output (make-broadcast-stream synonym)))
-  NIL)
+  nil)
 
 (deftest broadcast-stream-10
     ;; FINISH-OUTPUT (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       ;; could test more here
       (finish-output (make-broadcast-stream synonym)))
-  NIL)
+  nil)
 
 (deftest broadcast-stream-11
     ;; STREAM-ELEMENT-TYPE (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (eql (stream-element-type (make-broadcast-stream synonym))
            (stream-element-type synonym)))
-  T)
+  t)
 
 (deftest broadcast-stream-12
     ;; INTERACTIVE-STREAM-P (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (eql (interactive-stream-p (make-broadcast-stream synonym))
            (interactive-stream-p synonym)))
-  T)
+  t)
 
 (deftest broadcast-stream-13
     ;; LINE-LENGTH (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (eql (sb-kernel:line-length (make-broadcast-stream synonym))
            (sb-kernel:line-length synonym)))
-  T)
+  t)
 
 (deftest broadcast-stream-14
     ;; CHARPOS (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (eql (sb-kernel:charpos (make-broadcast-stream synonym))
            (sb-kernel:charpos synonym)))
-  T)
+  t)
 
 (deftest broadcast-stream-16
     ;; FILE-POSITION (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (eql (file-position (make-broadcast-stream synonym))
            (file-position synonym)))
-  T)
+  t)
 
 ;; SYNONYM-STREAM tests repeated for TWO-WAY-STREAM, where applicable
 
@@ -718,69 +718,69 @@ Nothing to see here, move along.")
       (file-position synonym 0)
       (and (char= (read-char synonym) #\a)
            (char= (read-char synonym) #\b)))
-  T)
+  t)
 
 (deftest two-way-stream-7
     ;; LISTEN (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (let ((s (make-two-way-stream synonym synonym)))
         (and (listen s) t)))
-  T)
+  t)
 
 (deftest two-way-stream-8
     ;; CLEAR-INPUT (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (let ((s (make-two-way-stream synonym synonym)))
         (clear-input s)))
-  NIL)
+  nil)
 
 (deftest two-way-stream-9
     ;; FORCE-OUTPUT (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       ;; could test more here
       (force-output (make-two-way-stream synonym synonym)))
-  NIL)
+  nil)
 
 (deftest two-way-stream-10
     ;; FINISH-OUTPUT (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       ;; could test more here
       (finish-output (make-two-way-stream synonym synonym)))
-  NIL)
+  nil)
 
 (deftest two-way-stream-11
     ;; STREAM-ELEMENT-TYPE (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (eql (stream-element-type (make-two-way-stream synonym synonym))
            (stream-element-type synonym)))
-  T)
+  t)
 
 (deftest two-way-stream-12
     ;; INTERACTIVE-STREAM-P (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (eql (interactive-stream-p (make-two-way-stream synonym synonym))
            (interactive-stream-p synonym)))
-  T)
+  t)
 
 (deftest two-way-stream-13
     ;; LINE-LENGTH (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (eql (sb-kernel:line-length (make-two-way-stream synonym synonym))
            (sb-kernel:line-length synonym)))
-  T)
+  t)
 
 (deftest two-way-stream-14
     ;; CHARPOS (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (eql (sb-kernel:charpos (make-two-way-stream synonym synonym))
            (sb-kernel:charpos synonym)))
-  T)
+  t)
 
 (deftest two-way-stream-16
     ;; FILE-POSITION (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (synonym)
       (null (file-position (make-two-way-stream synonym synonym))))
-  T)
+  t)
 
 ;; SYNONYM-STREAM tests repeated for ECHO-STREAM, where applicable
 
@@ -809,48 +809,48 @@ Nothing to see here, move along.")
     (with-sc-test-stream (*synonym*)
       (let ((s (make-echo-stream *synonym* *synonym*)))
         (and (listen s) t)))
-  T)
+  t)
 
 (deftest echo-stream-8
     ;; CLEAR-INPUT (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (let ((s (make-echo-stream *synonym* *synonym*)))
         (clear-input s)))
-  NIL)
+  nil)
 
 (deftest echo-stream-11
     ;; STREAM-ELEMENT-TYPE (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (stream-element-type (make-echo-stream *synonym* *synonym*))
            (stream-element-type *synonym*)))
-  T)
+  t)
 
 (deftest echo-stream-12
     ;; INTERACTIVE-STREAM-P (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (interactive-stream-p (make-echo-stream *synonym* *synonym*))
            (interactive-stream-p *synonym*)))
-  T)
+  t)
 
 (deftest echo-stream-13
     ;; LINE-LENGTH (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (sb-kernel:line-length (make-echo-stream *synonym* *synonym*))
            (sb-kernel:line-length *synonym*)))
-  T)
+  t)
 
 (deftest echo-stream-14
     ;; CHARPOS (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (sb-kernel:charpos (make-echo-stream *synonym* *synonym*))
            (sb-kernel:charpos *synonym*)))
-  T)
+  t)
 
 (deftest echo-stream-16
     ;; FILE-POSITION (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (null (file-position (make-echo-stream *synonym* *synonym*))))
-  T)
+  t)
 
 ;; SYNONYM-STREAM tests repeated for CONCATENATED-STREAM, where applicable
 
@@ -879,59 +879,59 @@ Nothing to see here, move along.")
     (with-sc-test-stream (*synonym*)
       (let ((s (make-concatenated-stream *synonym*)))
         (and (listen s) t)))
-  T)
+  t)
 
 (deftest concatenated-stream-8
     ;; CLEAR-INPUT (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (let ((s (make-concatenated-stream *synonym*)))
         (clear-input s)))
-  NIL)
+  nil)
 
 (deftest concatenated-stream-11
     ;; STREAM-ELEMENT-TYPE (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (equal (stream-element-type (make-concatenated-stream *synonym*))
              (stream-element-type *synonym*)))
-  T)
+  t)
 
 (deftest concatenated-stream-12
     ;; INTERACTIVE-STREAM-P (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (interactive-stream-p (make-concatenated-stream *synonym*))
            (interactive-stream-p *synonym*)))
-  T)
+  t)
 
 (deftest concatenated-stream-13
     ;; LINE-LENGTH (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (sb-kernel:line-length (make-concatenated-stream *synonym*))
            (sb-kernel:line-length *synonym*)))
-  T)
+  t)
 
 (deftest concatenated-stream-14
     ;; CHARPOS (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (sb-kernel:charpos (make-concatenated-stream *synonym*))
            (sb-kernel:charpos *synonym*)))
-  T)
+  t)
 
 (deftest concatenated-stream-16
     ;; FILE-POSITION (via STREAM-MISC-DISPATCH)
     (with-sc-test-stream (*synonym*)
       (eql (file-position (make-concatenated-stream *synonym*))
            (file-position *synonym*)))
-  T)
+  t)
 
 ;; uncovered by synonym-stream-15
 
 (deftest file-simple-stream-1
     (values (subtypep 'file-simple-stream 'file-stream))
-  T)
+  t)
 
 (deftest string-simple-stream-1
     (values (subtypep 'string-simple-stream 'string-stream))
-  T)
+  t)
 
 ;; don't break fd-stream external-format support:
 
@@ -961,7 +961,7 @@ Nothing to see here, move along.")
                                                  :endian-swap :network-order)
                  (aref b 0))))
       (with-open-file (stream
-                       (merge-pathnames #P"lp491087.txt" *test-path*)
+                       (merge-pathnames #p"lp491087.txt" *test-path*)
                        :class 'file-simple-stream)
         (let* ((start (file-position stream))
                (integer (read-big-int stream))
@@ -969,4 +969,4 @@ Nothing to see here, move along.")
           (and (= start 0)
                (= integer #x30313233)
                (= end 4)))))
-  T)
+  t)

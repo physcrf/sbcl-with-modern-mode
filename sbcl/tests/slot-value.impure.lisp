@@ -85,8 +85,8 @@
             :skipped-on (not (or :x86 :x86-64)))
   (let* ((method (find-method #'read-a-struct-x nil (list (find-class 'a-struct))))
          (lines (ctu:disassembly-lines (sb-mop:method-function method))))
-    (assert (notany (lambda (x) (search "CALL" x)) lines))
-    (assert (notany (lambda (x) (search "JMP" x)) lines))))
+    (assert (notany (lambda (x) (test-util:search-ci "CALL" x)) lines))
+    (assert (notany (lambda (x) (test-util:search-ci "JMP" x)) lines))))
 
 (with-test (:name :structure-slot-value-in-method-no-callees)
   (let* ((method (find-method #'read-a-struct-x nil (list (find-class 'a-struct))))
@@ -102,7 +102,7 @@
             :skipped-on (not (or :x86 :x86-64)))
   (let* ((method (find-method #'read-a-struct-y nil (list (find-class 'a-struct))))
          (lines (ctu:disassembly-lines (sb-mop:method-function method))))
-    (assert (some (lambda (x) (search "SB-PCL::STRUCTURE-SLOT-VALUE" x)) lines))))
+    (assert (some (lambda (x) (test-util:search-ci "SB-PCL::STRUCTURE-SLOT-VALUE" x)) lines))))
 
 (with-test (:name :structure-missing-slot-value-in-method-single-callee)
   (let* ((method (find-method #'read-a-struct-y nil (list (find-class 'a-struct))))

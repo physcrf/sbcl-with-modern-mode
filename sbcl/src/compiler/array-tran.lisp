@@ -1122,8 +1122,8 @@
 (define-source-transform coerce (x type &environment env)
   (if (and (constantp type env)
            (proper-list-p x)
-           (memq (car x) '(sb-impl::|BACKQ-LIST| list
-                           sb-impl::|BACKQ-VECTOR| vector)))
+           (memq (car x) '(sb-impl::backq-list list
+                           sb-impl::backq-vector vector)))
       (let* ((type (constant-form-value type env))
              (length (1- (length x)))
              (ctype (careful-specifier-type type)))
@@ -1481,9 +1481,9 @@
                                                         (list initial-contents))
                                                     (tagbody
                                                        (go init)
-                                                     ERROR
+                                                     error
                                                        (sb-vm::initial-contents-list-error initial-contents ,(or c-length 'dims))
-                                                     INIT
+                                                     init
                                                        (loop for i from (1- ,(or c-length 'dims)) downto 0
                                                              do
                                                              (when (atom list)
@@ -1505,9 +1505,9 @@
                                                (list initial-contents))
                                            (tagbody
                                               (go init)
-                                            ERROR
+                                            error
                                               (sb-vm::initial-contents-list-error initial-contents ,(or c-length 'dims))
-                                            INIT
+                                            init
                                               (loop for i below ,(or c-length 'dims)
                                                     do
                                                     (when (atom list)

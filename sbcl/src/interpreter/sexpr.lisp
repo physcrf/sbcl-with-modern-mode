@@ -234,11 +234,11 @@
                                             collect `(access ,depth ,j))))))))
   (define-load-time-global *fast-lexvar-reffers*
     (macrolet ((access (up across)
-                 `(hlambda GET-VAR () (env) (ref ,up ,across))))
+                 `(hlambda get-var () (env) (ref ,up ,across))))
       (array-of 4 10))) ; for 4 scopes and 10 names per scope you can go fast
   (define-load-time-global *fast-lexvar-setters* ; These are lambdas, not handlers
     (macrolet ((access (up across)
-                 `(named-lambda (eval SET-VAR) (form env sexpr)
+                 `(named-lambda (eval set-var) (form env sexpr)
                     (declare #.+handler-optimize+ (ignore sexpr))
                     (setf (ref ,up ,across) (dispatch form env)))))
       (array-of 4 10))))
@@ -262,25 +262,25 @@
     (if type
         ;; There are no specialized reffers with type-checking
         ;; because the check is slow anyway.
-        (hlambda GET-VAR (frame-ptr type) (env)
+        (hlambda get-var (frame-ptr type) (env)
           (let ((val (%cell-ref env frame-ptr)))
             (if (itypep val type)
                 val
                 (typecheck-fail/ref (frame-symbol env frame-ptr) val type))))
         (with-indices (aref *fast-lexvar-reffers* depth slot)
-          (hlambda GET-VAR (frame-ptr) (env) (%cell-ref env frame-ptr)))))
+          (hlambda get-var (frame-ptr) (env) (%cell-ref env frame-ptr)))))
 
   (defun lexvar-setter (frame-ptr newval type)
     (if type
         ;; There are no no specialized setters with type-checking
         ;; because the check is slow anyway.
-        (hlambda SET-VAR (newval frame-ptr type) (env)
+        (hlambda set-var (newval frame-ptr type) (env)
           (let ((newval (dispatch newval env)))
             (if (itypep newval type)
                 (setf (%cell-ref env frame-ptr) newval)
                 (typecheck-fail (frame-symbol env frame-ptr) newval type))))
         (with-indices (handler (aref *fast-lexvar-setters* depth slot) newval)
-          (hlambda SET-VAR (newval frame-ptr) (env)
+          (hlambda set-var (newval frame-ptr) (env)
             (setf (%cell-ref env frame-ptr) (dispatch newval env)))))))
 
 ;;; Access SYMBOL's dynamic value, enforcing TYPE if non-nil,
@@ -295,7 +295,7 @@
                '(locally (declare (optimize (safety 3)))
                  (symbol-value symbol))))
     (cond ((and type paranoid)
-           (hlambda SYMEVAL (symbol) (env sexpr)
+           (hlambda symeval (symbol) (env sexpr)
              (if (member (info :variable :kind symbol) '(:alien :macro))
                  (digest-form symbol env sexpr)
                  (let ((val (safe-symbol-value)))
@@ -303,19 +303,19 @@
                        val
                        (typecheck-fail/ref symbol val type))))))
           ((and type (not paranoid))
-           (hlambda SYMEVAL (symbol type) (env)
+           (hlambda symeval (symbol type) (env)
              (progn env) ; ignore
              (let ((val (safe-symbol-value)))
                (if (itypep val type)
                    val
                    (typecheck-fail/ref symbol val type)))))
           (paranoid
-           (hlambda SYMEVAL (symbol type) (env sexpr)
+           (hlambda symeval (symbol type) (env sexpr)
            (if (member (info :variable :kind symbol) '(:alien :macro))
                (digest-form symbol env sexpr)
                (safe-symbol-value))))
           (t
-           (hlambda SYMEVAL (symbol) (env)
+           (hlambda symeval (symbol) (env)
              (progn env) ; ignore
              (safe-symbol-value))))))
 
@@ -969,7 +969,7 @@ Test case.
       ;; previously, that it will produce the same expansion (in this ENV).
       ;; This can of course is easily violated by nondeterministic macros.
       (let ((macro-fn (caar keys)))
-        (hlambda MACRO/1 (fname macro-fn expansion) (env old-sexpr)
+        (hlambda macro/1 (fname macro-fn expansion) (env old-sexpr)
           (if (eq (macro-function fname) macro-fn)
               (dispatch expansion env)
               (progn
@@ -977,7 +977,7 @@ Test case.
                 (format t "~&Changed expander: ~S~%" fname)
                 (digest-form (sexpr-form old-sexpr) env old-sexpr)))))
       ;; Same as above but generalized to N keys.
-      (hlambda MACRO+ (keys expansion) (env old-sexpr)
+      (hlambda macro+ (keys expansion) (env old-sexpr)
         (if (every (lambda (k)
                      (if (functionp (car k))
                          (eq (car k) (macro-function (cdr k)))
@@ -1017,18 +1017,18 @@ Test case.
 (defun digest-local-call (frame-ptr args &aux (n-args 0))
   (multiple-value-setq (args n-args) (arglist-to-sexprs args))
   (macrolet ((funcall-n (n)
-               `(hlambda (LOCAL-CALL ,N) (data) (env)
+               `(hlambda (local-call ,n) (data) (env)
                   (funcall (local-fdefinition (svref data 0) env)
                            ,@(loop for i from 1 repeat n
                                    collect `(dispatch (svref data ,i) env))))))
     (let ((data (if (> n-args 1) (coerce (cons frame-ptr args) 'vector))))
       (cases n-args (0 5 funcall-n)
-        (0 (hlambda (LOCAL-CALL 0) (frame-ptr) (env)
+        (0 (hlambda (local-call 0) (frame-ptr) (env)
              (funcall (local-fdefinition frame-ptr env))))
         (1 (let ((arg (first args)))
-             (hlambda (LOCAL-CALL 1) (frame-ptr arg) (env)
+             (hlambda (local-call 1) (frame-ptr arg) (env)
                (funcall (local-fdefinition frame-ptr env) (dispatch arg env)))))
-        (t (hlambda LOCAL-CALL (data) (env)
+        (t (hlambda local-call (data) (env)
              (declare (simple-vector data))
              (let* ((arglist (make-list (1- (length data))))
                     (tail arglist))
@@ -1063,7 +1063,7 @@ Test case.
   (multiple-value-setq (args n-args) (arglist-to-sexprs args))
   (macrolet
       ((funcall-n (n &aux (s (case n (0 'data) (1 '(car data)) (t '(svref data 0)))))
-         `(hlambda (GLOBAL-CALL ,n) (data) (env sexpr)
+         `(hlambda (global-call ,n) (data) (env sexpr)
             (let* ((symbol (truly-the symbol ,s))
                    (function (or (%symbol-function symbol) symbol)))
               (if (re-expand-p)
@@ -1079,7 +1079,7 @@ Test case.
             (t
              (let ((data (coerce (cons name args) 'vector)))
                (cases n-args (2 5 funcall-n)
-                (t (hlambda GLOBAL-CALL (data) (env sexpr)
+                (t (hlambda global-call (data) (env sexpr)
                     (declare (simple-vector data))
                     (let* ((symbol (truly-the symbol (svref data 0)))
                            (function (or (%symbol-function symbol) symbol)))
@@ -1116,7 +1116,7 @@ Test case.
 ;;; reached since the first argument to funcall signals an error.
 (defun apply-definitely-not-fun (fname args)
   (let ((data (coerce (cons fname (arglist-to-sexprs args)) 'vector)))
-    (hlambda GLOBAL-CALL (data) (env)
+    (hlambda global-call (data) (env)
       (declare (simple-vector data))
       (let* ((arglist (make-list (1- (length data))))
              (tail arglist))
@@ -1239,27 +1239,27 @@ Test case.
     ;; general name, and seems like it's supposed to be just the
     ;; straightforward generalization of SYMBOL-FUNCTION.
     (macrolet ((funcall-n (n)
-                 `(hlambda (FAST-GLOBAL-CALL ,n) (data) (env)
+                 `(hlambda (fast-global-call ,n) (data) (env)
                     (funcall (the function (svref data 0))
                              ,@(loop for i from 1 repeat n collect
                                      `(dispatch (svref data ,i) env))))))
       (let ((data (if (> n-args 1) (coerce (cons fun args) 'vector))))
         (cases n-args (0 5 funcall-n)
-          (0 (hlambda (FAST-GLOBAL-CALL 0) (fun) (env)
+          (0 (hlambda (fast-global-call 0) (fun) (env)
                (declare (ignore env))
                (funcall (the function fun))))
           (1 (let ((arg (first args))
                    (handler-fn (gethash fname *unary-functions*)))
                (if handler-fn
                    (handler handler-fn arg)
-                   (hlambda (FAST-GLOBAL-CALL 1) (fun arg) (env)
+                   (hlambda (fast-global-call 1) (fun arg) (env)
                      (funcall (the function fun) (dispatch arg env))))))
           (2 (let ((handler-fn (gethash fname *binary-functions*)))
                (if handler-fn
                    (handler handler-fn (cons (first args) (second args)))
                    (funcall-n 2))))
           (t
-           (hlambda GLOBAL-CALL (data) (env)
+           (hlambda global-call (data) (env)
              (declare (simple-vector data))
              (let* ((arglist (make-list (1- (length data)))) (tail arglist))
                (dotimes (i (1- (length data))

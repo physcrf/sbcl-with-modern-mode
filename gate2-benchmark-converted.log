@@ -1,0 +1,8 @@
+2281 keyword names; lowercase legacy fallback check
+find-symbol existing names: 0.456 s (321033600 bytes consed)
+  found 6843000/4562000 lookups
+intern existing names: 0.469 s (320997440 bytes consed)
+find-package lowercase: 0.166 s (0 bytes consed)
+find-package legacy uppercase: 0.144 s (0 bytes consed)
+  found 10010000/10000000 package lookups
+done

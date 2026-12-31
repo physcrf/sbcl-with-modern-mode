@@ -29,9 +29,9 @@
   ;; (,char-code-limit x) into a constant, nor for the vector.
   ;; Thus the IR1 optimization must do it in order for this test to pass.
   (assert (equal (macroexpand '`(,@l1 ,char-code-limit x))
-                 '(APPEND l1 (LIST* char-code-limit '(X)))))
+                 '(append l1 (list* char-code-limit '(x)))))
   (assert (equal (macroexpand '`#(,char-code-limit foo))
-                 '(VECTOR char-code-limit 'foo)))
+                 '(vector char-code-limit 'foo)))
 
   (assert (eq (obviously-constant-list) (list-backq-expr nil)))
 

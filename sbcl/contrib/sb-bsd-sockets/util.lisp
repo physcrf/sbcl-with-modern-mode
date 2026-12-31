@@ -4,7 +4,7 @@
 
 (declaim (inline interrupted-p))
 (defun interrupted-p (errno)
-  (or (= errno sockint::EAGAIN) (= errno sockint::EINTR)))
+  (or (= errno sockint::eagain) (= errno sockint::eintr)))
 
 (defmacro syscall-error-case ((form result-var-or-vars test-form errno-form)
                               &optional no-error-form

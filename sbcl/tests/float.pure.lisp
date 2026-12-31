@@ -73,7 +73,7 @@
 (with-test (:name (:least-*-*-float :bug-45b))
   (dolist (type '(short single double long))
     (dolist (sign '(positive negative))
-      (let* ((name (find-symbol (format nil "LEAST-~A-~A-FLOAT"
+      (let* ((name (find-symbol (format nil "least-~A-~A-float"
                                         sign type)
                                 :cl))
              (value (symbol-value name)))
@@ -328,7 +328,7 @@
 ;; used not to constant fold calls with arguments of type
 ;; (EQL foo).
 (with-test (:name :eql-type-constant-fold)
-  (assert (equal '(FUNCTION (T) (VALUES (MEMBER T) &OPTIONAL))
+  (assert (equal '(function (t) (values (member t) &optional))
                  (sb-kernel:%simple-fun-type
                   (compile nil `(lambda (x)
                                   (eql #c(1.0 2.0)
@@ -509,7 +509,7 @@
                  '(lambda (a)
                    (declare ((complex ,type) a))
                    (,fun a))
-                 ((#C(1 2)) (eval '(,fun #C(1 2)))))))
+                 ((#c(1 2)) (eval '(,fun #c(1 2)))))))
     (test sin integer)
     (test cos integer)
     (test tan integer)
@@ -896,8 +896,8 @@
 (with-test (:name (= :quiet-nan :no-invalid-trap))
   ;; Later MIPS revisions use the same convention as everybody else.
   ;; Our MIPS support is stuck in the past though. See FLOAT-TRAPPING-NAN-P
-  (let* ((qnan-s (sb-kernel:make-single-float #-mips #x7FC00000 #+mips #x7FBFFFFF))
-         (qnan-d (sb-kernel:make-double-float #-mips #x7FF80000 #+mips #x7FF7FFFF 0))
+  (let* ((qnan-s (sb-kernel:make-single-float #-mips #x7fc00000 #+mips #x7fbfffff))
+         (qnan-d (sb-kernel:make-double-float #-mips #x7ff80000 #+mips #x7ff7ffff 0))
          (args (list qnan-s qnan-d 1.0 1d0)))
     ;; Full call
     (dolist (x args)
@@ -926,6 +926,6 @@
    '(lambda (bits)
      (declare (type (signed-byte 64) bits))
      (sb-kernel:%make-double-float bits))
-   ((#x3FF0000000000000) 1d0)
-   ((#x400921FB54442D18) pi)
+   ((#x3ff0000000000000) 1d0)
+   ((#x400921fb54442d18) pi)
    ((-4586634745500139520) -100d0)))

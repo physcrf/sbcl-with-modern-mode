@@ -168,12 +168,12 @@
     (#x07 "Bel" "^g")
     (#x08 ("Backspace") "^h" "Bs") ; *** See Note above
     (#x09 "Tab" "^i" "Ht") ; *** See Note above
-    (#x0A "Newline" "Linefeed" "^j" "Lf" "Nl") ; *** See Note above
-    (#x0B "Vt" "^k")
-    (#x0C "Page" "^l" "Form" "Formfeed" "Ff" "Np") ; *** See Note above
-    (#x0D "Return" "^m" "Cr") ; *** See Note above
-    (#x0E "So" "^n")
-    (#x0F "Si" "^o")
+    (#x0a "Newline" "Linefeed" "^j" "Lf" "Nl") ; *** See Note above
+    (#x0b "Vt" "^k")
+    (#x0c "Page" "^l" "Form" "Formfeed" "Ff" "Np") ; *** See Note above
+    (#x0d "Return" "^m" "Cr") ; *** See Note above
+    (#x0e "So" "^n")
+    (#x0f "Si" "^o")
     (#x10 "Dle" "^p")
     (#x11 "Dc1" "^q")
     (#x12 "Dc2" "^r")
@@ -184,12 +184,12 @@
     (#x17 "Etb" "^w")
     (#x18 "Can" "^x")
     (#x19 "Em" "^y")
-    (#x1A "Sub" "^z")
-    (#x1B "Esc" ("Escape") "^[" "Altmode" "Alt")
-    (#x1C "Fs" "^\\")
-    (#x1D "Gs" "^]")
-    (#x1E "Rs" "^^")
-    (#x1F "Us" "^_")
+    (#x1a "Sub" "^z")
+    (#x1b "Esc" ("Escape") "^[" "Altmode" "Alt")
+    (#x1c "Fs" "^\\")
+    (#x1d "Gs" "^]")
+    (#x1e "Rs" "^^")
+    (#x1f "Us" "^_")
     (#x20 ("Space") "Sp") ; *** See Note above
     (#x7f "Rubout" ("Delete") "Del") ; *** See Note above
     (#x82 "Break-Permitted")
@@ -199,12 +199,12 @@
     (#x87 "End-Selected-Area")
     (#x88 "Character-Tabulation-Set")
     (#x89 "Character-Tabulation-With-Justification")
-    (#x8A "Line-Tabulation-Set")
-    (#x8B "Partial-Line-Forward")
-    (#x8C "Partial-Line-Backward")
-    (#x8D "Reverse-Linefeed")
-    (#x8E "Single-Shift-Two")
-    (#x8F "Single-Shift-Three")
+    (#x8a "Line-Tabulation-Set")
+    (#x8b "Partial-Line-Forward")
+    (#x8c "Partial-Line-Backward")
+    (#x8d "Reverse-Linefeed")
+    (#x8e "Single-Shift-Two")
+    (#x8f "Single-Shift-Three")
     (#x90 "Device-Control-String")
     (#x91 "Private-Use-One")
     (#x92 "Private-Use-Two")
@@ -214,12 +214,12 @@
     (#x96 "Start-Guarded-Area")
     (#x97 "End-Guarded-Area")
     (#x98 "Start-String")
-    (#x9A "Single-Character-Introducer")
-    (#x9B "Control-Sequence-Introducer")
-    (#x9C "String-Terminator")
-    (#x9D "Operating-System-Command")
-    (#x9E "Privacy-Message")
-    (#x9F "Application-Program-Command")))
+    (#x9a "Single-Character-Introducer")
+    (#x9b "Control-Sequence-Introducer")
+    (#x9c "String-Terminator")
+    (#x9d "Operating-System-Command")
+    (#x9e "Privacy-Message")
+    (#x9f "Application-Program-Command")))
 
 ;;; This macro contains an unsightly KLUDGE - possibly having to do with support of
 ;;; Unicode 1.0 char names but I'm not certain - and the fact that we don't Huffman-encode
@@ -319,7 +319,7 @@
 (defun unicode-1-char->name (character result)
   (char->name "ucd1-names" nil 0))
 (defun unicode-char->name (character result)
-  (char->name "ucd-names" *base-char-name-alist* #xA0)))
+  (char->name "ucd-names" *base-char-name-alist* #xa0)))
 
 (defun unicode-1-name (character)
   "Returns the name assigned to CHARACTER in Unicode 1.0 if it is distinct
@@ -522,23 +522,23 @@ name is that string, if one exists. Otherwise, NIL is returned."
 (defun primary-composition (char1 char2)
   (flet ((composition-hangul-syllable-type (cp)
            (cond
-             ((and (<= #x1100 cp) (<= cp #x1112)) :L)
-             ((and (<= #x1161 cp) (<= cp #x1175)) :V)
-             ((and (<= #x11a8 cp) (<= cp #x11c2)) :T)
+             ((and (<= #x1100 cp) (<= cp #x1112)) :l)
+             ((and (<= #x1161 cp) (<= cp #x1175)) :v)
+             ((and (<= #x11a8 cp) (<= cp #x11c2)) :t)
              ((and (<= #xac00 cp) (<= cp #.(+ #xac00 11171)))
-              (if (= 0 (rem (- cp #xac00) 28)) :LV :LVT)))))
+              (if (= 0 (rem (- cp #xac00) 28)) :lv :lvt)))))
     (declare (inline composition-hangul-syllable-type))
     (let ((c1 (char-code char1))
           (c2 (char-code char2)))
        (cond
          ((lookup (dpb c1 (byte 21 21) c2)))
-         ((and (eql (composition-hangul-syllable-type c1) :L)
-               (eql (composition-hangul-syllable-type c2) :V))
+         ((and (eql (composition-hangul-syllable-type c1) :l)
+               (eql (composition-hangul-syllable-type c2) :v))
           (let ((lindex (- c1 #x1100))
                 (vindex (- c2 #x1161)))
             (code-char (+ #xac00 (* lindex 588) (* vindex 28)))))
-         ((and (eql (composition-hangul-syllable-type c1) :LV)
-               (eql (composition-hangul-syllable-type c2) :T))
+         ((and (eql (composition-hangul-syllable-type c1) :lv)
+               (eql (composition-hangul-syllable-type c2) :t))
           (code-char (+ c1 (- c2 #x11a7)))))))))
 
 ;;; Unicode property access
@@ -624,9 +624,9 @@ with underscores replaced by dashes."
 
 (defun bidi-class (character)
   "Returns the bidirectional class of CHARACTER"
-  (if (and (eql (general-category character) :Cn)
+  (if (and (eql (general-category character) :cn)
            (default-ignorable-p character))
-      :Bn
+      :bn
       (svref-or-null
        #.(read-ucd-constant '*bidi-classes*)
        (aref +character-misc-database+ (1+ (misc-index character))))))
@@ -703,15 +703,15 @@ If the character is not a Hangul syllable or Jamo, returns NIL"
     (cond
       ((or
         (and (<= #x1100 cp) (<= cp #x115f))
-        (and (<= #xa960 cp) (<= cp #xa97c))) :L)
+        (and (<= #xa960 cp) (<= cp #xa97c))) :l)
       ((or
         (and (<= #x1160 cp) (<= cp #x11a7))
-        (and (<= #xd7b0 cp) (<= cp #xd7c6))) :V)
+        (and (<= #xd7b0 cp) (<= cp #xd7c6))) :v)
       ((or
         (and (<= #x11a8 cp) (<= cp #x11ff))
-        (and (<= #xd7cb cp) (<= cp #xd7fb))) :T)
+        (and (<= #xd7cb cp) (<= cp #xd7fb))) :t)
       ((and (<= #xac00 cp) (<= cp #xd7a3))
-       (if (= 0 (rem (- cp #xac00) 28)) :LV :LVT)))))
+       (if (= 0 (rem (- cp #xac00) 28)) :lv :lvt)))))
 
 (defun line-break-class (character)
   "Returns the line breaking class of CHARACTER, as specified in the
@@ -719,35 +719,35 @@ Unicode character database."
   (let ((syllable-type (hangul-syllable-type character)))
     (if syllable-type
         (cdr (assoc syllable-type
-                    '((:l . :JL) (:v . :JV) (:t . :JT) (:lv . :H2) (:lvt . :H3))))
+                    '((:l . :jl) (:v . :jv) (:t . :jt) (:lv . :h2) (:lvt . :h3))))
         (svref-or-null #.(read-ucd-constant '*line-break-classes*)
                        (aref +character-misc-database+ (+ 7 (misc-index character)))))))
 
 (defun uppercase-p (character)
   "Returns T if CHARACTER has the Unicode property Uppercase and NIL otherwise"
-  (or (eql (general-category character) :Lu) (proplist-p character :other-uppercase)))
+  (or (eql (general-category character) :lu) (proplist-p character :other-uppercase)))
 
 (defun lowercase-p (character)
   "Returns T if CHARACTER has the Unicode property Lowercase and NIL otherwise"
-  (or (eql (general-category character) :Ll) (proplist-p character :other-lowercase)))
+  (or (eql (general-category character) :ll) (proplist-p character :other-lowercase)))
 
 (defun cased-p (character)
   "Returns T if CHARACTER has a (Unicode) case, and NIL otherwise"
   (or (uppercase-p character) (lowercase-p character)
-      (eql (general-category character) :Lt)))
+      (eql (general-category character) :lt)))
 
 (defun case-ignorable-p (character)
   "Returns T if CHARACTER is Case Ignorable as defined in Unicode 6.3, Chapter
 3"
   (or (member (general-category character)
-              '(:Mn :Me :Cf :Lm :Sk))
+              '(:mn :me :cf :lm :sk))
       (member (word-break-class character)
               '(:midletter :midnumlet :single-quote))))
 
 (defun alphabetic-p (character)
   "Returns T if CHARACTER is Alphabetic according to the Unicode standard
 and NIL otherwise"
-  (or (member (general-category character) '(:Lu :Ll :Lt :Lm :Lo :Nl))
+  (or (member (general-category character) '(:lu :ll :lt :lm :lo :nl))
       (proplist-p character :other-alphabetic)))
 
 (defun ideographic-p (character)
@@ -791,8 +791,8 @@ disappears when accents are placed on top of it. and NIL otherwise"
         (ordered-ranges-member
          (char-code character)
          (coerce-to-ordered-ranges
-          #(#x0600 #x0604 #x06DD #x06DD #x070F #x070F #xFFF9 #xFFFB
-            #x110BD #x110BD)))))))
+          #(#x0600 #x0604 #x06dd #x06dd #x070f #x070f #xfff9 #xfffb
+            #x110bd #x110bd)))))))
 
 ;;; Unicode case algorithms
 
@@ -917,7 +917,7 @@ The result is not guaranteed to have the same length as the input.
    #+sb-unicode
    #'(lambda (char index len)
        (cond
-         ((and (char= char (code-char #x03A3))
+         ((and (char= char (code-char #x03a3))
                (loop for i from (1- index) downto 0
                   for c = (char string i)
                   do (cond ((cased-p c) (return t))
@@ -930,14 +930,14 @@ The result is not guaranteed to have the same length as the input.
                            ((case-ignorable-p c))
                            (t (return t)))
                   finally (return t)))
-          (list (code-char #x03C2)))
+          (list (code-char #x03c2)))
        ((eql locale :lt)
         (mapcar
          #'code-char
          (cdr (or
                (assoc (char-code char)
-                      '((#x00CC . (#x0069 #x0307 #x0300))
-                        (#x00CD . (#x0069 #x0307 #x0301))
+                      '((#x00cc . (#x0069 #x0307 #x0300))
+                        (#x00cd . (#x0069 #x0307 #x0301))
                         (#x0128 . (#x0069 #x0307 #x0303))))
                (and (loop for i from (1+ index) below len
                        for c = (char string i)
@@ -948,8 +948,8 @@ The result is not guaranteed to have the same length as the input.
                        finally (return nil))
                     (assoc (char-code char)
                            '((#x0049 . (#x0069 #x0307))
-                             (#x004A . (#x006A #x0307))
-                             (#x012E . (#x012F #x0307)))))))))
+                             (#x004a . (#x006a #x0307))
+                             (#x012e . (#x012f #x0307)))))))))
        ((or (eql locale :tr) (eql locale :az))
         (cond
           ((char= char (code-char #x0130)) (list #\i))
@@ -1023,45 +1023,45 @@ The result is not guaranteed to have the same length as the input."
   (let ((cp (when character (char-code character)))
         (gc (when character (general-category character)))
         (not-spacing-mark
-         #(#x102B #x102C #x1038 #x1062 #x1063 #x1064 #x1067 #x1068 #x1069
-           #x106A #x106B #x106C #x106D #x1083 #x1087 #x1088 #x1089 #x108A
-           #x108B #x108C #x108F #x109A #x109B #x109C #x19B0 #x19B1 #x19B2
-           #x19B3 #x19B4 #x19B8 #x19B9 #x19BB #x19BC #x19BD #x19BE #x19BF
-           #x19C0 #x19C8 #x19C9 #x1A61 #x1A63 #x1A64 #xAA7B #xAA7D #x11720
+         #(#x102b #x102c #x1038 #x1062 #x1063 #x1064 #x1067 #x1068 #x1069
+           #x106a #x106b #x106c #x106d #x1083 #x1087 #x1088 #x1089 #x108a
+           #x108b #x108c #x108f #x109a #x109b #x109c #x19b0 #x19b1 #x19b2
+           #x19b3 #x19b4 #x19b8 #x19b9 #x19bb #x19bc #x19bd #x19be #x19bf
+           #x19c0 #x19c8 #x19c9 #x1a61 #x1a63 #x1a64 #xaa7b #xaa7d #x11720
            #x11721)))
     (cond
       ((not character) nil)
-      ((= cp 10) :LF)
-      ((= cp 13) :CR)
-      ((or (and (member gc '(:Zl :Zp :Cc :Cf))
+      ((= cp 10) :lf)
+      ((= cp 13) :cr)
+      ((or (and (member gc '(:zl :zp :cc :cf))
                 (not (proplist-p character :prepended-concatenation-mark))
-                (not (<= #x200C cp #x200D))
+                (not (<= #x200c cp #x200d))
                 ;; not documented but in the normative file
-                (not (<= #xE0020 cp #xE007F)))
+                (not (<= #xe0020 cp #xe007f)))
            ;; From Cn and Default_Ignorable_Code_Point
-           (eql cp #x2065) (eql cp #xE0000)
-           (<= #xFFF0 cp #xFFF8)
-           (<= #xE0002 cp #xE001F)
-           (<= #xE0080 cp #xE00FF)
-           (<= #xE01F0 cp #xE0FFF)) :control)
-      ((or (member gc '(:Mn :Me))
+           (eql cp #x2065) (eql cp #xe0000)
+           (<= #xfff0 cp #xfff8)
+           (<= #xe0002 cp #xe001f)
+           (<= #xe0080 cp #xe00ff)
+           (<= #xe01f0 cp #xe0fff)) :control)
+      ((or (member gc '(:mn :me))
            (proplist-p character :other-grapheme-extend)
            (proplist-p character :emoji-modifier))
        :extend)
-      ((= cp #x200D) :zwj)
-      ((<= #x1F1E6 cp #x1F1FF) :regional-indicator)
+      ((= cp #x200d) :zwj)
+      ((<= #x1f1e6 cp #x1f1ff) :regional-indicator)
       ((or
         ;; Consonant_Preceding_Repha
-        (= cp #x0D4E) (= cp #x113D1) (= cp #x11941) (= cp #x11D46) (= cp #x11F02)
+        (= cp #x0d4e) (= cp #x113d1) (= cp #x11941) (= cp #x11d46) (= cp #x11f02)
         ;; Consonant_Prefixed
-        (<= #x111C2 cp #x111C3) (= cp #x1193F) (<= #x11A84 cp #x11A89)
+        (<= #x111c2 cp #x111c3) (= cp #x1193f) (<= #x11a84 cp #x11a89)
         (proplist-p character :prepended-concatenation-mark))
        :prepend)
-      ((and (or (eql gc :Mc)
-                (eql cp #x0E33) (eql cp #x0EB3))
+      ((and (or (eql gc :mc)
+                (eql cp #x0e33) (eql cp #x0eb3))
             (not (binary-search cp not-spacing-mark))) :spacing-mark)
       ;; Kirat Rai vowels
-      ((or (= cp #x16D63) (<= #x16D67 cp #x16D6A)) :v)
+      ((or (= cp #x16d63) (<= #x16d67 cp #x16d6a)) :v)
       ((hangul-syllable-type character)))))
 
 (macrolet ((def (name extendedp)
@@ -1147,48 +1147,48 @@ grapheme breaking rules specified in UAX #29, returning a list of strings."
   (let ((cp (when character (char-code character)))
         (gc (when character (general-category character)))
         (newlines
-         (coerce-to-ordered-ranges #(#xB #xC #x0085 #x0085 #x2028 #x2029)))
+         (coerce-to-ordered-ranges #(#xb #xc #x0085 #x0085 #x2028 #x2029)))
         (also-katakana
          (coerce-to-ordered-ranges
-          #(#x3031 #x3035 #x309B #x309C
-            #x30A0 #x30A0 #x30FC #x30FC
-            #xFF70 #xFF70)))
+          #(#x3031 #x3035 #x309b #x309c
+            #x30a0 #x30a0 #x30fc #x30fc
+            #xff70 #xff70)))
         (also-aletter
-         #(#x00B8
-           #x02C2 #x02C3 #x02C4 #x02C5 #x02D2 #x02D3 #x02D4 #x02D5 #x02D6 #x02D7
-           #x02DE #x02DF
-           #x02E5 #x02E6 #x02E7 #x02E8 #x02E9 #x02EA #x02EB
-           #x02ED #x02EF #x02F0 #x02F1 #x02F2 #x02F3 #x02F4 #x02F5
-           #x02F6 #x02F7 #x02F8 #x02F9 #x02FA #x02FB #x02FC #x02FD #x02FE #x02FF
-           #x055A #x055B #x055C #x055E #x058A
-           #x05F3 #x070F #xA708 #xA709 #xA70A #xA70B #xA70C #xA70D #xA70E #xA70F
-           #xA710 #xA711 #xA712 #xA713 #xA714 #xA715 #xA716
-           #xA720 #xA721 #xA789 #xA78A #xAB5B))
-        (midnumlet #(#x002E #x2018 #x2019 #x2024 #xFE52 #xFF07 #xFF0E))
+         #(#x00b8
+           #x02c2 #x02c3 #x02c4 #x02c5 #x02d2 #x02d3 #x02d4 #x02d5 #x02d6 #x02d7
+           #x02de #x02df
+           #x02e5 #x02e6 #x02e7 #x02e8 #x02e9 #x02ea #x02eb
+           #x02ed #x02ef #x02f0 #x02f1 #x02f2 #x02f3 #x02f4 #x02f5
+           #x02f6 #x02f7 #x02f8 #x02f9 #x02fa #x02fb #x02fc #x02fd #x02fe #x02ff
+           #x055a #x055b #x055c #x055e #x058a
+           #x05f3 #x070f #xa708 #xa709 #xa70a #xa70b #xa70c #xa70d #xa70e #xa70f
+           #xa710 #xa711 #xa712 #xa713 #xa714 #xa715 #xa716
+           #xa720 #xa721 #xa789 #xa78a #xab5b))
+        (midnumlet #(#x002e #x2018 #x2019 #x2024 #xfe52 #xff07 #xff0e))
         (midletter
-         #(#x003A #x00B7 #x0387 #x055F #x05F4 #x2027 #xFE13 #xFE55 #xFF1A))
+         #(#x003a #x00b7 #x0387 #x055f #x05f4 #x2027 #xfe13 #xfe55 #xff1a))
         (midnum
          ;; Grepping of Line_Break = IS adjusted per UAX #29
-         #(#x002C #x003B #x037E #x0589 #x060C #x060D #x066C #x07F8 #x2044
-           #xFE50 #xFE54 #xFF0C #xFF1B))
+         #(#x002c #x003b #x037e #x0589 #x060c #x060d #x066c #x07f8 #x2044
+           #xfe50 #xfe54 #xff0c #xff1b))
         (zs-and-glue
          ;; Grepping of Line_Break = ";GL.*Zs"
-         #(#x00A0 #x2007 #x202F)))
+         #(#x00a0 #x2007 #x202f)))
     (cond
       ((not character) nil)
-      ((= cp 10) :LF)
-      ((= cp 13) :CR)
+      ((= cp 10) :lf)
+      ((= cp 13) :cr)
       ((ordered-ranges-member cp newlines) :newline)
       ((or (eql (grapheme-break-class character) :extend)
-           (and (eql gc :mc) (not (= cp #x200D)))) :extend)
-      ((= cp #x200D) :zwj)
-      ((<= #x1F1E6 cp #x1F1FF) :regional-indicator)
-      ((and (eql gc :Cf) (not (<= #x200B cp #x200D))
+           (and (eql gc :mc) (not (= cp #x200d)))) :extend)
+      ((= cp #x200d) :zwj)
+      ((<= #x1f1e6 cp #x1f1ff) :regional-indicator)
+      ((and (eql gc :cf) (not (<= #x200b cp #x200d))
             (not (proplist-p character :prepended-concatenation-mark)))
        :format)
       ((or (eql (script character) :katakana)
            (ordered-ranges-member cp also-katakana)) :katakana)
-      ((and (eql (script character) :Hebrew) (eql gc :lo)) :hebrew-letter)
+      ((and (eql (script character) :hebrew) (eql gc :lo)) :hebrew-letter)
       ((and (or (alphabetic-p character) (binary-search cp also-aletter))
             (not (or (ideographic-p character)
                      (eql (line-break-class character) :sa)
@@ -1198,9 +1198,9 @@ grapheme breaking rules specified in UAX #29, returning a list of strings."
       ((binary-search cp midnumlet) :midnumlet)
       ((binary-search cp midletter) :midletter)
       ((binary-search cp midnum) :midnum)
-      ((or (eql gc :Nd) (eql (line-break-class character) :nu)) :numeric)
-      ((or (eql gc :Pc) (= cp #x202F)) :extendnumlet)
-      ((and (eql gc :Zs) (not (binary-search cp zs-and-glue))) :wsegspace)
+      ((or (eql gc :nd) (eql (line-break-class character) :nu)) :numeric)
+      ((or (eql gc :pc) (= cp #x202f)) :extendnumlet)
+      ((and (eql gc :zs) (not (binary-search cp zs-and-glue))) :wsegspace)
       (t nil))))
 
 (defmacro flatpush (thing list)
@@ -1295,40 +1295,40 @@ word breaking rules specified in UAX #29. Returns a list of strings"
     (setf character (car character)))
   (let ((cp (when character (char-code character)))
         (gc (when character (general-category character)))
-        (aterms #(#x002E #x2024 #xFE52 #xFF0E))
+        (aterms #(#x002e #x2024 #xfe52 #xff0e))
         (scontinues
-         #(#x002C #x002D #x003A #x003B #x037E #x055D #x060C #x060D #x07F8 #x1802 #x1808
-           #x2013 #x2014 #x3001 #xFE10 #xFE11 #xFE13 #xFE14 #xFE31 #xFE32 #xFE50
-           #xFE51 #xFE54 #xFE55 #xFE58 #xFE63 #xFF0C #xFF0D #xFF1A #xFF1B #xFF64)))
+         #(#x002c #x002d #x003a #x003b #x037e #x055d #x060c #x060d #x07f8 #x1802 #x1808
+           #x2013 #x2014 #x3001 #xfe10 #xfe11 #xfe13 #xfe14 #xfe31 #xfe32 #xfe50
+           #xfe51 #xfe54 #xfe55 #xfe58 #xfe63 #xff0c #xff0d #xff1a #xff1b #xff64)))
     (cond
       ((not character) nil)
-      ((= cp 10) :LF)
-      ((= cp 13) :CR)
-      ((or (member gc '(:Mn :Me))
+      ((= cp 10) :lf)
+      ((= cp 13) :cr)
+      ((or (member gc '(:mn :me))
            (proplist-p character :other-grapheme-extend)
-           (= cp #x200D)
+           (= cp #x200d)
            (eql gc :mc))
        :extend)
       ((or (eql cp #x0085) (<= #x2028 cp #x2029)) :sep)
-      ((and (eql gc :Cf) (not (<= #x200C cp #x200D))
+      ((and (eql gc :cf) (not (<= #x200c cp #x200d))
             (not (eql (line-break-class character) :nu)))
        :format)
       ((whitespace-p character) :sp)
       ((and (lowercase-p character)
-            (not (<= #x10D0 cp #x10FA))
-            (not (<= #x10FD cp #x10FF)))
+            (not (<= #x10d0 cp #x10fa))
+            (not (<= #x10fd cp #x10ff)))
        :lower)
-      ((or (eql gc :Lt)
+      ((or (eql gc :lt)
            (and (uppercase-p character)
-                (not (<= #x1C90 cp #x1CBA))
-                (not (<= #x1CBD cp #x1CBF))))
+                (not (<= #x1c90 cp #x1cba))
+                (not (<= #x1cbd cp #x1cbf))))
        :upper)
-      ((or (alphabetic-p character) (eql cp #x00A0) (eql cp #x05F3)) :oletter)
-      ((or (eql gc :Nd) (eql (line-break-class character) :nu)) :numeric)
+      ((or (alphabetic-p character) (eql cp #x00a0) (eql cp #x05f3)) :oletter)
+      ((or (eql gc :nd) (eql (line-break-class character) :nu)) :numeric)
       ((binary-search cp aterms) :aterm)
       ((binary-search cp scontinues) :scontinue)
       ((proplist-p character :sentence-terminal) :sterm)
-      ((and (or (member gc '(:Ps :Pe))
+      ((and (or (member gc '(:ps :pe))
                 (eql (line-break-class character) :qu)))
        :close)
       (t nil))))
@@ -1460,7 +1460,7 @@ appear in an SBCL string. The line-breaking behavior of surrogates is undefined.
                   (or
                    (not (or (eql type :cm) (eql type :zwj)))
                    (and (or (eql type :cm) (eql type :zwj))
-                        (member last-seen '(nil :BK :CR :LF :NL :SP :ZW)))))
+                        (member last-seen '(nil :bk :cr :lf :nl :sp :zw)))))
            (if (cdr cluster)
                (push (nreverse cluster) clusters)
                (push (car cluster) clusters))
@@ -1475,11 +1475,11 @@ appear in an SBCL string. The line-breaking behavior of surrogates is undefined.
 
 (defun aksara-p (c class)
   (or (member class '(:ak :as))
-      (and c (eql (char-code (if (consp c) (car c) c)) #x25CC))))
+      (and c (eql (char-code (if (consp c) (car c) c)) #x25cc))))
 
 (defun ak-or-circle-p (c class)
   (or (eql class :ak)
-      (and c (eql (char-code (if (consp c) (car c) c)) #x25CC))))
+      (and c (eql (char-code (if (consp c) (car c) c)) #x25cc))))
 
 (defun lb10-east-asian-p (c)
   ;; LB10 demands not only that unattached CM (and ZWJ) be considered
@@ -1666,7 +1666,7 @@ appear in an SBCL string. The line-breaking behavior of surrogates is undefined.
          (between :ri :ri (if (oddp nri) :cant :can)) ; LB30a
          (between :eb :em :cant)                      ; LB30b
          (let ((firstchar (if (consp first) (car first) first)))
-           (when (and (eql (general-category firstchar) :Cn)
+           (when (and (eql (general-category firstchar) :cn)
                       (proplist-p firstchar :extended-pictographic))
              (between :any :em :cant)))               ; LB30b
          (between :any :any :can)       ; LB31
@@ -1705,7 +1705,7 @@ it defaults to 80 characters"
     (ecase break-type
       (:cant
        (push char line)
-       (unless (eql (line-break-class char) :CM)
+       (unless (eql (line-break-class char) :cm)
          (incf filled))
        (when last-break-distance (incf last-break-distance)))
       (:can
@@ -1822,31 +1822,31 @@ it defaults to 80 characters"
           (unpack-collation-key packed-key)
           (when (char= (code-char 0) char2 char3)
             (let* ((unified-ideograph-p (proplist-p char1 :unified-ideograph))
-                   (tangut-p (or (<= #x17000 code1 #x187FF)
-                                 (<= #x18D00 code1 #x18D7F)))
-                   (tangut-components-p (or (<= #x18800 code1 #x18AFF)
-                                            (<= #x18D80 code1 #x18DFF)))
-                   (nushu-p (<= #x1B170 code1 #x1B2FF))
-                   (khitan-small-p (<= #x18B00 code1 #x18CFF))
-                   (jurchen-p (<= #x18E00 code1 #x191DF))
-                   (seal-p (<= #x3D000 code1 #x3FC3F))
+                   (tangut-p (or (<= #x17000 code1 #x187ff)
+                                 (<= #x18d00 code1 #x18d7f)))
+                   (tangut-components-p (or (<= #x18800 code1 #x18aff)
+                                            (<= #x18d80 code1 #x18dff)))
+                   (nushu-p (<= #x1b170 code1 #x1b2ff))
+                   (khitan-small-p (<= #x18b00 code1 #x18cff))
+                   (jurchen-p (<= #x18e00 code1 #x191df))
+                   (seal-p (<= #x3d000 code1 #x3fc3f))
                    (siniform-p (or tangut-p tangut-components-p nushu-p
                                    khitan-small-p jurchen-p seal-p))
                    (boffset 0)
                    (base
                      (cond ((and unified-ideograph-p
-                                 (or (<= #x4E00 code1 #x9FFF) (<= #xF900 code1 #xFAFF)))
-                            #xFB40)
-                           (unified-ideograph-p #xFB80)
-                           (tangut-p (setq boffset #x17000) #xFB00)
-                           (tangut-components-p (setq boffset #x18800) #xFB01)
-                           (nushu-p (setq boffset #x1B170) #xFB02)
-                           (khitan-small-p (setq boffset #x18B00) #xFB03)
-                           (jurchen-p (setq boffset #x18E00) #xFB04)
-                           (seal-p (setq boffset #x3D000) #xFB05)
-                           (t #xFBC0)))
+                                 (or (<= #x4e00 code1 #x9fff) (<= #xf900 code1 #xfaff)))
+                            #xfb40)
+                           (unified-ideograph-p #xfb80)
+                           (tangut-p (setq boffset #x17000) #xfb00)
+                           (tangut-components-p (setq boffset #x18800) #xfb01)
+                           (nushu-p (setq boffset #x1b170) #xfb02)
+                           (khitan-small-p (setq boffset #x18b00) #xfb03)
+                           (jurchen-p (setq boffset #x18e00) #xfb04)
+                           (seal-p (setq boffset #x3d000) #xfb05)
+                           (t #xfbc0)))
                    (a (+ base (if siniform-p 0 (ash code1 -15))))
-                   (b (logior #x8000 (if siniform-p (- code1 boffset) (logand code1 #x7FFF)))))
+                   (b (logior #x8000 (if siniform-p (- code1 boffset) (logand code1 #x7fff)))))
               (list (list a #x20 #x2) (list b 0 0)))))))))
 
 (defun sort-key (string)
@@ -1899,12 +1899,12 @@ it defaults to 80 characters"
                  (push-non-zero k2 secondary)
                  (push-non-zero k3 tertiary)
                  ;; 1 is arbitrary but matches the UCA test files
-                 (push (if (= k1 #x0200) 1 #xFFFF) quatenary))
+                 (push (if (= k1 #x0200) 1 #xffff) quatenary))
                 ((/= k3 0)
                  (unless after-variable
                    (push-non-zero k2 secondary)
                    (push k3 tertiary)
-                   (push #xFFFF quatenary)))))
+                   (push #xffff quatenary)))))
         (concatenate 'vector
                      (nreverse primary) #(0) (nreverse secondary) #(0)
                      (nreverse tertiary) #(0) (nreverse quatenary))))))
@@ -2123,7 +2123,7 @@ according to the IDNA confusableSummary.txt table"
 ;;; it out into surrogate-p or similar.  Maybe I'm just blind and we do have it?
 ;;; Anyway this is the opposite of a hypothetical surrogate-p predicate.
 ;;; Note that scalars -include- the characters which are NONCHARACTER but not surrogates.
-(defun scalar-p (c) (or (< c #xD800) (and (>= c #xE000) (<= c #x10FFFF))))
+(defun scalar-p (c) (or (< c #xd800) (and (>= c #xe000) (<= c #x10ffff))))
 
 ;;; A branch-free table to decide how long a utf8-encoded codepoint is in octets
 ;;; given its first octet. Because the 32-bit codegen requires untagged words here,

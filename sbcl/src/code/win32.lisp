@@ -362,7 +362,7 @@
 ;; 100-nanosecond intervals since January 1, 1601 (UTC).
 ;;
 ;; http://msdn.microsoft.com/library/en-us/sysinfo/base/filetime_str.asp?
-(define-alien-type FILETIME (unsigned 64))
+(define-alien-type filetime (unsigned 64))
 
 ;; FILETIME definition above is almost correct (on little-endian systems),
 ;; except for the wrong alignment if used in another structure: the real
@@ -370,7 +370,7 @@
 ;; Let's define FILETIME-MEMBER for that purpose; it will be useful with
 ;; GetFileAttributesEx and FindFirstFileExW.
 
-(define-alien-type FILETIME-MEMBER
+(define-alien-type filetime-member
     (struct nil (low dword) (high dword)))
 
 (defmacro with-process-times ((creation-time exit-time kernel-time user-time)
@@ -594,23 +594,23 @@ absense."
 ;;
 ;; http://msdn.microsoft.com/library/en-us/sysinfo/base/osversioninfo_str.asp
 (define-alien-type nil
-  (struct OSVERSIONINFO
-    (dwOSVersionInfoSize dword)
-    (dwMajorVersion dword)
-    (dwMinorVersion dword)
-    (dwBuildNumber dword)
-    (dwPlatformId dword)
-    (szCSDVersion (array char #-sb-unicode 128 #+sb-unicode 256))))
+  (struct osversioninfo
+    (dwosversioninfosize dword)
+    (dwmajorversion dword)
+    (dwminorversion dword)
+    (dwbuildnumber dword)
+    (dwplatformid dword)
+    (szcsdversion (array char #-sb-unicode 128 #+sb-unicode 256))))
 
 (defun get-version-ex ()
-  (with-alien ((info (struct OSVERSIONINFO)))
-    (setf (slot info 'dwOSVersionInfoSize) (c-sizeof (struct OSVERSIONINFO)))
-    (syscall* (("GetVersionEx" t) (* (struct OSVERSIONINFO)))
-              (values (slot info 'dwMajorVersion)
-                      (slot info 'dwMinorVersion)
-                      (slot info 'dwBuildNumber)
-                      (slot info 'dwPlatformId)
-                      (cast (slot info 'szCSDVersion) system-string))
+  (with-alien ((info (struct osversioninfo)))
+    (setf (slot info 'dwosversioninfosize) (c-sizeof (struct osversioninfo)))
+    (syscall* (("GetVersionEx" t) (* (struct osversioninfo)))
+              (values (slot info 'dwmajorversion)
+                      (slot info 'dwminorversion)
+                      (slot info 'dwbuildnumber)
+                      (slot info 'dwplatformid)
+                      (cast (slot info 'szcsdversion) system-string))
               (addr info))))
 
 ;; GET-COMPUTER-NAME
@@ -621,12 +621,12 @@ absense."
 ;; http://msdn.microsoft.com/library/en-us/sysinfo/base/getcomputername.asp
 (declaim (ftype (function () simple-string) get-computer-name))
 (defun get-computer-name ()
-  (with-alien ((aname (* char) (make-system-buffer (1+ MAX_COMPUTERNAME_LENGTH)))
-               (length dword (1+ MAX_COMPUTERNAME_LENGTH)))
+  (with-alien ((aname (* char) (make-system-buffer (1+ max_computername_length)))
+               (length dword (1+ max_computername_length)))
     (with-sysfun (afunc ("GetComputerName" t) bool (* char) (* dword))
       (when (zerop (alien-funcall afunc aname (addr length)))
         (let ((err (get-last-error)))
-          (unless (= err ERROR_BUFFER_OVERFLOW)
+          (unless (= err error_buffer_overflow)
             (win32-error "GetComputerName" err))
           (free-alien aname)
           (setf aname (make-system-buffer length))
@@ -762,12 +762,12 @@ absense."
                               access-file-append-data
                               0)
                           (ecase (logand 3 flags)
-                            (0 FILE_GENERIC_READ)
-                            (1 FILE_GENERIC_WRITE)
-                            ((2 3) (logior FILE_GENERIC_READ
-                                           FILE_GENERIC_WRITE))))
-                         (logior FILE_SHARE_READ
-                                 FILE_SHARE_WRITE)
+                            (0 file_generic_read)
+                            (1 file_generic_write)
+                            ((2 3) (logior file_generic_read
+                                           file_generic_write))))
+                         (logior file_share_read
+                                 file_share_write)
                          nil
                          create-disposition
                          (if overlapped
@@ -835,7 +835,7 @@ absense."
   (dataword int-ptr :in-out)
   (socklen int :in-out))
 
-(defconstant sol_socket #xFFFF)
+(defconstant sol_socket #xffff)
 (defconstant so_type #x1008)
 
 (defun socket-handle-p (handle)

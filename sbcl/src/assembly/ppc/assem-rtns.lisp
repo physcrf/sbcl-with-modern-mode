@@ -48,7 +48,7 @@
   (inst addi dst cfp-tn (* 4 n-word-bytes))
   (inst addic. count nvals (- (fixnumize 4)))
 
-  LOOP
+  loop
   (inst subic. count count (fixnumize 1))
   (inst lwz temp src 0)
   (inst addi src src n-word-bytes)
@@ -58,14 +58,14 @@
 
   (inst b done)
 
-  DEFAULT-A0-AND-ON
+  default-a0-and-on
   (inst mr a0 null-tn)
   (inst mr a1 null-tn)
-  DEFAULT-A2-AND-ON
+  default-a2-and-on
   (inst mr a2 null-tn)
-  DEFAULT-A3-AND-ON
+  default-a3-and-on
   (inst mr a3 null-tn)
-  DONE
+  done
 
   ;; Clear the stack.
   (move ocfp-tn cfp-tn)
@@ -122,7 +122,7 @@
   (inst ble done)
   (inst addi dst cfp-tn (* n-word-bytes register-arg-count))
 
-  LOOP
+  loop
   ;; Copy one arg.
   (inst lwz temp src 0)
   (inst addi src src n-word-bytes)
@@ -131,7 +131,7 @@
   (inst addi dst dst n-word-bytes)
   (inst bgt loop)
 
-  DONE
+  done
   ;; We are done.  Do the jump.
   (inst mtlr lra)
   (loadw lip lexenv closure-fun-slot fun-pointer-lowtag)
@@ -157,7 +157,7 @@
                           (:temp value descriptor-reg a2-offset)
                           #+sb-assembling
                           (:temp nfp any-reg nfp-offset))
-  AGAIN
+  again
   (let ((error (generate-error-code nil 'invalid-unwind-error)))
     (inst cmpdi block 0)
     (inst beq error))
@@ -165,7 +165,7 @@
   (load-tl-symbol-value cur-uwp *current-unwind-protect-block*)
   (loadw target-uwp block unwind-block-uwp-slot)
   (inst cmpd cur-uwp target-uwp)
-  (inst beq DO-EXIT)
+  (inst beq do-exit)
 
   (inst addi csp-tn csp-tn (* 4 n-word-bytes))
   (storew block csp-tn -4)
@@ -173,15 +173,15 @@
   (storew count csp-tn -2)
 
 
-  (inst bl GET-RET)
-  RET
+  (inst bl get-ret)
+  ret
   (loadw count csp-tn -2)
   (loadw start csp-tn -3)
   (loadw block csp-tn -4)
   (inst subi csp-tn csp-tn (* 4 n-word-bytes))
-  (inst b AGAIN)
+  (inst b again)
 
-  GET-RET
+  get-ret
   (inst mflr next-uwp)
   (storew next-uwp csp-tn -1)
 
@@ -203,7 +203,7 @@
   (inst mtctr lra)
   (inst bctr)
 
-  DO-EXIT
+  do-exit
   (loadw where block unwind-block-bsp-slot)
   (unbind-to-here where symbol value)
   (loadw cfp-tn block unwind-block-cfp-slot)

@@ -29,12 +29,12 @@
 ;; not at the INTERN call.
 (with-test (:name :set-bad-package :skipped-on :interpreter)
   (set-bad-package :cl-user)
-  (assert-error (intern "FRED") type-error))
+  (assert-error (intern "fred") type-error))
 
 ;;; Expect an error about the nickname not being a string designator,
 ;;; not about the nickname being taken by another package.
 (with-test (:name :nickname-is-string-designator)
-  (let ((errmsg (handler-case (make-package "X" :nicknames (list (find-package "CL")))
+  (let ((errmsg (handler-case (make-package "x" :nicknames (list (find-package "cl")))
                   (error (c) (princ-to-string c)))))
     (assert (search "does not designate a string" errmsg))))
 
@@ -44,61 +44,61 @@
            (check (remove-duplicates nicks :test 'string=)))
       (assert (= (length check) (length nicks))))))
 
-(make-package "FOO")
-(defvar *foo* (find-package (coerce "FOO" 'base-string)))
-(rename-package "FOO" (make-array 0 :element-type 'character))
+(make-package "foo")
+(defvar *foo* (find-package (coerce "foo" 'base-string)))
+(rename-package "foo" (make-array 0 :element-type 'character))
 (assert (eq *foo* (find-package "")))
 (assert (delete-package ""))
 
-(make-package "BAR")
-(defvar *baz* (rename-package "BAR" "BAZ"))
-(assert (eq *baz* (find-package "BAZ")))
+(make-package "bar")
+(defvar *baz* (rename-package "bar" "baz"))
+(assert (eq *baz* (find-package "baz")))
 (assert (delete-package *baz*))
 
 (handler-case
     (export :foo)
   (package-error (c) (princ c))
-  (:no-error (&rest args) (error "(EXPORT :FOO) returned ~S" args)))
+  (:no-error (&rest args) (error "(export :foo) returned ~s" args)))
 
-(make-package "FOO")
+(make-package "foo")
 (assert (shadow #\a :foo))
 
-(defpackage :PACKAGE-DESIGNATOR-1 (:use #.(find-package :cl)))
+(defpackage :package-designator-1 (:use #.(find-package :cl)))
 
-(defpackage :PACKAGE-DESIGNATOR-2
+(defpackage :package-designator-2
   (:import-from #.(find-package :cl) "+"))
 
-(defpackage "EXAMPLE-INDIRECT"
-  (:import-from "CL" "+"))
+(defpackage "example-indirect"
+  (:import-from "cl" "+"))
 
-(defpackage "EXAMPLE-PACKAGE"
-  (:shadow "CAR")
-  (:shadowing-import-from "CL" "CAAR")
+(defpackage "example-package"
+  (:shadow "car")
+  (:shadowing-import-from "cl" "caar")
   (:use)
-  (:import-from "CL" "CDR")
-  (:import-from "EXAMPLE-INDIRECT" "+")
-  (:export "CAR" "CDR" "EXAMPLE"))
+  (:import-from "cl" "cdr")
+  (:import-from "example-indirect" "+")
+  (:export "car" "cdr" "example"))
 
 (flet ((check-symbol (name expected-status expected-home-name)
          (multiple-value-bind (symbol status)
-             (find-symbol name "EXAMPLE-PACKAGE")
+             (find-symbol name "example-package")
            (let ((home (symbol-package symbol))
                  (expected-home (find-package expected-home-name)))
              (assert (eql home expected-home))
              (assert (eql status expected-status))))))
-  (check-symbol "CAR" :external "EXAMPLE-PACKAGE")
-  (check-symbol "CDR" :external "CL")
-  (check-symbol "EXAMPLE" :external "EXAMPLE-PACKAGE")
-  (check-symbol "CAAR" :internal "CL")
-  (check-symbol "+" :internal "CL")
-  (check-symbol "CDDR" nil "CL"))
+  (check-symbol "car" :external "example-package")
+  (check-symbol "cdr" :external "cl")
+  (check-symbol "example" :external "example-package")
+  (check-symbol "caar" :internal "cl")
+  (check-symbol "+" :internal "cl")
+  (check-symbol "cddr" nil "cl"))
 
-(defpackage "TEST-ORIGINAL" (:nicknames "A-NICKNAME"))
+(defpackage "test-original" (:nicknames "a-nickname"))
 
-(assert-error (defpackage "A-NICKNAME"))
+(assert-error (defpackage "a-nickname"))
 
-(assert (eql (find-package "A-NICKNAME")
-             (find-package "TEST-ORIGINAL")))
+(assert (eql (find-package "a-nickname")
+             (find-package "test-original")))
 
 ;;;; Utilities
 (defun sym (package name)
@@ -107,17 +107,17 @@
        (find-symbol name package)
      (assert status
              (package name symbol status)
-             "No symbol with name ~A in ~S." name package symbol status)
+             "no symbol with name ~a in ~s." name package symbol status)
    (values symbol status))))
 
 (defmacro with-name-conflict-resolution ((symbol &key restarted)
                                          form &body body)
-  "Resolves potential name conflict condition arising from FORM.
+  "resolves potential name conflict condition arising from form.
 
-The conflict is resolved in favour of SYMBOL, a form which must
+the conflict is resolved in favour of symbol, a form which must
 evaluate to a symbol.
 
-If RESTARTED is a symbol, it is bound for the BODY forms and set to T
+if restarted is a symbol, it is bound for the body forms and set to t
 if a restart was invoked."
   (check-type restarted symbol "a binding name")
   (let ((%symbol (copy-symbol 'symbol)))
@@ -151,44 +151,44 @@ if a restart was invoked."
 ;;;; Tests
 ;;; USE-PACKAGE
 (with-test (:name :use-keyword-nope)
-  (assert-error (use-package "KEYWORD")
+  (assert-error (use-package "keyword")
                 (and simple-error (not name-conflict)))
-  (assert-error (use-package "CL-USER" "KEYWORD")
+  (assert-error (use-package "cl-user" "keyword")
                 simple-error))
 
 (with-test (:name :use-package.1)
-  (with-packages (("FOO" (:export "SYM"))
-                  ("BAR" (:export "SYM"))
-                  ("BAZ" (:use)))
-    (with-name-conflict-resolution ((sym "BAR" "SYM") :restarted restartedp)
-        (use-package '("FOO" "BAR") "BAZ")
+  (with-packages (("foo" (:export "sym"))
+                  ("bar" (:export "sym"))
+                  ("baz" (:use)))
+    (with-name-conflict-resolution ((sym "bar" "sym") :restarted restartedp)
+        (use-package '("foo" "bar") "baz")
       (is restartedp)
-      (is (eq (sym "BAR" "SYM")
-              (sym "BAZ" "SYM"))))))
+      (is (eq (sym "bar" "sym")
+              (sym "baz" "sym"))))))
 
 (with-test (:name :use-package.2)
-  (with-packages (("FOO" (:export "SYM"))
-                  ("BAZ" (:use) (:intern "SYM")))
-    (with-name-conflict-resolution ((sym "FOO" "SYM") :restarted restartedp)
-        (use-package "FOO" "BAZ")
+  (with-packages (("foo" (:export "sym"))
+                  ("baz" (:use) (:intern "sym")))
+    (with-name-conflict-resolution ((sym "foo" "sym") :restarted restartedp)
+        (use-package "foo" "baz")
       (is restartedp)
-      (is (eq (sym "FOO" "SYM")
-              (sym "BAZ" "SYM"))))))
+      (is (eq (sym "foo" "sym")
+              (sym "baz" "sym"))))))
 
 (with-test (:name :use-package.2a)
-  (with-packages (("FOO" (:export "SYM"))
-                  ("BAZ" (:use) (:intern "SYM")))
-    (with-name-conflict-resolution ((sym "BAZ" "SYM") :restarted restartedp)
-        (use-package "FOO" "BAZ")
+  (with-packages (("foo" (:export "sym"))
+                  ("baz" (:use) (:intern "sym")))
+    (with-name-conflict-resolution ((sym "baz" "sym") :restarted restartedp)
+        (use-package "foo" "baz")
       (is restartedp)
-      (is (equal (list (sym "BAZ" "SYM") :internal)
-                 (multiple-value-list (sym "BAZ" "SYM")))))))
+      (is (equal (list (sym "baz" "sym") :internal)
+                 (multiple-value-list (sym "baz" "sym")))))))
 
 (with-test (:name :use-package-conflict-set)
-  (with-packages (("FOO" (:export "SYM"))
-                  ("QUX" (:export "SYM"))
-                  ("BAR" (:intern "SYM"))
-                  ("BAZ" (:use) (:import-from "BAR" "SYM")))
+  (with-packages (("foo" (:export "sym"))
+                  ("qux" (:export "sym"))
+                  ("bar" (:intern "sym"))
+                  ("baz" (:use) (:import-from "bar" "sym")))
     (let ((conflict-set))
       (block nil
         (handler-bind
@@ -197,96 +197,96 @@ if a restart was invoked."
                 (setf conflict-set (copy-list
                                     (sb-ext:name-conflict-symbols condition)))
                 (return))))
-          (use-package '("FOO" "QUX") "BAZ")))
+          (use-package '("foo" "qux") "baz")))
       (setf conflict-set
             (sort conflict-set #'string<
                   :key (lambda (symbol)
                          (package-name (symbol-package symbol)))))
-      (is (equal (list (sym "BAR" "SYM") (sym "FOO" "SYM") (sym "QUX" "SYM"))
+      (is (equal (list (sym "bar" "sym") (sym "foo" "sym") (sym "qux" "sym"))
                  conflict-set)))))
 
 ;;; EXPORT
 (with-test (:name :export.1)
-  (with-packages (("FOO" (:intern "SYM"))
-                  ("BAR" (:export "SYM"))
-                  ("BAZ" (:use "FOO" "BAR")))
-    (with-name-conflict-resolution ((sym "FOO" "SYM") :restarted restartedp)
-        (export (sym "FOO" "SYM") "FOO")
+  (with-packages (("foo" (:intern "sym"))
+                  ("bar" (:export "sym"))
+                  ("baz" (:use "foo" "bar")))
+    (with-name-conflict-resolution ((sym "foo" "sym") :restarted restartedp)
+        (export (sym "foo" "sym") "foo")
       (is restartedp)
-      (is (eq (sym "FOO" "SYM")
-              (sym "BAZ" "SYM"))))))
+      (is (eq (sym "foo" "sym")
+              (sym "baz" "sym"))))))
 
 (with-test (:name :export.1a)
-  (with-packages (("FOO" (:intern "SYM"))
-                  ("BAR" (:export "SYM"))
-                  ("BAZ" (:use "FOO" "BAR")))
-    (with-name-conflict-resolution ((sym "BAR" "SYM") :restarted restartedp)
-        (export (sym "FOO" "SYM") "FOO")
+  (with-packages (("foo" (:intern "sym"))
+                  ("bar" (:export "sym"))
+                  ("baz" (:use "foo" "bar")))
+    (with-name-conflict-resolution ((sym "bar" "sym") :restarted restartedp)
+        (export (sym "foo" "sym") "foo")
       (is restartedp)
-      (is (eq (sym "BAR" "SYM")
-              (sym "BAZ" "SYM"))))))
+      (is (eq (sym "bar" "sym")
+              (sym "baz" "sym"))))))
 
 (with-test (:name :export.ensure-exported)
-  (with-packages (("FOO" (:intern "SYM"))
-                  ("BAR" (:export "SYM"))
-                  ("BAZ" (:use "FOO" "BAR") (:IMPORT-FROM "BAR" "SYM")))
-    (with-name-conflict-resolution ((sym "FOO" "SYM") :restarted restartedp)
-        (export (sym "FOO" "SYM") "FOO")
+  (with-packages (("foo" (:intern "sym"))
+                  ("bar" (:export "sym"))
+                  ("baz" (:use "foo" "bar") (:import-from "bar" "sym")))
+    (with-name-conflict-resolution ((sym "foo" "sym") :restarted restartedp)
+        (export (sym "foo" "sym") "foo")
       (is restartedp)
-      (is (equal (list (sym "FOO" "SYM") :external)
-                 (multiple-value-list (sym "FOO" "SYM"))))
-      (is (eq (sym "FOO" "SYM")
-              (sym "BAZ" "SYM"))))))
+      (is (equal (list (sym "foo" "sym") :external)
+                 (multiple-value-list (sym "foo" "sym"))))
+      (is (eq (sym "foo" "sym")
+              (sym "baz" "sym"))))))
 
 (with-test (:name :export.3.intern)
-  (with-packages (("FOO" (:intern "SYM"))
-                  ("BAZ" (:use "FOO") (:intern "SYM")))
-    (with-name-conflict-resolution ((sym "FOO" "SYM") :restarted restartedp)
-        (export (sym "FOO" "SYM") "FOO")
+  (with-packages (("foo" (:intern "sym"))
+                  ("baz" (:use "foo") (:intern "sym")))
+    (with-name-conflict-resolution ((sym "foo" "sym") :restarted restartedp)
+        (export (sym "foo" "sym") "foo")
       (is restartedp)
-      (is (eq (sym "FOO" "SYM")
-              (sym "BAZ" "SYM"))))))
+      (is (eq (sym "foo" "sym")
+              (sym "baz" "sym"))))))
 
 (with-test (:name :export.3a.intern)
-  (with-packages (("FOO" (:intern "SYM"))
-                  ("BAZ" (:use "FOO") (:intern "SYM")))
-    (with-name-conflict-resolution ((sym "BAZ" "SYM") :restarted restartedp)
-        (export (sym "FOO" "SYM") "FOO")
+  (with-packages (("foo" (:intern "sym"))
+                  ("baz" (:use "foo") (:intern "sym")))
+    (with-name-conflict-resolution ((sym "baz" "sym") :restarted restartedp)
+        (export (sym "foo" "sym") "foo")
       (is restartedp)
-      (is (equal (list (sym "BAZ" "SYM") :internal)
-                 (multiple-value-list (sym "BAZ" "SYM")))))))
+      (is (equal (list (sym "baz" "sym") :internal)
+                 (multiple-value-list (sym "baz" "sym")))))))
 
 (with-test (:name :export-conflict.1.only-one-exported)
-  (with-packages (("FOO" (:intern "SYM"))
-                  ("BAR" (:intern "SYM"))
-                  ("BAZ"))
+  (with-packages (("foo" (:intern "sym"))
+                  ("bar" (:intern "sym"))
+                  ("baz"))
     (handler-bind ((package-error #'continue))
-      (with-name-conflict-resolution ((sym "BAR" "SYM") :restarted restartedp)
-          (export (list (sym "FOO" "SYM") (sym "BAR" "SYM")) "BAZ")
+      (with-name-conflict-resolution ((sym "bar" "sym") :restarted restartedp)
+          (export (list (sym "foo" "sym") (sym "bar" "sym")) "baz")
         (is restartedp)
-        (is (equal (list (sym "BAR" "SYM") :external)
-                   (multiple-value-list (sym "BAZ" "SYM"))))
+        (is (equal (list (sym "bar" "sym") :external)
+                   (multiple-value-list (sym "baz" "sym"))))
         (let (result)
-          (do-external-symbols (s "BAZ")
+          (do-external-symbols (s "baz")
             (push s result))
           (is (= 1 (length result)))
-          (is (eql (sym "BAR" "SYM") (car result))))))))
+          (is (eql (sym "bar" "sym") (car result))))))))
 
 (with-test (:name :export-conflict.2.only-one-exported)
-  (with-packages (("FOO" (:intern "SYM"))
-                  ("BAR" (:intern "SYM"))
-                  ("BAZ"))
+  (with-packages (("foo" (:intern "sym"))
+                  ("bar" (:intern "sym"))
+                  ("baz"))
     (handler-bind ((package-error #'continue))
-      (with-name-conflict-resolution ((sym "FOO" "SYM") :restarted restartedp)
-          (export (list (sym "FOO" "SYM") (sym "BAR" "SYM")) "BAZ")
+      (with-name-conflict-resolution ((sym "foo" "sym") :restarted restartedp)
+          (export (list (sym "foo" "sym") (sym "bar" "sym")) "baz")
         (is restartedp)
-        (is (equal (list (sym "FOO" "SYM") :external)
-                   (multiple-value-list (sym "BAZ" "SYM"))))
+        (is (equal (list (sym "foo" "sym") :external)
+                   (multiple-value-list (sym "baz" "sym"))))
         (let (result)
-          (do-external-symbols (s "BAZ")
+          (do-external-symbols (s "baz")
             (push s result))
           (is (= 1 (length result)))
-          (is (eql (sym "FOO" "SYM") (car result))))))))
+          (is (eql (sym "foo" "sym") (car result))))))))
 
 (with-test (:name (export :name-conflict :restart sb-impl::take-new))
   (with-packages (("old-exporting" (:export "foo"))
@@ -309,34 +309,34 @@ if a restart was invoked."
 
 ;;; IMPORT
 (with-test (:name :import-nil.1)
-  (with-packages (("FOO" (:use) (:intern "NIL"))
-                  ("BAZ" (:use) (:intern "NIL")))
-    (with-name-conflict-resolution ((sym "FOO" "NIL") :restarted restartedp)
-        (import (list (sym "FOO" "NIL")) "BAZ")
+  (with-packages (("foo" (:use) (:intern "nil"))
+                  ("baz" (:use) (:intern "nil")))
+    (with-name-conflict-resolution ((sym "foo" "nil") :restarted restartedp)
+        (import (list (sym "foo" "nil")) "baz")
       (is restartedp)
-      (is (eq (sym "FOO" "NIL")
-              (sym "BAZ" "NIL"))))))
+      (is (eq (sym "foo" "nil")
+              (sym "baz" "nil"))))))
 
 (with-test (:name :import-nil.2)
-  (with-packages (("BAZ" (:use) (:intern "NIL")))
-    (with-name-conflict-resolution ('CL:NIL :restarted restartedp)
-        (import '(CL:NIL) "BAZ")
+  (with-packages (("baz" (:use) (:intern "nil")))
+    (with-name-conflict-resolution ('cl:nil :restarted restartedp)
+        (import '(cl:nil) "baz")
       (is restartedp)
-      (is (eq 'CL:NIL
-              (sym "BAZ" "NIL"))))))
+      (is (eq 'cl:nil
+              (sym "baz" "nil"))))))
 
 (with-test (:name :import-single-conflict)
-  (with-packages (("FOO" (:export "NIL"))
-                  ("BAR" (:export "NIL"))
-                  ("BAZ" (:use)))
+  (with-packages (("foo" (:export "nil"))
+                  ("bar" (:export "nil"))
+                  ("baz" (:use)))
     (let ((conflict-sets '()))
       (handler-bind
           ((sb-ext:name-conflict
             (lambda (condition)
               (push (copy-list (sb-ext:name-conflict-symbols condition))
                     conflict-sets)
-              (invoke-restart 'sb-ext:resolve-conflict 'CL:NIL))))
-        (import (list 'CL:NIL (sym "FOO" "NIL") (sym "BAR" "NIL")) "BAZ"))
+              (invoke-restart 'sb-ext:resolve-conflict 'cl:nil))))
+        (import (list 'cl:nil (sym "foo" "nil") (sym "bar" "nil")) "baz"))
       (is (eql 1 (length conflict-sets)))
       (is (eql 3 (length (first conflict-sets)))))))
 
@@ -344,28 +344,28 @@ if a restart was invoked."
 ;;; multiple symbols of the same name in the package (this particular
 ;;; scenario found in 1.0.38.9, but clearly a longstanding issue).
 (with-test (:name :import-conflict-resolution)
-  (with-packages (("FOO" (:export "NIL"))
-                  ("BAR" (:use)))
-    (with-name-conflict-resolution ((sym "FOO" "NIL"))
-      (import (list 'CL:NIL (sym "FOO" "NIL")) "BAR"))
-    (do-symbols (sym "BAR")
-      (assert (eq sym (sym "FOO" "NIL"))))))
+  (with-packages (("foo" (:export "nil"))
+                  ("bar" (:use)))
+    (with-name-conflict-resolution ((sym "foo" "nil"))
+      (import (list 'cl:nil (sym "foo" "nil")) "bar"))
+    (do-symbols (sym "bar")
+      (assert (eq sym (sym "foo" "nil"))))))
 
 ;;; UNINTERN
 (with-test (:name :unintern.1)
-  (with-packages (("FOO" (:export "SYM"))
-                  ("BAR" (:export "SYM"))
-                  ("BAZ" (:use "FOO" "BAR") (:shadow "SYM")))
-    (with-name-conflict-resolution ((sym "FOO" "SYM") :restarted restartedp)
-        (unintern (sym "BAZ" "SYM") "BAZ")
+  (with-packages (("foo" (:export "sym"))
+                  ("bar" (:export "sym"))
+                  ("baz" (:use "foo" "bar") (:shadow "sym")))
+    (with-name-conflict-resolution ((sym "foo" "sym") :restarted restartedp)
+        (unintern (sym "baz" "sym") "baz")
       (is restartedp)
-      (is (eq (sym "FOO" "SYM")
-              (sym "BAZ" "SYM"))))))
+      (is (eq (sym "foo" "sym")
+              (sym "baz" "sym"))))))
 
 (with-test (:name :unintern.2)
-  (with-packages (("FOO" (:intern "SYM")))
-    (unintern :sym "FOO")
-    (assert (find-symbol "SYM" "FOO"))))
+  (with-packages (("foo" (:intern "sym")))
+    (unintern :sym "foo")
+    (assert (find-symbol "sym" "foo"))))
 
 ;;; WITH-PACKAGE-ITERATOR error signalling had problems
 (with-test (:name :with-package-iterator.error)
@@ -400,7 +400,7 @@ if a restart was invoked."
     (declare (ignore p t2))
     (sb-thread:wait-on-semaphore sem1)
     (with-timeout 10
-      (assert (eq 'cons (read-from-string "CL:CONS"))))
+      (assert (eq 'cons (read-from-string "cl:cons"))))
     (sb-thread:signal-semaphore sem2)))
 
 (defmacro handling ((condition restart-name) form)
@@ -414,20 +414,20 @@ if a restart was invoked."
   (let (p1 p2)
     (unwind-protect
          (progn
-           (setf p1 (make-package "QUICK-NAME-CONFLICT-RESOLUTION-IMPORT.1")
-                 p2 (make-package "QUICK-NAME-CONFLICT-RESOLUTION-IMPORT.2"))
-           (intern "FOO" p1)
+           (setf p1 (make-package "quick-name-conflict-resolution-import.1")
+                 p2 (make-package "quick-name-conflict-resolution-import.2"))
+           (intern "foo" p1)
            (handling (name-conflict sb-impl::dont-import-it)
-             (import (intern "FOO" p2) p1))
-           (assert (not (eq (intern "FOO" p1) (intern "FOO" p2))))
+             (import (intern "foo" p2) p1))
+           (assert (not (eq (intern "foo" p1) (intern "foo" p2))))
            (handling (name-conflict sb-impl::shadowing-import-it)
-             (import (intern "FOO" p2) p1))
-           (assert (eq (intern "FOO" p1) (intern "FOO" p2))))
+             (import (intern "foo" p2) p1))
+           (assert (eq (intern "foo" p1) (intern "foo" p2))))
       (when p1 (delete-package p1))
       (when p2 (delete-package p2)))))
 
 (with-test (:name :no-quick-name-conflict-resolution-import-two)
-  (let ((p (make-package "NO-QUICK-NAME-CONFLICT-RESOLUTION-IMPORT-TWO")))
+  (let ((p (make-package "no-quick-name-conflict-resolution-import-two")))
     (unwind-protect
          (handler-bind ((name-conflict
                           (lambda (c)
@@ -436,7 +436,7 @@ if a restart was invoked."
                             (assert (not (find-restart 'sb-impl::shadowing-import-it)))
                             (invoke-restart 'abort))))
            (restart-case
-               (import (list (make-symbol "FOO") (make-symbol "FOO")) p)
+               (import (list (make-symbol "foo") (make-symbol "foo")) p)
              (abort ())))
       (when p (delete-package p)))))
 
@@ -444,13 +444,13 @@ if a restart was invoked."
   (let (p1 p2)
     (unwind-protect
          (progn
-           (setf p1 (make-package "QUICK-NAME-CONFLICT-RESOLUTION-EXPORT.1a")
-                 p2 (make-package "QUICK-NAME-CONFLICT-RESOLUTION-EXPORT.2a"))
-           (intern "FOO" p1)
+           (setf p1 (make-package "quick-name-conflict-resolution-export.1a")
+                 p2 (make-package "quick-name-conflict-resolution-export.2a"))
+           (intern "foo" p1)
            (use-package p2 p1)
            (handling (name-conflict sb-impl::keep-old)
-             (export (intern "FOO" p2) p2))
-           (assert (not (eq (intern "FOO" p1) (intern "FOO" p2)))))
+             (export (intern "foo" p2) p2))
+           (assert (not (eq (intern "foo" p1) (intern "foo" p2)))))
       (when p1 (delete-package p1))
       (when p2 (delete-package p2)))))
 
@@ -458,13 +458,13 @@ if a restart was invoked."
   (let (p1 p2)
     (unwind-protect
          (progn
-           (setf p1 (make-package "QUICK-NAME-CONFLICT-RESOLUTION-EXPORT.1b")
-                 p2 (make-package "QUICK-NAME-CONFLICT-RESOLUTION-EXPORT.2b"))
-           (intern "FOO" p1)
+           (setf p1 (make-package "quick-name-conflict-resolution-export.1b")
+                 p2 (make-package "quick-name-conflict-resolution-export.2b"))
+           (intern "foo" p1)
            (use-package p2 p1)
            (handling (name-conflict sb-impl::take-new)
-             (export (intern "FOO" p2) p2))
-           (assert (eq (intern "FOO" p1) (intern "FOO" p2))))
+             (export (intern "foo" p2) p2))
+           (assert (eq (intern "foo" p1) (intern "foo" p2))))
       (when p1 (delete-package p1))
       (when p2 (delete-package p2)))))
 
@@ -472,16 +472,16 @@ if a restart was invoked."
   (let (p1 p2)
     (unwind-protect
          (progn
-           (setf p1 (make-package "QUICK-NAME-CONFLICT-RESOLUTION-USE-PACKAGE.1a")
-                 p2 (make-package "QUICK-NAME-CONFLICT-RESOLUTION-USE-PACKAGE.2a"))
-           (intern "FOO" p1)
-           (intern "BAR" p1)
-           (export (intern "FOO" p2) p2)
-           (export (intern "BAR" p2) p2)
+           (setf p1 (make-package "quick-name-conflict-resolution-use-package.1a")
+                 p2 (make-package "quick-name-conflict-resolution-use-package.2a"))
+           (intern "foo" p1)
+           (intern "bar" p1)
+           (export (intern "foo" p2) p2)
+           (export (intern "bar" p2) p2)
            (handling (name-conflict sb-impl::keep-old)
              (use-package p2 p1))
-           (assert (not (eq (intern "FOO" p1) (intern "FOO" p2))))
-           (assert (not (eq (intern "BAR" p1) (intern "BAR" p2)))))
+           (assert (not (eq (intern "foo" p1) (intern "foo" p2))))
+           (assert (not (eq (intern "bar" p1) (intern "bar" p2)))))
       (when p1 (delete-package p1))
       (when p2 (delete-package p2)))))
 
@@ -489,16 +489,16 @@ if a restart was invoked."
   (let (p1 p2)
     (unwind-protect
          (progn
-           (setf p1 (make-package "QUICK-NAME-CONFLICT-RESOLUTION-USE-PACKAGE.1b")
-                 p2 (make-package "QUICK-NAME-CONFLICT-RESOLUTION-USE-PACKAGE.2b"))
-           (intern "FOO" p1)
-           (intern "BAR" p1)
-           (export (intern "FOO" p2) p2)
-           (export (intern "BAR" p2) p2)
+           (setf p1 (make-package "quick-name-conflict-resolution-use-package.1b")
+                 p2 (make-package "quick-name-conflict-resolution-use-package.2b"))
+           (intern "foo" p1)
+           (intern "bar" p1)
+           (export (intern "foo" p2) p2)
+           (export (intern "bar" p2) p2)
            (handling (name-conflict sb-impl::take-new)
              (use-package p2 p1))
-           (assert (eq (intern "FOO" p1) (intern "FOO" p2)))
-           (assert (eq (intern "BAR" p1) (intern "BAR" p2))))
+           (assert (eq (intern "foo" p1) (intern "foo" p2)))
+           (assert (eq (intern "bar" p1) (intern "bar" p2))))
       (when p1 (delete-package p1))
       (when p2 (delete-package p2)))))
 
@@ -506,11 +506,11 @@ if a restart was invoked."
   (let (p1 p2 p3)
     (unwind-protect
          (progn
-           (setf p1 (make-package "NO-QUICK-NAME-CONFLICT-RESOLUTION-USE-PACKAGE-TWO.1")
-                 p2 (make-package "NO-QUICK-NAME-CONFLICT-RESOLUTION-USE-PACKAGE-TWO.2")
-                 p3 (make-package "NO-QUICK-NAME-CONFLICT-RESOLUTION-USE-PACKAGE-TWO.3"))
-           (export (intern "FOO" p1) p1)
-           (export (intern "FOO" p2) p2)
+           (setf p1 (make-package "no-quick-name-conflict-resolution-use-package-two.1")
+                 p2 (make-package "no-quick-name-conflict-resolution-use-package-two.2")
+                 p3 (make-package "no-quick-name-conflict-resolution-use-package-two.3"))
+           (export (intern "foo" p1) p1)
+           (export (intern "foo" p2) p2)
            (handler-bind ((name-conflict
                             (lambda (c)
                               (declare (ignore c))
@@ -531,15 +531,15 @@ if a restart was invoked."
          (progn
            (setf p (eval `(defpackage :package-at-variance-restarts.1
                             (:use :cl)
-                            (:shadow "CONS"))))
+                            (:shadow "cons"))))
            (handling (sb-kernel::package-at-variance-error sb-impl::keep-them)
              (eval `(defpackage :package-at-variance-restarts.1
                       (:use :cl))))
-           (assert (not (eq 'cl:cons (intern "CONS" p))))
+           (assert (not (eq 'cl:cons (intern "cons" p))))
            (handling (sb-kernel::package-at-variance-error sb-impl::drop-them)
              (eval `(defpackage :package-at-variance-restarts.1
                       (:use :cl))))
-           (assert (eq 'cl:cons (intern "CONS" p))))
+           (assert (eq 'cl:cons (intern "cons" p))))
       (when p (delete-package p)))))
 
 (with-test (:name (:package-at-variance-restarts :use))
@@ -552,11 +552,11 @@ if a restart was invoked."
            (handling (sb-kernel::package-at-variance-error sb-impl::keep-them)
              (eval `(defpackage :package-at-variance-restarts.2
                       (:use))))
-           (assert (eq 'cl:cons (intern "CONS" p)))
+           (assert (eq 'cl:cons (intern "cons" p)))
            (handling (sb-kernel::package-at-variance-error sb-impl::drop-them)
              (eval `(defpackage :package-at-variance-restarts.2
                       (:use))))
-           (assert (not (eq 'cl:cons (intern "CONS" p)))))
+           (assert (not (eq 'cl:cons (intern "cons" p)))))
       (when p (delete-package p)))))
 
 (with-test (:name (:package-at-variance-restarts :export))
@@ -565,13 +565,13 @@ if a restart was invoked."
     (unwind-protect
          (progn
            (setf p (eval `(defpackage :package-at-variance-restarts.4
-                            (:export "FOO"))))
+                            (:export "foo"))))
            (handling (sb-kernel::package-at-variance-error sb-impl::keep-them)
              (eval `(defpackage :package-at-variance-restarts.4)))
-           (assert (eq :external (nth-value 1 (find-symbol "FOO" p))))
+           (assert (eq :external (nth-value 1 (find-symbol "foo" p))))
            (handling (sb-kernel::package-at-variance-error sb-impl::drop-them)
              (eval `(defpackage :package-at-variance-restarts.4)))
-           (assert (eq :internal (nth-value 1 (find-symbol "FOO" p)))))
+           (assert (eq :internal (nth-value 1 (find-symbol "foo" p)))))
       (when p (delete-package p)))))
 
 (with-test (:name (:package-at-variance-restarts :implement))
@@ -593,8 +593,8 @@ if a restart was invoked."
   (let (p1 p2)
     (unwind-protect
          (progn
-           (setf p1 (make-package "DELETE-PACKAGE/IMPLEMENTATION-PACKAGE.1")
-                 p2 (make-package "DELETE-PACKAGE/IMPLEMENTATION-PACKAGE.2"))
+           (setf p1 (make-package "delete-package/implementation-package.1")
+                 p2 (make-package "delete-package/implementation-package.2"))
            (add-implementation-package p2 p1)
            (assert (= 1 (length (package-implemented-by-list p1))))
            (delete-package p2)
@@ -606,8 +606,8 @@ if a restart was invoked."
   (let (p1 p2)
     (unwind-protect
          (progn
-           (setf p1 (make-package "DELETE-PACKAGE/IMPLEMENTED-PACKAGE.1")
-                 p2 (make-package "DELETE-PACKAGE/IMPLEMENTED-PACKAGE.2"))
+           (setf p1 (make-package "delete-package/implemented-package.1")
+                 p2 (make-package "delete-package/implemented-package.2"))
            (add-implementation-package p2 p1)
            (assert (= 1 (length (package-implements-list p2))))
            (delete-package p1)
@@ -625,26 +625,26 @@ if a restart was invoked."
   (eval `(defpackage :package-local-nicknames-test-1
            (:local-nicknames (:l :cl) (:sb :sb-ext))))
   (eval `(defpackage :package-local-nicknames-test-2
-           (:export "CONS")))
+           (:export "cons")))
   ;; Introspection
   (let ((alist (package-local-nicknames :package-local-nicknames-test-1)))
-    (assert (equal (cons "L" (find-package "CL")) (assoc "L" alist :test 'string=)))
-    (assert (equal (cons "SB" (find-package "SB-EXT")) (assoc "SB" alist :test 'string=)))
+    (assert (equal (cons "l" (find-package "cl")) (assoc "l" alist :test 'string=)))
+    (assert (equal (cons "sb" (find-package "sb-ext")) (assoc "sb" alist :test 'string=)))
     (assert (eql 2 (length alist))))
   ;; Usage
   (let ((*package* (find-package :package-local-nicknames-test-1)))
-    (let ((cons0 (read-from-string "L:CONS"))
-          (exit0 (read-from-string "SB:EXIT"))
-          (cons1 (find-symbol "CONS" :l))
-          (exit1 (find-symbol "EXIT" :sb))
+    (let ((cons0 (read-from-string "l:cons"))
+          (exit0 (read-from-string "sb:exit"))
+          (cons1 (find-symbol "cons" :l))
+          (exit1 (find-symbol "exit" :sb))
           (cl (find-package :l))
           (sb (find-package :sb)))
       (assert (eq 'cons cons0))
       (assert (eq 'cons cons1))
-      (assert (equal "L:CONS" (prin1-to-string cons0)))
+      (assert (equal "l:cons" (prin1-to-string cons0)))
       (assert (eq 'sb-ext:exit exit0))
       (assert (eq 'sb-ext:exit exit1))
-      (assert (equal "SB:EXIT" (prin1-to-string exit0)))
+      (assert (equal "sb:exit" (prin1-to-string exit0)))
       (assert (eq cl (find-package :common-lisp)))
       (assert (eq sb (find-package :sb-ext)))))
   ;; Can't add same name twice for different global names.
@@ -659,12 +659,12 @@ if a restart was invoked."
   ;; Removal.
   (assert (remove-package-local-nickname :l :package-local-nicknames-test-1))
   (let ((*package* (find-package :package-local-nicknames-test-1)))
-    (let ((exit0 (read-from-string "SB:EXIT"))
-          (exit1 (find-symbol "EXIT" :sb))
+    (let ((exit0 (read-from-string "sb:exit"))
+          (exit1 (find-symbol "exit" :sb))
           (sb (find-package :sb)))
       (assert (eq 'sb-ext:exit exit0))
       (assert (eq 'sb-ext:exit exit1))
-      (assert (equal "SB:EXIT" (prin1-to-string exit0)))
+      (assert (equal "sb:exit" (prin1-to-string exit0)))
       (assert (eq sb (find-package :sb-ext)))
       (assert (not (find-package :l)))))
   ;; Adding back as another package.
@@ -672,20 +672,20 @@ if a restart was invoked."
               (add-package-local-nickname :l :package-local-nicknames-test-2
                                           :package-local-nicknames-test-1)))
   (let ((*package* (find-package :package-local-nicknames-test-1)))
-    (let ((cons0 (read-from-string "L:CONS"))
-          (exit0 (read-from-string "SB:EXIT"))
-          (cons1 (find-symbol "CONS" :l))
-          (exit1 (find-symbol "EXIT" :sb))
+    (let ((cons0 (read-from-string "l:cons"))
+          (exit0 (read-from-string "sb:exit"))
+          (cons1 (find-symbol "cons" :l))
+          (exit1 (find-symbol "exit" :sb))
           (cl (find-package :l))
           (sb (find-package :sb)))
       (assert (eq cons0 cons1))
       (assert (not (eq 'cons cons0)))
-      (assert (eq (find-symbol "CONS" :package-local-nicknames-test-2)
+      (assert (eq (find-symbol "cons" :package-local-nicknames-test-2)
                   cons0))
-      (assert (equal "L:CONS" (prin1-to-string cons0)))
+      (assert (equal "l:cons" (prin1-to-string cons0)))
       (assert (eq 'sb-ext:exit exit0))
       (assert (eq 'sb-ext:exit exit1))
-      (assert (equal "SB:EXIT" (prin1-to-string exit0)))
+      (assert (equal "sb:exit" (prin1-to-string exit0)))
       (assert (eq cl (find-package :package-local-nicknames-test-2)))
       (assert (eq sb (find-package :sb-ext)))))
   ;; Interaction with package locks.
@@ -715,24 +715,24 @@ if a restart was invoked."
                  (mapcar #'car bindings)))))
 
 (with-test (:name (:delete-package :locally-nicknames-others))
-  (with-tmp-packages ((p1 (make-package "LOCALLY-NICKNAMES-OTHERS"))
-                      (p2 (make-package "LOCALLY-NICKNAMED-BY-OTHERS")))
+  (with-tmp-packages ((p1 (make-package "locally-nicknames-others"))
+                      (p2 (make-package "locally-nicknamed-by-others")))
     (add-package-local-nickname :foo p2 p1)
     (assert (equal (list p1) (package-locally-nicknamed-by-list p2)))
     (delete-package p1)
     (assert (not (package-locally-nicknamed-by-list p2)))))
 
 (with-test (:name (:delete-package :locally-nicknamed-by-others))
-  (with-tmp-packages ((p1 (make-package "LOCALLY-NICKNAMES-OTHERS"))
-                      (p2 (make-package "LOCALLY-NICKNAMED-BY-OTHERS")))
+  (with-tmp-packages ((p1 (make-package "locally-nicknames-others"))
+                      (p2 (make-package "locally-nicknamed-by-others")))
     (add-package-local-nickname :foo p2 p1)
     (assert (package-local-nicknames p1))
     (delete-package p2)
     (assert (not (package-local-nicknames p1)))))
 
 (with-test (:name :own-name-as-local-nickname)
-  (with-tmp-packages ((p1 (make-package "OWN-NAME-AS-NICKNAME1"))
-                      (p2 (make-package "OWN-NAME-AS-NICKNAME2")))
+  (with-tmp-packages ((p1 (make-package "own-name-as-nickname1"))
+                      (p2 (make-package "own-name-as-nickname2")))
     (assert (eq :oops
                 (handler-case
                     (add-package-local-nickname :own-name-as-nickname1 p2 p1)
@@ -740,14 +740,14 @@ if a restart was invoked."
                     :oops))))
     (handler-bind ((error #'continue))
       (add-package-local-nickname :own-name-as-nickname1 p2 p1))
-    (assert (eq (intern "FOO" p2)
+    (assert (eq (intern "foo" p2)
                 (let ((*package* p1))
-                  (intern "FOO" :own-name-as-nickname1))))))
+                  (intern "foo" :own-name-as-nickname1))))))
 
 (with-test (:name :own-nickname-as-local-nickname)
-  (with-tmp-packages ((p1 (make-package "OWN-NICKNAME-AS-NICKNAME1"
-                                        :nicknames '("OWN-NICKNAME")))
-                      (p2 (make-package "OWN-NICKNAME-AS-NICKNAME2")))
+  (with-tmp-packages ((p1 (make-package "own-nickname-as-nickname1"
+                                        :nicknames '("own-nickname")))
+                      (p2 (make-package "own-nickname-as-nickname2")))
     (assert (eq :oops
                 (handler-case
                     (add-package-local-nickname :own-nickname p2 p1)
@@ -755,20 +755,20 @@ if a restart was invoked."
                     :oops))))
     (handler-bind ((error #'continue))
       (add-package-local-nickname :own-nickname p2 p1))
-    (assert (eq (intern "FOO" p2)
+    (assert (eq (intern "foo" p2)
                 (let ((*package* p1))
-                  (intern "FOO" :own-nickname))))))
+                  (intern "foo" :own-nickname))))))
 
 (with-test (:name (add-package-local-nickname :nickname-conflict :restart sb-impl::keep-old))
-  (with-tmp-packages ((p1 (make-package "NICKNAME-CONFLICT1"))
-                      (p2 (make-package "NICKNAME-CONFLICT2"))
-                      (p3 (make-package "NICKNAME-CONFLICT3")))
-    (assert (eq p3 (add-package-local-nickname #1="N" p1 p3)))
+  (with-tmp-packages ((p1 (make-package "nickname-conflict1"))
+                      (p2 (make-package "nickname-conflict2"))
+                      (p3 (make-package "nickname-conflict3")))
+    (assert (eq p3 (add-package-local-nickname #1="n" p1 p3)))
     (handler-bind ((error (lambda (condition)
                             (declare (ignore condition))
                             (invoke-restart 'sb-impl::keep-old))))
       (assert (eq p3 (add-package-local-nickname #1# p2 p3))))
-    (assert (eq p1 (cdr (assoc "N" (package-local-nicknames p3) :test #'string=))))))
+    (assert (eq p1 (cdr (assoc "n" (package-local-nicknames p3) :test #'string=))))))
 
 (defun random-package-name (min max)
   (let* ((s (make-string (+ min (random (- max min))))))
@@ -778,7 +778,7 @@ if a restart was invoked."
 ;;; Hammer on the somewhat intricate structure that maintains the bidirection mapping
 ;;; between PLNs and packages, and PLN ID to package.
 (with-test (:name :pln-data-structure-bashing)
-  (with-tmp-packages ((referencing-pkg (make-package "FOO")))
+  (with-tmp-packages ((referencing-pkg (make-package "foo")))
     (prog (plns)
        (dotimes (i 40)
          (let ((package (make-package (random-package-name 10 12)))
@@ -809,24 +809,24 @@ if a restart was invoked."
                     (* 2 (length plns)))))
        (when plns (go iterate)))))
 
-(defun intern-in-fixed-pkg-designator (x) (intern x "PWELN"))
+(defun intern-in-fixed-pkg-designator (x) (intern x "pweln"))
 (compile 'intern-in-fixed-pkg-designator)
 
 (with-test (:name :cached-find-package)
   (with-tmp-packages
-      ((p1 (make-package "PKG-WITH-EXCEEDINGLY-LONG-NAME"))
-       (p2 (make-package "PKG-WHICH-EVERYONE-LOVES-NOW" :nicknames '("PWELN")))
-       (p3 (defpackage "USERPKG"
-             (:local-nicknames ("PWELN" "PKG-WITH-EXCEEDINGLY-LONG-NAME")
-                               ("FOOCL" "COMMON-LISP")))))
-      (let ((s (intern-in-fixed-pkg-designator "A")))
+      ((p1 (make-package "pkg-with-exceedingly-long-name"))
+       (p2 (make-package "pkg-which-everyone-loves-now" :nicknames '("pweln")))
+       (p3 (defpackage "userpkg"
+             (:local-nicknames ("pweln" "pkg-with-exceedingly-long-name")
+                               ("foocl" "common-lisp")))))
+      (let ((s (intern-in-fixed-pkg-designator "a")))
         (assert (eq (symbol-package s) p2))) ; global PWELN package
       (let ((s (let ((*package* p3))
-                 (intern-in-fixed-pkg-designator "A"))))
+                 (intern-in-fixed-pkg-designator "a"))))
         (assert (eq (symbol-package s) p1))) ; local PWELN package
       (delete-package p1) ; will lazily delete "inbound" nicknames
       (let ((s (let ((*package* p3))
-                 (intern-in-fixed-pkg-designator "A"))))
+                 (intern-in-fixed-pkg-designator "a"))))
         (assert (eq (symbol-package s) p2))))) ; global PWELN package
 
 (with-test (:name :delete-package-restart)
@@ -844,16 +844,16 @@ if a restart was invoked."
 ;; WITH-PACKAGE-ITERATOR isn't well-exercised by tests (though LOOP uses it)
 ;; so here's a basic correctness test with some complications involving
 ;; shadowing symbols.
-(make-package "FOOFORMAT" :use '("CL"))
+(make-package "fooformat" :use '("cl"))
 (export 'fooformat::format-error 'fooformat)
 (export 'fooformat::%compiler-walk-format-string 'fooformat)
-(make-package "P1" :use '("FOOFORMAT"))
-(make-package "P2")
+(make-package "p1" :use '("fooformat"))
+(make-package "p2")
 (export 'p1::foo 'p1)
-(shadow "FORMAT-ERROR" 'p1)
-(make-package "A" :use '("FOOFORMAT" "P1" "P2"))
-(shadow '("PROG2" "FOO") 'a)
-(intern "BLAH" "P2")
+(shadow "format-error" 'p1)
+(make-package "a" :use '("fooformat" "p1" "p2"))
+(shadow '("prog2" "foo") 'a)
+(intern "blah" "p2")
 (export 'p2::(foo bar baz) 'p2)
 (export 'a::goodfun 'a)
 
@@ -865,22 +865,22 @@ if a restart was invoked."
                  (:internal :external :inherited)))
         (maximum-answer
          '(;; symbols visible in A
-           (a::prog2 :internal "A")
-           (a::foo :internal "A")
-           (a:goodfun :external "A")
-           (p2:bar :inherited "A")
-           (p2:baz :inherited "A")
-           (fooformat:%compiler-walk-format-string :inherited "A")
-           (fooformat:format-error :inherited "A")
+           (a::prog2 :internal "a")
+           (a::foo :internal "a")
+           (a:goodfun :external "a")
+           (p2:bar :inherited "a")
+           (p2:baz :inherited "a")
+           (fooformat:%compiler-walk-format-string :inherited "a")
+           (fooformat:format-error :inherited "a")
            ;; ... P1
-           (p1:foo :external "P1")
-           (p1::format-error :internal "P1")
-           (fooformat:%compiler-walk-format-string :inherited "P1")
+           (p1:foo :external "p1")
+           (p1::format-error :internal "p1")
+           (fooformat:%compiler-walk-format-string :inherited "p1")
            ;; ... P2
-           (p2::blah :internal "P2")
-           (p2:foo :external "P2")
-           (p2:bar :external "P2")
-           (p2:baz :external "P2"))))
+           (p2::blah :internal "p2")
+           (p2:foo :external "p2")
+           (p2:bar :external "p2")
+           (p2:baz :external "p2"))))
     ;; Compile a new function to test each combination of
     ;; accessibility-kind since the macro doesn't eval them.
     (dolist (access tests)
@@ -950,16 +950,16 @@ if a restart was invoked."
 (with-test (:name :do-symbols-block-scope)
   (assert (eq t
               (block nil
-                (do-symbols (s (or (find-package "FROB") (return nil)))
+                (do-symbols (s (or (find-package "frob") (return nil)))
                   (print s))
                 t))))
 
 (with-test (:name :export-inaccessible-lookalike)
-  (make-package "E1")
-  (make-package "E2")
-  (export (intern "A" "E2") 'e2)
+  (make-package "e1")
+  (make-package "e2")
+  (export (intern "a" "e2") 'e2)
   (multiple-value-bind (answer condition)
-      (ignore-errors  (export (intern "A" "E1") 'e2))
+      (ignore-errors  (export (intern "a" "e1") 'e2))
     (assert (and (not answer)
                  (and (typep condition 'sb-kernel:simple-package-error)
                       (search "not accessible"
@@ -974,7 +974,7 @@ if a restart was invoked."
        (names)
        (run nil))
    (dotimes (i 50)
-     (let ((s (string (gensym "FRED"))))
+     (let ((s (string (gensym "fred"))))
        (push s names)
        (intern s pkg)))
    (dotimes (i 5)
@@ -991,7 +991,7 @@ if a restart was invoked."
    ;; Interning new symbols can't cause the pre-determined
    ;; 50 names to transiently disappear.
    (let ((s (make-string 3))
-         (alphabet "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345"))
+         (alphabet "abcdefghijklmnopqrstuvwxyz012345"))
      (dotimes (i (expt 32 3))
        (setf (char s 0) (char alphabet (ldb (byte 5 10) i))
              (char s 1) (char alphabet (ldb (byte 5  5) i))
@@ -1002,8 +1002,8 @@ if a restart was invoked."
        (incf tot-missing (sb-thread:join-thread thread))))))
 
 (with-test (:name :defpackage-multiple-nicknames)
-  (let* ((name1 (string (gensym)))
-         (name2 (string (gensym)))
+  (let* ((name1 (string (gensym "g")))
+         (name2 (string (gensym "g")))
          (names (package-nicknames
                  (eval `(defpackage ,(gensym)
                           (:nicknames ,name1)
@@ -1017,7 +1017,7 @@ if a restart was invoked."
 
 (with-test (:name (defpackage :local-nicknames :lock))
   (destructuring-bind (name1 name2 name3)
-      (loop :repeat 3 :collect (string (gensym)))
+      (loop :repeat 3 :collect (string (gensym "g")))
     (let ((package1 (eval `(defpackage ,name1)))
           (package2 (eval `(defpackage ,name2
                              (:local-nicknames (,name3 ,name1))
@@ -1027,12 +1027,12 @@ if a restart was invoked."
 
 (with-test (:name :locally-nicknamed-by-dedup)
   (with-tmp-packages
-      ((p1 (make-package "LONGNAME.SAMPLE.FRED"))
-       (p2 (defpackage "BAZ"
-             (:local-nicknames (:fred "LONGNAME.SAMPLE.FRED")
-                               (:f "LONGNAME.SAMPLE.FRED")))))
-    (assert (equal (package-locally-nicknamed-by-list "LONGNAME.SAMPLE.FRED")
-                   (list (find-package "BAZ"))))))
+      ((p1 (make-package "longname.sample.fred"))
+       (p2 (defpackage "baz"
+             (:local-nicknames (:fred "longname.sample.fred")
+                               (:f "longname.sample.fred")))))
+    (assert (equal (package-locally-nicknamed-by-list "longname.sample.fred")
+                   (list (find-package "baz"))))))
 
 ;;; Now a possibly useless test on an essentially useless function.
 ;;; But we may as well get it right - assert that GENTEMP returns
@@ -1047,11 +1047,11 @@ if a restart was invoked."
 ;;; Use array of fixnums because there're no atomic ops on array of word.
 ;;; This is either 58000 useful bits or 126000 bits depending on word size.
 (defglobal *scoreboard* (make-array 2000 :initial-element 0))
-(defglobal *testpkg* (make-package "A-NICE-PACKAGE"))
+(defglobal *testpkg* (make-package "a-nice-package"))
 
 (defun hammer-on-gentemp (package n-iter)
   (dotimes (i n-iter)
-    (let ((index (parse-integer (string (gentemp "T" package)) :start 1)))
+    (let ((index (parse-integer (string (gentemp "t" package)) :start 1)))
       ;; Mark this index in the scoreboard, failing if already set.
       (multiple-value-bind (elt-index bit-index)
           (floor index sb-vm:n-positive-fixnum-bits)
@@ -1095,43 +1095,43 @@ if a restart was invoked."
           (push (make-join-thread
                  (lambda ()
                    (sb-thread:wait-on-semaphore sema)
-                   (keywordp (sb-int:keywordicate "BLUB"))))
+                   (keywordp (sb-int:keywordicate "blub"))))
                 threads))
         (sb-thread:signal-semaphore sema n-threads)
         (let ((count 0))
           (dolist (thread threads)
             (when (sb-thread:join-thread thread) (incf count)))
-          (unintern (sb-int:keywordicate "BLUB") "KEYWORD")
+          (unintern (sb-int:keywordicate "blub") "keyword")
           (assert (= count n-threads)))))))
 
 (with-test (:name :name-conflict-non-pretty-message)
-  (make-package "SILLYPACKAGE1")
-  (export (intern "ASILLYSYM" 'sillypackage1) 'sillypackage1)
-  (make-package "SILLYPACKAGE2")
-  (export (intern "ASILLYSYM" 'sillypackage2) 'sillypackage2)
+  (make-package "sillypackage1")
+  (export (intern "asillysym" 'sillypackage1) 'sillypackage1)
+  (make-package "sillypackage2")
+  (export (intern "asillysym" 'sillypackage2) 'sillypackage2)
   (use-package 'sillypackage1)
   (handler-case (use-package 'sillypackage2)
     (name-conflict (c) ; No silly string in the result
-      (assert (not (search "symbols:SILLY"
+      (assert (not (search "symbols:silly"
                            (write-to-string c :pretty nil :escape nil)))))
-    (condition () (error "Should not get here"))
-    (:no-error (c) (declare (ignore c)) (error "Should not get here"))))
+    (condition () (error "should not get here"))
+    (:no-error (c) (declare (ignore c)) (error "should not get here"))))
 
 ;; git revision f7d1550c0e16262f28213c9e3c048f42e3f0b476 broke find-all-symbols
 (with-test (:name :find-all-symbols)
-  (find-all-symbols "FIXNUM"))
+  (find-all-symbols "fixnum"))
 
-(defun foo-intern (x) (intern x "PKG-A"))
+(defun foo-intern (x) (intern x "pkg-a"))
 (compile 'foo-intern)
 ;;; Basic smoke test of compiler transform of INTERN
 (with-test (:name :cached-find-package)
-  (assert-error (foo-intern "X"))
-  (make-package "PKG-A")
+  (assert-error (foo-intern "x"))
+  (make-package "pkg-a")
   (locally (declare (notinline intern find-symbol))
-    (assert (eq (foo-intern "X") (find-symbol "X" "PKG-A")))
-    (delete-package "PKG-A")
-    (make-package "PKG-B" :nicknames '("PKG-A"))
-    (assert (eq (foo-intern "X") (find-symbol "X" "PKG-B")))))
+    (assert (eq (foo-intern "x") (find-symbol "x" "pkg-a")))
+    (delete-package "pkg-a")
+    (make-package "pkg-b" :nicknames '("pkg-a"))
+    (assert (eq (foo-intern "x") (find-symbol "x" "pkg-b")))))
 
 ;;; The concept behind the intricate storage representation of local nicknames
 ;;; was that adding a nickname does not create a strong reference to the
@@ -1144,21 +1144,21 @@ if a restart was invoked."
 ;;; to reduce the complexity now that we have package IDs.]
 (defvar *the-weak-ptr*) ; to determine that the test worked
 (defun prepare-nickname-weakness-test ()
-  (setq *the-weak-ptr* (make-weak-pointer (make-package "SOMEPACKAGE")))
-  (make-package "MYPKG" :use '("CL"))
-  (add-package-local-nickname "SP" "SOMEPACKAGE" "MYPKG")
-  (intern "ZOOK" "SOMEPACKAGE")
-  (let ((*package* (find-package "MYPKG")))
-    (assert (eq (find-symbol "ZOOK" "SP")
-                (find-symbol "ZOOK" "SOMEPACKAGE")))))
+  (setq *the-weak-ptr* (make-weak-pointer (make-package "somepackage")))
+  (make-package "mypkg" :use '("cl"))
+  (add-package-local-nickname "sp" "somepackage" "mypkg")
+  (intern "zook" "somepackage")
+  (let ((*package* (find-package "mypkg")))
+    (assert (eq (find-symbol "zook" "sp")
+                (find-symbol "zook" "somepackage")))))
 
 (with-test (:name :local-nicknames-like-weak-pointers)
   (prepare-nickname-weakness-test)
   ;; Check that SP is a local nickname
-  (assert (let ((*package* (find-package "MYPKG"))) (find-symbol "ZOOK" "SP")))
+  (assert (let ((*package* (find-package "mypkg"))) (find-symbol "zook" "sp")))
   ;;; But not a global name of any package
-  (assert-error (find-symbol "ZOOK" "SP"))
-  (delete-package "SOMEPACKAGE")
+  (assert-error (find-symbol "zook" "sp"))
+  (delete-package "somepackage")
   ;; Assert that the local nickname vector has not yet removed the
   ;; deleted package. DELETE-PACKAGE does not scan all packages to adjust
   ;; their local nicknames. (There's no "locally nicknamed by" accessor so it
@@ -1167,7 +1167,7 @@ if a restart was invoked."
   ;; Rather interestingly, this operation overwrites a words of the control stack
   ;; that might otherwise randomly contain the very package that got deleted.
   (assert (= (sb-int:weak-vector-len
-              (cdr (sb-impl::package-%local-nicknames (find-package "MYPKG"))))
+              (cdr (sb-impl::package-%local-nicknames (find-package "mypkg"))))
              2))
   (sb-sys:scrub-control-stack)
   (gc :full t)
@@ -1178,9 +1178,9 @@ if a restart was invoked."
   ;; _after_ calling FIND-SYMBOL. I don't know why this fails on #+win32, SEARCH-ROOTS
   ;; did not return a path, so there must also be a deficiency in that.
   #-win32 (assert (not (weak-pointer-value *the-weak-ptr*)))
-  (assert-error (let ((*package* (find-package "MYPKG")))
+  (assert-error (let ((*package* (find-package "mypkg")))
                   ;; the nickname magically went away!
-                  (find-symbol "ZOOK" "SP"))))
+                  (find-symbol "zook" "sp"))))
 
 ;;; This is probably, strictly speaking, non-conforming code according
 ;;; to ANSI 3.2.4.4 under item 1 for symbol, taking package "same"ness
@@ -1188,72 +1188,72 @@ if a restart was invoked."
 (with-test (:name :defpackage-rename-package-redefpackage)
   (ctu:file-compile
    `((eval-when (:compile-toplevel :load-toplevel :execute)
-       (when (find-package "DEFPACKAGE4")
-         (rename-package "DEFPACKAGE4" "DEFPACKAGE4")))
-     (defpackage "DEFPACKAGE4"
+       (when (find-package "defpackage4")
+         (rename-package "defpackage4" "defpackage4")))
+     (defpackage "defpackage4"
        (:use :cl))
-     (in-package "DEFPACKAGE4")
+     (in-package "defpackage4")
      (eval-when (:compile-toplevel :load-toplevel :execute)
        (export '(f))))
    :load t)
-  (assert (eq (nth-value 1 (find-symbol "F" "DEFPACKAGE4"))
+  (assert (eq (nth-value 1 (find-symbol "f" "defpackage4"))
               :external)))
 
 (with-test (:name :defpackage-rename-package)
-  (delete-package "BAR")
+  (delete-package "bar")
   (ctu:file-compile
    `((eval-when (:compile-toplevel :load-toplevel :execute)
        (cond
-         ((find-package "FOO")
-          (rename-package "FOO"
-                          "BAR"))
-         ((not (find-package "BAR"))
-          (make-package "BAR" :use '("CL")))))
+         ((find-package "foo")
+          (rename-package "foo"
+                          "bar"))
+         ((not (find-package "bar"))
+          (make-package "bar" :use '("cl")))))
 
-     (in-package "BAR")
+     (in-package "bar")
 
      (defun stable-union (bar) bar))
    :before-load (lambda ()
-                  (delete-package "BAR")
+                  (delete-package "bar")
                   (defpackage foo (:use :cl)))
    :load t)
-  (assert (find-symbol "STABLE-UNION" "BAR"))
-  (delete-package "BAR"))
+  (assert (find-symbol "stable-union" "bar"))
+  (delete-package "bar"))
 
 (with-test (:name :defpackage-rename-package-symbol-conflict)
   (with-scratch-file (fasl2 "fasl")
     (compile-file "package-test-2.lisp" :output-file fasl2)
-    (delete-package "BAR")
+    (delete-package "bar")
     (with-scratch-file (fasl1 "fasl")
       (compile-file "package-test-1.lisp" :output-file fasl1)
       (load fasl2)))
-  (assert (eq (symbol-package (find-symbol "BAZ" "BAR"))
-              (find-package "BAR")))
-  (assert (eq (funcall (find-symbol "BAZ" "BAR"))
+  (assert (eq (symbol-package (find-symbol "baz" "bar"))
+              (find-package "bar")))
+  (assert (eq (funcall (find-symbol "baz" "bar"))
               :good))
-  (delete-package "BAR"))
+  (delete-package "bar"))
 
 (with-test (:name :defpackage-rename-package-preserve-externals)
   (with-scratch-file (fasl4 "fasl")
     (compile-file "package-test-4.lisp" :output-file fasl4)
-    (delete-package "FOO-NEW")
+    (delete-package "foo-new")
     (with-scratch-file (fasl3 "fasl")
       (compile-file "package-test-3.lisp" :output-file fasl3)
       (load fasl4)))
-  (assert (eq (nth-value 1 (find-symbol "BAR" "FOO-NEW"))
+  (assert (eq (nth-value 1 (find-symbol "bar" "foo-new"))
               :external))
-  (delete-package "FOO-NEW"))
+  (delete-package "foo-new"))
 
 (with-test (:name :defpackage-delete-package-redefpackage-fasloader)
   (with-scratch-file (fasl5 "fasl")
     (compile-file "package-test-5.lisp" :output-file fasl5)
     (load fasl5)
-    (if (find-package "BAR-DRRFL") (delete-package "BAR-DRRFL"))
+    (if (find-package "bar-drrfl") (delete-package "bar-drrfl"))
     (with-scratch-file (fasl6 "fasl")
       (compile-file "package-test-6.lisp" :output-file fasl6)
       (load fasl6)
       (load fasl6))
-    (delete-package "BAR-DRRFL")))
+    (delete-package "bar-drrfl")))
 
 ;;; We were not creating fasls correctly when a file defining a
 ;;; package was compiled twice, since we were relying on the compile
@@ -1263,19 +1263,19 @@ if a restart was invoked."
   (with-scratch-file (fasl7 "fasl")
     (compile-file "package-test-7.lisp" :output-file fasl7)
     (compile-file "package-test-7.lisp" :output-file fasl7)
-    (delete-package "COMPILE-TWICE")
+    (delete-package "compile-twice")
     (load fasl7)
-    (delete-package "COMPILE-TWICE")))
+    (delete-package "compile-twice")))
 
 ;;; It is legal to export or unexport a symbol in the process of
 ;;; iteration, since that does not change the set of symbols interned
 ;;; in any package.
 
 (with-test (:name (do-symbols export))
-  (when (find-package "SOM") (delete-package "SOM"))
-  (let* ((package (make-package "SOM" :use nil))
-         (mmm (intern "*MMM*" package))
-         (sym (intern "SYM" package)))
+  (when (find-package "som") (delete-package "som"))
+  (let* ((package (make-package "som" :use nil))
+         (mmm (intern "*mmm*" package))
+         (sym (intern "sym" package)))
     (let (result)
       (do-symbols (s package)
         (export s package)
@@ -1285,10 +1285,10 @@ if a restart was invoked."
       (assert (= (length result) 2)))))
 
 (with-test (:name (with-package-iterator :internal export))
-  (when (find-package "SOM") (delete-package "SOM"))
-  (let* ((package (make-package "SOM" :use nil))
-         (mmm (intern "*MMM*" package))
-         (sym (intern "SYM" package)))
+  (when (find-package "som") (delete-package "som"))
+  (let* ((package (make-package "som" :use nil))
+         (mmm (intern "*mmm*" package))
+         (sym (intern "sym" package)))
     (let (result)
       (with-package-iterator (iter package :internal)
         (loop
@@ -1303,10 +1303,10 @@ if a restart was invoked."
       (assert (= (length result) 2)))))
 
 (with-test (:name (with-package-iterator :internal :external export))
-  (when (find-package "SOM") (delete-package "SOM"))
-  (let* ((package (make-package "SOM" :use nil))
-         (mmm (intern "*MMM*" package))
-         (sym (intern "SYM" package)))
+  (when (find-package "som") (delete-package "som"))
+  (let* ((package (make-package "som" :use nil))
+         (mmm (intern "*mmm*" package))
+         (sym (intern "sym" package)))
     (let (result)
       (with-package-iterator (iter package :internal :external)
         (loop
@@ -1321,10 +1321,10 @@ if a restart was invoked."
       (assert (= (length result) 2)))))
 
 (with-test (:name (do-symbols unexport))
-  (when (find-package "SOM") (delete-package "SOM"))
-  (let* ((package (make-package "SOM" :use nil))
-         (mmm (intern "*MMM*" package))
-         (sym (intern "SYM" package)))
+  (when (find-package "som") (delete-package "som"))
+  (let* ((package (make-package "som" :use nil))
+         (mmm (intern "*mmm*" package))
+         (sym (intern "sym" package)))
     (export mmm package)
     (export sym package)
     (let (result)
@@ -1336,10 +1336,10 @@ if a restart was invoked."
       (assert (= (length result) 2)))))
 
 (with-test (:name (with-package-iterator :internal :external unexport))
-  (when (find-package "SOM") (delete-package "SOM"))
-  (let* ((package (make-package "SOM" :use nil))
-         (mmm (intern "*MMM*" package))
-         (sym (intern "SYM" package)))
+  (when (find-package "som") (delete-package "som"))
+  (let* ((package (make-package "som" :use nil))
+         (mmm (intern "*mmm*" package))
+         (sym (intern "sym" package)))
     (export mmm package)
     (export sym package)
     (let (result)
@@ -1356,6 +1356,6 @@ if a restart was invoked."
       (assert (= (length result) 2)))))
 
 (with-test (:name :defpackage-nicknames-not-additive)
-  (defpackage "PNN" (:nicknames "PNICK" "PNICK2"))
-  (defpackage "PNN" (:nicknames "NN"))
-  (assert (= (length (package-nicknames "PNN")) 1)))
+  (defpackage "pnn" (:nicknames "pnick" "pnick2"))
+  (defpackage "pnn" (:nicknames "nn"))
+  (assert (= (length (package-nicknames "pnn")) 1)))

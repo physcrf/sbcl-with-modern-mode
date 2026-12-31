@@ -93,14 +93,14 @@
       (emit-gengc-barrier object (if (eq lowtag other-pointer-lowtag) lip nil)
                           tmp-tn (vop-nth-arg 3 vop)))
     (inst dsb)
-    LOOP
+    loop
     ;; If this were 'ldaxr' instead of 'ldxr' maybe we wouldn't need the 'dsb' ?
     (inst ldxr result lip)
     (inst cmp result old-value)
-    (inst b :ne EXIT)
+    (inst b :ne exit)
     (inst stlxr tmp-tn new-value lip)
-    (inst cbnz (32-bit-reg tmp-tn) LOOP)
-    EXIT
+    (inst cbnz (32-bit-reg tmp-tn) loop)
+    exit
     (inst clrex)
     (inst dmb)))
 
@@ -169,7 +169,7 @@
   (:result-types unsigned-num)
   (:generator 5
     (inst sub baseptr object instance-pointer-lowtag)
-    LOOP
+    loop
     (cond ((member :arm-v8.1 *backend-subfeatures*)
            (inst movz header (ash 1 stable-hash-required-flag))
            (inst ldset header zr-tn baseptr))
@@ -177,5 +177,5 @@
            (inst ldaxr header baseptr)
            (inst orr header header (ash 1 stable-hash-required-flag))
            (inst stlxr tmp-tn header baseptr)
-           (inst cbnz (32-bit-reg tmp-tn) LOOP)))
+           (inst cbnz (32-bit-reg tmp-tn) loop)))
     (move result object)))

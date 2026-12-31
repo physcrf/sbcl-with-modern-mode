@@ -283,7 +283,7 @@
         (count-nil 0) ; GC smashes to NIL, so these are tombstones
         (count-0 0) ; cells are 0-initialized, so this indicates never used
         (count-ubm 0))
-    (declare (fixnum count-live count-0 count-NIL count-ubm))
+    (declare (fixnum count-live count-0 count-nil count-ubm))
     (dotimes (i limit)
       (let ((val (hs-cell-ref cells i)))
         (cond ((eql val nil) (incf count-nil))

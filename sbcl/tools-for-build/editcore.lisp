@@ -600,7 +600,7 @@
         (setf (aref table i) (make-page :bitmap bitmap))))
     ;; a PTE is a lispword and a uint16_t
     (let ((buf (make-array 10 :element-type '(unsigned-byte 8))))
-      (with-pinned-objectS (buf)
+      (with-pinned-objects (buf)
         (dotimes (i n-ptes)
           (read-sequence buf stream)
           (let ((sso (sap-ref-word (vector-sap buf) 0))

@@ -171,13 +171,13 @@
        (inst sldi temp index (- word-shift n-fixnum-tag-bits))
        (inst addi temp temp (- (ash offset word-shift) lowtag))))
     (inst sync)
-    LOOP
+    loop
     (inst ldarx result temp object)
     (inst cmpd result old-value)
-    (inst bne EXIT)
+    (inst bne exit)
     (inst stdcx. new-value temp object)
-    (inst bne LOOP)
-    EXIT
+    (inst bne loop)
+    exit
     (inst isync)))
 
 (define-vop (set-instance-hashed)
@@ -186,9 +186,9 @@
   (:generator 5
     (inst addi baseptr object (- instance-pointer-lowtag))
     (inst sync)
-    LOOP
+    loop
     (inst ldarx header 0 baseptr)
     (inst ori header header (ash 1 stable-hash-required-flag))
     (inst stdcx. header 0 baseptr)
-    (inst bne LOOP)
+    (inst bne loop)
     (inst isync)))

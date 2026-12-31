@@ -17,7 +17,7 @@
      (handler-bind
          ((error
            (lambda (condition)
-             (when (search "NOT-A-TYPE-SPECIFIER" (princ-to-string condition))
+             (when (search "not-a-type-specifier" (princ-to-string condition))
                (throw 'ok t)))))
        (let ((*break-on-signals* '#:not-a-type-specifier))
          (signal "foo"))

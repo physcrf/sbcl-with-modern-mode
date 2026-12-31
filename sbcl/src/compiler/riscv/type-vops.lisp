@@ -184,12 +184,12 @@
           (inst beq temp zero-tn yep)
           (inst j nope)
 
-          SINGLE-WORD
+          single-word
           ;; Get the single digit.
           (loadw temp value bignum-digits-offset other-pointer-lowtag)
 
           ;; positive implies (unsigned-byte n-word-bits).
-          FIXNUM
+          fixnum
           (if not-p
               (inst blt temp zero-tn target)
               (inst bge temp zero-tn target))))
@@ -205,14 +205,14 @@
   (:generator 12
     (inst beq value null-tn (if not-p drop-thru target))
     (test-type value temp target not-p (symbol-widetag))
-    DROP-THRU))
+    drop-thru))
 
 (define-vop (consp type-predicate)
   (:translate consp)
   (:generator 8
     (inst beq value null-tn (if not-p target drop-thru))
     (test-type value temp target not-p (list-pointer-lowtag))
-    DROP-THRU))
+    drop-thru))
 
 #+64-bit
 (define-vop (pointerp type-predicate)
@@ -223,4 +223,4 @@
     (if not-p
         (inst bne temp zero-tn target)
         (inst beq temp zero-tn target))
-    DROP-THRU))
+    drop-thru))

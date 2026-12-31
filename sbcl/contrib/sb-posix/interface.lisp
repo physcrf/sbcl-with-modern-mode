@@ -571,14 +571,14 @@ not supported."
   ;; branch), but the use case is unclear to me.  However, the following
   ;; definitions are needed to keep existing code in sb-simple-streams
   ;; running. --DFL
-  (defconstant PROT-READ #x02)
-  (defconstant PROT-WRITE #x04)
-  (defconstant PROT-EXEC #x10)
-  (defconstant PROT-NONE 0)
-  (defconstant MAP-SHARED 0)
-  (defconstant MAP-PRIVATE 1)
-  (defconstant MS-ASYNC nil)
-  (defconstant MS-SYNC nil)
+  (defconstant prot-read #x02)
+  (defconstant prot-write #x04)
+  (defconstant prot-exec #x10)
+  (defconstant prot-none 0)
+  (defconstant map-shared 0)
+  (defconstant map-private 1)
+  (defconstant ms-async nil)
+  (defconstant ms-sync nil)
   (export                            ;export on the fly like define-call
    (defun msync (address length flags)
      (declare (ignore flags))
@@ -696,7 +696,7 @@ not supported."
           (if (null-alien r)
               (let ((errno (get-errno)))
                 (when (and (plusp errno)
-                           (/= errno ENOENT))
+                           (/= errno enoent))
                   (syscall-error ',lisp-name)))
               (,conv r)))))))
   (define-enumerator-call (name assertion)

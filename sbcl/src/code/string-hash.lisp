@@ -258,7 +258,10 @@
                           ;; because we might have remapped a symbol from its "actual"
                           ;; package of the host lisp, to being logically in CL if the
                           ;; host happens to have standard symbols homed elsewhere.
-                          (cond #+sb-xc ((eq package *cl-package*) "COMMON-LISP")
+                          (cond #+sb-xc ((eq package *cl-package*)
+                                         #+modern
+                                         (sb-impl::modernized-name "COMMON-LISP")
+                                         #-modern "COMMON-LISP")
                                 ((not package) "uninterned")
                                 (t (sb-xc:package-name package))))))
                 ;; This L-T-V form has to remain out of the common path,

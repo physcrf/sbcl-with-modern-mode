@@ -199,8 +199,8 @@
     (when (open-file-stream stream options)
       (let* ((input (any-stream-instance-flags stream :input))
              (output (any-stream-instance-flags stream :output))
-             (prot (logior (if input sb-posix::PROT-READ 0)
-                           (if output sb-posix::PROT-WRITE 0)))
+             (prot (logior (if input sb-posix::prot-read 0)
+                           (if output sb-posix::prot-write 0)))
              (fd (or (sm input-handle stream) (sm output-handle stream))))
         ;; FIXME: MapViewOfFile has dwDesiredAccess but we're not passing it
         #-unix (declare (ignorable input output prot))
@@ -227,7 +227,7 @@
           (let ((buffer
                  #-win32
                  (handler-case
-                     (sb-posix:mmap nil size prot sb-posix::MAP-SHARED fd 0)
+                     (sb-posix:mmap nil size prot sb-posix::map-shared fd 0)
                    (sb-posix:syscall-error nil))
                  #+win32
                  (let ((mapping

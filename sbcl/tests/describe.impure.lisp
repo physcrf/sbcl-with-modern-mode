@@ -106,10 +106,10 @@
 (with-test (:name (describe :argument-precedence-order))
   ;; Argument precedence order information is only interesting for two
   ;; or more required parameters.
-  (assert (not (search "Argument precedence order"
+  (assert (not (test-util:search-ci "Argument precedence order"
                        (with-output-to-string (stream)
                          (describe #'class-name stream)))))
-  (assert (search "Argument precedence order"
+  (assert (test-util:search-ci "Argument precedence order"
                   (with-output-to-string (stream)
                     (describe #'add-method stream)))))
 
@@ -121,17 +121,17 @@
 (with-test (:name (describe :fun-dx-args))
   ;; though R is DX, it is not useful information to show,
   ;; because the caller doesn't decide how to allocate the &rest list.
-  (assert (search "Dynamic-extent arguments: positional=(0 2), keyword=(:WAT :GLUP)"
+  (assert (test-util:search-ci "Dynamic-extent arguments: positional=(0 2), keyword=(:WAT :GLUP)"
                   (with-output-to-string (stream)
                     (describe #'lottafun stream)))))
 
 (with-test (:name (describe sb-kernel:funcallable-instance))
-  (assert (search "Slots with :INSTANCE allocation"
+  (assert (test-util:search-ci "Slots with :INSTANCE allocation"
                   (with-output-to-string (stream)
                     (describe #'class-name stream)))))
 
 (with-test (:name (describe class))
-  (assert (search "Class precedence-list:"
+  (assert (test-util:search-ci "Class precedence-list:"
                   (with-output-to-string (stream)
                     (describe (find-class 'standard-class) stream)))))
 
@@ -139,7 +139,7 @@
 
 (with-test (:name (describe declaration))
   (flet ((test (name expected-description)
-           (assert (search expected-description
+           (assert (test-util:search-ci expected-description
                            (with-output-to-string (stream)
                              (describe name stream))))))
     (test 'inline "INLINE names a standard declaration.")
@@ -147,10 +147,10 @@
     (test 'my-declaration "MY-DECLARATION names a user-defined declaration.")))
 
 (with-test (:name (describe array :displaced-to))
-  (assert (search "Displaced: no"
+  (assert (test-util:search-ci "Displaced: no"
                   (with-output-to-string (stream)
                     (describe (make-array 1 :adjustable t) stream))))
-  (assert (search "Displaced-to: #<"
+  (assert (test-util:search-ci "Displaced-to: #<"
                   (with-output-to-string (stream)
                     (describe (make-array 1 :displaced-to (make-array 1))
                               stream)))))

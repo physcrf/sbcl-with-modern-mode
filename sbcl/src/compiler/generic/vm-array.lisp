@@ -125,12 +125,12 @@
           (fixnum 0 64 simple-array-fixnum :fixnum-p t)
           #+64-bit
           ((signed-byte 64) 0 64 simple-array-signed-byte-64)
-          ((complex single-float) #C(0f0 0f0) 64
+          ((complex single-float) #c(0f0 0f0) 64
            simple-array-complex-single-float)
-          ((complex double-float) #C(0d0 0d0) 128
+          ((complex double-float) #c(0d0 0d0) 128
            simple-array-complex-double-float)
           #+long-float
-          ((complex long-float) #C(0L0 0L0) #+x86 192 #+sparc 256
+          ((complex long-float) #c(0l0 0l0) #+x86 192 #+sparc 256
            simple-array-complex-long-float)
           (t 0 #.n-word-bits simple-vector)))))
 

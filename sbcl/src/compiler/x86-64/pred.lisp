@@ -407,13 +407,13 @@
              ;; To do that, it changes the conditional flags which won't work here.
              (inst lea :dword temp (ea (- instance-pointer-lowtag) (if check2 b a)))
              (inst test :byte temp lowtag-mask)
-             (inst jmp :ne OUT))))
+             (inst jmp :ne out))))
     (multiple-value-bind (operand-size disp)
         #+compact-instance-header (values :dword (- 4 instance-pointer-lowtag))
         #-compact-instance-header (values :qword (- 8 instance-pointer-lowtag))
       (inst mov operand-size temp (ea disp a))
       (inst cmp operand-size temp (ea disp b)))
-    OUT))
+    out))
 
 ;;; See comment below about ASSUMPTIONS
 (eval-when (:compile-toplevel)
@@ -497,4 +497,4 @@
              (move rdi x)               ; load the C call args
              (move rsi y)
              (invoke-asm-routine 'call routine vop))))
-    DONE))
+    done))

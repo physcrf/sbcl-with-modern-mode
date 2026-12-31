@@ -53,13 +53,13 @@
           (t
            (assemble ()
              (inst dsb)
-             LOOP
+             loop
              (inst ldxr result lip)
              (inst cmp result old)
-             (inst b :ne EXIT)
+             (inst b :ne exit)
              (inst stlxr tmp-tn new lip)
-             (inst cbnz tmp-tn LOOP)
-             EXIT
+             (inst cbnz tmp-tn loop)
+             exit
              (inst clrex)
              (inst dmb))))))
 
@@ -113,13 +113,13 @@
          (assemble ()
            (inst ldr (32-bit-reg tls-index) (tls-index-of object))
            (inst ldr tmp-tn (@ thread-tn tls-index))
-           (no-tls-marker tmp-tn object nil LOCAL)
+           (no-tls-marker tmp-tn object nil local)
            (emit-gengc-barrier object nil tls-index (vop-nth-arg 1 vop))
            (storew value object symbol-value-slot other-pointer-lowtag)
-           (inst b DONE)
-           LOCAL
+           (inst b done)
+           local
            (inst str value (@ thread-tn tls-index))
-           DONE)))))
+           done)))))
 
   (define-vop (symbol-value checked-cell-ref)
     (:translate symbol-value)
@@ -150,19 +150,19 @@
            (inst ldr value (@ thread-tn tls-index))))
         (unless (symbol-always-has-tls-value-p symbol-tn-ref node)
           (assemble ()
-            (no-tls-marker value symbol nil LOCAL)
+            (no-tls-marker value symbol nil local)
             (when known-symbol
               (load-constant vop symbol (setf symbol (tn-ref-load-tn symbol-tn-ref))))
             (loadw value symbol symbol-value-slot other-pointer-lowtag)
-            LOCAL)))
+            local)))
 
       (when check-boundp
         (assemble ()
-          (let* ((*location-context* (make-restart-location RETRY value))
+          (let* ((*location-context* (make-restart-location retry value))
                  (err-lab (generate-error-code vop 'unbound-symbol-error symbol)))
             (inst cmp value unbound-marker-widetag)
             (inst b :eq err-lab))
-          RETRY))))
+          retry))))
 
   (define-vop (fast-symbol-value symbol-value)
     (:policy :fast)
@@ -195,9 +195,9 @@
   (:generator 9
     (inst ldr (32-bit-reg value) (tls-index-of object))
     (inst ldr value (@ thread-tn value))
-    (no-tls-marker value object nil LOCAL)
+    (no-tls-marker value object nil local)
     (loadw value object symbol-value-slot other-pointer-lowtag)
-    LOCAL
+    local
     (inst cmp value unbound-marker-widetag)
     (inst b (if not-p :eq :ne) target))
   #-sb-thread
@@ -272,24 +272,24 @@
       ;; Thread-local area, no synchronization needed.
       (inst ldr result (@ thread-tn tls-index))
       (inst cmp result old)
-      (inst b :ne DONT-STORE-TLS)
+      (inst b :ne dont-store-tls)
       (inst str new (@ thread-tn tls-index))
-      DONT-STORE-TLS
+      dont-store-tls
 
-      (no-tls-marker result symbol nil CHECK-UNBOUND))
+      (no-tls-marker result symbol nil check-unbound))
     (inst add-sub lip symbol (- (* symbol-value-slot n-word-bytes)
                                 other-pointer-lowtag))
-    LOOP
+    loop
     (inst ldxr result lip)
     (inst cmp result old)
-    (inst b :ne CLEAR)
+    (inst b :ne clear)
     (inst stlxr tmp-tn new lip)
-    (inst cbnz tmp-tn LOOP)
+    (inst cbnz tmp-tn loop)
 
-    CLEAR
+    clear
     (inst clrex)
 
-    CHECK-UNBOUND
+    check-unbound
     (inst dmb)
     (inst cmp result unbound-marker-widetag)
     (inst b :eq (generate-error-code vop 'unbound-symbol-error symbol))))
@@ -313,16 +313,16 @@
       ;; Thread-local area, no synchronization needed.
       (inst ldr result (@ thread-tn tls-index))
       (inst cmp result old)
-      (inst b :ne DONT-STORE-TLS)
+      (inst b :ne dont-store-tls)
       (inst str new (@ thread-tn tls-index))
-      DONT-STORE-TLS
+      dont-store-tls
 
-      (no-tls-marker result symbol nil CHECK-UNBOUND))
+      (no-tls-marker result symbol nil check-unbound))
     (inst add-sub lip symbol (- (* symbol-value-slot n-word-bytes)
                                 other-pointer-lowtag))
     (move result old)
     (inst casal result new lip)
-    CHECK-UNBOUND
+    check-unbound
     (inst cmp result unbound-marker-widetag)
     (inst b :eq (generate-error-code vop 'unbound-symbol-error symbol))))
 
@@ -339,9 +339,9 @@
     (loadw value object fdefn-fun-slot other-pointer-lowtag)
     (inst cmp value null-tn)
     (inst b :eq
-          (let ((*location-context* (make-restart-location RETRY value)))
+          (let ((*location-context* (make-restart-location retry value)))
             (generate-error-code vop 'undefined-fun-error object)))
-    RETRY))
+    retry))
 
 (define-vop (set-fdefn-fun)
   (:args (function :scs (descriptor-reg))
@@ -354,9 +354,9 @@
                                   fun-pointer-lowtag))
     (load-type type function (- fun-pointer-lowtag))
     (inst cmp type simple-fun-widetag)
-    (inst b :eq SIMPLE-FUN)
+    (inst b :eq simple-fun)
     (load-asm-routine lip 'closure-tramp)
-    SIMPLE-FUN
+    simple-fun
     (storew lip fdefn fdefn-raw-addr-slot other-pointer-lowtag)
     (storew function fdefn fdefn-fun-slot other-pointer-lowtag)))
 
@@ -392,10 +392,10 @@
       (inst add bsp bsp (* binding-size n-word-bytes))
       (store-binding-stack-pointer bsp)
       (inst ldr (32-bit-reg tls-index) (tls-index-of symbol))
-      (inst cbnz (32-bit-reg tls-index) TLS-INDEX-VALID)
+      (inst cbnz (32-bit-reg tls-index) tls-index-valid)
       (move alloc-tls-symbol symbol)
       (invoke-asm-routine 'alloc-tls-index lr)
-      TLS-INDEX-VALID
+      tls-index-valid
       (inst ldr alloc-tls-symbol (@ thread-tn tls-index))
       (inst stp alloc-tls-symbol tls-index
         (@ bsp (* (- binding-value-slot binding-size)
@@ -450,11 +450,11 @@
       (let ((tls-index (bind bsp symbol tls-index tls-value)))
         (unless (symbol-always-has-tls-value-p symbol node)
           (assemble ()
-            (no-tls-marker tls-value symbol nil DONE)
+            (no-tls-marker tls-value symbol nil done)
             (load-constant vop (emit-constant symbol) value)
             (loadw value value symbol-value-slot other-pointer-lowtag)
             (inst str value (@ thread-tn tls-index))
-            DONE)))))
+            done)))))
 
   (define-vop (bind-n)
     (:args (values :more t :scs (descriptor-reg any-reg control-stack constant immediate)))
@@ -498,26 +498,26 @@
   (assemble ()
     (load-binding-stack-pointer bsp)
     (inst cmp where bsp)
-    (inst b :eq DONE)
+    (inst b :eq done)
 
-    LOOP
+    loop
     ;; on sb-thread SYMBOL is actually a tls-index
     (inst ldp value symbol (@ bsp (* (- binding-value-slot binding-size)
                                      n-word-bytes)))
-    (inst cbz symbol ZERO)
+    (inst cbz symbol zero)
     #-sb-thread
     (storew value symbol symbol-value-slot other-pointer-lowtag)
     #+sb-thread
     (inst str value (@ thread-tn symbol))
-    ZERO
+    zero
     (inst stp zr-tn zr-tn (@ bsp (* (- binding-value-slot binding-size)
                                     n-word-bytes)
                                  :pre-index))
 
     (inst cmp where bsp)
-    (inst b :ne LOOP)
+    (inst b :ne loop)
 
-    DONE
+    done
     (store-binding-stack-pointer bsp)))
 
 (define-vop (unbind-to-here)
@@ -706,13 +706,13 @@
                (inst ldset pa-flag zr-tn temp))
               (t
                (let ((loop (gen-label)))
-                 (emit-label LOOP)
+                 (emit-label loop)
                  (inst ldaxr card temp)
                  (inst orr card card pa-flag)
                  (inst stlxr tmp-tn card temp)
-                 (inst cbnz (32-bit-reg tmp-tn) LOOP))))
+                 (inst cbnz (32-bit-reg tmp-tn) loop))))
         (inst b store))
-      TRY-DYNAMIC-SPACE
+      try-dynamic-space
       (load-foreign-symbol temp "gc_card_table_mask" :dataref t)
       (inst ldr (32-bit-reg temp) (@ temp)) ; 4-byte int
       ;; Compute card mark index
@@ -724,7 +724,7 @@
       ;; Touch the card mark byte.
       (inst strb null-tn (@ temp card))
 
-      STORE
+      store
       ;; set 'written' flag in the code header
       ;; If two threads get here at the same time, they'll write the same byte.
       (let ((byte (- #+big-endian 4 #+little-endian 3 other-pointer-lowtag)))
@@ -812,11 +812,11 @@
                          instance-pointer-lowtag))
 
     (inst dsb)
-    LOOP
+    loop
     (inst ldxr result lip)
     (inst add sum result diff)
     (inst stlxr tmp-tn sum lip)
-    (inst cbnz tmp-tn LOOP)
+    (inst cbnz tmp-tn loop)
     (inst dmb)))
 
 (define-vop (raw-instance-atomic-incf/word-v8.1)

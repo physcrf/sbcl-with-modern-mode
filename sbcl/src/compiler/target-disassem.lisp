@@ -1345,7 +1345,7 @@
   (declare (type offset num)
            (type stream stream)
            (type disassem-state dstate))
-  (format stream "~A~Vt" 'BYTE (dstate-argument-column dstate))
+  (format stream "~A~Vt" 'byte (dstate-argument-column dstate))
   (let ((sap (dstate-segment-sap dstate))
         (start-offs (dstate-cur-offs dstate)))
     (dotimes (offs num)

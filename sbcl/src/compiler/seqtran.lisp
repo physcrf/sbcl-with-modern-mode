@@ -845,13 +845,13 @@
     (unless (and (and (null key) (null test-not))
                  (combination-p list-ctor)
                  (lvar-fun-is (combination-fun list-ctor)
-                              '(sb-impl::|BACKQ-LIST| sb-impl::|BACKQ-LIST*| list list*)))
+                              '(sb-impl::backq-list sb-impl::backq-list* list list*)))
       (return-from try-member-predicate-transform))
     (binding*
         ((parameters (make-gensym-list (length (combination-args list-ctor))))
          ((literals non-literals dotted-tail)
           (let* ((star (lvar-fun-is (combination-fun list-ctor)
-                                    '(sb-impl::|BACKQ-LIST*| list*)))
+                                    '(sb-impl::backq-list* list*)))
                  (args (combination-args list-ctor))
                  (last (car (last args)))
                  (formals parameters))
@@ -4160,13 +4160,13 @@
                         `(list* ,@variants ',tail)
                         `(list ,@variants)))))))))
 
-(deftransform sb-impl::|BACKQ-LIST| ((&rest elts))
+(deftransform sb-impl::backq-list ((&rest elts))
   (transform-backq-list-or-list* 'list elts))
 
-(deftransform sb-impl::|BACKQ-LIST*| ((&rest elts))
+(deftransform sb-impl::backq-list* ((&rest elts))
   (transform-backq-list-or-list* 'list* elts))
 
-(deftransform sb-impl::|BACKQ-VECTOR| ((&rest elts))
+(deftransform sb-impl::backq-vector ((&rest elts))
   (let ((gensyms (make-gensym-list (length elts)))
         constants)
     ;; There's not much that can be done with semi-constant vectors-
@@ -4190,7 +4190,7 @@
                 `((vector ,@gensyms)))))))
 
 ;; Merge adjacent constant values
-(deftransform sb-impl::|BACKQ-APPEND| ((&rest elts))
+(deftransform sb-impl::backq-append ((&rest elts))
   (let ((gensyms (make-gensym-list (length elts)))
         (acc nil)
         (ignored '())

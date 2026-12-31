@@ -193,7 +193,7 @@ See gethostbyaddr(3) for details."
 
 (defun name-service-error (where errno)
   (cond #-sb-bsd-sockets-addrinfo
-        ((= errno sockint::NETDB-INTERNAL)
+        ((= errno sockint::netdb-internal)
          ;; Comment next to NETDB_INTERNAL in netdb.h says "See errno.".
          ;; This special case treatment hasn't actually been tested yet.
          (socket-error where))

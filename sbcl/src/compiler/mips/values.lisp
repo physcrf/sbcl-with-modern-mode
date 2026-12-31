@@ -30,17 +30,17 @@
     (move src last-preserved-ptr)
     (move dest last-nipped-ptr)
     (inst sltu cmp-temp src csp-tn)
-    (inst beq cmp-temp DONE)
+    (inst beq cmp-temp done)
     (inst nop) ; not strictly necessary
-    LOOP
+    loop
     (loadw temp src)
     (inst addu dest dest n-word-bytes)
     (inst addu src src n-word-bytes)
     (storew temp dest -1)
     (inst sltu cmp-temp src csp-tn)
-    (inst bne cmp-temp LOOP)
+    (inst bne cmp-temp loop)
     (inst nop)
-    DONE
+    done
     (move csp-tn dest)
     (inst subu src src dest)
     (loop for moved = moved-ptrs then (tn-ref-across moved)
@@ -105,7 +105,7 @@
     (move list arg)
     (move start csp-tn)
 
-    LOOP
+    loop
     (inst beq list null-tn done)
     (loadw temp list cons-car-slot list-pointer-lowtag)
     (loadw list list cons-cdr-slot list-pointer-lowtag)
@@ -117,7 +117,7 @@
     (inst nop)
     (cerror-call vop 'bogus-arg-to-values-list-error list)
 
-    DONE
+    done
     (inst subu count csp-tn start)))
 
 ;;; Copy the more arg block to the top of the stack so we can use them
@@ -138,10 +138,10 @@
     (emit-nop-or-move start csp-tn)
     (move dst csp-tn)
     (inst addu csp-tn count)
-    LOOP
+    loop
     (inst lw temp src)
     (inst addu src n-word-bytes)
     (inst addu dst n-word-bytes)
     (inst bne dst csp-tn loop)
     (inst sw temp dst (- n-word-bytes))
-    DONE))
+    done))

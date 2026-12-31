@@ -18,17 +18,17 @@
   (dotimes (i (- simple-fun-insts-offset 2))
     (inst word nil-value))
 
-  UNDEFINED-TRAMP
+  undefined-tramp
   (inst addi code-tn lip-tn (- other-pointer-lowtag
                                (ash simple-fun-insts-offset word-shift)))
 
   (inst cmpwi nargs-tn 16)
-  (inst bgt NO-STACK-ARGS)
+  (inst bgt no-stack-args)
   (inst addi csp-tn cfp-tn 16)
-  (inst b FINISH-FRAME-SETUP)
-  NO-STACK-ARGS
+  (inst b finish-frame-setup)
+  no-stack-args
   (inst add csp-tn cfp-tn nargs-tn)
-  FINISH-FRAME-SETUP
+  finish-frame-setup
   (storew ocfp-tn cfp-tn 0)
   (inst mflr lra-tn)
   (storew lra-tn cfp-tn 1)

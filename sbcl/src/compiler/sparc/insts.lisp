@@ -97,10 +97,10 @@ Otherwise, use the Sparc register names")
   "The Lisp names for the Sparc integer registers")
 
 (defparameter sparc-reg-symbols
-  #("%G0" "%G1" "%G2" "%G3" "%G4" "%G5" NIL NIL
+  #("%G0" "%G1" "%G2" "%G3" "%G4" "%G5" nil nil
     "%O0" "%O1" "%O2" "%O3" "%O4" "%O5" "%O6" "%O7"
     "%L0" "%L1" "%L2" "%L3" "%L4" "%L5" "%L6" "%L7"
-    "%I0" "%I1" "%I2" "%I3" "%I4" "%I5" NIL "%I7")
+    "%I0" "%I1" "%I2" "%I3" "%I4" "%I5" nil "%I7")
   "The standard names for the Sparc integer registers")
 
 (defun get-reg-name (index)
@@ -221,7 +221,7 @@ Otherwise, use the Sparc register names")
 
 (define-instruction-format
     (format-2-branch 32 :default-printer `(:name (:unless (:constant ,branch-cond-true) cond)
-                                           (:unless (a :constant 0) "," 'A)
+                                           (:unless (a :constant 0) "," 'a)
                                            :tab
                                            disp))
   (op   :field (byte 2 30) :value 0)
@@ -279,7 +279,7 @@ Otherwise, use the Sparc register names")
 
 (defconstant-eqx branch-pred-printer
   `(:name (:unless (:constant ,branch-cond-true) cond)
-          (:unless (a :constant 0) "," 'A)
+          (:unless (a :constant 0) "," 'a)
           (:unless (p :constant 1) "," 'pn)
           :tab
           cc
@@ -334,7 +334,7 @@ Otherwise, use the Sparc register names")
 
 (defconstant-eqx fp-branch-pred-printer
   `(:name (:unless (:constant ,branch-cond-true) cond)
-          (:unless (a :constant 0) "," 'A)
+          (:unless (a :constant 0) "," 'a)
           (:unless (p :constant 1) "," 'pn)
           :tab
           fcc
@@ -746,11 +746,11 @@ Otherwise, use the Sparc register names")
      ,printer))
 
 (defconstant-eqx load-printer
-  (with-ref-format `(:NAME :TAB ,ref-format ", " rd))
+  (with-ref-format `(:name :tab ,ref-format ", " rd))
   #'equalp)
 
 (defconstant-eqx store-printer
-  (with-ref-format `(:NAME :TAB rd ", " ,ref-format))
+  (with-ref-format `(:name :tab rd ", " ,ref-format))
   #'equalp)
 
 (macrolet ((define-f3-inst (name op op3 &key fixup load-store (dest-kind 'reg)
@@ -998,14 +998,14 @@ Otherwise, use the Sparc register names")
 (define-instruction rdy (segment dst)
   (:declare (type tn dst))
   (:printer format-3-reg ((op #b10) (op3 #b101000) (rs1 0) (immed 0))
-            '('RD :tab '%Y ", " rd))
+            '('rd :tab '%y ", " rd))
   (:dependencies (reads :y) (writes dst))
   (:delay 0)
   (:emitter (emit-format-3-reg segment #b10 (reg-tn-encoding dst) #b101000
                                0 0 0 0)))
 
 (defconstant-eqx wry-printer
-  '('WR :tab rs1 (:unless (:constant 0) ", " (:choose immed rs2)) ", " '%Y)
+  '('wr :tab rs1 (:unless (:constant 0) ", " (:choose immed rs2)) ", " '%y)
   #'equalp)
 
 ;; wry is deprecated on the Sparc V9.  It's not needed with 64-bit
@@ -1238,7 +1238,7 @@ Otherwise, use the Sparc register names")
 
 (define-instruction fb (segment condition target &rest args)
   (:declare (type fp-branch-condition condition) (type label target))
-  (:printer format-2-branch ((op #B00)
+  (:printer format-2-branch ((op #b00)
                              (cond nil :type 'branch-fp-condition)
                              (op2 #b110)))
   (:attributes branch)

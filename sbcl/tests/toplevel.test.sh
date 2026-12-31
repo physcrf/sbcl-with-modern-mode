@@ -23,7 +23,7 @@ use_test_subdirectory
 # to packages created by --eval forms.
 run_sbcl --eval "(defpackage :foo)" --eval "(print 'foo::bar)" \
   < /dev/null > $TEST_FILESTEM
-if [ "`grep -c FOO::BAR $TEST_FILESTEM`" != 1 ] ; then
+if [ "`grep -c '^foo::bar' $TEST_FILESTEM`" != 1 ] ; then
     echo failed DEFPACKAGE-then-PRINT from --eval form
     exit $EXIT_LOSE
 fi
@@ -31,14 +31,14 @@ fi
 # --quit
 run_sbcl --eval "(defpackage :foo)" --eval "(print 'foo::bar)" --quit \
     > $TEST_FILESTEM
-if [ "`grep -c FOO::BAR $TEST_FILESTEM`" != 1 ] ; then
+if [ "`grep -c '^foo::bar' $TEST_FILESTEM`" != 1 ] ; then
     echo failed DEFPACKAGE-then-PRINT with --quit
     exit $EXIT_LOSE
 fi
 # --quit gets delayed
 run_sbcl --eval "(defpackage :foo)" --quit --eval "(print 'foo::bar)" \
     > $TEST_FILESTEM
-if [ "`grep -c FOO::BAR $TEST_FILESTEM`" != 1 ] ; then
+if [ "`grep -c '^foo::bar' $TEST_FILESTEM`" != 1 ] ; then
     echo failed DEFPACKAGE-then-PRINT with delayed --quit
     exit $EXIT_LOSE
 fi
@@ -48,7 +48,7 @@ run_sbcl --eval "(defpackage :foo)" \
     --non-interactive \
     --eval "(print 'foo::bar)" \
     > $TEST_FILESTEM
-if [ "`grep -c FOO::BAR $TEST_FILESTEM`" != 1 ] ; then
+if [ "`grep -c '^foo::bar' $TEST_FILESTEM`" != 1 ] ; then
     echo failed DEFPACKAGE-then-PRINT with --non-interactive
     exit $EXIT_LOSE
 fi
@@ -65,7 +65,7 @@ run_sbcl --eval "(defpackage :foo)" \
     --eval "(print 'foo::bar)" \
     --eval '(error "fail-safe")' \
     >$TEST_FILESTEM 2>&1
-if [ "`grep -c FOO::BAR $TEST_FILESTEM`" != 1 ] ; then
+if [ "`grep -c '^foo::bar' $TEST_FILESTEM`" != 1 ] ; then
     echo failed DEFPACKAGE-then-PRINT with --non-interactive and error
     exit $EXIT_LOSE
 fi

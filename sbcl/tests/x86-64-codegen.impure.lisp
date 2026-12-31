@@ -50,7 +50,7 @@
   (assert (loop for line in (disassembly-lines
                              (compile nil
                                       '(lambda () (sb-sys:%primitive tryme))))
-                thereis (search "MOV BYTE PTR GS:[RAX]" line))))
+                thereis (test-util:search-ci "MOV BYTE PTR GS:[RAX]" line))))
 
 (defun strip-assem-junk (fun &optional (remove-epilogue t))
     (let ((lines (disassembly-lines (compile nil fun))))
@@ -59,15 +59,15 @@
       (when (string= (car (last lines)) "")
         (setq lines (nbutlast lines)))
       ;; Remove safepoint traps
-      (setq lines (remove-if (lambda (x) (search "; safepoint" x)) lines))
+      (setq lines (remove-if (lambda (x) (test-util:search-ci "; safepoint" x)) lines))
       ;; If the last 3 lines are of the expected form
       ;;   LEAVE / CLC / RET
       ;; then strip them out
       (if (and remove-epilogue
                (let ((last3 (subseq lines (- (length lines) 3))))
-                 (and (search "LEAVE" (first last3))
-                      (search "CLC" (second last3))
-                      (search "RET" (third last3)))))
+                 (and (test-util:search-ci "LEAVE" (first last3))
+                      (test-util:search-ci "CLC" (second last3))
+                      (test-util:search-ci "RET" (third last3)))))
           (butlast lines 3)
           lines)))
 (defun disasm-load (safety symbol)
@@ -119,7 +119,7 @@
     #-tls-load-indirect (progn
     (assert (= (length text) 3)) ; number of lines
     ;; two lines should be annotated with *PRINT-BASE*
-    (assert (= (loop for line in text count (search "*PRINT-BASE*" line)) 2))))
+    (assert (= (loop for line in text count (test-util:search-ci "*PRINT-BASE*" line)) 2))))
 
   ;; When symbol SC is CONSTANT:
   ;;    498B9578290000     MOV RDX, [R13+disp]       ; tls: FOO
@@ -131,7 +131,7 @@
     #-tls-load-indirect (progn
     (assert (= (length text) 4))
     ;; two lines should be annotated with FOO
-    (assert (= (loop for line in text count (search "FOO" line)) 2)))))
+    (assert (= (loop for line in text count (test-util:search-ci "FOO" line)) 2)))))
 
 (defvar *blub*) ; immobile space
 (defvar blub)   ; dynamic space
@@ -150,7 +150,7 @@
   (let ((text (disasm-load 0 '*blub*)))
     (assert (= (length text) 4))
     ;; two lines should be annotated with *BLUB*
-    (assert (= (loop for line in text count (search "*BLUB*" line)) 2)))
+    (assert (= (loop for line in text count (test-util:search-ci "*BLUB*" line)) 2)))
 
   ;; When symbol SC is constant:
   ;;    488B05B3FFFFFF     MOV RAX, [RIP-77]          ; 'BLUB"
@@ -171,10 +171,10 @@
                            :stream s)))
            #\newline))
          (index
-          (position "OBJECT-NOT-TYPE-ERROR" lines :test 'search)))
+          (position "object-not-type-error" lines :test 'search)))
     (let ((line (nth (+ index 2) lines)))
-      (assert (search "; #<SB-KERNEL:LAYOUT " line))
-      (assert (search " SB-ASSEM:LABEL" line)))))
+      (assert (test-util:search-ci "; #<SB-KERNEL:LAYOUT " line))
+      (assert (test-util:search-ci " SB-ASSEM:LABEL" line)))))
 
 (with-test (:name :c-call :skipped-on :win32)
   (let* ((lines (split-string
@@ -184,8 +184,8 @@
                  #\newline))
          (c-call (find "os_deallocate" lines :test #'search)))
     ;; Depending on #+immobile-code it's either direct or memory indirect.
-    #+immobile-code (assert (search "CALL #x" c-call))
-    #-immobile-code (assert (search "LEA RBX, [R12-" c-call))))
+    #+immobile-code (assert (test-util:search-ci "CALL #x" c-call))
+    #-immobile-code (assert (test-util:search-ci "LEA RBX, [R12-" c-call))))
 
 (with-test (:name :set-symbol-value-imm)
   (let (success)
@@ -194,9 +194,9 @@
                      (let ((sb-disassem:*disassem-location-column-width* 0))
                        (disassemble '(lambda () (setq *print-base* 8)) :stream s)))
                    #\newline))
-      (when (and #+sb-thread (search "MOV QWORD PTR [R" line)
-                 #-sb-thread (search "MOV QWORD PTR [" line)
-                 (search (format nil ", ~D" (ash 8 sb-vm:n-fixnum-tag-bits)) line))
+      (when (and #+sb-thread (test-util:search-ci "MOV QWORD PTR [R" line)
+                 #-sb-thread (test-util:search-ci "MOV QWORD PTR [" line)
+                 (test-util:search-ci (format nil ", ~D" (ash 8 sb-vm:n-fixnum-tag-bits)) line))
         (setq success t)))
     (assert success)))
 
@@ -211,8 +211,8 @@
                    #\newline))
       ;; Should have an absolute mem ref and an immediate operand:
       ;;   48C7042568904B207F723A20 MOV QWORD PTR [#x204B9068], #x203A727F
-      (when (and (search "MOV QWORD PTR [#x" line)
-                 (search "], #x" line))
+      (when (and (test-util:search-ci "MOV QWORD PTR [#x" line)
+                 (test-util:search-ci "], #x" line))
         (setq success t)))
     (assert success)))
 
@@ -244,7 +244,7 @@
                                 (let ((q (the fixnum (truncate (the fixnum x) 3)))) (logtest q #x80)))
                               :stream s)))
               #\newline))
-      (when (search "TEST AH, 1" line)
+      (when (test-util:search-ci "TEST AH, 1" line)
         (setq success t)))
     (assert success)))
 
@@ -252,8 +252,8 @@
   ;; Assert that LOGBITP can accept memory + immediate as the operands
   (let (success)
     (dolist (line (test-arith-op-codegen 'logtest #x80))
-      (when (and (search "TEST BYTE PTR [RBP-" line)
-                 (search (format nil
+      (when (and (test-util:search-ci "TEST BYTE PTR [RBP-" line)
+                 (test-util:search-ci (format nil
                           ", ~d"
                           (ash (ash #x80 sb-vm:n-fixnum-tag-bits) -8))
                          line))
@@ -264,8 +264,8 @@
   ;; Assert that < can accept memory + immediate as the operands
   (let (success)
     (dolist (line (test-arith-op-codegen '< -5))
-      (when (and (search "CMP QWORD PTR [RBP-" line)
-                 (search (format nil
+      (when (and (test-util:search-ci "CMP QWORD PTR [RBP-" line)
+                 (test-util:search-ci (format nil
                           ", ~d" (ash -5 sb-vm:n-fixnum-tag-bits))
                          line))
         (setq success t)))
@@ -280,8 +280,8 @@
               (disassemble '(lambda () (list :key :test)) :stream s)))
           #\newline)))
     (assert (loop for line in lines
-                  thereis (and (search "MOV QWORD PTR [" line)
-                               (search ":KEY" line))))))
+                  thereis (and (test-util:search-ci "MOV QWORD PTR [" line)
+                               (test-util:search-ci ":KEY" line))))))
 
 (defstruct thing x)
 (with-test (:name :instance-ref-eq
@@ -296,8 +296,8 @@
     ;; assert that the comparison instruction performed the memory load
     (assert (loop for line in lines
                   thereis
-                  (and (search "CMP QWORD PTR [" line)
-                       (search ":YUP" line))))))
+                  (and (test-util:search-ci "CMP QWORD PTR [" line)
+                       (test-util:search-ci ":YUP" line))))))
 
 (defun thing-ref-thing-ref (arg1 arg2)
   (declare (optimize (safety 0)))
@@ -319,8 +319,8 @@
              ;; assert that the TEST instruction dereferenced OBJ and performed the test
              (assert (loop for line in lines
                            thereis
-                           (and (search "TEST BYTE PTR [" line)
-                                (search (format nil ", ~D" sb-vm:fixnum-tag-mask)
+                           (and (test-util:search-ci "TEST BYTE PTR [" line)
+                                (test-util:search-ci (format nil ", ~D" sb-vm:fixnum-tag-mask)
                                         line)))))))
     (try '(thing-x (truly-the thing obj))
          (make-thing :x 1) (make-thing :x "hi"))
@@ -365,7 +365,7 @@
           (split-string
            (with-output-to-string (s) (disassemble fun-name :stream s))
            #\newline)))
-    (assert (= (loop for line in lines count (search "CMP" line))
+    (assert (= (loop for line in lines count (test-util:search-ci "CMP" line))
                howmany))))
 
 (with-test (:name :multiway-branch-generic-eq)
@@ -394,12 +394,12 @@
                                   ((0) :a) ((0) :b) ((0) :c) ((1) :d)
                                   ((2) :e) ((3) (print :f))))
                               :allow-style-warnings t))))
-    (assert (search "JUMP-TABLE" s)))
+    (assert (test-util:search-ci "JUMP-TABLE" s)))
   ;; There are too few cases after duplicate removal to be considered multiway
   (let ((s (with-output-to-string (sb-c::*compiler-trace-output*)
              (checked-compile '(lambda (b) (case b ((0) :a) ((0) :b) ((0) :c) ((1) (print :d))))
                               :allow-style-warnings t))))
-    (assert (not (search "JUMP-TABLE" s)))))
+    (assert (not (test-util:search-ci "JUMP-TABLE" s)))))
 
 ;;; Don't crash on large constants
 ;;; https://bugs.launchpad.net/sbcl/+bug/1850701
@@ -480,7 +480,7 @@
     (assert (eq (apply f2 vals) :good))))
 
 (defun count-assembly-labels (lines)
-  (count-if (lambda (line &aux (colon (search ": " line)))
+  (count-if (lambda (line &aux (colon (test-util:search-ci ": " line)))
               (and colon
                    (char= (char line (+ colon 2)) #\L)))
             lines))
@@ -585,7 +585,7 @@
                                        (disassemble f :stream string))
                                      #\newline)
            ;; very brittle, as it looks for a specific register
-           thereis (search expect line)))))
+           thereis (test-util:search-ci expect line)))))
 
 (with-test (:name :char-code-is-single-shr)
   (assert-thereis-line '(lambda (x) (char-code (truly-the character x)))
@@ -657,15 +657,15 @@
      (loop for line in (split-string (with-output-to-string (string)
                                        (disassemble f :stream string))
                                      #\newline)
-             thereis (let ((p (search expect line)))
+             thereis (let ((p (test-util:search-ci expect line)))
                        ;; expect no end-of-line comment
                        (and p (not (find #\; line :start p))))))
   (let ((f (compile nil '(lambda (x) (sb-ext:process-p x)))))
      (loop for line in (split-string (with-output-to-string (string)
                                        (disassemble f :stream string))
                                      #\newline)
-             thereis (and (search "LAYOUT for" line)
-                          (search "CMP DWORD PTR" line)))))
+             thereis (and (test-util:search-ci "LAYOUT for" line)
+                          (test-util:search-ci "CMP DWORD PTR" line)))))
 
 (with-test (:name :thread-local-unbound)
   (declare (optimize safety))
@@ -682,8 +682,8 @@
     ;; Note that the disassembler always treats imm8 operands as signed
     (let ((expect "R12"))
       (assert (loop for line in f1
-                  thereis (and (search (format nil "CMP ") line) ; register is arbitrary
-                               (search (format nil ", ~D" expect) line)))))
+                  thereis (and (test-util:search-ci (format nil "CMP ") line) ; register is arbitrary
+                               (test-util:search-ci (format nil ", ~D" expect) line)))))
     ;; the two variations of the test compile to the identical code
     (dotimes (i 4)
       (assert (string= (nth i f1) (nth i f2))))))
@@ -701,7 +701,7 @@
     ;; The outer lambda checks its arg count, but the lambda
     ;; passed to call-with-mutex does not.
     (assert (= (count-if (lambda (line)
-                           (search "Invalid argument count trap" line))
+                           (test-util:search-ci "Invalid argument count trap" line))
                          lines)
                1))))
 
@@ -730,8 +730,8 @@
   (let ((lines (disassembly-lines function)))
     (let ((actual
            (loop for line in lines
-                 count (or (search "CMP" line)
-                           (search "TEST" line)))))
+                 count (or (test-util:search-ci "CMP" line)
+                           (test-util:search-ci "TEST" line)))))
       (unless (eql actual expect)
         (format t "~{~&~a~}~%" lines)
         (error "typep: needed ~d test ops but expected ~d for ~a"
@@ -801,8 +801,8 @@
                        (declare (optimize (sb-c::verify-arg-count 0) (debug 0)))
                        (typep x ',type)))))
          (callp
-          (some (lambda (x) (or (search "#<FUNCTION" x)
-                                (search "#<FDEFN" x)))
+          (some (lambda (x) (or (test-util:search-ci "#<FUNCTION" x)
+                                (test-util:search-ci "#<FDEFN" x)))
                 lines)))
     (when print (show-pretty-lines type lines))
     (values (length lines) callp)))
@@ -908,28 +908,28 @@
                   (declare (optimize safety))
                   (if (boundp 'sb-c::*compilation*) sb-c::*compilation*) '(hi)))))
     (dolist (line lines)
-      (assert (not (search "ERROR" line))))
+      (assert (not (test-util:search-ci "ERROR" line))))
     (assert (= (loop for line in lines
-                     count (search "*COMPILATION*" line))
+                     count (test-util:search-ci "*COMPILATION*" line))
                1)))
   ;; Non-constant symbol works too now
   (let ((lines (disassembly-lines
                 '(lambda (x) (if (boundp (truly-the symbol x)) x '(hi))))))
     (dolist (line lines)
-      (assert (not (search "ERROR" line))))))
+      (assert (not (test-util:search-ci "ERROR" line))))))
 
 ;;; We were missing the fndb info that fill-pointer-error doesn't return
 ;;; (not exactly "missing", but in the wrong package)
 (with-test (:name :fill-pointer-no-return-multiple)
   (let ((lines (disassembly-lines '(lambda (x) (fill-pointer x)))))
     (dolist (line lines)
-      (assert (not (search "RETURN-MULTIPLE" line))))))
+      (assert (not (test-util:search-ci "RETURN-MULTIPLE" line))))))
 
 (with-test (:name :elide-zero-fill)
   (let* ((f (compile nil '(lambda () (make-array 100 :initial-element 0))))
          (lines (disassembly-lines f)))
     (dolist (line lines)
-      (assert (not (search "REPE STOSQ" line))))))
+      (assert (not (test-util:search-ci "REPE STOSQ" line))))))
 
 ;;; Word-sized stores (or larger, like double-float on 32-bit) would cons a new lisp object
 (with-test (:name :sap-set-does-not-cons)
@@ -943,9 +943,9 @@
              ;; Positive test ensures we know the right telltale for the type
              ;; in case the allocation logic changes
              (assert (loop for line in (disassembly-lines positive-test)
-                           thereis (search telltale line)))
+                           thereis (test-util:search-ci telltale line)))
              (assert (not (loop for line in (disassembly-lines negative-test)
-                                thereis (search telltale line)))))))
+                                thereis (test-util:search-ci telltale line)))))))
 
 (with-test (:name :bash-copiers-byte-or-larger :skipped-on :sb-devel)
   (dolist (f '(sb-kernel::ub8-bash-copy
@@ -1046,14 +1046,14 @@
                                   (submarine-y s) 0
                                   (submarine-z s) 0))))
          (lines (disassembly-lines f)))
-    (assert (= 1 (loop for line in lines count (search "MOVUPD" line))))
-    (assert (= 1 (loop for line in lines count (search "MOVSD" line)))))
+    (assert (= 1 (loop for line in lines count (test-util:search-ci "MOVUPD" line))))
+    (assert (= 1 (loop for line in lines count (test-util:search-ci "MOVSD" line)))))
   (let* ((f (compile nil '(lambda (s)
                             (setf (moreslots-a (truly-the moreslots s)) 0
                                   (submarine-x s) 0
                                   (moreslots-c s) 0))))
          (lines (disassembly-lines f)))
-    (assert (= 3 (loop for line in lines count (search "MOVSD" line)))))
+    (assert (= 3 (loop for line in lines count (test-util:search-ci "MOVSD" line)))))
   ;; This was crashing in the MOV emitter (luckily) because it received
   ;; an XMM register due to omission of a MOVE-FROM-DOUBLE to heap-allocate.
   (compile nil
@@ -1093,17 +1093,17 @@
            (logior (ash (char-code #\x) 8) sb-vm:character-widetag)))
          (start
           (position-if
-           (lambda (line) (search magic-value line))
+           (lambda (line) (test-util:search-ci magic-value line))
            lines)))
     (assert start)
-    (assert (search ", 2" (nth (+ start 1) lines)))
-    (assert (search ", 4" (nth (+ start 2) lines)))
-    (assert (search ", 6" (nth (+ start 3) lines)))))
+    (assert (test-util:search-ci ", 2" (nth (+ start 1) lines)))
+    (assert (test-util:search-ci ", 4" (nth (+ start 2) lines)))
+    (assert (test-util:search-ci ", 6" (nth (+ start 3) lines)))))
 
 (defglobal *myglobalvar* 3)
 (with-test (:name :disassemble-symbol-global-value)
   (assert (loop for line in (disassembly-lines '(lambda () *myglobalvar*))
-                thereis (search "*MYGLOBALVAR*" line))))
+                thereis (test-util:search-ci "*MYGLOBALVAR*" line))))
 
 (defun compiler-trace-output-lines (lexpr)
   (let ((string-stream (make-string-output-stream)))
@@ -1127,7 +1127,7 @@
        (cond ((and (>= (length line) 4) (string= line "VOP " :end1 4))
               (let ((string (subseq line 4 (position #\space line :start 5))))
                 (setq current-vop string)))
-             ((search ":FLAVOR CARD-TABLE-INDEX-MASK" line)
+             ((test-util:search-ci ":FLAVOR CARD-TABLE-INDEX-MASK" line)
               (push current-vop result)))))))
 
 (with-test (:name :closure-init-gc-barrier)
@@ -1138,7 +1138,7 @@
                 ;; The compiler conses the SAP *after* making the closure, so the store
                 ;; of the sap into the closure needs a barrier, as it's an old->young store.
                 (lambda () sap))))))
-    (assert (equal vops-with-barrier '("CLOSURE-INIT")))))
+    (assert (equal vops-with-barrier '("closure-init")))))
 
 (defstruct (point (:constructor make-point (x))) x (y 0) (z 0))
 (with-test (:name :structure-init-gc-barrier)
@@ -1150,25 +1150,25 @@
              ;; DESCRIPTOR-REG only after making the object. This seems like a
              ;; low-hanging-fruit optimization to flip the order.
              (let ((neg (- val))) (make-point neg))))))
-    (assert (equal vops-with-barrier '("SET-SLOT")))))
+    (assert (equal vops-with-barrier '("set-slot")))))
 
 (with-test (:name :system-tlabs :skipped-on (not :system-tlabs))
   (assert (loop for line in (disassembly-lines 'sb-impl:test-make-packed-info)
-                thereis (search "SYS-ALLOC-TRAMP" line)))
+                thereis (test-util:search-ci "SYS-ALLOC-TRAMP" line)))
   (assert (loop for line in (disassembly-lines 'sb-impl:test-copy-packed-info)
-                thereis (search "SYS-ALLOC-TRAMP" line)))
+                thereis (test-util:search-ci "SYS-ALLOC-TRAMP" line)))
   (let ((f (compile nil '(lambda (x)
                           (declare (sb-c::tlab :system))
                           (sb-pcl::%copy-cache x)))))
     (assert (loop for line in (disassembly-lines f)
-                  thereis (search "SYS-ALLOC-TRAMP" line)))))
+                  thereis (test-util:search-ci "SYS-ALLOC-TRAMP" line)))))
 
 (defun find-in-disassembly (string lambda-expression)
   (let ((disassembly
          (with-output-to-string (s)
            (disassemble (compile nil lambda-expression) :stream s))))
     (loop for line in (split-string disassembly #\Newline)
-          thereis (search string line))))
+          thereis (test-util:search-ci string line))))
 
 #+immobile-space
 (with-test (:name :disassemble-alien-linkage-table-ref
@@ -1196,7 +1196,7 @@
              (disassemble 'sb-impl::inspector :stream stream))
           #\Newline))
          (line (find "; = L0" lines :test 'search)))
-    (assert (search "LEA " line)) ; verify our test precondition
+    (assert (test-util:search-ci "LEA " line)) ; verify our test precondition
     ;; Now just disassemble without labels and see that we don't crash
     (disassemble 'sb-impl::inspector
                  :use-labels nil
@@ -1209,7 +1209,7 @@
     (let ((f (let ((sb-c:*compile-to-memory-space* :dynamic))
                (compile nil `(lambda (x y) (,sym x y))))))
       (assert (loop for line in (disassembly-lines f)
-                    thereis (search (princ-to-string sym) line))))))
+                    thereis (test-util:search-ci (princ-to-string sym) line))))))
 
 (with-test (:name :closure-gc-barrier)
   (let ((vops-with-barrier
@@ -1218,7 +1218,7 @@
              (let ((c (cons 1 2)))
                (lambda (x)
                  (setf (car c) x)))))))
-    (assert (equal vops-with-barrier '("SET-SLOT")))))
+    (assert (equal vops-with-barrier '("set-slot")))))
 
 (defstruct (wordpair (:predicate nil) (:copier nil)) a b)
 (defun func (x) (wordpair-b x))
@@ -1231,7 +1231,7 @@
             (let ((pair (make-wordpair :a 'foo)))
               (setf (wordpair-b pair) (car x))
               (values (func pair)))))))
-    (assert (equal vops-with-barrier '("INSTANCE-INDEX-SET")))))
+    (assert (equal vops-with-barrier '("instance-index-set")))))
 
 (with-test (:name :stack-instance-set)
   (let ((vops-with-barrier
@@ -1317,11 +1317,11 @@
   (let ((lines (disassembly-lines
                 (compile nil '(lambda (a) (list 1 a #\a #xfff000))))))
     (assert (loop for line in lines
-                  thereis (search "MOV BYTE PTR" line))) ; constant 1
+                  thereis (test-util:search-ci "MOV BYTE PTR" line))) ; constant 1
     (assert (loop for line in lines
-                  thereis (search "MOV WORD PTR" line))) ; constant #\a
+                  thereis (test-util:search-ci "MOV WORD PTR" line))) ; constant #\a
     (assert (loop for line in lines
-                  thereis (search "MOV DWORD PTR" line))))) ; constant #xfff000
+                  thereis (test-util:search-ci "MOV DWORD PTR" line))))) ; constant #xfff000
 
 (defun count-labeled-instructions (function &aux (answer 0))
   (let ((lines (disassembly-lines function)))
@@ -1353,9 +1353,9 @@
            (compile nil '(lambda (m) (the sb-thread:mutex m))))))
     (assert
      (loop for line in lines
-           thereis (and (search "CMP DWORD PTR" line)
-                        (search "#<SB-KERNEL:LAYOUT" line)
-                        (search "for SB-THREAD:MUTEX" line))))))
+           thereis (and (test-util:search-ci "CMP DWORD PTR" line)
+                        (test-util:search-ci "#<SB-KERNEL:LAYOUT" line)
+                        (test-util:search-ci "for SB-THREAD:MUTEX" line))))))
 
 (with-test (:name :dx-list-push-imm :skipped-on (not :immobile-space))
   (let ((lines
@@ -1364,7 +1364,7 @@
                          (sb-int:dx-let ((x (list :foo))) (funcall f x)))))))
     (assert
      (loop for line in lines
-           thereis (and (search "PUSH #x" line) (search "':FOO" line))))))
+           thereis (and (test-util:search-ci "PUSH #x" line) (test-util:search-ci "':FOO" line))))))
 
 (defun check-hasnot (instructions lexpr)
   (let ((f (compile nil lexpr)))
@@ -1391,25 +1391,25 @@
              `(lambda () (make-array ,n :initial-element sb-pcl:+slot-unbound+))))))
     (let ((lines (get-asm-lines 1)))
       (assert (loop for line in lines
-                    thereis (and (search "MOV QWORD PTR" line)
-                                 (search "], 9" line))))) ; UNBOUND-MARKER-WIDETAG
+                    thereis (and (test-util:search-ci "MOV QWORD PTR" line)
+                                 (test-util:search-ci "], 9" line))))) ; UNBOUND-MARKER-WIDETAG
     (loop for nelts from 2 to 10
           do (let ((lines (get-asm-lines nelts)))
                (assert (loop for line in lines
-                             thereis (search "MOVDDUP XMM" line)))))
+                             thereis (test-util:search-ci "MOVDDUP XMM" line)))))
     (let ((lines (get-asm-lines 11)))
       (assert (loop for line in lines
-                    thereis (search "REPE STOSQ" line))))))
+                    thereis (test-util:search-ci "REPE STOSQ" line))))))
 
 (defun same-constants-after-collapsing ()
   sb-vm::(inline-vop (((x unsigned-reg))) ()
-           (inst xor x (constantize #xFFF0abcdabcd0000))
-           (inst xor x (constantize (sb-disassem::sign-extend #xFFF0abcdabcd0000 64)))))
+           (inst xor x (constantize #xfff0abcdabcd0000))
+           (inst xor x (constantize (sb-disassem::sign-extend #xfff0abcdabcd0000 64)))))
 (compile 'same-constants-after-collapsing)
 (defun different-constants ()
   sb-vm::(inline-vop (((x unsigned-reg))) ()
-           (inst xor x (constantize #xFFF0abcdabcd0000))
-           (inst xor x (constantize #xFFF0abcdabcd0001))))
+           (inst xor x (constantize #xfff0abcdabcd0000))
+           (inst xor x (constantize #xfff0abcdabcd0001))))
 (compile 'different-constants)
 
 (with-test (:name :constantize-equivalence)
@@ -1466,10 +1466,10 @@
         (saw-layout))
     ;; there should be exactly one CMP instruction comparing to #<LAYOUT for THING>
     (dolist (line (disassembly-lines (compile nil expr)))
-      (when (search "CMP " line)
+      (when (test-util:search-ci "CMP " line)
         (incf comparisons)
-        (when (and (search "#<SB-KERNEL:LAYOUT" line)
-                   (search "FROZENTHING" line))
+        (when (and (test-util:search-ci "#<SB-KERNEL:LAYOUT" line)
+                   (test-util:search-ci "FROZENTHING" line))
           (setq saw-layout t))))
     (assert (and saw-layout (eql comparisons 1)))))
 
@@ -1478,7 +1478,7 @@
                 '(lambda ()
                   (declare (optimize (debug 0)))
                   (deref (alien-funcall (extern-alien "f" (function (* char)))) 0)))))
-    (assert (eql (loop for line in lines count (search "MOVSX" line)) 1))))
+    (assert (eql (loop for line in lines count (test-util:search-ci "MOVSX" line)) 1))))
 
 (with-test (:name :alien-deref-indexed)
   (let ((lines (disassembly-lines
@@ -1492,7 +1492,7 @@
     ;; equates to 4 in bytes.
     (assert
      (some (lambda (line)
-             (and (search "MOV" line) (search "+R" line) (search "*2]" line)))
+             (and (test-util:search-ci "MOV" line) (test-util:search-ci "+R" line) (test-util:search-ci "*2]" line)))
            lines))))
 
 (defstruct test-struct-alpha)
@@ -1508,11 +1508,11 @@
                              (test-struct-gamma 3)))))
          (lines (disassembly-lines f))
          (mem-cmps (loop for line in lines
-                         count (and (search "CMP" line)
-                                    (search "[" line))))
+                         count (and (test-util:search-ci "CMP" line)
+                                    (test-util:search-ci "[" line))))
          (reg-cmps (loop for line in lines
-                         count (and (search "CMP" line)
-                                    (not (search "[" line))))))
+                         count (and (test-util:search-ci "CMP" line)
+                                    (not (test-util:search-ci "[" line))))))
     (assert (eql (funcall f (make-test-struct-alpha)) 1))
     (assert (eql (funcall f (make-test-struct-beta)) 2))
     (assert (eql (funcall f (make-test-struct-gamma)) 3))
@@ -1526,11 +1526,11 @@
                            (if (typep x 'test-struct-alpha) 1 2))))
          (lines (disassembly-lines f))
          (mem-cmps (loop for line in lines
-                         count (and (search "CMP" line)
-                                    (search "[" line))))
+                         count (and (test-util:search-ci "CMP" line)
+                                    (test-util:search-ci "[" line))))
          (reg-cmps (loop for line in lines
-                         count (and (search "CMP" line)
-                                    (not (search "[" line))))))
+                         count (and (test-util:search-ci "CMP" line)
+                                    (not (test-util:search-ci "[" line))))))
     (assert (eql (funcall f (make-test-struct-alpha)) 1))
     (assert (eql (funcall f "other") 2))
     ;; Must keep the single fused memory CMP and avoid separate register CMPs
@@ -1547,11 +1547,11 @@
                (inst movdqa (ea 0 rdx-tn) x)
                (inst movdqa (ea :disp8 0 rdx-tn) x)
                (inst movdqa (ea :disp32 0 rdx-tn) x))))))
-         (found (member "MOVDQA [RDX], XMM0" lines :test #'search))
+         (found (member "movdqa [rdx], xmm0" lines :test (lambda (a b) (test-util:search-ci a b))))
          (disp8 (cadr found))
          (disp32 (caddr found)))
-    (assert (search "660F7F4200       MOVDQA [RDX], XMM0" disp8))
-    (assert (search "660F7F8200000000 MOVDQA [RDX], XMM0" disp32))))
+    (assert (test-util:search-ci "660f7f4200       movdqa [rdx], xmm0" disp8))
+    (assert (test-util:search-ci "660f7f8200000000 movdqa [rdx], xmm0" disp32))))
 
 ;;; Just smoke-test that self-relative code fixups work in dynamic space
 (with-test (:name :relative-fixup-to-movable-code)

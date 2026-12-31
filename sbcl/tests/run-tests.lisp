@@ -265,7 +265,8 @@
 
 (defparameter *ignore-symbol-value-change*
   (flet ((maybe (p s) (and (find-package p)
-                           (find-symbol s p))))
+                           (or (find-symbol s p)
+                               (find-symbol (string-downcase s) p)))))
     `(sb-c::*code-serialno*
       sb-c::*compile-elapsed-time*
       sb-c::*compile-file-elapsed-time*
@@ -598,8 +599,8 @@
 (defun run-in-child-sbcl (load eval)
   (process-exit-code
    (sb-ext:run-program
-    (first *POSIX-ARGV*)
-    (list "--core" SB-INT:*CORE-STRING*
+    (first *posix-argv*)
+    (list "--core" sb-int:*core-string*
           "--lose-on-corruption"
            "--noinform"
            "--no-sysinit"

@@ -88,7 +88,7 @@
 (defvar *to-add-f* nil)
 
 (defun name (key n)
-  (intern (format nil "FOO-~A-~A" key n)))
+  (intern (format nil "foo-~A-~A" key n)))
 
 (defun names (key)
   (loop for i from 0 upto 128
@@ -102,7 +102,7 @@
            (defmethod foo ((x ,s))
              ',s)
            (push (find-method #'foo nil (list (find-class ',s)) t)
-                 ,(intern (format nil "*TO-REMOVE-~A*" key))))))
+                 ,(intern (format nil "*to-remove-~A*" key))))))
 
 (defun to-add (key)
   (loop for s in (names key)
@@ -117,7 +117,7 @@
                               (declare (ignore args next))
                               ',s)
                   :lambda-list '(x))
-                 ,(intern (format nil "*TO-ADD-~A*" key))))))
+                 ,(intern (format nil "*to-add-~A*" key))))))
 
 (macrolet ((def ()
              `(progn

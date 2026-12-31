@@ -25,7 +25,7 @@
   %left %right)
 (sb-xc:defstruct (unary-node (:copier nil)
                        (:conc-name "")
-                       (:constructor N1 (child)))
+                       (:constructor n1 (child)))
   ;; unary should not have unary child but it seems like the deletion algorithm
   ;; temporarily does that and then eliminates it.
   (child nil :type t))
@@ -37,11 +37,11 @@
 ;;; L2 is a temporary node that gets eliminated by the insertion algorithm.
 ;;; My guess is that the "2" is supposed to be reminiscent of "binary",
 ;;; but it's a leaf, a/k/a "external node".
-(declaim  (inline L2))
-(defun L2 (x) `(leaf . ,x))
+(declaim  (inline l2))
+(defun l2 (x) `(leaf . ,x))
 ;;; Ternary nodes are temporary and eliminated by the insertion algorithm
 (defstruct (ternary-node (:copier nil)
-                         (:constructor N3 (left key1 middle key2 right)))
+                         (:constructor n3 (left key1 middle key2 right)))
   left key1 middle key2 right)
 
 (declaim (freeze-type unary-node binary-node ternary-node))
@@ -111,7 +111,7 @@
       (format stream "child=~D"
               (if child (binary-node-key child))))))
 
-(defun insert (a tree &aux (leaf (L2 a)))
+(defun insert (a tree &aux (leaf (l2 a)))
   (declare (keytype a))
   (declare (dynamic-extent leaf))
   ;; The Haskell code uses different definitions of 'root' and 'n2'
@@ -119,37 +119,37 @@
   ;; Anyway these have to be internal functions to avoid duplication.
   ;; Were it not for that they would be DEFUNs for traceability.
   (labels
-    ((|INTERNAL-N1| (x)
+    ((internal-n1 (x)
        (typecase x
-         ((cons (eql leaf)) (N2 nil (cdr x) nil))
+         ((cons (eql leaf)) (n2 nil (cdr x) nil))
          (ternary-node
           (multiple-value-bind (t1 a1 t2 a2 t3) (ternary-node-parts x)
-            (N2 (N2 t1 a1 t2) a2 (N1 t3))))
-         (t (N1 x))))
-     (|INTERNAL-N2| (left key right)
+            (n2 (n2 t1 a1 t2) a2 (n1 t3))))
+         (t (n1 x))))
+     (internal-n2 (left key right)
        (flet ((leafp (x) (typep x '(cons (eql leaf))))
               (nodep (x) (typep x '(or unary-node binary-node))))
          (declare (inline leafp nodep))
          (cond
            ((leafp left)
             (binding* ((a1 (cdr left)) (a2 key) (t1 right))
-              (N3 nil a1 nil a2 (the null t1))))
+              (n3 nil a1 nil a2 (the null t1))))
            ((and (typep left 'ternary-node) (nodep right))
             (binding* (((t1 a1 t2 a2 t3) (ternary-node-parts left))
                        (a3 key))
               (if (typep right 'unary-node)
-                  (N2 (N2 t1 a1 t2) a2 (N2 t3 a3 (child right)))
-                  (N3 (N2 t1 a1 t2) a2 (N1 t3) a3 right))))
+                  (n2 (n2 t1 a1 t2) a2 (n2 t3 a3 (child right)))
+                  (n3 (n2 t1 a1 t2) a2 (n1 t3) a3 right))))
            ((leafp right)
             (binding* ((t1 left) (a1 key) (a2 (cdr right)))
-              (N3 (the null t1) a1 nil a2 nil)))
+              (n3 (the null t1) a1 nil a2 nil)))
            ((and (typep right 'ternary-node) (nodep left))
             (binding* ((a1 key) ((t2 a2 t3 a3 t4) (ternary-node-parts right)))
               (if (typep left 'unary-node)
-                  (N2 (N2 (child left) a1 t2) a2 (N2 t3 a3 t4))
-                  (N3 left a1 (N1 t2) a2 (N2 t3 a3 t4)))))
+                  (n2 (n2 (child left) a1 t2) a2 (n2 t3 a3 t4))
+                  (n3 left a1 (n1 t2) a2 (n2 t3 a3 t4)))))
            (t
-            (N2 left key right)))))
+            (n2 left key right)))))
      (ins (x) ; find insertion point
        (etypecase x
          (binary-node
@@ -158,15 +158,15 @@
                       (if (<= a b)
                           (values (ins l) b r)
                           (values l b (ins r)))))
-              (|INTERNAL-N2| new-left new-key new-right)))
-         (unary-node (|INTERNAL-N1| (ins (child x))))
+              (internal-n2 new-left new-key new-right)))
+         (unary-node (internal-n1 (ins (child x))))
          (null leaf)))
      (root (x) ; bubble up. not sure why 'root' is a good name for this
        (typecase x
-         ((cons (eql leaf)) (N2 nil (cdr x) nil))
+         ((cons (eql leaf)) (n2 nil (cdr x) nil))
          (ternary-node
           (multiple-value-bind (t1 a1 t2 a2 t3) (ternary-node-parts x)
-            (N2 (N2 t1 a1 t2) a2 (N1 t3))))
+            (n2 (n2 t1 a1 t2) a2 (n1 t3))))
          (t x))))
     (root (ins tree))))
 
@@ -176,7 +176,7 @@
 ;;; sure we don't wrongly pick the last.
 ;;; Hence it doesn't really matter much in what order the others are tried.
 (define-load-time-global *cases* (make-array 8))
-(defmacro pattern-case ((L R) &rest clauses &aux (n -1))
+(defmacro pattern-case ((l r) &rest clauses &aux (n -1))
   (flet ((shape-is (node shape)
            ;; SHAPE has a small number of hardcoded possibilities which are
            ;; essentially just mnemonic devices for the author of this macro.
@@ -205,75 +205,75 @@
                            `(t #| (incf (aref *cases* ,n)) |# ,@(rest clause))
                            (let ((test (car clause))
                                  (consequent (cadr clause)))
-                             `((and ,(shape-is L (first test))
-                                    ,(shape-is R (second test)))
+                             `((and ,(shape-is l (first test))
+                                    ,(shape-is r (second test)))
                                ;; (incf (aref *cases* ,n))
                                ,consequent))))
                    clauses))))
 
 (defun delete (a tree)
   (declare (keytype a))
-  (labels ((|INTERNAL-N2| (left key right)
+  (labels ((internal-n2 (left key right)
              ;; this surely isn't as readable as pattern-matching in Haskell,
              ;; but it'll do.
              (pattern-case (left right)
                ;; case 1
-               (("1" "1") (N1 (N2 (child left) key (child right))))
+               (("1" "1") (n1 (n2 (child left) key (child right))))
                ;; case 2
                (("1(1)" "2(1 2)")
                 (binding* ((t1 (child (child left)))
                            (a1 key)
-                           ((L a2 t3) (binary-node-parts right))
-                           (t2 (child L)))
-                  (N1 (N2 (N2 t1 a1 t2) a2 t3))))
+                           ((l a2 t3) (binary-node-parts right))
+                           (t2 (child l)))
+                  (n1 (n2 (n2 t1 a1 t2) a2 t3))))
                ;; case 3
                (("1(1)" "2(2 1)")
                 (binding* ((t1 (child (child left)))
                            (a1 key)
-                           ((L a3 R) (binary-node-parts right))
-                           ((t2 a2 t3) (binary-node-parts L))
-                           (t4 (child R)))
-                  (N1 (N2 (N2 t1 a1 t2) a2 (N2 t3 a3 t4)))))
+                           ((l a3 r) (binary-node-parts right))
+                           ((t2 a2 t3) (binary-node-parts l))
+                           (t4 (child r)))
+                  (n1 (n2 (n2 t1 a1 t2) a2 (n2 t3 a3 t4)))))
                ;; case 4
                (("1(1)" "2(2 2)")
                 (binding* ((t1 (child left))
                            (a1 key)
                            ((t2 a2 t3) (binary-node-parts right)))
-                  (N2 (N2 t1 a1 t2) a2 (N1 t3))))
+                  (n2 (n2 t1 a1 t2) a2 (n1 t3))))
                ;; case 5
                (("2(1 2)" "1(1)")
-                (binding* (((L a1 R) (binary-node-parts left))
-                           (t1 (child L))
-                           ((t2 a2 t3) (binary-node-parts R))
+                (binding* (((l a1 r) (binary-node-parts left))
+                           (t1 (child l))
+                           ((t2 a2 t3) (binary-node-parts r))
                            (a3 key)
                            (t4 (child (child right))))
-                 (N1 (N2 (N2 t1 a1 t2) a2 (N2 t3 a3 t4)))))
+                 (n1 (n2 (n2 t1 a1 t2) a2 (n2 t3 a3 t4)))))
                ;; case 6
                (("2(2 1)" "1(1)")
-                (binding* (((t1 a1 R) (binary-node-parts left))
-                           (t2 (child R))
+                (binding* (((t1 a1 r) (binary-node-parts left))
+                           (t2 (child r))
                            (a2 key)
                            (t3 (child (child right))))
-                  (N1 (N2 t1 a1 (N2 t2 a2 t3)))))
+                  (n1 (n2 t1 a1 (n2 t2 a2 t3)))))
                ;; case 7
                (("2(2 2)" "1(1)")
                 (binding* (((t1 a1 t2) (binary-node-parts left))
                            (a2 key)
                            (t3 (child right)))
-                  (N2 (N1 t1) a1 (N2 t2 a2 t3))))
+                  (n2 (n1 t1) a1 (n2 t2 a2 t3))))
                ;; case 8
                (t
-                (N2 left key right))))
+                (n2 left key right))))
            (del (x)
              (etypecase x
                (binary-node
                 (binding* (((l b r) (binary-node-parts x)))
-                  (cond ((< a b) (|INTERNAL-N2| (del l) b r))
-                        ((> a b) (|INTERNAL-N2| l b (del r)))
+                  (cond ((< a b) (internal-n2 (del l) b r))
+                        ((> a b) (internal-n2 l b (del r)))
                         (t
                          (binding* (((|a'| |r'|) (split-min r)))
-                           (if (not |a'|) (N1 l) (|INTERNAL-N2| l |a'| |r'|)))))))
-               (unary-node (N1 (del (child x))))
+                           (if (not |a'|) (n1 l) (internal-n2 l |a'| |r'|)))))))
+               (unary-node (n1 (del (child x))))
                (null nil)))
            (split-min (x)
              ;; (format t "~&enter split-min with ~s~%" x)
@@ -282,14 +282,14 @@
                 (values nil nil))
                (unary-node
                 (binding* (((a |t'|) (split-min (child x))))
-                  (if (not a) (values nil nil) (values a (N1 |t'|)))))
+                  (if (not a) (values nil nil) (values a (n1 |t'|)))))
                (binary-node
                 (binding* (((t1 a1 t2) (binary-node-parts x))
                            ((a |t1'|) (split-min t1)))
                   ;; (format t "~&binary node split-min got ~s ~s~%" a
                   (if (not a)
-                      (values a1 (N1 t2))
-                      (values a (|INTERNAL-N2| |t1'| a1 t2)))))))
+                      (values a1 (n1 t2))
+                      (values a (internal-n2 |t1'| a1 t2)))))))
            (root (x)
              (typecase x
                (unary-node (child x))

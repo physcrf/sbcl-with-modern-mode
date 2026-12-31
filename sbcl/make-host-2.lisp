@@ -85,9 +85,13 @@
     (format output "~7d ~s~%"
             (gethash name sb-c::*static-vop-usage-counts* 0)
             ;; change SB-XC symbols back to their normal counterpart
-            (if (string= (cl:package-name (cl:symbol-package name)) "SB-XC")
-                (find-symbol (string name) "COMMON-LISP")
-                name))))
+            (let ((pn (cl:package-name (cl:symbol-package name))))
+              (if (string-equal pn "SB-XC")
+                  (find-symbol (if *modern-native*
+                                   (string-downcase (string name))
+                                   (string name))
+                               "COMMON-LISP")
+                  name)))))
 
 (when sb-c::*track-full-called-fnames*
   (let (possibly-suspicious likely-suspicious)

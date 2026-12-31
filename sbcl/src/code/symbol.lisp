@@ -97,9 +97,12 @@ distinct from the global value. Can also be SETF."
             (declare (optimize (safety 0)))
             (string-dispatch (simple-base-string (simple-array character (*)))
                              string
-              (and (char= (schar string 0) #\N)
-                   (char= (schar string 1) #\I)
-                   (char= (schar string 2) #\L)))))
+              ;; Native modern images name NIL "nil", while a converted
+              ;; modern image reaches this branch via case folding.  Match
+              ;; both cases so NIL's name hash agrees with SYMBOL-NAME-HASH.
+              (and (char-equal (schar string 0) #\N)
+                   (char-equal (schar string 1) #\I)
+                   (char-equal (schar string 2) #\L)))))
      #.(symbol-hash 'nil)) ; utilize the host's function
     (t
      ;; Flip the bits so that a symbol hashes differently from its print name,

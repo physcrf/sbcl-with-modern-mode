@@ -98,15 +98,15 @@
   (inst bge zero-tn count done)
   (inst addi.d dst cfp-tn (* register-arg-count n-word-bytes))
 
-  LOOP
+  loop
   (loadw temp src)
   (inst addi.d src src n-word-bytes)
   (storew temp dst)
   (inst subi count count n-word-bytes)
   (inst addi.d dst dst n-word-bytes)
-  (inst blt zero-tn count LOOP)
+  (inst blt zero-tn count loop)
 
-  DONE
+  done
   (with-word-index-as-fixnum (nargs nargs))
   (loadw function lexenv closure-fun-slot fun-pointer-lowtag)
 
@@ -124,16 +124,16 @@
      (:temp tag descriptor-reg a2-offset))
   (declare (ignore start count))
   (load-current-catch-block catch)
-  LOOP
+  loop
   (let ((error (generate-error-code nil 'unseen-throw-tag-error target)))
     (inst beq catch zero-tn error))
 
   (loadw tag catch catch-block-tag-slot)
-  (inst beq tag target EXIT)
+  (inst beq tag target exit)
   (loadw catch catch catch-block-previous-catch-slot)
-  (inst j LOOP)
+  (inst j loop)
 
-  EXIT
+  exit
   (move target catch)
   (inst jal zero-tn (make-fixup 'unwind :assembly-routine)))
 
@@ -155,13 +155,13 @@
      (:temp lip non-descriptor-reg lip-offset)
      #+sb-assembling
      (:temp nfp any-reg nfp-offset))
-  AGAIN
+  again
   (let ((error (generate-error-code nil 'invalid-unwind-error)))
     (inst beq block zero-tn error))
 
   (load-current-unwind-protect-block cur-uwp)
   (loadw target-uwp block unwind-block-uwp-slot)
-  (inst beq cur-uwp target-uwp DO-EXIT)
+  (inst beq cur-uwp target-uwp do-exit)
 
   (inst addi.d csp-tn csp-tn (* 4 n-word-bytes))
   (storew block csp-tn -4)
@@ -170,16 +170,16 @@
 
   (inst pcaddi temp 3) ;; RET // FIXME: use a label
   (storew temp csp-tn -1)
-  (inst b DO-UWP)
+  (inst b do-uwp)
 
-  RET
+  ret
   (loadw count csp-tn -2)
   (loadw start csp-tn -3)
   (loadw block csp-tn -4)
   (inst addi.d csp-tn csp-tn (* -4 n-word-bytes))
-  (inst b AGAIN)
+  (inst b again)
 
-  DO-UWP
+  do-uwp
   (loadw where cur-uwp unwind-block-bsp-slot)
   (unbind-to-here where symbol value bsp lip)
 
@@ -197,7 +197,7 @@
 
   (inst jirl zero-tn temp 0)
 
-  DO-EXIT
+  do-exit
   (loadw where block unwind-block-bsp-slot)
   (unbind-to-here where symbol value bsp lip)
   (loadw cfp-tn block unwind-block-cfp-slot)
@@ -315,7 +315,7 @@
   (inst blt nargs-tn zero-tn single-value-return)
   (move csp-tn ocfp-tn)
 
-  SINGLE-VALUE-RETURN
+  single-value-return
   (move value a0)
 
   (pseudo-atomic (pa-temp)

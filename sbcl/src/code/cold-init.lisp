@@ -125,6 +125,12 @@
   "Give the world a shove and hope it spins."
 
   (/show0 "entering !COLD-INIT")
+  ;; Bind these before any early init function can consult them:
+  ;; HASH-LAYOUT-NAME calls MODERNIZED-NAME while computing built-in layout
+  ;; hashes, before the ordinary top-level DEFVARs have run.  A converted
+  ;; build is not modern yet; a native build is modern from the start.
+  #+modern (setf *modernized* #+modern-native t #-modern-native nil)
+  #+modern-native (setf *fold-symbol-case* t)
   #+sb-show (setq */show* t)
   (setq sb-vm::*immobile-codeblob-tree* nil
         sb-vm::*dynspace-codeblob-tree* nil)
@@ -205,6 +211,10 @@
   ;; It's not unreasonable to call PARSE-INTEGER in cold-init, which demands that
   ;; WHITESPACE[1]P work properly, so it needs *STANDARD-READTABLE* established.
   (let ((*readtable* (make-readtable)))
+    ;; Native modern builds read the target-2 bootstrap forms and the
+    ;; ANSI-spelled target sources with the downcase reader; the final
+    ;; image switches the standard readtable to :PRESERVE before saving.
+    #+modern-native (setf (%readtable-case *readtable*) :downcase)
     (show-and-call !reader-cold-init)
     ;; *STANDARD-READTABLE* is assigned last to avoid an error about altering it.
     (setf *standard-readtable* *readtable*))
@@ -318,6 +328,7 @@
   ;; can do hairy things like invoking the compiler as part of their
   ;; initialization.
   (let ((*readtable* (make-readtable)))
+    #+modern-native (setf (%readtable-case *readtable*) :downcase)
     (show-and-call !reader-cold-init)
     (show-and-call !sharpm-cold-init)
     (show-and-call !backq-cold-init)
@@ -524,6 +535,31 @@ process to continue normally."
                     (%primitive print (hexstr obj)))))))
     (%cold-print x 0))
   (values))
+
+#+modern-native
+(progn
+  (defun initialize-native-modern-image ()
+    "Prepare a native modern image for the target-2 warm load.
+     The image already has lowercase names; only the reader, printer and
+     the *MODERNIZED* flag still need to be put into their modern states."
+    (setf *modernized* t
+          *print-case* :downcase)
+    (setf *fold-symbol-case* t)
+    (setf (%readtable-case *standard-readtable*) :downcase)
+    (unless (eq *readtable* *standard-readtable*)
+      (setf (%readtable-case *readtable*) :downcase))
+    t)
+
+  (defun finalize-native-modern-image ()
+    "Set the final reader/printer defaults after the target-2 warm load.
+     No symbol or package renaming happens in a native build."
+    (setf *modernized* t
+          *print-case* :downcase)
+    (setf *fold-symbol-case* nil)
+    (setf (%readtable-case *standard-readtable*) :preserve)
+    (unless (eq *readtable* *standard-readtable*)
+      (setf (%readtable-case *readtable*) :preserve))
+    t))
 
 (push
   '("SB-INT"

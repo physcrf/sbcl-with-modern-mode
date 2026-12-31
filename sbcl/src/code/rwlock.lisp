@@ -61,10 +61,10 @@
 
 ;; Stats bits 2 through 30 inclusive count the number of outstanding rdlock invocations.
 ;; State bits 0, 1, and 31 are flags.
-(defconstant OWNED-BY-WRITER      (ash 1 31))
-(defconstant PENDING-READERS-FLAG 1)
-(defconstant PENDING-WRITERS-FLAG 2)
-(defconstant READER-COUNT-SHIFT   2)
+(defconstant owned-by-writer      (ash 1 31))
+(defconstant pending-readers-flag 1)
+(defconstant pending-writers-flag 2)
+(defconstant reader-count-shift   2)
 
 (declaim (inline rwl-locked-p rwl-owned-by-writer-p))
 (declaim (inline can-acquire-for-read can-acquire-for-write))
@@ -74,7 +74,7 @@
 (defun rwl-owned-by-writer-p (state) (logbitp 31 state))
 
 (defun can-acquire-for-read (state) ; if neither waited on by nor owned by a writer
-  (not (logtest state (logior OWNED-BY-WRITER PENDING-WRITERS-FLAG))))
+  (not (logtest state (logior owned-by-writer pending-writers-flag))))
 
 (defun can-acquire-for-write (state) (not (rwl-locked-p state)))
 
@@ -88,7 +88,7 @@
   (do ((old (rwlock-state lock)))
       ((not (can-acquire-for-read old)))
     (let ((new (sb-ext:truly-the (unsigned-byte 32)
-                                 (+ old (ash 1 READER-COUNT-SHIFT)))))
+                                 (+ old (ash 1 reader-count-shift)))))
       (when (logbitp 31 new) ; overflow of the reader count
         (error "Too many readers"))
       (when (= old (setq old (sb-ext:cas (rwlock-state lock) old new)))
@@ -104,13 +104,13 @@
       (unless (can-acquire-for-read old-state)
         (with-system-mutex ((rwlock-mutex lock))
           (incf (rwlock-n-pending-readers lock))
-          (setq old-state (atomic-op (logior (rwlock-state lock) PENDING-READERS-FLAG))
+          (setq old-state (atomic-op (logior (rwlock-state lock) pending-readers-flag))
                 old-serial (rwlock-reader-wake-word lock)))
         (unless (can-acquire-for-read old-state)
           (futex-wait (&rwlock-reader-wake-word lock) old-serial -1 0))
         (with-system-mutex ((rwlock-mutex lock))
           (when (zerop (decf (rwlock-n-pending-readers lock)))
-            (atomic-op (logand (rwlock-state lock) (lognot PENDING-READERS-FLAG)))))))))
+            (atomic-op (logand (rwlock-state lock) (lognot pending-readers-flag)))))))))
 
 (defun rwlock-rdlock (lock)
   (with-pinned-objects (lock)
@@ -120,7 +120,7 @@
 (defun rwlock-trywrlock (lock)
   (do ((old (rwlock-state lock)))
       ((not (can-acquire-for-write old)))
-    (when (= old (setq old (sb-ext:cas (rwlock-state lock) old (logior old OWNED-BY-WRITER))))
+    (when (= old (setq old (sb-ext:cas (rwlock-state lock) old (logior old owned-by-writer))))
       (setf (rwlock-writer-tid lock) (my-kernel-thread-id))
       (return t))))
 
@@ -134,13 +134,13 @@
       (unless (can-acquire-for-write old-state)
         (with-system-mutex ((rwlock-mutex lock))
           (incf (rwlock-n-pending-writers lock))
-          (setq old-state (atomic-op (logior (rwlock-state lock) PENDING-WRITERS-FLAG))
+          (setq old-state (atomic-op (logior (rwlock-state lock) pending-writers-flag))
                 old-serial (rwlock-writer-wake-word lock)))
         (unless (can-acquire-for-write old-state)
           (futex-wait (&rwlock-writer-wake-word lock) old-serial -1 0))
         (with-system-mutex ((rwlock-mutex lock))
           (when (zerop (decf (rwlock-n-pending-writers lock)))
-            (atomic-op (logand (rwlock-state lock) (lognot PENDING-WRITERS-FLAG)))))))))
+            (atomic-op (logand (rwlock-state lock) (lognot pending-writers-flag)))))))))
 
 (defun rwlock-wrlock (lock)
   (with-pinned-objects (lock)
@@ -154,10 +154,10 @@
       (cond ((rwl-owned-by-writer-p state)
              (aver (= (rwlock-writer-tid lock) (my-kernel-thread-id)))
              (setf (rwlock-writer-tid lock) 0)
-             (setq state (atomic-op (logand (rwlock-state lock) (lognot OWNED-BY-WRITER)))))
+             (setq state (atomic-op (logand (rwlock-state lock) (lognot owned-by-writer)))))
             ((rwl-locked-p state)
-             (setq state (atomic-op (- (rwlock-state lock) (ash 1 READER-COUNT-SHIFT))))
-             (when (>= state (ash 2 READER-COUNT-SHIFT)) ; still locked by some reader
+             (setq state (atomic-op (- (rwlock-state lock) (ash 1 reader-count-shift))))
+             (when (>= state (ash 2 reader-count-shift)) ; still locked by some reader
                (return-from rwlock-unlock)))
             (t (error "unlock without lock")))
       (when (logtest state #b11) ; at least 1 waiting writer or reader
@@ -166,14 +166,14 @@
           (let ((wake (with-system-mutex ((rwlock-mutex lock))
                         (cond ((plusp (rwlock-n-pending-writers lock))
                                (add-mod-u32 rwlock-writer-wake-word)
-                               PENDING-WRITERS-FLAG)
+                               pending-writers-flag)
                               ((plusp (rwlock-n-pending-readers lock))
                                (add-mod-u32 rwlock-reader-wake-word)
-                               PENDING-READERS-FLAG)))))
+                               pending-readers-flag)))))
           (case wake
-            (#.PENDING-READERS-FLAG
+            (#.pending-readers-flag
              (futex-wake (&rwlock-reader-wake-word lock) #x7fffffff))
-            (#.PENDING-WRITERS-FLAG
+            (#.pending-writers-flag
              (futex-wake (&rwlock-writer-wake-word lock) 1))))))))
   t)
 
@@ -182,7 +182,7 @@
   ;; Bits 32-63: Writers waiting to acquire the lock
   (state 0 :type sb-ext:word))
 
-(defconstant +reader-mask+ #xFFFFFFFF)
+(defconstant +reader-mask+ #xffffffff)
 (defconstant +writer-shift+ 32)
 
 (defun rwspinlock-rdlock (lock)

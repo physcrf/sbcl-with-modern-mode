@@ -318,7 +318,7 @@
 (deftest get-host-by-name-wrong
   (handler-case
    (get-host-by-name "foo.tninkpad.telent.net.")
-   (NAME-SERVICE-ERROR () t)
+   (name-service-error () t)
    (:no-error nil))
   t)
 

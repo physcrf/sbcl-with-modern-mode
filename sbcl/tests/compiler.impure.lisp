@@ -205,36 +205,36 @@
 ;;; it would fail.
 (defun bug192 ()
       (funcall
-       (LAMBDA (TEXT I L )
-         (LABELS ((G908 (I)
-                    (LET ((INDEX
-                           (OR
-                            (IF (= I L)
-                                NIL
-                                (LET ((S TEXT)
-                                      (E (ELT TEXT I)))
-                                  (DECLARE (IGNORABLE S E))
-                                  (WHEN (EQL #\a E)
-                                    (G909 (1+ I))))))))
-                      INDEX))
-                  (G909 (I)
-                    (OR
-                     (IF (= I L)
-                         NIL
-                         (LET ((S TEXT)
-                               (E (ELT TEXT I)))
-                           (DECLARE (IGNORABLE S E))
-                           (WHEN (EQL #\b E) (G910 (1+ I)))))))
-                  (G910 (I)
-                    (LET ((INDEX
-                           (OR
-                            (IF NIL
-                                NIL
-                                (LET ((S TEXT))
-                                  (DECLARE (IGNORABLE S))
-                                  (WHEN T I))))))
-                      INDEX)))
-           (G908 I))) "abcdefg" 0 (length "abcdefg")))
+       (lambda (text i l )
+         (labels ((g908 (i)
+                    (let ((index
+                           (or
+                            (if (= i l)
+                                nil
+                                (let ((s text)
+                                      (e (elt text i)))
+                                  (declare (ignorable s e))
+                                  (when (eql #\a e)
+                                    (g909 (1+ i))))))))
+                      index))
+                  (g909 (i)
+                    (or
+                     (if (= i l)
+                         nil
+                         (let ((s text)
+                               (e (elt text i)))
+                           (declare (ignorable s e))
+                           (when (eql #\b e) (g910 (1+ i)))))))
+                  (g910 (i)
+                    (let ((index
+                           (or
+                            (if nil
+                                nil
+                                (let ((s text))
+                                  (declare (ignorable s))
+                                  (when t i))))))
+                      index)))
+           (g908 i))) "abcdefg" 0 (length "abcdefg")))
 
 ;;; bugs #65, #70, and #109, closed by APD's patch sbcl-devel 2002-08-17
 ;;;
@@ -1044,11 +1044,11 @@
   ;;     The value NIL is not of type SB-C::ENVIRONMENT.
   ;; in MERGE-LETS.
   (ctu:file-compile
-   '((LET (outer-let-var)
+   '((let (outer-let-var)
        (lambda ()
          (print outer-let-var)
-         (MULTIPLE-VALUE-CALL 'some-function
-           (MULTIPLE-VALUE-CALL (LAMBDA (a) 'foo)
+         (multiple-value-call 'some-function
+           (multiple-value-call (lambda (a) 'foo)
              1))))))
   (ctu:file-compile
    '((declaim (optimize (debug 3)))
@@ -1174,7 +1174,7 @@
                   (make-array 3 :element-type 'single-float :initial-element 0f0)
                   (coerce pi 'single-float))))
   ;; Same bug manifests in COMPLEX-ATANH as well.
-  (assert (= (atanh #C(-0.7d0 1.1d0)) #C(-0.28715567731069275d0 0.9394245539093365d0))))
+  (assert (= (atanh #c(-0.7d0 1.1d0)) #c(-0.28715567731069275d0 0.9394245539093365d0))))
 
 (with-test (:name :slot-value-on-structure)
   (multiple-value-bind (callees f)
@@ -1271,9 +1271,9 @@
                            (declare (optimize speed))
                            (funcall #'inlined-function-in-source-path x))))))
     ;; We want the name
-    (assert (search "INLINED-FUNCTION-IN-SOURCE-PATH" output))
+    (assert (test-util:search-ci "INLINED-FUNCTION-IN-SOURCE-PATH" output))
     ;; ...not the leaf.
-    (assert (not (search "DEFINED-FUN" output)))))
+    (assert (not (test-util:search-ci "DEFINED-FUN" output)))))
 
 (defmacro bug-795705 ()
   t)
@@ -1392,7 +1392,7 @@
 (with-test (:name (:cmacro-with-simple-key :no-key))
   (checked-compile-and-assert ()
       `(lambda () (cmacro-with-simple-key))
-    (() "cmacro=NIL")))
+    (() "cmacro=nil")))
 
 (with-test (:name (:cmacro-with-simple-key :constant-key))
   (checked-compile-and-assert ()
@@ -1414,7 +1414,7 @@
 (with-test (:name (:cmacro-with-nasty-key :no-key))
   (checked-compile-and-assert ()
       `(lambda () (cmacro-with-nasty-key))
-    (() "cmacro=NIL")))
+    (() "cmacro=nil")))
 
 (with-test (:name (:cmacro-with-nasty-key :constant-key))
   ;; This bogosity is thanks to cmacro lambda lists being /macro/ lambda
@@ -1439,7 +1439,7 @@
 (with-test (:name (:cmacro-with-tricky-key :no-key))
   (let ((fun (checked-compile
               `(lambda () (cmacro-with-tricky-key)))))
-    (assert (string= "cmacro=NIL" (funcall fun)))))
+    (assert (string= "cmacro=nil" (funcall fun)))))
 
 (with-test (:name (:cmacro-with-tricky-key :constant-quoted-key))
   ;; This bogosity is thanks to cmacro lambda lists being /macro/ lambda
@@ -2510,7 +2510,7 @@
                   (optimize speed))
                  (logandc2 x (ash -1 n)))))
          (thing-not-to-call
-          (intern (format nil "ASH-LEFT-MOD~D" sb-vm:n-machine-word-bits) "SB-VM")))
+          (intern (format nil "ash-left-mod~D" sb-vm:n-machine-word-bits) "SB-VM")))
     (assert (not (member thing-not-to-call calls)))
     (assert (= 7 (funcall fun 15 3)))))
 
@@ -2532,7 +2532,7 @@
 
 (test-util:with-test (:name :many-code-constants)
   (def-many-code-constants)
-  (assert (search "hi-999"
+  (assert (test-util:search-ci "hi-999"
                   (with-output-to-string (*standard-output*)
                     (many-code-constants)))))
 
@@ -2742,7 +2742,7 @@
                                       (setf report (princ-to-string condition))
                                       (muffle-warning))))
                       (proclaim `(ftype ,type my-function)))
-                    (assert (search expected report)))
+                    (assert (test-util:search-ci expected report)))
                (fmakunbound 'my-function)))))
     (mapc
      #'test-case
@@ -2761,7 +2761,7 @@
   (handler-case
       (sb-c::parse-lambda-list '((function t) . a) :context 'defmethod)
     (error (condition)
-      (assert (search "illegal dotted lambda list: ((FUNCTION T) . A)"
+      (assert (test-util:search-ci "illegal dotted lambda list: ((FUNCTION T) . A)"
                       (princ-to-string condition))))))
 
 (with-test (:name :boxed-ref-setf-special
@@ -2789,7 +2789,7 @@
 
 (with-test (:name :boxed-ref-instance-set
             :skipped-on :interpreter)
-  (let* ((name (gensym "STRUCT"))
+  (let* ((name (gensym "struct"))
          (fun (progn
                 (eval `(defstruct ,name x))
                 (checked-compile `(lambda (x)
@@ -2963,7 +2963,7 @@
           (let ((*error-output* error-stream))
             (compile-file "bad-mlf-test.lisp" :output-file fasl))
         (assert (and fasl warnings (not errors)))
-        (assert (search "bad thing to be" (get-output-stream-string error-stream)))
+        (assert (test-util:search-ci "bad thing to be" (get-output-stream-string error-stream)))
         (load fasl)
         (assert (eq (zook) 'hi))))))
 
@@ -3285,7 +3285,7 @@
   (let ((string (delete-trailing-whitespace string))
         (prefix (delete-trailing-whitespace prefix)))
     (assert (and (<= (length prefix) (length string))
-                 (string= string prefix :end1 (length prefix))))))
+                 (string-equal string prefix :end1 (length prefix))))))
 
 ;;; SB-MANUAL:@UNDERSTANDING-COMPILER-DIAGNOSTICS
 (with-test (:name :processing-path-and-actual-source-form-in-warnings-example)

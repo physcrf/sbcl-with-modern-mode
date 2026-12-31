@@ -50,7 +50,7 @@
 (with-test (:name (:mop-4 2))
  (let ((output (with-output-to-string (*standard-output*)
                  (pcl1 3))))
-   (assert (search "(CALL-TO-GF #<MY-GENERIC-FUNCTION-PCL1 COMMON-LISP-USER::PCL1 (1)> 3)" output))))
+   (assert (test-util:search-ci "(CALL-TO-GF #<MY-GENERIC-FUNCTION-PCL1 COMMON-LISP-USER::PCL1 (1)> 3)" output))))
 
 #|
 (defclass my-generic-function-pcl2 (standard-generic-function) ()

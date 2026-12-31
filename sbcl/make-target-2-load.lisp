@@ -119,7 +119,10 @@
 ;;; random bootstrap stuff on per-package basis.
 (defun !unintern-init-only-stuff ()
   (dolist (package (list-all-packages))
-    (sb-int:awhen (find-symbol "!REMOVE-BOOTSTRAP-SYMBOLS" package)
+    (sb-int:awhen (find-symbol
+                   #+modern (sb-impl::modernized-name "!REMOVE-BOOTSTRAP-SYMBOLS")
+                   #-modern "!REMOVE-BOOTSTRAP-SYMBOLS"
+                   package)
       (funcall sb-int:it)))
   (dolist (list sb-int:*!removable-symbols*)
     (let ((package (find-package (car list))))
@@ -401,7 +404,7 @@ Please check that all strings which were not recognizable to the compiler
     (or (get symbol 'sb-disassem::instructions)
         (let ((name (string symbol)))
           (and (> (length name) 2)
-               (string= name "M:" :end1 2)))))
+               (string-equal name "M:" :end1 2)))))
 #-sb-devel
 (let ((counts
        (mapcar (lambda (x)
@@ -426,6 +429,11 @@ Please check that all strings which were not recognizable to the compiler
           #+modern sb-impl::*modernized*
           #+modern sb-impl::modernized-name
           #+modern sb-impl::case-converted-name
+          ,@(when (member :modern-native sb-impl:+internal-features+)
+              (loop for name in '("initialize-native-modern-image"
+                                   "finalize-native-modern-image")
+                    for symbol = (find-symbol name "sb-impl")
+                    when symbol collect symbol))
           sb-impl::%default-comma-constructor
           sb-kernel::%%make-random-state
           sb-lockless::+hash-nbits+ sb-lockless::%make-so-set-node ; for tests
@@ -461,9 +469,11 @@ Please check that all strings which were not recognizable to the compiler
                                     sb-vm::%cons-cas-pair))
                             ;; Naughty outside-world code uses these.
                             #+x86-64 sb-vm::reg-in-size))
-           (let ((s (string symbol))) (and (search "THREAD-" s) (search "-SLOT" s)))
-           (search "-OFFSET" (string symbol))
-           (search "-TN" (string symbol))))
+           (let ((s (string symbol)))
+             (and (search "THREAD-" s :test #'char-equal)
+                  (search "-SLOT" s :test #'char-equal)))
+           (search "-OFFSET" (string symbol) :test #'char-equal)
+           (search "-TN" (string symbol) :test #'char-equal)))
       (#.(mapcar 'find-package
                  '("SB-ALIEN" "SB-ASSEM" "SB-BROTHERTREE" "SB-C" "SB-DISASSEM" "SB-FORMAT"
                    "SB-IMPL" "SB-KERNEL" "SB-LOCKLESS" "SB-LOOP" "SB-MOP" "SB-PCL"

@@ -299,24 +299,24 @@
                       (assert (string= (princ-to-string condition)
                                        ,expected-message)))))))
     ;; Constant and variables => no special report.
-    (test () nil "The assertion NIL failed.")
-    (test ((a nil)) a "The assertion A failed.")
+    (test () nil "The assertion nil failed.")
+    (test ((a nil)) a "The assertion a failed.")
     ;; Special operators => no special report.
-    (test ((a nil) (b nil)) (or a b) "The assertion (OR A B) failed.")
-    (test ((a nil) (b t)) (and a b) "The assertion (AND A B) failed.")
+    (test ((a nil) (b nil)) (or a b) "The assertion (or a b) failed.")
+    (test ((a nil) (b t)) (and a b) "The assertion (and a b) failed.")
     ;; Functions with constant and non-constant arguments => include
     ;; non-constant arguments in report.
-    (test ((a t)) (not a) "The assertion (NOT A) failed with A = T.")
-    (test () (not t) "The assertion (NOT T) failed.")
+    (test ((a t)) (not a) "The assertion (not a) failed with a = t.")
+    (test () (not t) "The assertion (not t) failed.")
     (test ((a -1)) (plusp (signum a))
-          "The assertion (PLUSP (SIGNUM A)) failed with (SIGNUM A) = -1.")
+          "The assertion (plusp (signum a)) failed with (signum a) = -1.")
     ;; Same for local functions.
     (flet ((my-not (x) (not x))
            (my-plusp (x) (plusp x)))
-      (test ((a t)) (my-not a) "The assertion (MY-NOT A) failed with A = T.")
-      (test () (my-not t) "The assertion (MY-NOT T) failed.")
+      (test ((a t)) (my-not a) "The assertion (my-not a) failed with a = t.")
+      (test () (my-not t) "The assertion (my-not t) failed.")
       (test ((a -1)) (my-plusp (signum a))
-            "The assertion (MY-PLUSP (SIGNUM A)) failed with (SIGNUM A) = -1."))))
+            "The assertion (my-plusp (signum a)) failed with (signum a) = -1."))))
 
 ;; If ASSERT thinks it's checking a function call form, it binds the arguments
 ;; to local vars so that it can show them on failure. But it would accidentally

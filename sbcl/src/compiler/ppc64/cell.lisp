@@ -26,12 +26,12 @@
     (inst beq null-label)
     (loadw result symbol slot other-pointer-lowtag)
     (inst b done-label)
-    NULL-LABEL
+    null-label
     ;; This is a very un-memorable bit of fudge factor magic
     ;; that I have to re-figure-out every time I need it.
     ;; Some sort of abstraction might be nice. Or not.
     (loadw result symbol (1- slot) list-pointer-lowtag)
-    DONE-LABEL))
+    done-label))
 
 (define-vop (slot)
   (:args (object :scs (descriptor-reg)))
@@ -57,7 +57,7 @@
                               other-pointer-lowtag))
    (inst bne done)
    (inst lr result sb-fasl::+package-id-lisp+)
-   DONE))
+   done))
 
 (define-vop (set-slot)
   (:args (object :scs (descriptor-reg))
@@ -82,13 +82,13 @@
     (emit-gengc-barrier object nil (list temp) (vop-nth-arg 2 vop))
     (inst sync)
     (inst li temp (- (* offset n-word-bytes) lowtag))
-    LOOP
+    loop
     (inst ldarx result temp object)
     (inst cmpd result old)
-    (inst bne EXIT)
+    (inst bne exit)
     (inst stdcx. new temp object)
-    (inst bne LOOP)
-    EXIT
+    (inst bne loop)
+    exit
     (inst isync)))
 
 
@@ -109,22 +109,22 @@
     ;; Thread-local area, no synchronization needed.
     (inst ldx result thread-base-tn temp)
     (inst cmpd result old)
-    (inst bne DONT-STORE-TLS)
+    (inst bne dont-store-tls)
     (inst stdx new thread-base-tn temp)
-    DONT-STORE-TLS
+    dont-store-tls
     (inst cmpdi result no-tls-value-marker)
-    (inst bne CHECK-UNBOUND)
+    (inst bne check-unbound)
 
     (inst li temp (- (* symbol-value-slot n-word-bytes)
                      other-pointer-lowtag))
-    LOOP
+    loop
     (inst ldarx result symbol temp)
     (inst cmpd result old)
-    (inst bne CHECK-UNBOUND)
+    (inst bne check-unbound)
     (inst stdcx. new symbol temp)
-    (inst bne LOOP)
+    (inst bne loop)
 
-    CHECK-UNBOUND
+    check-unbound
     (inst isync)
     (inst cmpdi result unbound-marker-widetag)
     (inst beq (generate-error-code vop 'unbound-symbol-error symbol))))
@@ -147,16 +147,16 @@
   (:generator 9
     ;; TODO: can this be made branchless somehow?
     (inst cmpld object null-tn)
-    (inst beq NULL)
+    (inst beq null)
     (move obj-temp object)
     (loadw value obj-temp symbol-value-slot other-pointer-lowtag)
     (let ((err-lab (generate-error-code vop 'unbound-symbol-error obj-temp)))
       (inst cmpwi value unbound-marker-widetag)
       (inst beq err-lab))
-    (inst b DONE)
-    NULL
+    (inst b done)
+    null
     (move value object)
-    DONE))
+    done))
 
 (define-vop (fast-symbol-global-value cell-ref)
   (:variant symbol-value-slot other-pointer-lowtag)
@@ -165,12 +165,12 @@
   (:ignore offset lowtag)
   (:generator 7
     (inst cmpld object null-tn)
-    (inst beq NULL)
+    (inst beq null)
     (loadw value object symbol-value-slot other-pointer-lowtag)
-    (inst b DONE)
-    NULL
+    (inst b done)
+    null
     (move value object)
-    DONE))
+    done))
 
 (define-vop (set)
   (:args (symbol :scs (descriptor-reg))
@@ -182,13 +182,13 @@
     (load-tls-index tls-slot symbol)
     (inst ldx temp thread-base-tn tls-slot)
     (inst cmpdi temp no-tls-value-marker)
-    (inst beq GLOBAL-VALUE)
+    (inst beq global-value)
     (inst stdx value thread-base-tn tls-slot)
-    (inst b DONE)
-    GLOBAL-VALUE
+    (inst b done)
+    global-value
     (emit-gengc-barrier symbol nil (list tls-slot) (vop-nth-arg 1 vop))
     (storew value symbol symbol-value-slot other-pointer-lowtag)
-    DONE))
+    done))
 
 ;; With Symbol-Value, we check that the value isn't the trap object.
 (define-vop (symbol-value)
@@ -199,19 +199,19 @@
   (:save-p :compute-only)
   (:generator 9
     (inst cmpld object null-tn)
-    (inst beq NULL)
+    (inst beq null)
     (load-tls-index value object)
     (inst ldx value thread-base-tn value)
     (inst cmpdi value no-tls-value-marker)
-    (inst bne CHECK-UNBOUND)
+    (inst bne check-unbound)
     (loadw value object symbol-value-slot other-pointer-lowtag)
-    CHECK-UNBOUND
+    check-unbound
     (inst cmpdi value unbound-marker-widetag)
     (inst beq (generate-error-code vop 'unbound-symbol-error object))
-    (inst b DONE)
-    NULL
+    (inst b done)
+    null
     (move value object)
-    DONE))
+    done))
 
 (define-vop (fast-symbol-value symbol-value)
   ;; KLUDGE: not really fast, in fact, because we're going to have to
@@ -223,16 +223,16 @@
   (:translate symbol-value)
   (:generator 8
     (inst cmpld object null-tn)
-    (inst beq NULL)
+    (inst beq null)
     (load-tls-index value object)
     (inst ldx value thread-base-tn value)
     (inst cmpdi value no-tls-value-marker)
-    (inst bne DONE)
+    (inst bne done)
     (loadw value object symbol-value-slot other-pointer-lowtag)
-    (inst b DONE)
-    NULL
+    (inst b done)
+    null
     (move value object)
-    DONE))
+    done))
 
 ;;; Like CHECKED-CELL-REF, only we are a predicate to see if the cell
 ;;; is bound.
@@ -248,12 +248,12 @@
     (load-tls-index value object)
     (inst ldx value thread-base-tn value)
     (inst cmpdi value no-tls-value-marker)
-    (inst bne CHECK-UNBOUND)
+    (inst bne check-unbound)
     (loadw value object symbol-value-slot other-pointer-lowtag)
-    CHECK-UNBOUND
+    check-unbound
     (inst cmpdi value unbound-marker-widetag)
     (inst b? (if not-p :eq :ne) target)
-    OUT))
+    out))
 
 ;;; The lowtag arrangement for ppc64 does *NOT* permit accessing
 ;;; slots of NIL as a symbol. Therefore since it has to be special-cased
@@ -271,13 +271,13 @@
       (inst srdi res res n-symbol-hash-discard-bits)
       (return-from symbol-hash))
     (inst cmpld symbol null-tn)
-    (inst beq NULL)
+    (inst beq null)
     (loadw res symbol symbol-hash-slot other-pointer-lowtag)
     (inst srdi res res n-symbol-hash-discard-bits)
-    (inst b DONE)
-    NULL
+    (inst b done)
+    null
     (inst li res 0) ; the salt may as well have been zero
-    DONE))
+    done))
 (define-vop (symbol-name-hash symbol-hash)
   (:translate symbol-name-hash)
   (:arg-refs args)
@@ -287,13 +287,13 @@
       (inst srdi res res 32) ; shift out 4 bytes
       (return-from symbol-name-hash))
     (inst cmpld symbol null-tn)
-    (inst beq NULL)
+    (inst beq null)
     (loadw res symbol symbol-hash-slot other-pointer-lowtag)
     (inst srdi res res 32) ; shift out 4 bytes
-    (inst b DONE)
-    NULL
+    (inst b done)
+    null
     (inst li res 0)
-    DONE))
+    done))
 
 ;;;; Fdefinition (fdefn) objects.
 
@@ -331,13 +331,13 @@
   (:translate fdefn-fun)
   (:generator 2
     (inst cmpd fdefn null-tn)
-    (inst beq NOPE)
+    (inst beq nope)
     (loadw result fdefn fdefn-fun-slot other-pointer-lowtag)
     (inst cmpdi result 0)
     (inst bne done)
-    NOPE
+    nope
     (move result null-tn)
-    DONE))
+    done))
 
 (define-vop (safe-fdefn-fun)
   (:translate safe-fdefn-fun)
@@ -388,24 +388,24 @@
 (defun unbind-to-here (where symbol value zero)
   (assemble ()
     (inst cmpd where bsp-tn)
-    (inst beq DONE)
+    (inst beq done)
     (inst li zero 0)
 
-    LOOP
+    loop
     (loadw symbol bsp-tn (- binding-symbol-slot binding-size))
     (inst cmpdi symbol 0)
-    (inst beq SKIP)
+    (inst beq skip)
     (loadw value bsp-tn (- binding-value-slot binding-size))
     (inst stdx value thread-base-tn symbol)
     (storew zero bsp-tn (- binding-symbol-slot binding-size))
 
-    SKIP
+    skip
     (storew zero bsp-tn (- binding-value-slot binding-size))
     (inst subi bsp-tn bsp-tn (* binding-size n-word-bytes))
     (inst cmpd where bsp-tn)
-    (inst bne LOOP)
+    (inst bne loop)
 
-    DONE))
+    done))
 
 (define-vop (unbind-to-here)
   (:args (arg :scs (descriptor-reg any-reg) :target where))
@@ -576,11 +576,11 @@
     ;; the original slot value, atomically, and include a memory
     ;; barrier.
     (inst sync)
-    LOOP
+    loop
     (inst ldarx result offset object)
     (inst add sum result diff)
     (inst stdcx. sum offset object)
-    (inst bne LOOP)
+    (inst bne loop)
     (inst isync)))
 
 (define-vop ()

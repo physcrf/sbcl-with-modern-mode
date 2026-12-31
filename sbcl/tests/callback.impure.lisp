@@ -230,7 +230,7 @@
                          #'(lambda (x)
                              (cdr (assoc x *type-abbreviations*)))
                          (mapcar
-                          #'(lambda (y) (find-symbol (string-upcase y) 'sb-alien))
+                          #'(lambda (y) (find-symbol (symbol-name y) 'sb-alien))
                           (cdr types)))))
          (arg-types (cdr types))
          (args (sb-int:make-gensym-list (length arg-types)))
@@ -242,7 +242,7 @@
        (define-alien-callable ,name
            ,(car types) ,typed-lambda-list
          (+ ,@args))
-       (defvar ,(intern (string-upcase fname))
+       (defvar ,(intern fname)
          (alien-callable-function ',name)))))
 
 (with-test (:name :define-2-int-callback)

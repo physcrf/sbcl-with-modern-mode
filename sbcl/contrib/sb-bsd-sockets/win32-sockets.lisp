@@ -15,7 +15,7 @@
 ;;;; package where we will redefine all of the above
 ;;;; functions, converting between HANDLES and fds
 
-(defconstant WSA_FLAG_OVERLAPPED 1)
+(defconstant wsa_flag_overlapped 1)
 (declaim (inline handle->fd fd->handle))
 
 ;;; For a few more releases, let's preserve old functions (now
@@ -31,7 +31,7 @@
   fd)
 
 (defun socket (af type proto)
-  (wsa-socket af type proto nil 0 WSA_FLAG_OVERLAPPED))
+  (wsa-socket af type proto nil 0 wsa_flag_overlapped))
 
 ;;; For historical reasons, the FFI functions declared in win32-constants
 ;;; prepend "win32-" to the symbol names.  Rather than break compatibility

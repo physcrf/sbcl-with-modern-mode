@@ -63,7 +63,7 @@
     ;; And, finally, pick out the widetag from the header.
     (inst sub.d lip object result)
     (load-type result lip)
-    DONE))
+    done))
 
 
 (define-vop ()

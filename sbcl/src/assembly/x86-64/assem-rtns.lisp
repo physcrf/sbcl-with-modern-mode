@@ -35,11 +35,11 @@
 
   ;; Pick off the cases where everything fits in register args.
   (inst cmp :dword rcx (fixnumize 1))
-  (inst jmp :e ONE-VALUE)
-  (inst jmp :b ZERO-VALUES)
+  (inst jmp :e one-value)
+  (inst jmp :b zero-values)
   (inst cmp :dword rcx (fixnumize 3))
-  (inst jmp :b TWO-VALUES)
-  (inst jmp :e THREE-VALUES)
+  (inst jmp :b two-values)
+  (inst jmp :e three-values)
 
   ;; As per the calling convention RBX is expected to point at the SP
   ;; before the stack frame.
@@ -56,13 +56,13 @@
   ;; address. Therefore, we need to iterate from larger addresses to
   ;; smaller addresses.
   (zeroize loop-index)
-  LOOP
+  loop
   (inst sub loop-index n-word-bytes)
   (inst mov temp (ea rsi loop-index))
   (inst mov (ea rbx loop-index) temp)
 
   (inst sub a2 (fixnumize 1))
-  (inst jmp :nz LOOP)
+  (inst jmp :nz loop)
 
   ;; Set the stack top to the last result.
   (inst lea rsp-tn (ea rbx loop-index))
@@ -76,7 +76,7 @@
   (emit-mv-return rax t)
 
   ;; Handle the register arg cases.
-  ZERO-VALUES
+  zero-values
   (inst lea rbx (ea (* sp->fp-offset n-word-bytes) rbp-tn))
   (inst mov a0 null-tn)
   (inst mov a1 null-tn)
@@ -87,13 +87,13 @@
 
   ;; Note: we can get this, because the return-multiple vop doesn't
   ;; check for this case when size > speed.
-  ONE-VALUE
+  one-value
   (loadw a0 rsi -1)
   (inst clc)
   (inst leave)
   (inst ret)
 
-  TWO-VALUES
+  two-values
   (inst lea rbx (ea (* sp->fp-offset n-word-bytes) rbp-tn))
   (loadw a0 rsi -1)
   (inst mov a2 null-tn)
@@ -102,7 +102,7 @@
   (inst leave)
   (inst ret)
 
-  THREE-VALUES
+  three-values
   (inst lea rbx (ea (* sp->fp-offset n-word-bytes) rbp-tn))
   (loadw a0 rsi -1)
   (loadw a2 rsi -3)
@@ -135,7 +135,7 @@
 
     ;; Check for all the args fitting the registers.
     (inst cmp nargs (fixnumize register-arg-count))
-    (inst jmp :le REGISTER-ARGS)
+    (inst jmp :le register-args)
 
     (inst mov r8 rsi-tn)
 
@@ -149,13 +149,13 @@
     ;; our way down.
     (zeroize temp)
     (inst lea r9 (ea (- (fixnumize register-arg-count)) nargs))
-    LOOP
+    loop
     (inst sub temp n-word-bytes)
     (inst mov r10 (ea (- (* register-arg-count n-word-bytes)) r8 temp))
     (inst mov (ea (frame-byte-offset (1- register-arg-count)) rbp-tn temp) r10)
 
     (inst sub r9 (fixnumize 1))
-    (inst jmp :nz LOOP)
+    (inst jmp :nz loop)
 
     ;; Blow off the stack above the arguments.
     (inst lea rsp-tn (ea (frame-byte-offset (1- register-arg-count)) rbp-tn temp))
@@ -169,7 +169,7 @@
         (inst jmp (object-slot-ea fun closure-fun-slot fun-pointer-lowtag)))
 
     ;; All the arguments fit in registers, so load them.
-    REGISTER-ARGS
+    register-args
     (loadw a0 rsi-tn -1)
     (loadw a2 rsi-tn -3)
     (loadw a1 rsi-tn -2)
@@ -179,7 +179,7 @@
 
     ;; Push the return-pc so it looks like we just called.
     (pushw rbp-tn (frame-word-offset return-pc-save-offset))
-    END))
+    end))
 
 #+sb-assembling ;; No vop for this one either.
 (define-assembly-routine
@@ -224,7 +224,7 @@
                           (:return-style :none))
     ((:temp fun (any-reg descriptor-reg) rax-offset) ; FUN = the symbol
      (:temp tmp (any-reg descriptor-reg) rbx-offset))
-  RETRY
+  retry
   (%lea-for-lowtag-test tmp fun other-pointer-lowtag) ; test SYMBOLP
   (inst test :byte tmp lowtag-mask)
   (inst jmp :nz not-callable)
@@ -233,22 +233,22 @@
 
   (loadw tmp fun symbol-fdefn-slot other-pointer-lowtag)
   (inst test :byte tmp tmp) ; if fdefn is nullptr, it has no lowtag
-  (inst jmp :z UNDEFINED-TRAMP)
+  (inst jmp :z undefined-tramp)
   (inst mov fun tmp) ; needed if the JMP invokes UNDEFINED-TRAMP
   (inst jmp (object-slot-ea tmp closure-fun-slot fun-pointer-lowtag))
-  NOT-CALLABLE
+  not-callable
   (inst cmp fun null-tn) ;; NIL doesn't have SYMBOL-WIDETAG
-  (inst jmp :e UNDEFINED-TRAMP)
+  (inst jmp :e undefined-tramp)
   ;; Not a symbol
   (inst pop (ea n-word-bytes rbp-tn))
   (cerror-call nil 'sb-kernel::object-not-callable-error fun)
   (inst push (ea n-word-bytes rbp-tn))
   (%lea-for-lowtag-test tmp fun fun-pointer-lowtag) ; test FUNCTIONP
   (inst test :byte tmp lowtag-mask)
-  (inst jmp :nz RETRY)
+  (inst jmp :nz retry)
   (inst jmp (object-slot-ea fun closure-fun-slot fun-pointer-lowtag))
   (inst .align 3)
-  UNDEFINED-TRAMP
+  undefined-tramp
   (inst pop (ea n-word-bytes rbp-tn))
   (emit-error-break nil cerror-trap (error-number-or-lose 'undefined-fun-error) (list fun))
   (inst push (ea n-word-bytes rbp-tn))
@@ -267,7 +267,7 @@
   (declare (ignore start count bsp-temp))
 
   (load-tl-symbol-value catch *current-catch-block*)
-  LOOP
+  loop
 
   (inst test catch catch)               ; check for NULL pointer
   (inst jmp :z (generate-error-code nil 'unseen-throw-tag-error target))
@@ -277,7 +277,7 @@
   (inst jmp :e (make-fixup 'unwind :assembly-routine))
 
   (loadw catch catch catch-block-previous-catch-slot)
-  (inst jmp LOOP))
+  (inst jmp loop))
 
 ;;; Simply return and enter the loop in UNWIND instead of calling
 ;;; UNWIND directly
@@ -306,7 +306,7 @@
   (inst test block block)               ; check for NULL pointer
   (inst jmp :z (generate-error-code nil 'invalid-unwind-error))
 
-  AGAIN
+  again
   (load-tl-symbol-value uwp *current-unwind-protect-block*)
 
   ;; Does *CURRENT-UNWIND-PROTECT-BLOCK* match the value stored in
@@ -314,7 +314,7 @@
   (inst cmp uwp
         (object-slot-ea block unwind-block-uwp-slot 0))
   ;; If a match, return to context in arg block.
-  (inst jmp :e DO-EXIT)
+  (inst jmp :e do-exit)
 
   ;; Not a match - return to *CURRENT-UNWIND-PROTECT-BLOCK* context.
   (inst push block)
@@ -344,9 +344,9 @@
   (inst pop count)
   (inst pop start)
   (inst pop block)
-  (inst jmp AGAIN)
+  (inst jmp again)
 
-  DO-EXIT
+  do-exit
   (loadw where block unwind-block-bsp-slot)
   (unbind-to-here where symbol value bsp-temp zero)
 
@@ -398,35 +398,35 @@
              (inst jmp label)
              skip)))
     (assemble ()
-      (%test-lowtag list temp ZERO-VALUES-ERROR t list-pointer-lowtag)
+      (%test-lowtag list temp zero-values-error t list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst jmp :e ZERO-VALUES)
+      (inst jmp :e zero-values)
 
       (loadw a0 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst jmp :ne CONTINUE)
-      ONE-VALUE
+      (inst jmp :ne continue)
+      one-value
       (inst clc)
       (inst leave)
       (inst ret)
 
-      CONTINUE
-      (check ONE-VALUE)
+      continue
+      (check one-value)
 
       (inst mov count (fixnumize 2))
       (loadw a1 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst jmp :e TWO-VALUES)
-      (check TWO-VALUES)
+      (inst jmp :e two-values)
+      (check two-values)
 
       (inst mov count (fixnumize 3))
       (loadw a2 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst jmp :e THREE-VALUES)
-      (check THREE-VALUES)
+      (inst jmp :e three-values)
+      (check three-values)
 
       ;; As per the calling convention RBX is expected to point at the SP
       ;; before the stack frame.
@@ -436,28 +436,28 @@
       (inst lea rsp-tn (ea (frame-byte-offset sp->fp-offset) rbp-tn))
       (inst mov rbp-tn (ea (frame-byte-offset ocfp-save-offset) rbp-tn))
 
-      LOOP
+      loop
       (inst add count (fixnumize 1))
       (pushw list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
-      (check DONE)
+      (check done)
       (inst cmp list null-tn)
-      (inst jmp :ne LOOP)
+      (inst jmp :ne loop)
 
-      DONE
+      done
       (emit-mv-return return t)
 
-      ZERO-VALUES-ERROR
+      zero-values-error
       (cerror-call nil 'bogus-arg-to-values-list-error list)
-      ZERO-VALUES
+      zero-values
       (zeroize count)
       (inst mov a0 null-tn)
       (inst mov a1 null-tn)
 
-      TWO-VALUES
+      two-values
       (inst mov a2 null-tn)
 
-      THREE-VALUES
+      three-values
       (inst lea rbx (ea (* sp->fp-offset n-word-bytes) rbp-tn))
       (inst stc)
       (inst leave)
@@ -469,10 +469,10 @@
   `(progn
      (inst cmp :dword ,count (fixnumize multiple-values-limit))
      (inst jmp :ae (assemble (:elsewhere)
-                     TOO-MANY-VALUES ; could make this continuable (for no good reason)
+                     too-many-values ; could make this continuable (for no good reason)
                      (error-call nil 'too-many-return-values-error
                       (make-random-tn (sc-or-lose 'any-reg) (tn-offset ,count)))
-                     (progn TOO-MANY-VALUES)))
+                     (progn too-many-values)))
      (inst mov :byte (thread-mv-count) ,count)))
 
 #+sb-assembling ;; We don't want a vop for this one.
@@ -496,11 +496,11 @@
 
   ;; Pick off the cases where everything fits in register args.
   (inst cmp :dword rcx (fixnumize 1))
-  (inst jmp :e ONE-VALUE)
-  (inst jmp :b ZERO-VALUES)
+  (inst jmp :e one-value)
+  (inst jmp :b zero-values)
   (inst cmp :dword rcx (fixnumize 3))
-  (inst jmp :b TWO-VALUES)
-  (inst jmp :e THREE-VALUES)
+  (inst jmp :b two-values)
+  (inst jmp :e three-values)
 
   ;; Values > 3:
   ;; Do not remove this check! Even though the compiler checks fixed return counts
@@ -518,7 +518,7 @@
   (inst sub temp (* 4 n-word-bytes))
   (inst lea :dword rax (ea (fixnumize -3) rcx)) ; number of values to copy
   (zeroize loop-index)
-  LOOP
+  loop
   (inst mov rbx (ea 0 temp))
   (inst mov (ea (+ (ash thread-mv-return-values-slot word-shift)) thread-tn loop-index) rbx)
   ;; this loop could be slightly improved if we consumed cells of the mv area from the
@@ -526,13 +526,13 @@
   (inst sub temp n-word-bytes)
   (inst add loop-index n-word-bytes)
   (inst sub :dword rax (fixnumize 1))
-  (inst jmp :nz LOOP)
+  (inst jmp :nz loop)
   (inst stc)
   (inst leave)
   (inst ret)
 
   ;; Handle the register arg cases.
-  ZERO-VALUES
+  zero-values
   (inst mov a0 null-tn)
   (inst mov a1 null-tn)
   (inst mov a2 null-tn)
@@ -542,13 +542,13 @@
 
   ;; Note: we can get this, because the return-multiple vop doesn't
   ;; check for this case when size > speed.
-  ONE-VALUE
+  one-value
   (loadw a0 temp -1)
   (inst clc)
   (inst leave)
   (inst ret)
 
-  TWO-VALUES
+  two-values
   (loadw a0 temp -1)
   (loadw a1 temp -2)
   (inst mov a2 null-tn)
@@ -556,7 +556,7 @@
   (inst leave)
   (inst ret)
 
-  THREE-VALUES
+  three-values
   (loadw a0 temp -1)
   (loadw a1 temp -2)
   (loadw a2 temp -3)
@@ -580,73 +580,73 @@
              (inst jmp label)
              skip)))
     (assemble ()
-      (%test-lowtag list temp ZERO-VALUES-ERROR t list-pointer-lowtag)
+      (%test-lowtag list temp zero-values-error t list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst jmp :e ZERO-VALUES)
+      (inst jmp :e zero-values)
 
       (loadw a0 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst jmp :ne CONTINUE)
-      ONE-VALUE
+      (inst jmp :ne continue)
+      one-value
       (inst clc)
       (inst leave)
       (inst ret)
 
-      CONTINUE
-      (check ONE-VALUE)
+      continue
+      (check one-value)
 
       (inst mov count (fixnumize 2))
       (loadw a1 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst jmp :e TWO-VALUES)
-      (check TWO-VALUES)
+      (inst jmp :e two-values)
+      (check two-values)
 
       (inst mov count (fixnumize 3))
       (loadw a2 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst jmp :e THREE-VALUES)
-      (check THREE-VALUES)
+      (inst jmp :e three-values)
+      (check three-values)
 
       ;; Perform one pass over the list to count its length, pushing each value.
       ;; Then do a second pass popping the values into TLS. It could be done in one pass,
       ;; with an extra comparison and branch per iteration (and difficulty reporting
       ;; the actual count in the error message if the loop is exited early)
-      LOOP
+      loop
       (inst add :dword count (fixnumize 1))
       (pushw list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
-      (check DONE)
+      (check done)
       (inst cmp list null-tn)
-      (inst jmp :ne LOOP)
+      (inst jmp :ne loop)
 
-      DONE
+      done
       (check-and-save-mv-count count)
 
       (inst lea list (thread-slot-ea thread-mv-return-values-slot))
       (inst sub :dword count (fixnumize 3)) ; number of values in registers
-      COPY
+      copy
       (inst sub :dword count (fixnumize 1))
       (inst pop (ea list count (ash 1 (- word-shift n-fixnum-tag-bits))))
-      (inst jmp :nz COPY)
+      (inst jmp :nz copy)
       (inst mov :byte count (thread-mv-count)) ; restore RCX
       (inst stc)
       (inst leave)
       (inst ret)
 
-      ZERO-VALUES-ERROR
+      zero-values-error
       (cerror-call nil 'bogus-arg-to-values-list-error list)
-      ZERO-VALUES
+      zero-values
       (zeroize count)
       (inst mov a0 null-tn)
       (inst mov a1 null-tn)
 
-      TWO-VALUES
+      two-values
       (inst mov a2 null-tn)
 
-      THREE-VALUES
+      three-values
       (inst stc)
       (inst leave)
       (inst ret))))
@@ -668,7 +668,7 @@
   (inst mov rdx (rip-relative-ea (make-fixup "FIXEDOBJ_SPACE_START" :foreign-dataref)))
   (inst sub rax (ea rdx)) ; compute symbol - FIXEDOBJ_SPACE_START
   (inst shr rax (1- (integer-length immobile-card-bytes)))
-  FIXEDOBJ
+  fixedobj
   (inst mov rdx (rip-relative-ea (make-fixup "fixedobj_pages" :foreign-dataref)))
   (inst mov rdx (ea rdx))
   (inst mov :byte (ea 4 rdx rax 8) #x40) ; SET_WP_FLAG to WRITE_PROTECT_CLEARED
@@ -676,7 +676,7 @@
   (inst pop rax)
   (inst ret 8) ; remove 1 stack arg
   (inst .align 4 :long-nop)
-  MARK-CARD
+  mark-card
   (inst push rax)
   (inst mov rax (ea 16 rsp-tn)) ; load the argument
   (inst push rdx)
@@ -686,7 +686,7 @@
   ;; (If the difference was negative, is looks like a large positive.)
   (inst sar rax (1- (integer-length immobile-card-bytes)))
   (inst cmp rax (/ fixedobj-space-size immobile-card-bytes))
-  (inst jmp :B FIXEDOBJ) ; unsigned comparison
+  (inst jmp :b fixedobj) ; unsigned comparison
   (inst mov rax (ea 24 rsp-tn)) ; reload the argument
   (mark-gc-card rax)
   (inst pop rdx)
@@ -725,47 +725,47 @@
   ;; (inst mov rbx-tn (rip-relative-ea (make-fixup "permgen_bounds" :foreign-dataref)))
   (inst mov rbx-tn (ea (make-fixup "permgen_bounds" :foreign-dataref) null-tn))
   (inst cmp rax-tn (ea rbx-tn))
-  (inst jmp :b SET-BIT-AND-DONE)
+  (inst jmp :b set-bit-and-done)
   (inst cmp rax-tn (ea 8 rbx-tn))
-  (inst jmp :ae SET-BIT-AND-DONE)
+  (inst jmp :ae set-bit-and-done)
   (inst push rcx-tn)
   (pseudo-atomic ()
    (inst lfence) ; Don't speculate load of RBX prior to setting P-A
    (inst mov rbx-tn (thread-slot-ea thread-remset-slot)) ; current remset into RBX
    (inst test :dword rbx-tn rbx-tn)
-   (inst jmp :z GROW)
+   (inst jmp :z grow)
    ;; vector element 0 = item count (max. REMSET-VECTOR-CAPACITY)
    (inst mov :dword rcx-tn (object-slot-ea rbx-tn vector-data-offset other-pointer-lowtag))
    (inst cmp :byte rcx-tn (fixnumize remset-vector-capacity))
-   (inst jmp :e GROW)
-   (emit-label INSERT)
+   (inst jmp :e grow)
+   (emit-label insert)
    ;; Check that another thread didn't also insert into its remset.
    ;; Alternatively, GC could de-duplicate though it currently does not.
    (inst test :byte rax-tn #b1000) ; SYMBOLP if bit 3
-   (inst jmp :z INSTANCEP)
+   (inst jmp :z instancep)
    ;; it's a non-NIL symbol
    (inst bts :lock :dword (ea (- other-pointer-lowtag) rax-tn) 31)
-   (inst jmp MAYBE-SKIP)
-   INSTANCEP
+   (inst jmp maybe-skip)
+   instancep
    (inst bts :lock :dword (ea (- instance-pointer-lowtag) rax-tn) 31)
-   MAYBE-SKIP (inst jmp :c DONE-PA)
+   maybe-skip (inst jmp :c done-pa)
    (inst add :byte (object-slot-ea rbx-tn vector-data-offset other-pointer-lowtag)
          (fixnumize 1))
    (inst mov (ea (- (ash (+ 2 vector-data-offset) word-shift) other-pointer-lowtag)
                  rbx-tn rcx-tn 4)
          rax-tn) ; RAX=object, RBX=vector, RCX=index(fixnum)
-   DONE-PA)
+   done-pa)
   (inst pop rcx-tn)
-  DONE
+  done
   (inst pop rbx-tn) (inst pop rax-tn)
   (inst ret 8) ; remove arg
-  SET-BIT-AND-DONE
+  set-bit-and-done
   ;; layouts and symbol that are not below the core permgen limit reach here.
   ;; Mark them as remembered to prevent further calls to the slow path.
   (inst and rax-tn #x-10)
   (inst or :lock :byte (ea 3 rax-tn) #x80)
-  (inst jmp DONE)
-  GROW
+  (inst jmp done)
+  grow
   ;; if temps regs were needed here, RAX or RBX would be fine to use and reload
   (emit-allocation nil thread-tn simple-vector-widetag (ash remset-vector-words word-shift)
                    ;; lowtag, result-tn, allocation-temp
@@ -777,7 +777,7 @@
   (inst lea rbx-tn (ea other-pointer-lowtag rcx-tn)) ; tagify
   (inst mov (thread-slot-ea thread-remset-slot) rbx-tn) ; writeback
   (zeroize rcx-tn)
-  (inst jmp INSERT))))
+  (inst jmp insert))))
 (define-assembly-routine (gc-remember-symbol (:return-style :none)) ()
   (inst push rax-tn)
   (inst mov rax-tn (ea (ash 2 word-shift) rsp-tn)) ; OBJECT

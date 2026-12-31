@@ -62,7 +62,7 @@
   (inst add dst cfp-tn (* 6 n-word-bytes))
   (inst subcc count nvals (fixnumize 6))
 
-  LOOP
+  loop
   (inst ld temp src)
   (inst add src n-word-bytes)
   (inst st temp dst)
@@ -73,18 +73,18 @@
   (inst b done)
   (inst nop)
 
-  DEFAULT-A0-AND-ON
+  default-a0-and-on
   (inst move a0 null-tn)
   (inst move a1 null-tn)
-  DEFAULT-A2-AND-ON
+  default-a2-and-on
   (inst move a2 null-tn)
-  DEFAULT-A3-AND-ON
+  default-a3-and-on
   (inst move a3 null-tn)
-  DEFAULT-A4-AND-ON
+  default-a4-and-on
   (inst move a4 null-tn)
-  DEFAULT-A5-AND-ON
+  default-a5-and-on
   (inst move a5 null-tn)
-  DONE
+  done
 
   ;; Clear the stack.
   (move ocfp-tn cfp-tn)
@@ -143,7 +143,7 @@
   (inst add src args (* n-word-bytes register-arg-count))
   (inst add dst cfp-tn (* n-word-bytes register-arg-count))
 
-  LOOP
+  loop
   ;; Copy one arg.
   (inst ld temp src)
   (inst add src src n-word-bytes)
@@ -152,7 +152,7 @@
   (inst b :gt loop)
   (inst add dst dst n-word-bytes)
 
-  DONE
+  done
   ;; We are done.  Do the jump.
   (loadw lip-tn lexenv closure-fun-slot fun-pointer-lowtag)
   (lisp-jump lip-tn))
@@ -183,11 +183,11 @@
   (inst b :eq (generate-error-code nil 'invalid-unwind-error))
   (inst nop)
 
-  AGAIN
+  again
   (load-symbol-value cur-uwp *current-unwind-protect-block*)
   (loadw target-uwp block unwind-block-uwp-slot)
   (inst cmp cur-uwp target-uwp)
-  (inst b :eq DO-EXIT)
+  (inst b :eq do-exit)
   (inst nop)
 
   (inst add csp-tn csp-tn (* 4 n-word-bytes))
@@ -212,15 +212,15 @@
   (inst jal lra lra)
   (loadw code-tn cur-uwp unwind-block-code-slot)
 
-  RET
+  ret
   (loadw count csp-tn -2)
   (loadw start csp-tn -3)
   (loadw block csp-tn -4)
   (inst sub csp-tn csp-tn (* 4 n-word-bytes))
-  (inst b AGAIN)
+  (inst b again)
   (inst nop)
 
-  DO-EXIT
+  do-exit
   (loadw where block unwind-block-bsp-slot)
   (unbind-to-here where symbol value)
   (loadw cfp-tn block unwind-block-cfp-slot)

@@ -2122,14 +2122,14 @@
            (error (unless integerp
                     (generate-error-code vop 'object-not-integer-error x))))
       (move r x)
-      (inst tbz r 0 DONE)
+      (inst tbz r 0 done)
       (unless integerp
         (%test-headers r tmp-tn error t nil '(#.bignum-widetag)
                        :value-tn-ref x-ref
                        :immediate-tested '(fixnum)))
       (loadw tmp-tn r bignum-digits-offset other-pointer-lowtag)
       (inst lsl r tmp-tn (- n-word-bits n-fixnum-bits)))
-    DONE))
+    done))
 
 (define-vop (mask-signed-field-integer)
   (:translate sb-c::mask-signed-field)
@@ -2154,7 +2154,7 @@
                        :value-tn-ref x-ref
                        :immediate-tested '(fixnum)))
       (loadw r x bignum-digits-offset other-pointer-lowtag))
-    DO
+    do
     (cond ((= width 64))
           (t
            (inst sbfm r r 0 (1- width))))))
@@ -2174,7 +2174,7 @@
     (when (types-equal-or-intersect  (tn-ref-type x-ref)
                                      (specifier-type 'fixnum))
       (inst asr r x n-fixnum-tag-bits)
-      (inst tbz x 0 AND))
+      (inst tbz x 0 and))
     (let* ((integerp (csubtypep (tn-ref-type x-ref)
                                 (specifier-type 'integer)))
            (error (unless integerp
@@ -2184,13 +2184,13 @@
                        :value-tn-ref x-ref
                        :immediate-tested '(fixnum))))
     (loadw r x bignum-digits-offset other-pointer-lowtag)
-    AND
+    and
     (cond ((= mask most-positive-word))
           ((encode-logical-immediate mask)
            (inst and r r mask))
           (t
            (inst and r r (load-immediate-word tmp-tn mask))))
-    DONE))
+    done))
 
 (define-vop (logand-word-mask/integer-unsigned)
   (:translate logand)
@@ -2207,7 +2207,7 @@
     (when (types-equal-or-intersect  (tn-ref-type x-ref)
                                      (specifier-type 'fixnum))
       (inst asr r x n-fixnum-tag-bits)
-      (inst tbz x 0 AND))
+      (inst tbz x 0 and))
     (let* ((integerp (csubtypep (tn-ref-type x-ref)
                                 (specifier-type 'integer)))
            (error (unless integerp
@@ -2217,10 +2217,10 @@
                        :value-tn-ref x-ref
                        :immediate-tested '(fixnum))))
     (loadw r x bignum-digits-offset other-pointer-lowtag)
-    AND
+    and
     (unless (eql mask most-positive-word)
       (inst and r r mask))
-    DONE))
+    done))
 
 (define-vop (logand-word-mask/integer-unsigned-c logand-word-mask/integer-unsigned)
   (:args (x :scs (descriptor-reg)))
@@ -2474,30 +2474,30 @@
 
     (inst adds index zr-tn zr-tn) ;; clear the carry flag
 
-    LOOP-B
+    loop-b
     (inst ldr digit-b (@ b (extend index :lsl 3)))
     (inst ldr digit-a (@ a (extend index :lsl 3)))
     (inst adcs n digit-a digit-b)
     (inst str n (@ r (extend index :lsl 3)))
     (inst add index index 1)
     (inst sub length length 1)
-    (inst cbnz length LOOP-B)
+    (inst cbnz length loop-b)
 
     (inst asr digit-b digit-b 63) ;; has the last digit of B
     (inst sub length la lb)
-    (inst cbz length DONE)
+    (inst cbz length done)
 
     ;; Add the sign digit with carry to the remaining digits of the longest bignum
-    LOOP-A
+    loop-a
     (inst ldr digit-a (@ a (extend index :lsl 3)))
     (inst adcs n digit-a digit-b)
     (inst str n (@ r (extend index :lsl 3)))
 
     (inst add index index 1)
     (inst sub length length 1)
-    (inst cbnz length LOOP-A)
+    (inst cbnz length loop-a)
 
-    DONE
+    done
     (inst asr digit-a digit-a 63) ;; has the last digit of A
     (inst adc n digit-a digit-b)
     (inst str n (@ r (extend index :lsl 3)))))
@@ -2521,19 +2521,19 @@
     (inst sub length la 1)
 
     (inst asr digit-b b 63)
-    (inst cbz length DONE)
+    (inst cbz length done)
 
     ;; Add the sign digit with carry to the remaining digits of the bignum
-    LOOP-A
+    loop-a
     (inst ldr digit-a (@ a (extend index :lsl 3)))
     (inst adcs n digit-a digit-b)
     (inst str n (@ r (extend index :lsl 3)))
 
     (inst add index index 1)
     (inst sub length length 1)
-    (inst cbnz length LOOP-A)
+    (inst cbnz length loop-a)
 
-    DONE
+    done
     (inst asr digit-a digit-a 63) ;; has the last digit of A
     (inst adc n digit-a digit-b)
     (inst str n (@ r (extend index :lsl 3)))))
@@ -2557,18 +2557,18 @@
     (inst sub length la 1)
 
     (inst asr digit-b b 63)
-    (inst cbz length DONE)
+    (inst cbz length done)
 
-    LOOP
+    loop
     (inst ldr digit-a (@ a (extend index :lsl 3)))
     (inst sbcs n digit-a digit-b)
     (inst str n (@ r (extend index :lsl 3)))
 
     (inst add index index 1)
     (inst sub length length 1)
-    (inst cbnz length LOOP)
+    (inst cbnz length loop)
 
-    DONE
+    done
     (inst asr digit-a digit-a 63) ;; has the last digit of A
     (inst sbc n digit-a digit-b)
     (inst str n (@ r (extend index :lsl 3)))))
@@ -2592,18 +2592,18 @@
     (inst sub length lb 1)
 
     (inst asr digit-a a 63)
-    (inst cbz length DONE)
+    (inst cbz length done)
 
-    LOOP
+    loop
     (inst ldr digit-b (@ b (extend index :lsl 3)))
     (inst sbcs n digit-a digit-b)
     (inst str n (@ r (extend index :lsl 3)))
 
     (inst add index index 1)
     (inst sub length length 1)
-    (inst cbnz length LOOP)
+    (inst cbnz length loop)
 
-    DONE
+    done
     (inst asr digit-b digit-b 63) ;; has the last digit of B
     (inst sbc n digit-a digit-b)
     (inst str n (@ r (extend index :lsl 3)))))
@@ -2624,14 +2624,14 @@
     (inst mov last2 0)
     (inst subs index zr-tn zr-tn) ;; set carry
     (move length l)
-    LOOP
+    loop
     (move last1 last2)
     (inst ldr last2 (@ a (extend index :lsl 3)))
     (inst sbcs last2 zr-tn last2)
     (inst str last2 (@ r (extend index :lsl 3)))
     (inst add index index 1)
     (inst sub length length 1)
-    (inst cbnz length LOOP)))
+    (inst cbnz length loop)))
 
 (define-vop (bignum-negate-in-place-loop)
   (:args (a* :scs (descriptor-reg) :to :save)
@@ -2642,12 +2642,12 @@
   (:generator 10
     (inst subs a a* (- other-pointer-lowtag (* bignum-digits-offset n-word-bytes))) ;; set carry
     (move length l)
-    LOOP
+    loop
     (inst ldr tmp-tn (@ a))
     (inst sbcs tmp-tn zr-tn tmp-tn)
     (inst str tmp-tn (@ a n-word-bytes :post-index))
     (inst sub length length 1)
-    (inst cbnz length LOOP)))
+    (inst cbnz length loop)))
 
 (define-vop (bignum-negate-last-two-loop)
   (:args (a* :scs (descriptor-reg) :to :save)
@@ -2662,12 +2662,12 @@
     (inst subs a a* (- other-pointer-lowtag (* bignum-digits-offset n-word-bytes))) ;; set carry
     (move length l)
     (inst mov last2 0)
-    LOOP
+    loop
     (move last1 last2)
     (inst ldr last2 (@ a n-word-bytes :post-index))
     (inst sbcs last2 zr-tn last2)
     (inst sub length length 1)
-    (inst cbnz length LOOP)))
+    (inst cbnz length loop)))
 
 (define-vop (bignum-mult-and-add-word-loop)
   (:args (a* :scs (descriptor-reg))
@@ -2686,7 +2686,7 @@
     (inst mov hi 0)
     (inst adds index zr-tn zr-tn) ;; clear carry
 
-    LOOP
+    loop
     (inst ldr digit-a (@ a (extend index :lsl 3)))
     (inst mul lo digit-a b)
     (inst adcs lo lo hi)
@@ -2696,7 +2696,7 @@
 
     (inst add index index 1)
     (inst sub length length 1)
-    (inst cbnz length LOOP)
+    (inst cbnz length loop)
 
     (inst adc hi hi zr-tn)
     (inst str hi (@ r (extend index :lsl 3)))))
@@ -2723,31 +2723,31 @@
     (inst mov inner-len lb)
     (inst adds hi zr-tn zr-tn) ;; clear carry
 
-    ROW0-LOOP
+    row0-loop
     (inst ldr b-digit (@ b n-word-bytes :post-index))
     (inst mul lo b-digit x)
     (inst adcs lo lo hi)
     (inst umulh hi b-digit x)
     (inst str lo (@ r n-word-bytes :post-index))
     (inst sub inner-len inner-len 1)
-    (inst cbnz inner-len ROW0-LOOP)
+    (inst cbnz inner-len row0-loop)
 
     (inst adc hi hi zr-tn)
     (inst str hi (@ r))
 
     (inst subs outer-len la 1)
-    (inst b :eq DONE)
+    (inst b :eq done)
 
     (inst add r-row-base r-row-base n-word-bytes)
 
-    OUTER-LOOP
+    outer-loop
     (inst ldr x (@ a n-word-bytes :post-index))
     (inst mov b b-base)
     (inst mov r r-row-base)
     (inst mov inner-len lb)
     (inst adds carry zr-tn zr-tn) ;; clear carry
 
-    INNER-LOOP
+    inner-loop
     (inst ldr b-digit (@ b n-word-bytes :post-index))
     (inst ldr r-digit (@ r))
 
@@ -2761,16 +2761,16 @@
 
     (inst str lo (@ r n-word-bytes :post-index))
     (inst sub inner-len inner-len 1)
-    (inst cbnz inner-len INNER-LOOP)
+    (inst cbnz inner-len inner-loop)
 
     (inst adc carry carry zr-tn)
     (inst str carry (@ r))
 
     (inst add r-row-base r-row-base n-word-bytes)
     (inst subs outer-len outer-len 1)
-    (inst b :ne OUTER-LOOP)
+    (inst b :ne outer-loop)
 
-    DONE))
+    done))
 
 (define-vop (bignum-mult-and-add-3-arg)
   (:translate sb-bignum:%multiply-and-add)
@@ -2909,9 +2909,9 @@
     (dotimes (i 65)
       (assemble ()
         (inst cmp rem divisor)
-        (inst b :cc CC)
+        (inst b :cc cc)
         (inst sub rem rem divisor)
-        CC
+        cc
         (inst adcs quo quo quo)
         (unless (= i 64)
           (inst adc rem rem rem))))))
@@ -3114,7 +3114,7 @@
         (r lr nil (+ 2 bignum-digits-offset))
       (storew-pair header 0 low bignum-digits-offset tmp-tn)
       (storew high tmp-tn 2))
-    DONE))
+    done))
 
 (define-vop (+/signed=>integer)
   (:translate +)
@@ -3144,7 +3144,7 @@
         (r lr nil (+ 2 bignum-digits-offset))
       (storew-pair header 0 low bignum-digits-offset tmp-tn)
       (storew high tmp-tn 2))
-    DONE))
+    done))
 
 (define-vop (+/unsigned=>integer)
   (:translate +)
@@ -3172,7 +3172,7 @@
         (r lr nil (+ 2 bignum-digits-offset))
       (storew-pair header 0 low bignum-digits-offset tmp-tn)
       (storew high tmp-tn 2))
-    DONE))
+    done))
 
 (define-vop (-/unsigned=>integer)
   (:translate -)
@@ -3204,7 +3204,7 @@
         (r lr nil (+ 2 bignum-digits-offset))
       (storew-pair header 0 low bignum-digits-offset tmp-tn)
       (storew high tmp-tn 2))
-    DONE))
+    done))
 
 (define-vop (+/signed=>s128)
   (:translate +)
@@ -3321,7 +3321,7 @@
         (r lr nil (+ 2 bignum-digits-offset))
       (storew-pair header 0 low bignum-digits-offset tmp-tn)
       (storew high tmp-tn 2))
-    DONE))
+    done))
 
 (define-vop (-/signed=>s128)
   (:translate -)
@@ -3443,7 +3443,7 @@
         (r lr nil (+ 2 bignum-digits-offset))
       (storew-pair header 0 low bignum-digits-offset tmp-tn)
       (storew high tmp-tn 2))
-    DONE))
+    done))
 
 (define-vop (%negate/signed=>integer)
   (:translate %negate)
@@ -3467,7 +3467,7 @@
         (r lr nil (+ 2 bignum-digits-offset))
       (storew-pair header 0 low bignum-digits-offset tmp-tn)
       (storew high tmp-tn 2))
-    DONE))
+    done))
 
 (define-vop (%negate/signed=>s128)
   (:translate %negate)
@@ -3630,9 +3630,9 @@
                                  type))
            (error (generate-error-code vop 'sb-kernel::mul-overflow2-error x y)))
       (assemble ()
-        (inst cbz y SKIP)
+        (inst cbz y skip)
         (inst tbnz* x 63 error)
-        SKIP
+        skip
         (inst mul r x y)
         (inst umulh high x y)
         (inst cbnz high error)))))
@@ -3655,17 +3655,17 @@
       (assemble ()
         (inst mul r x y)
         (inst smulh high x y)
-        (inst tbz* y 63 SKIP)
-        (inst cbz x DONE)
+        (inst tbz* y 63 skip)
+        (inst cbz x done)
         (inst cmn x 1)
         (inst b :ne error)
         (inst cmp r y)
-        (inst b :eq DONE)
+        (inst b :eq done)
         (inst b error)
-        SKIP
+        skip
         (inst cmp high (asr r 63))
         (inst b :ne error)
-        DONE))))
+        done))))
 
 (define-vop (overflow+-signed)
   (:translate overflow+)
@@ -4086,16 +4086,16 @@
             (test-type x tmp-tn error t (other-pointer-lowtag) :value-tn-ref x-ref))
           (loadw tmp-tn x 0 other-pointer-lowtag)
           (inst cmp tmp-tn (bignum-header-for-length 1))
-          (inst b :ne ERROR)
+          (inst b :ne error)
           (loadw tmp-tn x bignum-digits-offset other-pointer-lowtag)
           (inst mov r (fixnumize most-negative-fixnum))
           (inst cmp tmp-tn (lsr r 1))
           (inst b :ne error)
-          (inst b DONE)))
+          (inst b done)))
       (inst tbnz* x 0 (or signed error))
       (inst negs r x)
       (inst b :vs error))
-    DONE))
+    done))
 
 (define-vop (overflow-ash-signed)
   (:translate overflow-ash)
@@ -4334,17 +4334,17 @@
                 (test-type x tmp-tn error t (other-pointer-lowtag) :value-tn-ref x-ref))
               (loadw tmp-tn x 0 other-pointer-lowtag)
               (inst cmp tmp-tn (bignum-header-for-length 1))
-              (inst b :ne ERROR)
+              (inst b :ne error)
               (loadw tmp-tn x bignum-digits-offset other-pointer-lowtag)
               (inst* op tmp-tn tmp-tn (sc-case y
                                         (any-reg (asr y n-fixnum-tag-bits))
                                         (immediate (tn-value y))
                                         (t
                                          y)))
-              (inst b :vs ERROR)
+              (inst b :vs error)
               (inst adds r tmp-tn tmp-tn)
-              (inst b :vs ERROR)
-              (inst b DONE))
+              (inst b :vs error)
+              (inst b done))
 
             (inst tbnz* x 0 signed)
             (inst* op r x (sc-case y
@@ -4364,7 +4364,7 @@
                             (t
                              (lsl y n-fixnum-tag-bits))))
             (inst b :vs error))))
-    DONE))
+    done))
 
 (define-vop (overflow-t overflow+t)
   (:translate overflow-)
@@ -4393,14 +4393,14 @@
                 (test-type y tmp-tn error t (other-pointer-lowtag) :value-tn-ref y-ref))
               (loadw tmp-tn y 0 other-pointer-lowtag)
               (inst cmp tmp-tn (bignum-header-for-length 1))
-              (inst b :ne ERROR)
+              (inst b :ne error)
               (loadw tmp-tn y bignum-digits-offset other-pointer-lowtag)
               (inst asr temp x n-fixnum-tag-bits)
               (inst subs tmp-tn temp tmp-tn)
-              (inst b :vs ERROR)
+              (inst b :vs error)
               (inst adds r tmp-tn tmp-tn)
-              (inst b :vs ERROR)
-              (inst b DONE))
+              (inst b :vs error)
+              (inst b done))
 
             (inst tbnz* y 0 signed)
             (inst subs r x y)
@@ -4410,7 +4410,7 @@
               (inst tbnz* y 0 error))
             (inst subs r x y)
             (inst b :vs error))))
-    DONE))
+    done))
 
 (define-vop (overflow*t)
   (:translate overflow*)

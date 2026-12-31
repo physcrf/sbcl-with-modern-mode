@@ -34,7 +34,7 @@
   (:method ((x symbol)) (symbol-name x))
   (:generic-function-class gf1-class))
 (with-test (:name (:mop-11 3))
-  (assert (string= (gf1a t) "T")))
+  (assert (string= (gf1a t) "t")))
 
 (defclass gf3-class (standard-generic-function) ()
   (:metaclass sb-mop:funcallable-standard-class))

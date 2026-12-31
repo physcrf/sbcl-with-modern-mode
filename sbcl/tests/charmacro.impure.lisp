@@ -21,15 +21,15 @@
   ;; Negated booleans args have no reason for being.
   (set-macro-character #\! (lambda (stream char) stream char "{bang}") t)
   ;; #\! is a macro if starts a READ
-  (assert (equal (read-from-string "(foo !thing)") '(FOO "{bang}" THING)))
+  (assert (equal (read-from-string "(foo !thing)") '(foo "{bang}" thing)))
   ;; but is a constituent if it is within a token
-  (assert (equal (read-from-string "(foo some!thing)") '(FOO SOME\!THING)))
+  (assert (equal (read-from-string "(foo some!thing)") '(foo some\!thing)))
   ;; Change #\! to terminate tokens
   (set-macro-character #\! (lambda (stream char) stream char "{bang}") nil)
   (assert (equal (read-from-string "(foo some!thing)")
-                 '(FOO SOME "{bang}" THING)))
+                 '(foo some "{bang}" thing)))
   (assert (equal (read-from-string "(foo some\\!thing)")
-                 '(FOO |SOME!THING|))))
+                 '(foo |some!thing|))))
 
 (defun cashbang-reader (stream char arg)
   (declare (ignore stream char arg))
@@ -40,17 +40,17 @@
   (set-dispatch-macro-character #\$ #\! #'cashbang-reader)
   (set-dispatch-macro-character #\$ #\$ 'double-cash)
   ;; #\$ is a macro if starts a READ
-  (assert (equal (read-from-string "(foo $!thing)") '(FOO "{cashbang}" THING)))
+  (assert (equal (read-from-string "(foo $!thing)") '(foo "{cashbang}" thing)))
   ;; but is a constituent if it is within a token
-  (assert (equal (read-from-string "(foo some$thing)") '(FOO SOME\$THING)))
+  (assert (equal (read-from-string "(foo some$thing)") '(foo some\$thing)))
   ;; Change #\$ to terminate tokens
   (make-dispatch-macro-character #\$) ; let NON-TERMINATING-P take its default of T
   ;; sub-characters should still exist
   (assert (eq (get-dispatch-macro-character #\$ #\$) 'double-cash))
   (assert (equal (read-from-string "(foo some$!thing)")
-                 '(FOO SOME "{cashbang}" THING)))
+                 '(foo some "{cashbang}" thing)))
   (assert (equal (read-from-string "(foo some\\$thing)")
-                 '(FOO |SOME$THING|))))
+                 '(foo |some$thing|))))
 
 (with-test (:name (:charmacro-output-symbol :escape t))
   (let* ((expr (read-from-string "(foo some\\!thing)"))

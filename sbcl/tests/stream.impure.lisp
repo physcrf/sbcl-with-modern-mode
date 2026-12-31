@@ -19,8 +19,8 @@
 (let ((dir (posix-getenv "TMPDIR")))
   (setq *default-pathname-defaults*
         (if dir
-            (parse-native-namestring dir nil #P"" :as-directory t)
-            #P"/tmp/")))
+            (parse-native-namestring dir nil #p"" :as-directory t)
+            #p"/tmp/")))
 (require :sb-posix)
 
 ;;; Believe it or not the x86-64-specific trap routine for UPDATE-OBJECT-LAYOUT
@@ -140,7 +140,7 @@
         (prin1 'insert s)))
     (with-open-file (s p)
       (let ((line (read-line s))
-            (want "THESE INSERTMBOLS"))
+            (want "these insertmbols"))
         (assert (equal line want))))
     (delete-file p)))
 

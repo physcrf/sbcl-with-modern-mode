@@ -210,7 +210,7 @@
                                        next)))
                 (,test)
                 (go :loop)
-              :HIT))
+              :hit))
            ,hit)))))
 
 ;; Wait for ENV's storage to change to something other than STORAGE, and

@@ -1695,7 +1695,7 @@
       (block nil
         (restart-case (signal 'parse-unknown-type :specifier spec)
           (muffle-warning () (return)))))
-  UNKNOWN
+  unknown
     (setf (type-context-options context)
           (logior (type-context-options context) +type-parse-cache-inhibit+))
     (return (make-unknown-type spec))))

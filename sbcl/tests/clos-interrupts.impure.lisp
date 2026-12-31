@@ -27,8 +27,8 @@
 ;;; purposes, it would also be good to have a proper interrupt-stress
 ;;; test for CLOS.
 (defmacro define-wrapper (name &key before after)
-  (let ((real (intern (format nil "*REAL-~A*" name)))
-        (our (intern (format nil "OUR-~A" name))))
+  (let ((real (intern (format nil "*real-~A*" name)))
+        (our (intern (format nil "our-~A" name))))
     `(progn
        (defvar ,real #',name)
        (defun ,our (&rest args)

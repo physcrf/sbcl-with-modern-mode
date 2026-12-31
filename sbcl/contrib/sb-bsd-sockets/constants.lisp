@@ -145,8 +145,8 @@
  (:structure sockaddr-un-abstract ("struct sockaddr_un"
                               (integer family "sa_family_t" "sun_family")
                               ((array (unsigned 8)) path "char" "sun_path")))
- (:integer INET-ADDRSTRLEN "INET_ADDRSTRLEN")
- (:integer INET6-ADDRSTRLEN "INET6_ADDRSTRLEN")
+ (:integer inet-addrstrlen "INET_ADDRSTRLEN")
+ (:integer inet6-addrstrlen "INET6_ADDRSTRLEN")
  (:function inet-ntop ("inet_ntop" c-string ; TODO external-format?
                                    (af int)
                                    (src (* t))
@@ -241,10 +241,10 @@
                         (optlen (* int)))) ;;; should be socklen-t!
  ;; Protocols
  ;; Android have those as enums, foiling #ifdef checks
- (#-android :integer #+android :integer-no-check IPPROTO_IP "IPPROTO_IP")
- (#-android :integer #+android :integer-no-check IPPROTO_IPV6 "IPPROTO_IPV6")
- (#-android :integer #+android :integer-no-check IPPROTO_ICMP "IPPROTO_ICMP")
- (#-android :integer #+android :integer-no-check IPPROTO_IGMP "IPPROTO_IGMP")
- (#-android :integer #+android :integer-no-check IPPROTO_TCP "IPPROTO_TCP")
- (#-android :integer #+android :integer-no-check IPPROTO_UDP "IPPROTO_UDP")
- (#-android :integer #+android :integer-no-check IPPROTO_RAW "IPPROTO_RAW"))
+ (#-android :integer #+android :integer-no-check ipproto_ip "IPPROTO_IP")
+ (#-android :integer #+android :integer-no-check ipproto_ipv6 "IPPROTO_IPV6")
+ (#-android :integer #+android :integer-no-check ipproto_icmp "IPPROTO_ICMP")
+ (#-android :integer #+android :integer-no-check ipproto_igmp "IPPROTO_IGMP")
+ (#-android :integer #+android :integer-no-check ipproto_tcp "IPPROTO_TCP")
+ (#-android :integer #+android :integer-no-check ipproto_udp "IPPROTO_UDP")
+ (#-android :integer #+android :integer-no-check ipproto_raw "IPPROTO_RAW"))

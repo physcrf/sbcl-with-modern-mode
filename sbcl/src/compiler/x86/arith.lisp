@@ -358,10 +358,10 @@
   (:generator 5
     (move r x)
     (generate-fixnum-test r)
-    (inst jmp :z DONE)
+    (inst jmp :z done)
     (loadw r r bignum-digits-offset other-pointer-lowtag)
     (inst shl r (- n-word-bits n-fixnum-bits))
-    DONE))
+    done))
 
 (define-vop (logand-word-mask)
   (:translate logand)
@@ -373,12 +373,12 @@
   (:generator 5
     (move r x)
     (generate-fixnum-test r)
-    (inst jmp :nz BIGNUM)
+    (inst jmp :nz bignum)
     (inst sar r n-fixnum-tag-bits)
-    (inst jmp DONE)
-    BIGNUM
+    (inst jmp done)
+    bignum
     (loadw r x bignum-digits-offset other-pointer-lowtag)
-    DONE
+    done
     (unless (eql mask most-positive-word)
       (inst and r mask))))
 
@@ -870,15 +870,15 @@
     (inst cmp ecx 31)
     (inst jmp :be okay)
     (inst mov ecx 31)
-    OKAY
+    okay
     (inst sar result :cl)
     (inst jmp done)
 
-    POSITIVE
+    positive
     ;; The result-type ensures us that this shift will not overflow.
     (inst shl result :cl)
 
-    DONE))
+    done))
 
 (define-vop (ash/unsigned=>unsigned)
   (:translate ash)
@@ -899,15 +899,15 @@
     (inst jmp :be okay)
     (inst xor result result)
     (inst jmp done)
-    OKAY
+    okay
     (inst shr result :cl)
     (inst jmp done)
 
-    POSITIVE
+    positive
     ;; The result-type ensures us that this shift will not overflow.
     (inst shl result :cl)
 
-    DONE))
+    done))
 
 (define-vop (%ash/right/unsigned)
   (:translate %ash/right)
@@ -1066,11 +1066,11 @@
     (inst cmov :nbe result zero)
     (inst jmp done)
 
-    POSITIVE
+    positive
     ;; The result-type ensures us that this shift will not overflow.
     (inst shl result :cl)
 
-    DONE))
+    done))
 
 (define-vop (signed-byte-32-len)
   (:translate integer-length)
@@ -1084,16 +1084,16 @@
     (if (sc-is res unsigned-reg)
         (inst test res res)
         (inst cmp res 0))
-    (inst jmp :ge POS)
+    (inst jmp :ge pos)
     (inst not res)
-    POS
+    pos
     (inst bsr res res)
     (inst jmp :z zero)
     (inst inc res)
     (inst jmp done)
-    ZERO
+    zero
     (inst xor res res)
-    DONE))
+    done))
 
 (define-vop (unsigned-byte-32-len)
   (:translate integer-length)
@@ -1107,9 +1107,9 @@
     (inst jmp :z zero)
     (inst inc res)
     (inst jmp done)
-    ZERO
+    zero
     (inst xor res res)
-    DONE))
+    done))
 
 (define-vop (unsigned-byte-32-count)
   (:translate logcount)

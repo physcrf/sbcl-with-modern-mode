@@ -1,0 +1,21 @@
+//build finished: Thu Dec 31 08:46:24 CST 2026
+converted modern=t rt=:preserve print-case=:downcase car-name="car"
+Basic modern-mode semantics:
+  ok: readtable-case
+  ok: symbol-name car
+  ok: symbol-name nil
+  ok: find-symbol is case-sensitive
+  ok: lowercase lookup finds the standard symbol
+  ok: foo and Foo are distinct
+  ok: SBCL feature present
+  ok: modern feature present
+  ok: default print case
+Compile/load test (defstruct, LOOP, CXR, array fill):
+; compiling file "/home/crf/Projects/sbcl+/modern-smoke-tmp-source.lisp" (written 31 DEC 2026 08:46:28 AM):
+
+; wrote /home/crf/Projects/sbcl+/modern-smoke-tmp-source.fasl
+; compilation finished in 0:00:00.007
+  ok: compiled function result
+  ok: generated constructor is lowercase
+  ok: uppercase generated name is absent
+All modern-mode smoke tests passed.

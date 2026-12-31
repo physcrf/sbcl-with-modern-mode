@@ -53,11 +53,11 @@
         (spaces (core-spacemap core))
         (seg (core-seg core))
         (list)
-        (inst-ldr-reg (load-time-value (find-inst #xF940002A (get-inst-space))))
-        (inst-bl (load-time-value (find-inst #x97EC8AEB (get-inst-space))))
-        (inst-b (load-time-value (find-inst #x17FFFFE4 (get-inst-space))))
-        (inst-adrp (load-time-value (find-inst #xB0FFA560 (get-inst-space))))
-        (inst-add (load-time-value (find-inst #x91003F7C (get-inst-space))))
+        (inst-ldr-reg (load-time-value (find-inst #xf940002a (get-inst-space))))
+        (inst-bl (load-time-value (find-inst #x97ec8aeb (get-inst-space))))
+        (inst-b (load-time-value (find-inst #x17ffffe4 (get-inst-space))))
+        (inst-adrp (load-time-value (find-inst #xb0ffa560 (get-inst-space))))
+        (inst-add (load-time-value (find-inst #x91003f7c (get-inst-space))))
         (adrp-reg/addr nil))
     (setf (seg-virtual-location seg) load-addr
           (seg-length seg) length
@@ -835,12 +835,12 @@ lisp_fun_linkage_space: .zero ~:*~D
 ;;; core header should be an array of words in '.rodata', not a 32K page
 (defconstant core-header-size +backend-page-bytes+) ; stupidly large (FIXME)
 
-(defconstant e-machine #+x86-64 #x3E #+arm64 #xB7)
+(defconstant e-machine #+x86-64 #x3e #+arm64 #xb7)
 
 (defun write-elf-header (shdrs-start sections output)
   (let ((shnum (1+ (length sections)))  ; section 0 is implied
         (shstrndx (1+ (position :str sections :key #'car)))
-        (ident #.(coerce '(#x7F #x45 #x4C #x46 2 1 1 0 0 0 0 0 0 0 0 0)
+        (ident #.(coerce '(#x7f #x45 #x4c #x46 2 1 1 0 0 0 0 0 0 0 0 0)
                          '(array (unsigned-byte 8) 1))))
     (with-alien ((ehdr elf64-ehdr))
       (dotimes (i (ceiling ehdr-size n-word-bytes))
@@ -977,8 +977,8 @@ lisp_fun_linkage_space: .zero ~:*~D
       (write-byte 0 output))
     (aver (eq (file-position output) core-start))))
 
-(defconstant R_ABS64 #+x86-64 1 #+arm64 257) ; /* Direct 64 bit  */
-(defconstant R_ABS32 #+x86-64 10 #+arm64 258) ; /* Direct 32 bit zero extended */
+(defconstant r_abs64 #+x86-64 1 #+arm64 257) ; /* Direct 64 bit  */
+(defconstant r_abs32 #+x86-64 10 #+arm64 258) ; /* Direct 32 bit zero extended */
 
 ;;; Fill in the FIXUPS vector with a list of places to fixup.
 ;;; For PIE-enabled cores, each place is just a virtual address.
@@ -1024,7 +1024,7 @@ lisp_fun_linkage_space: .zero ~:*~D
                (vector-push-extend vaddr fixups)
                (vector-push-extend
                 ;; #(kind, where symbol-index addend)
-                `#(,R_ABS64 ,(+ core-header-size core-offs) 1 ,(- referent code-start))
+                `#(,r_abs64 ,(+ core-header-size core-offs) 1 ,(- referent code-start))
                 fixups)))
          (touch-core-page (core-offs)
            ;; use the OS page size, not +backend-page-bytes+
@@ -1314,11 +1314,11 @@ lisp_fun_linkage_space: .zero ~:*~D
         ;; This fixup sets the 'address' field of the core directory entry
         ;; for code space. If PIE-enabled, we'll figure it out in the C code
         ;; because space relocation is going to happen no matter what.
-        (setf (aref relocs 0) `#(,R_ABS64 ,(ash code-start-fixup-ofs word-shift) 1 0)))
+        (setf (aref relocs 0) `#(,r_abs64 ,(ash code-start-fixup-ofs word-shift) 1 0)))
       #+linkage-space
       (let ((where (ash (linkage-space-header-ptr linkage-space-info) word-shift)))
         ;; LINKAGE_SPACE core entry gets a linker fixup to the second ELF symbol
-        (vector-push-extend `#(,R_ABS64 ,where 2 0) relocs)
+        (vector-push-extend `#(,r_abs64 ,where 2 0) relocs)
         (read-linkage-cells input linkage-space-info core-offset))
       ;; Map the original core file to memory
       (with-mapped-core (sap core-offset original-total-npages input)
@@ -1345,7 +1345,7 @@ lisp_fun_linkage_space: .zero ~:*~D
                          (unless (= word 0)
                            (setf (%vector-raw-bits new-header i) 0)
                            (vector-push-extend
-                            `#(,R_ABS64 ,(ash i word-shift) 1 ,(- word code-start))
+                            `#(,r_abs64 ,(ash i word-shift) 1 ,(- word code-start))
                             relocs)))))
             (prepare-elf (+ (apply #'+ (mapcar #'space-nbytes-aligned data-spaces))
                             (* (linkage-space-npages linkage-space-info) +backend-page-bytes+)
@@ -1533,7 +1533,7 @@ lisp_fun_linkage_space: .zero ~:*~D
           ((null items))
         (let ((disp (+ (- (caar items) *nil-taggedptr*) 8)))
           ;; Each new quasi-linkage-table entry takes 8 bytes to encode.
-          (setf (sap-ref-32 sap 0) #x24A4FF41 ; JMP [R12-disp]
+          (setf (sap-ref-32 sap 0) #x24a4ff41 ; JMP [R12-disp]
                 (signed-sap-ref-32 sap 4) disp) ; gets to the addr within the real linkage entry
           (setf (aref c-linkage-vector item-index) (%vector-raw-bits inst-buffer 0)))))
 

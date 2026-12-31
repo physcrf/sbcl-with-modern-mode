@@ -230,7 +230,7 @@
     (inst subi dst result n-word-bytes)
 
     ;; Copy stuff down the stack.
-    LOOP
+    loop
     (inst ldx temp src num)
     (inst addi num num n-word-bytes)
     (inst cmpw num limit)
@@ -238,7 +238,7 @@
     (inst bne loop)
 
     ;; Reset the CSP.
-    DONE
+    done
     (inst add csp-tn result num)
     (inst srwi num num (- word-shift n-fixnum-tag-bits))))
 

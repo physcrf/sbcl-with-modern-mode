@@ -252,7 +252,7 @@
      (defstruct (,defstructname
                   ,@(when colontype `((:type ,colontype)))
                   ,@(when boa-constructor-p
-                          `((:constructor ,(symbol+ "CREATE-" defstructname)
+                          `((:constructor ,(symbol+ "create-" defstructname)
                              (id
                               &optional
                               (optional-test 2 optional-test-p)
@@ -278,8 +278,8 @@
 
      (let* ((cn (string+ ',defstructname "-")) ; conc-name
             (ctor (symbol-function ',(symbol+ (if boa-constructor-p
-                                               "CREATE-"
-                                               "MAKE-")
+                                               "create-"
+                                               "make-")
                                              defstructname)))
             (*instance* (funcall ctor
                                  ,@(unless boa-constructor-p
@@ -293,18 +293,18 @@
 
        ;; Check that ctor set up slot values correctly.
        #+nil(format t "~&/checking constructed structure~%")
-       (assert (string= "some id" (read-slot cn "ID" *instance*)))
-       (assert (eql (find-package :cl) (read-slot cn "HOME" *instance*)))
-       (assert (string= "" (read-slot cn "COMMENT" *instance*)))
-       (assert (= 1.0 (read-slot cn "WEIGHT" *instance*)))
+       (assert (string= "some id" (read-slot cn "id" *instance*)))
+       (assert (eql (find-package :cl) (read-slot cn "home" *instance*)))
+       (assert (string= "" (read-slot cn "comment" *instance*)))
+       (assert (= 1.0 (read-slot cn "weight" *instance*)))
        (assert (eql (+ 14 most-positive-fixnum)
-                    (read-slot cn "HASH" *instance*)))
-       (assert (= 1 (read-slot cn "REFCOUNT" *instance*)))
+                    (read-slot cn "hash" *instance*)))
+       (assert (= 1 (read-slot cn "refcount" *instance*)))
 
        ;; There should be no writers for read-only slots.
        #+nil(format t "~&/checking no read-only writers~%")
-       (assert (not (fboundp `(setf ,(symbol+ cn "HOME")))))
-       (assert (not (fboundp `(setf ,(symbol+ cn "HASH")))))
+       (assert (not (fboundp `(setf ,(symbol+ cn "home")))))
+       (assert (not (fboundp `(setf ,(symbol+ cn "hash")))))
        ;; (Read-only slot values are checked in the loop below.)
 
        (dolist (inlinep '(t nil))
@@ -313,15 +313,15 @@
          (let ((new-id (format nil "~S" (random 100)))
                (new-comment (format nil "~X" (random 5555)))
                (new-weight (random 10.0)))
-           (write-slot new-id cn "ID" *instance* inlinep)
-           (write-slot new-comment cn "COMMENT" *instance* inlinep)
-           (write-slot new-weight cn "WEIGHT" *instance* inlinep)
-           (assert (eql new-id (read-slot cn "ID" *instance*)))
-           (assert (eql new-comment (read-slot cn "COMMENT" *instance*)))
-           ;;(unless (eql new-weight (read-slot cn "WEIGHT" *instance*))
+           (write-slot new-id cn "id" *instance* inlinep)
+           (write-slot new-comment cn "comment" *instance* inlinep)
+           (write-slot new-weight cn "weight" *instance* inlinep)
+           (assert (eql new-id (read-slot cn "id" *instance*)))
+           (assert (eql new-comment (read-slot cn "comment" *instance*)))
+           ;;(unless (eql new-weight (read-slot cn "weight" *instance*))
            ;;  (error "WEIGHT mismatch: ~S vs. ~S"
-           ;;         new-weight (read-slot cn "WEIGHT" *instance*)))
-           (assert (eql new-weight (read-slot cn "WEIGHT" *instance*)))))
+           ;;         new-weight (read-slot cn "weight" *instance*)))
+           (assert (eql new-weight (read-slot cn "weight" *instance*)))))
        #+nil(format t "~&/done with INLINEP loop~%")
 
        ;; :TYPE FOO objects don't go in the Lisp type system, so we
@@ -331,7 +331,7 @@
        ;; predicate functions, and we could test those.
        ,@(unless colontype
            `(;; Fiddle with predicate function.
-             (let ((pred-name (symbol+ ',defstructname "-P")))
+             (let ((pred-name (symbol+ ',defstructname "-p")))
                #+nil(format t "~&/doing tests on PRED-NAME=~S~%" pred-name)
                (assert (funcall pred-name *instance*))
                (assert (not (funcall pred-name 14)))
@@ -347,8 +347,8 @@
                #+nil(format t "~&/doing TYPEP tests, COLONTYPE=~S~%" ',colontype)
                (assert (typep *instance* ',defstructname))
                (assert (not (typep 0 ',defstructname)))
-               (assert (funcall (symbol+ "TYPEP") *instance* ',defstructname))
-               (assert (not (funcall (symbol+ "TYPEP") nil ',defstructname)))
+               (assert (funcall (symbol+ "typep") *instance* ',defstructname))
+               (assert (not (funcall (symbol+ "typep") nil ',defstructname)))
                (let* ((typename ',defstructname)
                       (compiled-typep
                        (compile nil `(lambda (x) (typep x ',typename)))))
@@ -495,9 +495,9 @@
                 ,@(loop for n from 1 to 130
                         for s = (write-to-string n)
                         when (zerop (random 10))
-                        collect `(,(sb-int:symbolicate "WORD-SLOT-" s)
+                        collect `(,(sb-int:symbolicate "word-slot-" s)
                                   ,n :type sb-ext:word)
-                        collect `(,(sb-int:symbolicate "SLOT-" s) ,s))
+                        collect `(,(sb-int:symbolicate "slot-" s) ,s))
                 (df 8.207880688335944d-304 :type double-float)
                 (aaa 'aaa)
                 (sf 1.5679403e-38 :type single-float)
@@ -545,11 +545,11 @@
   (dolist (slot (sb-kernel:dd-slots
                  (sb-kernel:layout-info (sb-kernel:layout-of s))))
     (let ((name (string (sb-kernel:dsd-name slot))))
-      (cond ((eql (mismatch name "SLOT-") 5)
+      (cond ((eql (mismatch name "slot-") 5)
              (let ((n (parse-integer name :start 5)))
                (assert (string= (funcall (sb-kernel:dsd-accessor-name slot) s)
                                 (write-to-string n)))))
-            ((eql (mismatch name "WORD-SLOT-") 10)
+            ((eql (mismatch name "word-slot-") 10)
              (let ((n (parse-integer name :start 10)))
                (assert (= (funcall (sb-kernel:dsd-accessor-name slot) s)
                           n))))))))
@@ -688,8 +688,8 @@
     ((test (type)
        (let* ((base-name (intern (format nil "bug3d-~A" type)))
               (up-name (intern (format nil "~A-up" base-name)))
-              (accessor (intern (format nil "~A-X" base-name)))
-              (up-accessor (intern (format nil "~A-X" up-name)))
+              (accessor (intern (format nil "~A-x" base-name)))
+              (up-accessor (intern (format nil "~A-x" up-name)))
               (type-options (when type `((:type ,type)))))
          `(progn
             (defstruct (,base-name ,@type-options)
@@ -698,7 +698,7 @@
                                   (x "x" :type simple-string)
                                   (y "y" :type simple-string))
                                  ,@type-options))
-            (let ((ob (,(intern (format nil "MAKE-~A" up-name)))))
+            (let ((ob (,(intern (format nil "make-~A" up-name)))))
               (setf (,accessor ob) 0)
               (loop for decl in '(inline notinline)
                     for fun = `(lambda (s)
@@ -1265,12 +1265,12 @@ redefinition."
   (assert
    (handler-case (macroexpand '(defstruct (mopsie (:include flopsie (a 3) (z 9))) q))
      (error (c)
-       (search "slot name Z not present" (write-to-string c :escape nil)))
+       (search "slot name z not present" (write-to-string c :escape nil)))
      (:no-error (x) x nil)))
   (assert
    (handler-case (macroexpand '(defstruct (mopsie (:include flopsie (a 3) (a 'a))) q))
      (error (c)
-       (search "slot name A specified more than once" (write-to-string c :escape nil)))
+       (search "slot name a specified more than once" (write-to-string c :escape nil)))
      (:no-error (x) x nil))))
 
 (assert-error
@@ -1329,7 +1329,7 @@ redefinition."
 (mapc 'fmakunbound '(fruitbat-a fruitbat-b fruitbat-c))
 (with-test (:name :defstruct-printer-robust)
   (assert (string= (princ-to-string (make-fruitbat :a "test"))
-                   "#S(FRUITBAT :A test :B 195948557 :C HI)")))
+                   "#S(fruitbat :a test :b 195948557 :c hi)")))
 
 ;; lp#540063
 (defstruct x y)
@@ -1345,22 +1345,22 @@ redefinition."
                                  (muffle-warning)))))
                (eval form)
                (assert win)))))
-    (assert-that "redefinition of X-Y clobbers structure accessor"
+    (assert-that "redefinition of x-y clobbers structure accessor"
                  '(defun x-y (z) (list :x-y z)))
-    (assert-that "redefinition of COPY-X clobbers structure copier"
+    (assert-that "redefinition of copy-x clobbers structure copier"
                  '(defun copy-x (a b) (list a b)))
-    (assert-that "redefinition of X-P clobbers structure predicate"
+    (assert-that "redefinition of x-p clobbers structure predicate"
                  '(defun x-p (z) (list 'bork z))))
   (assert (equalp
            (funcall (compile nil '(lambda (z) (x-y z)))
                     (make-x :y t))
-           '(:X-Y #S(X :Y T))))
+           '(:x-y #s(x :y t))))
   (assert (equalp
            (funcall (compile nil '(lambda (z)
                                     (declare (notinline x-y))
                                     (x-y z)))
                     (make-x :y t))
-           '(:X-Y #S(X :Y T)))))
+           '(:x-y #s(x :y t)))))
 
 ;; The word order for halves of double-floats on 32-bit platforms
 ;; should match the platform's native order.
@@ -1428,9 +1428,9 @@ redefinition."
                  (assert (not ret))
                  (assert (string= (princ-to-string error)
                                   expect)))))
-    (assert-that "duplicate slot name BAR"
+    (assert-that "duplicate slot name bar"
                  `(defstruct foo4131 bar bar))
-    (assert-that "slot name BAR duplicated via included FOO4130"
+    (assert-that "slot name bar duplicated via included foo4130"
                  `(defstruct (foo4132 (:include foo4130)) bar))))
 
 (with-test (:name :specialized-equalp)

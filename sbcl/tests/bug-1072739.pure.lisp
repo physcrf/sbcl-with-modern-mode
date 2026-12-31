@@ -5,47 +5,47 @@
 (with-test (:name (compile :bug-1072739) :slow t)
   (checked-compile-and-assert (:optimize :safe)
       `(lambda ()
-         (STRING=
-          (LET ((% 23))
-            (WITH-OUTPUT-TO-STRING (G13908)
-              (PRINC
-               (LET ()
-                 (DECLARE (OPTIMIZE (SB-EXT:INHIBIT-WARNINGS 3)))
-                 (HANDLER-CASE
-                     (WITH-OUTPUT-TO-STRING (G13909) (PRINC %A%B% G13909) G13909)
-                   (UNBOUND-VARIABLE NIL
-                     (HANDLER-CASE
-                         (WITH-OUTPUT-TO-STRING (G13914)
-                           (PRINC %A%B% G13914)
-                           (PRINC "" G13914)
-                           G13914)
-                       (UNBOUND-VARIABLE NIL
-                         (HANDLER-CASE
-                             (WITH-OUTPUT-TO-STRING (G13913)
-                               (PRINC %A%B G13913)
-                               (PRINC "%" G13913)
-                               G13913)
-                           (UNBOUND-VARIABLE NIL
-                             (HANDLER-CASE
-                                 (WITH-OUTPUT-TO-STRING (G13912)
-                                   (PRINC %A% G13912)
-                                   (PRINC "b%" G13912)
-                                   G13912)
-                               (UNBOUND-VARIABLE NIL
-                                 (HANDLER-CASE
-                                     (WITH-OUTPUT-TO-STRING (G13911)
-                                       (PRINC %A G13911)
-                                       (PRINC "%b%" G13911)
-                                       G13911)
-                                   (UNBOUND-VARIABLE NIL
-                                     (HANDLER-CASE
-                                         (WITH-OUTPUT-TO-STRING (G13910)
-                                           (PRINC % G13910)
-                                           (PRINC "a%b%" G13910)
-                                           G13910)
-                                       (UNBOUND-VARIABLE NIL
-                                         (ERROR "Interpolation error in \"%a%b%\"
+         (string=
+          (let ((% 23))
+            (with-output-to-string (g13908)
+              (princ
+               (let ()
+                 (declare (optimize (sb-ext:inhibit-warnings 3)))
+                 (handler-case
+                     (with-output-to-string (g13909) (princ %a%b% g13909) g13909)
+                   (unbound-variable nil
+                     (handler-case
+                         (with-output-to-string (g13914)
+                           (princ %a%b% g13914)
+                           (princ "" g13914)
+                           g13914)
+                       (unbound-variable nil
+                         (handler-case
+                             (with-output-to-string (g13913)
+                               (princ %a%b g13913)
+                               (princ "%" g13913)
+                               g13913)
+                           (unbound-variable nil
+                             (handler-case
+                                 (with-output-to-string (g13912)
+                                   (princ %a% g13912)
+                                   (princ "b%" g13912)
+                                   g13912)
+                               (unbound-variable nil
+                                 (handler-case
+                                     (with-output-to-string (g13911)
+                                       (princ %a g13911)
+                                       (princ "%b%" g13911)
+                                       g13911)
+                                   (unbound-variable nil
+                                     (handler-case
+                                         (with-output-to-string (g13910)
+                                           (princ % g13910)
+                                           (princ "a%b%" g13910)
+                                           g13910)
+                                       (unbound-variable nil
+                                         (error "Interpolation error in \"%a%b%\"
 "))))))))))))))
-               G13908)))
+               g13908)))
           "23a%b%"))
      (() t)))

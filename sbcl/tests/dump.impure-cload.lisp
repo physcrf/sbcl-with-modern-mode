@@ -19,7 +19,7 @@
 (declaim (muffle-conditions compiler-note))
 
 ;;; this would fail an AVER in NOTE-POTENTIAL-CIRCULARITY
-(defparameter *circular-2d-array* #1=#2A((a b) (#1# x)))
+(defparameter *circular-2d-array* #1=#2a((a b) (#1# x)))
 
 ;;; Don Geddis reported this test case 25 December 1999 on a CMU CL
 ;;; mailing list: dumping circular lists caused the compiler to enter
@@ -484,13 +484,13 @@
 
 (locally
     (declare (optimize (debug 2) (safety 3)))
-  (defconstant +consy-constant+ (if (boundp '+consy-constant+) (symbol-value '+consy-constant+) '(message-id CAOrNaszM=eSufoqA4KFVNq4CUpjSJym-ktQnufQgj7a5g2sHmg@mail.gmail.com)))
+  (defconstant +consy-constant+ (if (boundp '+consy-constant+) (symbol-value '+consy-constant+) '(message-id caornaszm=esufoqa4kfvnq4cupjsjym-ktqnufqgj7a5g2shmg@mail.gmail.com)))
   (defun test-constant-identity (x)
-    (list '(message-id CAOrNaszM=eSufoqA4KFVNq4CUpjSJym-ktQnufQgj7a5g2sHmg@mail.gmail.com)
+    (list '(message-id caornaszm=esufoqa4kfvnq4cupjsjym-ktqnufqgj7a5g2shmg@mail.gmail.com)
           (eq x +consy-constant+))))
 
 (with-test (:name (defconstant :reference :identity))
-  (let ((z (eval `(test-constant-identity ,(intern "+CONSY-CONSTANT+")))))
+  (let ((z (eval `(test-constant-identity ,(intern "+consy-constant+")))))
     (assert (equal (car z) +consy-constant+))
     (assert (cadr z))))
 
@@ -499,13 +499,13 @@
              `(progn
                 ,@(loop for i from 0 below sb-vm:n-word-bits
                         collect
-                        `(sb-int:defconstant-eqx ,(intern (format nil "MYSAP~d" i))
+                        `(sb-int:defconstant-eqx ,(intern (format nil "mysap~d" i))
                              ,(sb-sys:int-sap (ash 1 i))
                            #'sb-sys:sap=)))))
   (expand))
 (with-test (:name :dump-sap)
   (dotimes (i sb-vm:n-word-bits)
-    (let ((s (intern (format nil "MYSAP~d" i))))
+    (let ((s (intern (format nil "mysap~d" i))))
       (assert (= (sb-sys:sap-int (symbol-value s))
                  (ash 1 i))))))
 

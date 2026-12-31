@@ -223,11 +223,11 @@
                (move backup x)
                (setf backup x))
            (inst sar y 1)        ; optimistically assume it's a fixnum
-           (inst jmp :nc DONE))  ; no carry implies tag was 0
+           (inst jmp :nc done))  ; no carry implies tag was 0
           (t
            (setf backup x)))
     (loadw y backup bignum-digits-offset other-pointer-lowtag)
-    DONE))
+    done))
 
 (define-move-vop move-to-word/integer :move
   (descriptor-reg) (signed-reg unsigned-reg))
@@ -274,17 +274,17 @@
      (cond ((= 1 n-fixnum-tag-bits)
             (move y x)
             (inst shl y 1)
-            (inst jmp :no DONE)
+            (inst jmp :no done)
             (if (location= y x)
                 (inst rcr y 1) ; we're about to cons a bignum. this RCR is noise
                 (inst mov y x)))
            (t
             (aver (not (location= x y)))
             (inst imul y x #.(ash 1 n-fixnum-tag-bits))
-            (inst jmp :no DONE)
+            (inst jmp :no done)
             (inst mov y x)))
      (signed=>bignum-in-reg vop y)
-     DONE))
+     done))
 (define-move-vop move-from-signed :move
   (signed-reg) (descriptor-reg))
 
@@ -310,9 +310,9 @@
              ;; not worth optimizing into SHL. The processor doesn't set OF for
              ;; for shift count > 1 so we'd have to detect overflow differently.
              (inst imul y x (ash 1 n-fixnum-tag-bits))
-             (inst jmp :no DONE)
+             (inst jmp :no done)
              (move y (emit-constant const)))))
-    DONE))
+    done))
 
 (define-vop (move-from-fixnum-1 move-from-fixnum+1))
 
@@ -339,9 +339,9 @@
     (inst jmp :z fixnum)
     (unsigned=>bignum-in-reg vop res)
     (inst jmp done)
-    FIXNUM
+    fixnum
     (inst shr res 1)
-    DONE))
+    done))
 (define-move-vop move-from-unsigned :move
   (unsigned-reg) (descriptor-reg))
 
@@ -468,29 +468,29 @@
                (move lo-y x)
                (zeroize hi-y)
                (inst sar lo-y 1)
-               (inst jmp :nc DONE)
+               (inst jmp :nc done)
 
                (loadw lo-y x bignum-digits-offset other-pointer-lowtag)
                (inst cmp :byte (ea (- 1 other-pointer-lowtag) x) 1)
-               (inst jmp :e DONE)
+               (inst jmp :e done)
 
                (loadw hi-y x (1+ bignum-digits-offset) other-pointer-lowtag))
              (assemble ()
                (move lo-y x)
                (inst sar lo-y 1)
-               (inst jmp :nc SIGN-EXTEND)
+               (inst jmp :nc sign-extend)
 
                (loadw lo-y x bignum-digits-offset other-pointer-lowtag)
                (inst cmp :byte (ea (- 1 other-pointer-lowtag) x) 1)
-               (inst jmp :e SIGN-EXTEND)
+               (inst jmp :e sign-extend)
 
                (loadw hi-y x (1+ bignum-digits-offset) other-pointer-lowtag)
-               (inst jmp DONE)
+               (inst jmp done)
 
-               SIGN-EXTEND
+               sign-extend
                (move hi-y lo-y)
                (inst sar hi-y 63))))))
-    DONE))
+    done))
 
 (define-move-vop move-to-128 :move
   (any-reg descriptor-reg)
@@ -510,15 +510,15 @@
     (move y lo)
     (inst sar y 63)
     (inst cmp y hi)
-    (inst jmp :ne TWO)
+    (inst jmp :ne two)
 
     (move y lo)
     (inst add y y)
-    (inst jmp :no DONE)
+    (inst jmp :no done)
     (zeroize twodigit)
-    TWO
+    two
     (wordpair-to-bignum y twodigit lo hi xmm node)
-    DONE))
+    done))
 
 (define-move-vop move-from-128 :move
   (signed-128-reg)
@@ -586,39 +586,39 @@
             (assemble ()
               (move lo-y x)
               (inst sar lo-y 1)
-              (inst jmp :nc SIGN-EXTEND)
+              (inst jmp :nc sign-extend)
 
               (loadw lo-y x bignum-digits-offset other-pointer-lowtag)
               (inst cmp :byte (ea (- 1 other-pointer-lowtag) x) 1)
-              (inst jmp :e SIGN-EXTEND)
+              (inst jmp :e sign-extend)
 
               (loadw hi-y x (1+ bignum-digits-offset) other-pointer-lowtag)
-              (inst jmp DONE)
+              (inst jmp done)
 
-              SIGN-EXTEND
+              sign-extend
               (move hi-y lo-y)
               (inst sar hi-y 63)
-              DONE)))
+              done)))
          ((signed-128-stack)
           (let ((offset (frame-word-offset (tn-offset y))))
             (assemble ()
               (move tmp x)
               (inst sar tmp 1)
-              (inst jmp :nc SIGN-EXTEND)
+              (inst jmp :nc sign-extend)
 
               (loadw tmp x bignum-digits-offset other-pointer-lowtag)
               (inst cmp :byte (ea (- 1 other-pointer-lowtag) x) 1)
-              (inst jmp :e SIGN-EXTEND)
+              (inst jmp :e sign-extend)
               (storew tmp fp offset)
               (loadw  tmp x (1+ bignum-digits-offset) other-pointer-lowtag)
               (storew tmp fp (- offset 1))
-              (inst jmp DONE)
+              (inst jmp done)
 
-              SIGN-EXTEND
+              sign-extend
               (storew tmp fp offset)
               (inst sar tmp 63)
               (storew tmp fp (- offset 1))
-              DONE)))))
+              done)))))
       (immediate
        (let ((low (ldb (byte 64 0) (tn-value x)))
              (high (ldb (byte 64 64) (tn-value x))))

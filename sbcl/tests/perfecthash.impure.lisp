@@ -49,7 +49,7 @@
   (assert-error (typecheck-almost-branchlessly #p"zook"))
   #+x86-64 ; assert only 3 conditional jumps needed
   (let* ((model (get-simple-fun-instruction-model #'typecheck-almost-branchlessly))
-         (jmps (count-if (lambda (x) (string= (second x) "JMP")) model)))
+         (jmps (count-if (lambda (x) (string= (second x) "jmp")) model)))
     (assert (= jmps 3))))
 
 (with-test (:name :minimal-vs-non-minimal)

@@ -20,7 +20,7 @@
   (dotimes (i (- simple-fun-insts-offset 2))
     (inst dword nil-value))
 
-  UNDEFINED-TRAMP
+  undefined-tramp
   ;; I see no purpose to computing CODE-TN here. Normally we need it in order
   ;; to load header constants since there is no PC-relative load form,
   ;; but there are no constants, and this routine can't be GC'ed so it's
@@ -28,12 +28,12 @@
   (inst addi code-tn lip-tn (- (ash simple-fun-insts-offset word-shift)))
 
   (inst cmpwi nargs-tn (fixnumize register-arg-count))
-  (inst bgt NO-STACK-ARGS)
+  (inst bgt no-stack-args)
   (inst addi csp-tn cfp-tn (* register-arg-count n-word-bytes))
-  (inst b FINISH-FRAME-SETUP)
-  NO-STACK-ARGS
+  (inst b finish-frame-setup)
+  no-stack-args
   (inst add csp-tn cfp-tn nargs-tn)
-  FINISH-FRAME-SETUP
+  finish-frame-setup
   (storew ocfp-tn cfp-tn 0)
   (inst mflr lra-tn)
   (storew lra-tn cfp-tn 1)
@@ -49,7 +49,7 @@
   (dotimes (i (- simple-fun-insts-offset 2))
     (inst dword nil-value))
 
-  FUNCALLABLE-INSTANCE-TRAMP
+  funcallable-instance-tramp
   (loadw lexenv-tn lexenv-tn funcallable-instance-function-slot fun-pointer-lowtag)
   (loadw lip-tn lexenv-tn closure-fun-slot fun-pointer-lowtag) ; RAW ADDR
   (inst mtctr lip-tn)

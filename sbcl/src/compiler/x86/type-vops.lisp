@@ -221,7 +221,7 @@
       (inst cmp (object-slot-ea value 0 other-pointer-lowtag)
             (+ (ash 1 n-widetag-bits) bignum-widetag))
       (inst jmp (if not-p :ne :e) target))
-    NOT-TARGET))
+    not-target))
 
 ;;; An (unsigned-byte 32) can be represented with either a positive
 ;;; fixnum, a bignum with exactly one positive digit, or a bignum with
@@ -281,7 +281,7 @@
   (:translate symbolp)
   (:ignore temp)
   (:generator 12
-    (let ((is-symbol-label (if not-p DROP-THRU target))
+    (let ((is-symbol-label (if not-p drop-thru target))
           (widetag-tn (make-ea :byte :base value :disp (- other-pointer-lowtag))))
       ;; It could have been done with just TEST-TYPE, but using CMP on
       ;; EAX saves one byte, this basically unrolls TEST-TYPE and
@@ -293,7 +293,7 @@
       (inst jmp :nz (if not-p target drop-thru))
       (inst cmp widetag-tn symbol-widetag)
       (inst jmp (if not-p :ne :e) target))
-    DROP-THRU))
+    drop-thru))
 
 (define-vop (consp type-predicate)
   (:translate consp)
@@ -308,4 +308,4 @@
        (inst jmp :e is-not-cons-label)
        (inst test al-tn other-pointer-lowtag)
        (inst jmp (if not-p :nz :z) target))
-    DROP-THRU))
+    drop-thru))

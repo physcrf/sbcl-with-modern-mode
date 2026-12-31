@@ -544,7 +544,7 @@
   (labels ((find-note (x)
              (loop for note in (nth-value 4 (checked-compile x))
                    thereis (and (typep note 'sb-ext:code-deletion-note)
-                                (eql (search "deleting unused function"
+                                (eql (test-util:search-ci "deleting unused function"
                                              (princ-to-string note))
                                      0))))
            (check (f)
@@ -1097,8 +1097,8 @@
             (block foo (handler-bind
                            ((sb-c:compiler-error (lambda (e) (return-from foo e))))
                          (compile nil `(lambda () #',sym)))))))
-    (assert (search "special operator IF was found" (try 'if)))
-    (assert (search "macro COND was found" (try 'cond)))))
+    (assert (test-util:search-ci "special operator IF was found" (try 'if)))
+    (assert (test-util:search-ci "macro COND was found" (try 'cond)))))
 
 (with-test (:name :xep-fun-type-mismatch)
   (assert

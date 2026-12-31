@@ -223,11 +223,11 @@
 (eval-when (:compile-toplevel :load-toplevel :execute)
 (defun emit-cache-lookup (cache-var layout-vars miss-tag value-var)
   (multiple-value-bind (probe n-vector n-depth n-mask
-                      MATCH-WRAPPERS EXIT-WITH-HIT)
+                      match-wrappers exit-with-hit)
       (values '#:probe '#:vect '#:depth '#:mask '#:try '#:hit)
     (let* ((num-keys (length layout-vars))
            ;; just to avoid always freshly gensym'ing everything
-           (premade-hash-vars #(#:H0 #:H1 #:H2 #:H3 #:H4 #:H5))
+           (premade-hash-vars #(#:h0 #:h1 #:h2 #:h3 #:h4 #:h5))
            (hash-vars (loop for i from 0 below num-keys
                             collect (if (< i (length premade-hash-vars))
                                         (aref premade-hash-vars i)
@@ -252,7 +252,7 @@
          (declare (index ,probe))
          (declare (index ,n-depth ,@(when pointer (list pointer))))
          (tagbody
-            ,MATCH-WRAPPERS
+            ,match-wrappers
             (when (and ,@(loop for layout-var in layout-vars
                                for i from 0
                                collect
@@ -270,13 +270,13 @@
                                                    `(the index
                                                          (+ ,probe ,num-keys))))
                                        (go ,miss-tag)))))
-              (go ,EXIT-WITH-HIT))
+              (go ,exit-with-hit))
             (when (zerop ,n-depth) (go ,miss-tag))
             (decf ,n-depth)
             (setf ,probe (next-cache-index ,n-mask ,probe ,line-size))
             ,@(if pointer `((setf ,pointer ,probe)))
-            (go ,MATCH-WRAPPERS)
-            ,EXIT-WITH-HIT))))))
+            (go ,match-wrappers)
+            ,exit-with-hit))))))
 
 ;;; Probes CACHE for LAYOUTS.
 ;;;
@@ -602,7 +602,7 @@
         (tagbody
            (lookup)
            (return-from %struct-typecase-miss clause-index)
-         MISS))
+         miss))
       (setq clause-index 1)
       (dovector (layouts (cdr cache-cell))
         (dolist (test-layout layouts)

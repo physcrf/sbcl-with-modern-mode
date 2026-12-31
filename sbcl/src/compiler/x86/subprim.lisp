@@ -33,7 +33,7 @@
     (inst jmp :e done)
     ;; Note: we don't have to test to see whether the original argument is a
     ;; list, because this is a :fast-safe vop.
-    LOOP
+    loop
     ;; Get the CDR and boost the count.
     (loadw ptr ptr cons-cdr-slot list-pointer-lowtag)
     (inst add count (fixnumize 1))
@@ -49,7 +49,7 @@
     ;; It's dotted all right. Flame out.
     (error-call vop 'object-not-list-error ptr)
     ;; We be done.
-    DONE))
+    done))
 
 (define-vop (fast-length/list)
   (:translate length)
@@ -70,10 +70,10 @@
     (inst cmp ptr nil-value)
     (inst jmp :e done)
     ;; Indirect the next cons cell, and boost the count.
-    LOOP
+    loop
     (loadw ptr ptr cons-cdr-slot list-pointer-lowtag)
     (inst add count (fixnumize 1))
     ;; If we aren't done, go back for more.
     (inst cmp ptr nil-value)
     (inst jmp :ne loop)
-    DONE))
+    done))

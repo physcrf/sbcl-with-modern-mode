@@ -21,7 +21,7 @@
               ;; CURRENT-THREAD-OFFSET-SAP wants a word index, not a byte index.
               (logand (sb-sys:sap-int (sb-vm::current-thread-offset-sap
                                        ,(ash disp (- sb-vm:word-shift))))
-                      #xFFFFFFFC))))))
+                      #xfffffffc))))))
     ;; Being pedantic here...
     (let ((string (with-output-to-string (s) (disassemble f :stream s))))
       (assert (search (format nil "FS:[#x~X]" disp) string)))

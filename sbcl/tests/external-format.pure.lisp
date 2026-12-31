@@ -392,7 +392,7 @@
                                  (list expected-string expected-end)))))))
                (handler-case (delete-file file)
                  (file-error ()))))))
-    (let ((bad-bytes '(65 #xE0 66 67)))
+    (let ((bad-bytes '(65 #xe0 66 67)))
       ;; This doesn't call FD-STREAM-READ-SEQUENCE/UTF-8-TO-STRING because
       ;; the requested number of characters, 10, is less than half a CIN
       ;; buffer size. So it gives the right answer.
@@ -570,11 +570,11 @@
 (progn
 (with-open-file (s *test-path* :direction :output
                  :if-exists :supersede :external-format :koi8-r)
-  (write-char (code-char #xB0) s)
+  (write-char (code-char #xb0) s)
   (assert (eq
            (handler-case
                (progn
-                 (write-char (code-char #xBAAD) s)
+                 (write-char (code-char #xbaad) s)
                  :bad)
              (sb-int:character-encoding-error ()
                :good))
@@ -582,11 +582,11 @@
 (with-open-file (s *test-path* :direction :input
                  :element-type '(unsigned-byte 8))
   (let ((byte (read-byte s)))
-    (assert (= (eval byte) #x9C))))
+    (assert (= (eval byte) #x9c))))
 (with-open-file (s *test-path* :direction :input
                  :external-format :koi8-r)
   (let ((char (read-char s)))
-    (assert (= (char-code (eval char)) #xB0))))
+    (assert (= (char-code (eval char)) #xb0))))
 
 (let* ((koi8-r-codes (coerce '(240 210 201 215 197 212 33) '(vector (unsigned-byte 8))))
        (uni-codes #(1055 1088 1080 1074 1077 1090 33))
@@ -1322,7 +1322,7 @@
 (with-test (:name :invalid-external-format)
   (labels ((test-error (e)
              (assert (typep e 'error))
-             (unless (equal "Undefined external-format: :BAD-FORMAT"
+             (unless (equal "Undefined external-format: :bad-format"
                             (princ-to-string e))
                (error "Bad error:~%  ~A" e)))
            (test (direction)

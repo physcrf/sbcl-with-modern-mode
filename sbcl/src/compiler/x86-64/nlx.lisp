@@ -203,15 +203,15 @@
     (move rcx count)
     (zeroize loop-index)
     (inst test rcx rcx)
-    (inst jmp :z DONE)
-    LOOP
+    (inst jmp :z done)
+    loop
     (inst sub loop-index n-word-bytes)
     (inst mov temp (ea source loop-index))
     (inst mov (ea result loop-index) temp)
 
     (inst sub rcx (fixnumize 1))
-    (inst jmp :nz LOOP)
-    DONE
+    (inst jmp :nz loop)
+    done
     ;; Reset the CSP at last moved arg.
     (inst lea rsp-tn (ea result loop-index))))
 
@@ -285,7 +285,7 @@
 
     ;; Run any required UWPs.
     (invoke-asm-routine 'jmp 'unwind vop)
-    ENTRY-LABEL
+    entry-label
 
     ;; Move our saved function to where we want it now.
     (move block saved-function)

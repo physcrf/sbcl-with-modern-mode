@@ -974,7 +974,7 @@
          (standard (make-array size :element-type `(unsigned-byte ,bitsize)))
          (bashed (make-array size :element-type `(unsigned-byte ,bitsize)))
          (fill-amounts (collect-fill-amounts n-power))
-         (bash-function (intern (format nil "UB~A-BASH-FILL" bitsize)
+         (bash-function (intern (format nil "ub~A-bash-fill" bitsize)
                                 (find-package "SB-KERNEL"))))
     (loop for offset from padding-amount below (* 2 padding-amount) do
           (dolist (c (fill-bytes-for-testing bitsize))
@@ -1006,7 +1006,7 @@
          (bashed-dst (make-array size :element-type `(unsigned-byte ,bitsize)))
          (source (make-array size :element-type `(unsigned-byte ,bitsize)))
          (fill-amounts (collect-fill-amounts n-power))
-         (bash-function (intern (format nil "UB~A-BASH-COPY" bitsize)
+         (bash-function (intern (format nil "ub~A-bash-copy" bitsize)
                                 (find-package "SB-KERNEL"))))
     (do ((source-offset padding-amount (1+ source-offset)))
         ((>= source-offset (* padding-amount 2))

@@ -53,9 +53,9 @@
                   (inst neg ecx)
                   (inst ror res :cl)
                   (inst jmp end)
-                  LABEL
+                  label
                   (inst rol res :cl)
-                  END))))
+                  end))))
   (def %32bit-rotate-byte sb-vm::unsigned-byte-32)
   ;; FIXME: it's not entirely clear to me why we need this second
   ;; definition -- or rather, why the compiler isn't smart enough to

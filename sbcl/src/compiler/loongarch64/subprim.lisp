@@ -27,13 +27,13 @@
   (:generator 50
       (move ptr object)
       (move count zero-tn)
-      LOOP
+      loop
       (inst beq ptr null-tn done)
       (test-type ptr temp not-list t (list-pointer-lowtag))
       (loadw ptr ptr cons-cdr-slot list-pointer-lowtag)
       (inst addi.d count count (fixnumize 1))
       (test-type ptr temp loop nil (list-pointer-lowtag))
-      NOT-LIST
+      not-list
       (cerror-call vop 'object-not-list-error ptr)
-      DONE
+      done
       (move result count)))

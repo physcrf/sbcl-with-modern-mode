@@ -257,8 +257,8 @@
 ;; The old metaobjects are detritus in the object hierarchy but don't affect
 ;; corectness of the test.
 (eval-when (:compile-toplevel)
-  (dolist (sym '("MY-AWESOME-STRUCT" "MY-AWESOME-STRUCT-A"
-                 "MY-AWESOME-STRUCT-B" "MY-AWESOME-STRUCT-C"))
+  (dolist (sym '("my-awesome-struct" "my-awesome-struct-a"
+                 "my-awesome-struct-b" "my-awesome-struct-c"))
     (unintern (find-symbol sym))))
 
 (assert (not (find-class 'my-awesome-struct nil)))

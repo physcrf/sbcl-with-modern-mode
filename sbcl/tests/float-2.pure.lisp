@@ -70,7 +70,7 @@
   ;; depended on this configuration
   (ecase x (1 least-positive-double-float)))
 (macrolet ((test (fun)
-             (let ((name (intern (format nil "TEST-CONSTANT-~A" fun))))
+             (let ((name (intern (format nil "test-constant-~A" fun))))
                `(progn
                   (defun ,name () (,fun (df 1)))
                   (,name)))))
@@ -382,14 +382,14 @@ fractional bits."
                (double-float a))
       (= (/ a b)
          (/ c d)))
-   ((1.0d0 #C(10000.1d0 1.3d0) 1.0d0 #C(10000.1d0 1.3d0)) t))
+   ((1.0d0 #c(10000.1d0 1.3d0) 1.0d0 #c(10000.1d0 1.3d0)) t))
   (checked-compile-and-assert
    ()
    `(lambda (a b c d)
       (declare ((complex double-float) a b))
       (= (/ a b)
          (/ c d)))
-   ((#C(1.0d0 0.0d0) #C(10000.1d0 1.3d0) #C(1.0d0 0.0d0) #C(10000.1d0 1.3d0)) t))
+   ((#c(1.0d0 0.0d0) #c(10000.1d0 1.3d0) #c(1.0d0 0.0d0) #c(10000.1d0 1.3d0)) t))
   #-x86
   (checked-compile-and-assert
    ()
@@ -398,7 +398,7 @@ fractional bits."
                (single-float a))
       (= (/ a b)
          (/ c d)))
-   ((1.0f0 #C(10000.1f0 1.3f0) 1.0f0 #C(10000.1f0 1.3f0)) t))
+   ((1.0f0 #c(10000.1f0 1.3f0) 1.0f0 #c(10000.1f0 1.3f0)) t))
   #-x86
   (checked-compile-and-assert
    ()
@@ -406,7 +406,7 @@ fractional bits."
       (declare ((complex single-float) a b))
       (= (/ a b)
          (/ c d)))
-   ((#C(1.0f0 0.0f0) #C(10000.1f0 1.3f0) #C(1.0f0 0.0f0) #C(10000.1f0 1.3f0)) t)))
+   ((#c(1.0f0 0.0f0) #c(10000.1f0 1.3f0) #c(1.0f0 0.0f0) #c(10000.1f0 1.3f0)) t)))
 
 (with-test (:name :rational-derive-type-nan)
   (checked-compile `(lambda () (rationalize #.sb-ext:single-float-positive-infinity))
@@ -471,8 +471,8 @@ fractional bits."
                (or (eql #.(log 3532504320689493448 7384646045169235520))
                    (eql #.(log 3532504320689493448 51))))
   (assert-type (lambda (v)
-                 (LOG 1.9775647e18
-                      (IF v
+                 (log 1.9775647e18
+                      (if v
                           12
                           -881536083005615600)))
                (or (eql #.(log 1.9775647e18 12))
@@ -940,12 +940,12 @@ fractional bits."
    ()
    `(lambda (d)
       (- #c(1d0 3d0) (the double-float d)))
-   ((4d0) #C(-3d0 3d0)))
+   ((4d0) #c(-3d0 3d0)))
   (checked-compile-and-assert
    ()
    `(lambda (c)
       (- 5 (the (complex double-float) c)))
-   ((#c(1d0 3)) #C(4d0 -3))))
+   ((#c(1d0 3)) #c(4d0 -3))))
 
 (with-test (:name :fnmul)
   (checked-compile-and-assert

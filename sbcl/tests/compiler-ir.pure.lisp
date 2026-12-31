@@ -71,24 +71,24 @@
   (assert (not (find 'logand
                      (ir-calls `(lambda (x)
                                   (declare ((integer 1 4) x))
-                                  (logand #xF00 x)))
+                                  (logand #xf00 x)))
                      :key #'combination-fun-debug-name)))
   (assert (not (find 'logand
                      (ir-calls `(lambda (x)
                                   (declare ((integer 1 4) x))
-                                  (logand #xFF (1+ x))))
+                                  (logand #xff (1+ x))))
                      :key #'combination-fun-debug-name)))
   (assert (not (find 'logand
                      (ir-calls `(lambda (x)
                                   (declare ((integer 1 4) x))
-                                  (logand #xFF (ash 1 x))))
+                                  (logand #xff (ash 1 x))))
                      :key #'combination-fun-debug-name))))
 
 (with-test (:name :mod-ash
                       :skipped-on (not (or :arm64 :x86-64)))
   (assert (not (ir-full-calls `(lambda (x y)
                                  (declare (fixnum x y))
-                                 (logand #xFF (ash x y)))))))
+                                 (logand #xff (ash x y)))))))
 
 (with-test (:name :exit-reoptimize-uses)
   (assert (not (find 'cdr
@@ -277,9 +277,9 @@
                    (block hey
                      (flet ((f (x)
                               (print x)
-                              (return-from hey (values 'GOOD (+ x x)))))
+                              (return-from hey (values 'good (+ x x)))))
                        (values
-                        'BAD
+                        'bad
                         (if (plusp z)
                             (f z)
                             (+ 1 (f (+ z z))))))))
@@ -288,8 +288,8 @@
                      (dolist (lambda-let (sb-c::lambda-lets lambda))
                        (when (sb-c::functional-kind-eq lambda-let sb-c::assignment)
                          (setf assignment t))))))))
-      (assert (eq (funcall fun 3) 'GOOD))
-      (assert (eq (funcall fun -3) 'GOOD))
+      (assert (eq (funcall fun 3) 'good))
+      (assert (eq (funcall fun -3) 'good))
       (assert assignment))))
 
 ;;; Check that we can convert a group of mutually tail recursive
@@ -592,7 +592,7 @@
                                              (,b-type b))
                                     (the ,the-type (,op a b))))
                 do (unless (find-if (lambda (x)
-                                      (eql (search "OVERFLOW" (string x)) 0))
+                                      (eql (search "overflow" (string x)) 0))
                                     (ir2-vops lambda))
                      (cerror "" "~s" lambda))))))))
 
@@ -814,7 +814,7 @@
 (with-test (:name :setf-aref-type-checks)
   (assert (= (count-type-checks
               `(lambda (a n)
-                 (setf (aref (the (OR (ARRAY SINGLE-FLOAT) (ARRAY DOUBLE-FLOAT)) a) 0)
+                 (setf (aref (the (or (array single-float) (array double-float)) a) 0)
                        n)))
              1)))
 

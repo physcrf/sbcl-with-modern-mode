@@ -56,141 +56,141 @@
         (check :type)))))
 
 (defparameter *cl-classification*
-  '(&ALLOW-OTHER-KEYS 0 &AUX 0 &BODY 0 &ENVIRONMENT 0 &KEY 0 &OPTIONAL 0 &REST 0
-    &WHOLE 0 * 11 ** 1 *** 1 *BREAK-ON-SIGNALS* 1 *COMPILE-FILE-PATHNAME* 1
-    *COMPILE-FILE-TRUENAME* 1 *COMPILE-PRINT* 1 *COMPILE-VERBOSE* 1 *DEBUG-IO* 1
-    *DEBUGGER-HOOK* 1 *DEFAULT-PATHNAME-DEFAULTS* 1 *ERROR-OUTPUT* 1 *FEATURES* 1
-    *GENSYM-COUNTER* 1 *LOAD-PATHNAME* 1 *LOAD-PRINT* 1 *LOAD-TRUENAME* 1
-    *LOAD-VERBOSE* 1 *MACROEXPAND-HOOK* 1 *MODULES* 1 CL:*PACKAGE* 1 *PRINT-ARRAY* 1
-    *PRINT-BASE* 1 *PRINT-CASE* 1 *PRINT-CIRCLE* 1 *PRINT-ESCAPE* 1 *PRINT-GENSYM*
-    1 *PRINT-LENGTH* 1 *PRINT-LEVEL* 1 *PRINT-LINES* 1 *PRINT-MISER-WIDTH* 1
-    *PRINT-PPRINT-DISPATCH* 1 *PRINT-PRETTY* 1 *PRINT-RADIX* 1 *PRINT-READABLY* 1
-    *PRINT-RIGHT-MARGIN* 1 *QUERY-IO* 1 *RANDOM-STATE* 1 *READ-BASE* 1
-    *READ-DEFAULT-FLOAT-FORMAT* 1 *READ-EVAL* 1 *READ-SUPPRESS* 1 *READTABLE* 1
-    *STANDARD-INPUT* 1 *STANDARD-OUTPUT* 1 *TERMINAL-IO* 1 *TRACE-OUTPUT* 1 + 3 ++
-    1 +++ 1 - 3 / 3 // 1 /// 1 /= 2 1+ 2 1- 2 < 2 <= 2 = 2 > 2 >= 2 ABORT 2 ABS 2
-    ACONS 2 ACOS 2 ACOSH 2 ADD-METHOD 2 ADJOIN 2 ADJUST-ARRAY 2 ADJUSTABLE-ARRAY-P
-    2 ALLOCATE-INSTANCE 2 ALPHA-CHAR-P 2 ALPHANUMERICP 2 AND 2 APPEND 2 APPLY 2
-    APROPOS 2 APROPOS-LIST 2 AREF 2 ARITHMETIC-ERROR 8 ARITHMETIC-ERROR-OPERANDS 2
-    ARITHMETIC-ERROR-OPERATION 2 ARRAY 8 ARRAY-DIMENSION 2 ARRAY-DIMENSION-LIMIT 5
-    ARRAY-DIMENSIONS 2 ARRAY-DISPLACEMENT 2 ARRAY-ELEMENT-TYPE 2
-    ARRAY-HAS-FILL-POINTER-P 2 ARRAY-IN-BOUNDS-P 2 ARRAY-RANK 2 ARRAY-RANK-LIMIT
-    5 ARRAY-ROW-MAJOR-INDEX 2 ARRAY-TOTAL-SIZE 2 ARRAY-TOTAL-SIZE-LIMIT 5 ARRAYP
-    2 ASH 2 ASIN 2 ASINH 2 ASSERT 2 ASSOC 2 ASSOC-IF 2 ASSOC-IF-NOT 2 ATAN 2 ATANH
-    2 ATOM 10 BASE-CHAR 8 BASE-STRING 8 BIGNUM 8 BIT 10 BIT-AND 2 BIT-ANDC1 2
-    BIT-ANDC2 2 BIT-EQV 2 BIT-IOR 2 BIT-NAND 2 BIT-NOR 2 BIT-NOT 2 BIT-ORC1 2
-    BIT-ORC2 2 BIT-VECTOR 8 BIT-VECTOR-P 2 BIT-XOR 2 BLOCK 2 BOOLE 2 BOOLE-1 5
-    BOOLE-2 5 BOOLE-AND 5 BOOLE-ANDC1 5 BOOLE-ANDC2 5 BOOLE-C1 5 BOOLE-C2 5
-    BOOLE-CLR 5 BOOLE-EQV 5 BOOLE-IOR 5 BOOLE-NAND 5 BOOLE-NOR 5 BOOLE-ORC1 5
-    BOOLE-ORC2 5 BOOLE-SET 5 BOOLE-XOR 5 BOOLEAN 8 BOTH-CASE-P 2 BOUNDP 2 BREAK 2
-    BROADCAST-STREAM 8 BROADCAST-STREAM-STREAMS 2 BUILT-IN-CLASS 8 BUTLAST 2 BYTE
-    2 BYTE-POSITION 2 BYTE-SIZE 2 CAAAAR 2 CAAADR 2 CAAAR 2 CAADAR 2 CAADDR 2
-    CAADR 2 CAAR 2 CADAAR 2 CADADR 2 CADAR 2 CADDAR 2 CADDDR 2 CADDR 2 CADR 2
-    CALL-ARGUMENTS-LIMIT 5 CALL-METHOD 2 CALL-NEXT-METHOD 0 CAR 2 CASE 2 CATCH 2
-    CCASE 2 CDAAAR 2 CDAADR 2 CDAAR 2 CDADAR 2 CDADDR 2 CDADR 2 CDAR 2 CDDAAR 2
-    CDDADR 2 CDDAR 2 CDDDAR 2 CDDDDR 2 CDDDR 2 CDDR 2 CDR 2 CEILING 2 CELL-ERROR 8
-    CELL-ERROR-NAME 2 CERROR 2 CHANGE-CLASS 2 CHAR 2 CHAR-CODE 2 CHAR-CODE-LIMIT
-    5 CHAR-DOWNCASE 2 CHAR-EQUAL 2 CHAR-GREATERP 2 CHAR-INT 2 CHAR-LESSP 2
-    CHAR-NAME 2 CHAR-NOT-EQUAL 2 CHAR-NOT-GREATERP 2 CHAR-NOT-LESSP 2 CHAR-UPCASE
-    2 CHAR/= 2 CHAR< 2 CHAR<= 2 CHAR= 2 CHAR> 2 CHAR>= 2 CHARACTER 10 CHARACTERP 2
-    CHECK-TYPE 2 CIS 2 CLASS 8 CLASS-NAME 2 CLASS-OF 2 CLEAR-INPUT 2 CLEAR-OUTPUT
-    2 CLOSE 2 CLRHASH 2 CODE-CHAR 2 COERCE 2 COMPILATION-SPEED 0 COMPILE 2
-    COMPILE-FILE 2 COMPILE-FILE-PATHNAME 2 COMPILED-FUNCTION 8 COMPILED-FUNCTION-P
-    2 COMPILER-MACRO 0 COMPILER-MACRO-FUNCTION 2 COMPLEMENT 2 COMPLEX 10 COMPLEXP
-    2 COMPUTE-APPLICABLE-METHODS 2 COMPUTE-RESTARTS 2 CONCATENATE 2
-    CONCATENATED-STREAM 8 CONCATENATED-STREAM-STREAMS 2 COND 2 CONDITION 8
-    CONJUGATE 2 CONS 10 CONSP 2 CONSTANTLY 2 CONSTANTP 2 CONTINUE 2 CONTROL-ERROR
-    8 COPY-ALIST 2 COPY-LIST 2 COPY-PPRINT-DISPATCH 2 COPY-READTABLE 2 COPY-SEQ 2
-    COPY-STRUCTURE 2 COPY-SYMBOL 2 COPY-TREE 2 COS 2 COSH 2 COUNT 2 COUNT-IF 2
-    COUNT-IF-NOT 2 CTYPECASE 2 DEBUG 0 DECF 2 DECLAIM 2 DECLARATION 0 DECLARE 0
-    DECODE-FLOAT 2 DECODE-UNIVERSAL-TIME 2 DEFCLASS 2 DEFCONSTANT 2 DEFGENERIC 2
-    DEFINE-COMPILER-MACRO 2 DEFINE-CONDITION 2 DEFINE-METHOD-COMBINATION 2
-    DEFINE-MODIFY-MACRO 2 DEFINE-SETF-EXPANDER 2 DEFINE-SYMBOL-MACRO 2 DEFMACRO 2
-    CL:DEFMETHOD 2 DEFPACKAGE 2 DEFPARAMETER 2 DEFSETF 2 DEFSTRUCT 2 DEFTYPE 2 DEFUN
-    2 DEFVAR 2 DELETE 2 DELETE-DUPLICATES 2 DELETE-FILE 2 DELETE-IF 2
-    DELETE-IF-NOT 2 DELETE-PACKAGE 2 DENOMINATOR 2 DEPOSIT-FIELD 2 DESCRIBE 2
-    DESCRIBE-OBJECT 2 DESTRUCTURING-BIND 2 DIGIT-CHAR 2 DIGIT-CHAR-P 2 DIRECTORY 2
-    DIRECTORY-NAMESTRING 2 DISASSEMBLE 2 DIVISION-BY-ZERO 8 DO 2 DO* 2
-    DO-ALL-SYMBOLS 2 DO-EXTERNAL-SYMBOLS 2 DO-SYMBOLS 2 DOCUMENTATION 2 DOLIST 2
-    DOTIMES 2 DOUBLE-FLOAT 8 DOUBLE-FLOAT-EPSILON 5 DOUBLE-FLOAT-NEGATIVE-EPSILON
-    5 DPB 2 DRIBBLE 2 DYNAMIC-EXTENT 0 ECASE 2 ECHO-STREAM 8
-    ECHO-STREAM-INPUT-STREAM 2 ECHO-STREAM-OUTPUT-STREAM 2 ED 2 EIGHTH 2 ELT 2
-    ENCODE-UNIVERSAL-TIME 2 END-OF-FILE 8 ENDP 2 ENOUGH-NAMESTRING 2
-    ENSURE-DIRECTORIES-EXIST 2 ENSURE-GENERIC-FUNCTION 2 EQ 2 EQL 10 EQUAL 2
-    EQUALP 2 ERROR 10 ETYPECASE 2 EVAL 2 EVAL-WHEN 2 EVENP 2 EVERY 2 EXP 2 EXPORT
-    2 EXPT 2 EXTENDED-CHAR 8 FBOUNDP 2 FCEILING 2 FDEFINITION 2 FFLOOR 2 FIFTH 2
-    FILE-AUTHOR 2 FILE-ERROR 8 FILE-ERROR-PATHNAME 2 FILE-LENGTH 2 FILE-NAMESTRING
-    2 FILE-POSITION 2 FILE-STREAM 8 FILE-STRING-LENGTH 2 FILE-WRITE-DATE 2 FILL 2
-    FILL-POINTER 2 FIND 2 FIND-ALL-SYMBOLS 2 FIND-CLASS 2 FIND-IF 2 FIND-IF-NOT 2
-    FIND-METHOD 2 FIND-PACKAGE 2 FIND-RESTART 2 FIND-SYMBOL 2 FINISH-OUTPUT 2
-    FIRST 2 FIXNUM 8 FLET 2 FLOAT 10 FLOAT-DIGITS 2 FLOAT-PRECISION 2 FLOAT-RADIX
-    2 FLOAT-SIGN 2 FLOATING-POINT-INEXACT 8 FLOATING-POINT-INVALID-OPERATION 8
-    FLOATING-POINT-OVERFLOW 8 FLOATING-POINT-UNDERFLOW 8 FLOATP 2 FLOOR 2
-    FMAKUNBOUND 2 FORCE-OUTPUT 2 FORMAT 2 FORMATTER 2 FOURTH 2 FRESH-LINE 2 FROUND
-    2 FTRUNCATE 2 FTYPE 0 FUNCALL 2 FUNCTION 10 FUNCTION-KEYWORDS 2
-    FUNCTION-LAMBDA-EXPRESSION 2 FUNCTIONP 2 GCD 2 GENERIC-FUNCTION 8 GENSYM 2
-    GENTEMP 2 GET 2 GET-DECODED-TIME 2 GET-DISPATCH-MACRO-CHARACTER 2
-    GET-INTERNAL-REAL-TIME 2 GET-INTERNAL-RUN-TIME 2 GET-MACRO-CHARACTER 2
-    GET-OUTPUT-STREAM-STRING 2 GET-PROPERTIES 2 GET-SETF-EXPANSION 2
-    GET-UNIVERSAL-TIME 2 GETF 2 GETHASH 2 GO 2 GRAPHIC-CHAR-P 2 HANDLER-BIND 2
-    HANDLER-CASE 2 HASH-TABLE 8 HASH-TABLE-COUNT 2 HASH-TABLE-P 2
-    HASH-TABLE-REHASH-SIZE 2 HASH-TABLE-REHASH-THRESHOLD 2 HASH-TABLE-SIZE 2
-    HASH-TABLE-TEST 2 HOST-NAMESTRING 2 IDENTITY 2 IF 2 IGNORABLE 0 IGNORE 0
-    IGNORE-ERRORS 2 IMAGPART 2 IMPORT 2 CL:IN-PACKAGE 2 INCF 2 INITIALIZE-INSTANCE 2
-    INLINE 0 INPUT-STREAM-P 2 INSPECT 2 INTEGER 8 INTEGER-DECODE-FLOAT 2
-    INTEGER-LENGTH 2 INTEGERP 2 INTERACTIVE-STREAM-P 2 INTERN 2
-    INTERNAL-TIME-UNITS-PER-SECOND 5 INTERSECTION 2 INVALID-METHOD-ERROR 2
-    INVOKE-DEBUGGER 2 INVOKE-RESTART 2 INVOKE-RESTART-INTERACTIVELY 2 ISQRT 2
-    KEYWORD 8 KEYWORDP 2 LABELS 2 LAMBDA 2 LAMBDA-LIST-KEYWORDS 5
-    LAMBDA-PARAMETERS-LIMIT 5 LAST 2 LCM 2 LDB 2 LDB-TEST 2 LDIFF 2
-    LEAST-NEGATIVE-DOUBLE-FLOAT 5 LEAST-NEGATIVE-LONG-FLOAT 5
-    LEAST-NEGATIVE-NORMALIZED-DOUBLE-FLOAT 5 LEAST-NEGATIVE-NORMALIZED-LONG-FLOAT
-    5 LEAST-NEGATIVE-NORMALIZED-SHORT-FLOAT 5
-    LEAST-NEGATIVE-NORMALIZED-SINGLE-FLOAT 5 LEAST-NEGATIVE-SHORT-FLOAT 5
-    LEAST-NEGATIVE-SINGLE-FLOAT 5 LEAST-POSITIVE-DOUBLE-FLOAT 5
-    LEAST-POSITIVE-LONG-FLOAT 5 LEAST-POSITIVE-NORMALIZED-DOUBLE-FLOAT 5
-    LEAST-POSITIVE-NORMALIZED-LONG-FLOAT 5 LEAST-POSITIVE-NORMALIZED-SHORT-FLOAT 5
-    LEAST-POSITIVE-NORMALIZED-SINGLE-FLOAT 5 LEAST-POSITIVE-SHORT-FLOAT 5
-    LEAST-POSITIVE-SINGLE-FLOAT 5 LENGTH 2 LET 2 LET* 2 LISP-IMPLEMENTATION-TYPE 2
-    LISP-IMPLEMENTATION-VERSION 2 LIST 10 LIST* 2 LIST-ALL-PACKAGES 2 LIST-LENGTH
-    2 LISTEN 2 LISTP 2 LOAD 2 LOAD-LOGICAL-PATHNAME-TRANSLATIONS 2 LOAD-TIME-VALUE
-    2 LOCALLY 2 LOG 2 LOGAND 2 LOGANDC1 2 LOGANDC2 2 LOGBITP 2 LOGCOUNT 2 LOGEQV 2
-    LOGICAL-PATHNAME 10 LOGICAL-PATHNAME-TRANSLATIONS 2 LOGIOR 2 LOGNAND 2 LOGNOR
-    2 LOGNOT 2 LOGORC1 2 LOGORC2 2 LOGTEST 2 LOGXOR 2 LONG-FLOAT 8
-    LONG-FLOAT-EPSILON 5 LONG-FLOAT-NEGATIVE-EPSILON 5 LONG-SITE-NAME 2 LOOP 2
-    LOOP-FINISH 2 LOWER-CASE-P 2 MACHINE-INSTANCE 2 MACHINE-TYPE 2 MACHINE-VERSION
-    2 MACRO-FUNCTION 2 MACROEXPAND 2 MACROEXPAND-1 2 MACROLET 2 MAKE-ARRAY 2
-    MAKE-BROADCAST-STREAM 2 MAKE-CONCATENATED-STREAM 2 MAKE-CONDITION 2
-    MAKE-DISPATCH-MACRO-CHARACTER 2 MAKE-ECHO-STREAM 2 MAKE-HASH-TABLE 2
-    MAKE-INSTANCE 2 MAKE-INSTANCES-OBSOLETE 2 MAKE-LIST 2 MAKE-LOAD-FORM 2
-    MAKE-LOAD-FORM-SAVING-SLOTS 2 MAKE-METHOD 0 MAKE-PACKAGE 2 MAKE-PATHNAME 2
-    MAKE-RANDOM-STATE 2 MAKE-SEQUENCE 2 MAKE-STRING 2 MAKE-STRING-INPUT-STREAM 2
-    MAKE-STRING-OUTPUT-STREAM 2 MAKE-SYMBOL 2 MAKE-SYNONYM-STREAM 2
-    MAKE-TWO-WAY-STREAM 2 MAKUNBOUND 2 MAP 2 MAP-INTO 2 MAPC 2 MAPCAN 2 MAPCAR 2
-    MAPCON 2 MAPHASH 2 MAPL 2 MAPLIST 2 MASK-FIELD 2 MAX 2 MEMBER 2 MEMBER-IF 2
-    MEMBER-IF-NOT 2 MERGE 2 MERGE-PATHNAMES 2 METHOD 8 METHOD-COMBINATION 8
-    METHOD-COMBINATION-ERROR 2 METHOD-QUALIFIERS 2 MIN 2 MINUSP 2 MISMATCH 2 MOD
-    10 MOST-NEGATIVE-DOUBLE-FLOAT 5 MOST-NEGATIVE-FIXNUM 5
-    MOST-NEGATIVE-LONG-FLOAT 5 MOST-NEGATIVE-SHORT-FLOAT 5
-    MOST-NEGATIVE-SINGLE-FLOAT 5 MOST-POSITIVE-DOUBLE-FLOAT 5 MOST-POSITIVE-FIXNUM
-    5 MOST-POSITIVE-LONG-FLOAT 5 MOST-POSITIVE-SHORT-FLOAT 5
-    MOST-POSITIVE-SINGLE-FLOAT 5 MUFFLE-WARNING 2 MULTIPLE-VALUE-BIND 2
-    MULTIPLE-VALUE-CALL 2 MULTIPLE-VALUE-LIST 2 MULTIPLE-VALUE-PROG1 2
-    MULTIPLE-VALUE-SETQ 2 MULTIPLE-VALUES-LIMIT 5 NAME-CHAR 2 NAMESTRING 2
-    NBUTLAST 2 NCONC 2 NEXT-METHOD-P 0 NIL 13 NINTERSECTION 2 NINTH 2
-    NO-APPLICABLE-METHOD 2 NO-NEXT-METHOD 2 NOT 2 NOTANY 2 NOTEVERY 2 NOTINLINE 0
-    NRECONC 2 NREVERSE 2 NSET-DIFFERENCE 2 NSET-EXCLUSIVE-OR 2 NSTRING-CAPITALIZE
-    2 NSTRING-DOWNCASE 2 NSTRING-UPCASE 2 NSUBLIS 2 NSUBST 2 NSUBST-IF 2
-    NSUBST-IF-NOT 2 NSUBSTITUTE 2 NSUBSTITUTE-IF 2 NSUBSTITUTE-IF-NOT 2 NTH 2
-    NTH-VALUE 2 NTHCDR 2 NULL 10 NUMBER 8 NUMBERP 2 NUMERATOR 2 NUNION 2 ODDP 2
-    OPEN 2 OPEN-STREAM-P 2 OPTIMIZE 0 OR 2 OTHERWISE 0 OUTPUT-STREAM-P 2 PACKAGE 8
-    PACKAGE-ERROR 8 PACKAGE-ERROR-PACKAGE 2 PACKAGE-NAME 2 PACKAGE-NICKNAMES 2
-    PACKAGE-SHADOWING-SYMBOLS 2 PACKAGE-USE-LIST 2 PACKAGE-USED-BY-LIST 2 PACKAGEP
-    2 PAIRLIS 2 PARSE-ERROR 8 PARSE-INTEGER 2 PARSE-NAMESTRING 2 PATHNAME 10
-    PATHNAME-DEVICE 2 PATHNAME-DIRECTORY 2 PATHNAME-HOST 2 PATHNAME-MATCH-P 2
-    PATHNAME-NAME 2 PATHNAME-TYPE 2 PATHNAME-VERSION 2 PATHNAMEP 2 PEEK-CHAR 2
-    PHASE 2 PI 5 PLUSP 2 POP 2 POSITION 2 POSITION-IF 2 POSITION-IF-NOT 2 PPRINT 2
-    PPRINT-DISPATCH 2 PPRINT-EXIT-IF-LIST-EXHAUSTED 2))
+  '(&allow-other-keys 0 &aux 0 &body 0 &environment 0 &key 0 &optional 0 &rest 0
+    &whole 0 * 11 ** 1 *** 1 *break-on-signals* 1 *compile-file-pathname* 1
+    *compile-file-truename* 1 *compile-print* 1 *compile-verbose* 1 *debug-io* 1
+    *debugger-hook* 1 *default-pathname-defaults* 1 *error-output* 1 *features* 1
+    *gensym-counter* 1 *load-pathname* 1 *load-print* 1 *load-truename* 1
+    *load-verbose* 1 *macroexpand-hook* 1 *modules* 1 cl:*package* 1 *print-array* 1
+    *print-base* 1 *print-case* 1 *print-circle* 1 *print-escape* 1 *print-gensym*
+    1 *print-length* 1 *print-level* 1 *print-lines* 1 *print-miser-width* 1
+    *print-pprint-dispatch* 1 *print-pretty* 1 *print-radix* 1 *print-readably* 1
+    *print-right-margin* 1 *query-io* 1 *random-state* 1 *read-base* 1
+    *read-default-float-format* 1 *read-eval* 1 *read-suppress* 1 *readtable* 1
+    *standard-input* 1 *standard-output* 1 *terminal-io* 1 *trace-output* 1 + 3 ++
+    1 +++ 1 - 3 / 3 // 1 /// 1 /= 2 1+ 2 1- 2 < 2 <= 2 = 2 > 2 >= 2 abort 2 abs 2
+    acons 2 acos 2 acosh 2 add-method 2 adjoin 2 adjust-array 2 adjustable-array-p
+    2 allocate-instance 2 alpha-char-p 2 alphanumericp 2 and 2 append 2 apply 2
+    apropos 2 apropos-list 2 aref 2 arithmetic-error 8 arithmetic-error-operands 2
+    arithmetic-error-operation 2 array 8 array-dimension 2 array-dimension-limit 5
+    array-dimensions 2 array-displacement 2 array-element-type 2
+    array-has-fill-pointer-p 2 array-in-bounds-p 2 array-rank 2 array-rank-limit
+    5 array-row-major-index 2 array-total-size 2 array-total-size-limit 5 arrayp
+    2 ash 2 asin 2 asinh 2 assert 2 assoc 2 assoc-if 2 assoc-if-not 2 atan 2 atanh
+    2 atom 10 base-char 8 base-string 8 bignum 8 bit 10 bit-and 2 bit-andc1 2
+    bit-andc2 2 bit-eqv 2 bit-ior 2 bit-nand 2 bit-nor 2 bit-not 2 bit-orc1 2
+    bit-orc2 2 bit-vector 8 bit-vector-p 2 bit-xor 2 block 2 boole 2 boole-1 5
+    boole-2 5 boole-and 5 boole-andc1 5 boole-andc2 5 boole-c1 5 boole-c2 5
+    boole-clr 5 boole-eqv 5 boole-ior 5 boole-nand 5 boole-nor 5 boole-orc1 5
+    boole-orc2 5 boole-set 5 boole-xor 5 boolean 8 both-case-p 2 boundp 2 break 2
+    broadcast-stream 8 broadcast-stream-streams 2 built-in-class 8 butlast 2 byte
+    2 byte-position 2 byte-size 2 caaaar 2 caaadr 2 caaar 2 caadar 2 caaddr 2
+    caadr 2 caar 2 cadaar 2 cadadr 2 cadar 2 caddar 2 cadddr 2 caddr 2 cadr 2
+    call-arguments-limit 5 call-method 2 call-next-method 0 car 2 case 2 catch 2
+    ccase 2 cdaaar 2 cdaadr 2 cdaar 2 cdadar 2 cdaddr 2 cdadr 2 cdar 2 cddaar 2
+    cddadr 2 cddar 2 cdddar 2 cddddr 2 cdddr 2 cddr 2 cdr 2 ceiling 2 cell-error 8
+    cell-error-name 2 cerror 2 change-class 2 char 2 char-code 2 char-code-limit
+    5 char-downcase 2 char-equal 2 char-greaterp 2 char-int 2 char-lessp 2
+    char-name 2 char-not-equal 2 char-not-greaterp 2 char-not-lessp 2 char-upcase
+    2 char/= 2 char< 2 char<= 2 char= 2 char> 2 char>= 2 character 10 characterp 2
+    check-type 2 cis 2 class 8 class-name 2 class-of 2 clear-input 2 clear-output
+    2 close 2 clrhash 2 code-char 2 coerce 2 compilation-speed 0 compile 2
+    compile-file 2 compile-file-pathname 2 compiled-function 8 compiled-function-p
+    2 compiler-macro 0 compiler-macro-function 2 complement 2 complex 10 complexp
+    2 compute-applicable-methods 2 compute-restarts 2 concatenate 2
+    concatenated-stream 8 concatenated-stream-streams 2 cond 2 condition 8
+    conjugate 2 cons 10 consp 2 constantly 2 constantp 2 continue 2 control-error
+    8 copy-alist 2 copy-list 2 copy-pprint-dispatch 2 copy-readtable 2 copy-seq 2
+    copy-structure 2 copy-symbol 2 copy-tree 2 cos 2 cosh 2 count 2 count-if 2
+    count-if-not 2 ctypecase 2 debug 0 decf 2 declaim 2 declaration 0 declare 0
+    decode-float 2 decode-universal-time 2 defclass 2 defconstant 2 defgeneric 2
+    define-compiler-macro 2 define-condition 2 define-method-combination 2
+    define-modify-macro 2 define-setf-expander 2 define-symbol-macro 2 defmacro 2
+    cl:defmethod 2 defpackage 2 defparameter 2 defsetf 2 defstruct 2 deftype 2 defun
+    2 defvar 2 delete 2 delete-duplicates 2 delete-file 2 delete-if 2
+    delete-if-not 2 delete-package 2 denominator 2 deposit-field 2 describe 2
+    describe-object 2 destructuring-bind 2 digit-char 2 digit-char-p 2 directory 2
+    directory-namestring 2 disassemble 2 division-by-zero 8 do 2 do* 2
+    do-all-symbols 2 do-external-symbols 2 do-symbols 2 documentation 2 dolist 2
+    dotimes 2 double-float 8 double-float-epsilon 5 double-float-negative-epsilon
+    5 dpb 2 dribble 2 dynamic-extent 0 ecase 2 echo-stream 8
+    echo-stream-input-stream 2 echo-stream-output-stream 2 ed 2 eighth 2 elt 2
+    encode-universal-time 2 end-of-file 8 endp 2 enough-namestring 2
+    ensure-directories-exist 2 ensure-generic-function 2 eq 2 eql 10 equal 2
+    equalp 2 error 10 etypecase 2 eval 2 eval-when 2 evenp 2 every 2 exp 2 export
+    2 expt 2 extended-char 8 fboundp 2 fceiling 2 fdefinition 2 ffloor 2 fifth 2
+    file-author 2 file-error 8 file-error-pathname 2 file-length 2 file-namestring
+    2 file-position 2 file-stream 8 file-string-length 2 file-write-date 2 fill 2
+    fill-pointer 2 find 2 find-all-symbols 2 find-class 2 find-if 2 find-if-not 2
+    find-method 2 find-package 2 find-restart 2 find-symbol 2 finish-output 2
+    first 2 fixnum 8 flet 2 float 10 float-digits 2 float-precision 2 float-radix
+    2 float-sign 2 floating-point-inexact 8 floating-point-invalid-operation 8
+    floating-point-overflow 8 floating-point-underflow 8 floatp 2 floor 2
+    fmakunbound 2 force-output 2 format 2 formatter 2 fourth 2 fresh-line 2 fround
+    2 ftruncate 2 ftype 0 funcall 2 function 10 function-keywords 2
+    function-lambda-expression 2 functionp 2 gcd 2 generic-function 8 gensym 2
+    gentemp 2 get 2 get-decoded-time 2 get-dispatch-macro-character 2
+    get-internal-real-time 2 get-internal-run-time 2 get-macro-character 2
+    get-output-stream-string 2 get-properties 2 get-setf-expansion 2
+    get-universal-time 2 getf 2 gethash 2 go 2 graphic-char-p 2 handler-bind 2
+    handler-case 2 hash-table 8 hash-table-count 2 hash-table-p 2
+    hash-table-rehash-size 2 hash-table-rehash-threshold 2 hash-table-size 2
+    hash-table-test 2 host-namestring 2 identity 2 if 2 ignorable 0 ignore 0
+    ignore-errors 2 imagpart 2 import 2 cl:in-package 2 incf 2 initialize-instance 2
+    inline 0 input-stream-p 2 inspect 2 integer 8 integer-decode-float 2
+    integer-length 2 integerp 2 interactive-stream-p 2 intern 2
+    internal-time-units-per-second 5 intersection 2 invalid-method-error 2
+    invoke-debugger 2 invoke-restart 2 invoke-restart-interactively 2 isqrt 2
+    keyword 8 keywordp 2 labels 2 lambda 2 lambda-list-keywords 5
+    lambda-parameters-limit 5 last 2 lcm 2 ldb 2 ldb-test 2 ldiff 2
+    least-negative-double-float 5 least-negative-long-float 5
+    least-negative-normalized-double-float 5 least-negative-normalized-long-float
+    5 least-negative-normalized-short-float 5
+    least-negative-normalized-single-float 5 least-negative-short-float 5
+    least-negative-single-float 5 least-positive-double-float 5
+    least-positive-long-float 5 least-positive-normalized-double-float 5
+    least-positive-normalized-long-float 5 least-positive-normalized-short-float 5
+    least-positive-normalized-single-float 5 least-positive-short-float 5
+    least-positive-single-float 5 length 2 let 2 let* 2 lisp-implementation-type 2
+    lisp-implementation-version 2 list 10 list* 2 list-all-packages 2 list-length
+    2 listen 2 listp 2 load 2 load-logical-pathname-translations 2 load-time-value
+    2 locally 2 log 2 logand 2 logandc1 2 logandc2 2 logbitp 2 logcount 2 logeqv 2
+    logical-pathname 10 logical-pathname-translations 2 logior 2 lognand 2 lognor
+    2 lognot 2 logorc1 2 logorc2 2 logtest 2 logxor 2 long-float 8
+    long-float-epsilon 5 long-float-negative-epsilon 5 long-site-name 2 loop 2
+    loop-finish 2 lower-case-p 2 machine-instance 2 machine-type 2 machine-version
+    2 macro-function 2 macroexpand 2 macroexpand-1 2 macrolet 2 make-array 2
+    make-broadcast-stream 2 make-concatenated-stream 2 make-condition 2
+    make-dispatch-macro-character 2 make-echo-stream 2 make-hash-table 2
+    make-instance 2 make-instances-obsolete 2 make-list 2 make-load-form 2
+    make-load-form-saving-slots 2 make-method 0 make-package 2 make-pathname 2
+    make-random-state 2 make-sequence 2 make-string 2 make-string-input-stream 2
+    make-string-output-stream 2 make-symbol 2 make-synonym-stream 2
+    make-two-way-stream 2 makunbound 2 map 2 map-into 2 mapc 2 mapcan 2 mapcar 2
+    mapcon 2 maphash 2 mapl 2 maplist 2 mask-field 2 max 2 member 2 member-if 2
+    member-if-not 2 merge 2 merge-pathnames 2 method 8 method-combination 8
+    method-combination-error 2 method-qualifiers 2 min 2 minusp 2 mismatch 2 mod
+    10 most-negative-double-float 5 most-negative-fixnum 5
+    most-negative-long-float 5 most-negative-short-float 5
+    most-negative-single-float 5 most-positive-double-float 5 most-positive-fixnum
+    5 most-positive-long-float 5 most-positive-short-float 5
+    most-positive-single-float 5 muffle-warning 2 multiple-value-bind 2
+    multiple-value-call 2 multiple-value-list 2 multiple-value-prog1 2
+    multiple-value-setq 2 multiple-values-limit 5 name-char 2 namestring 2
+    nbutlast 2 nconc 2 next-method-p 0 nil 13 nintersection 2 ninth 2
+    no-applicable-method 2 no-next-method 2 not 2 notany 2 notevery 2 notinline 0
+    nreconc 2 nreverse 2 nset-difference 2 nset-exclusive-or 2 nstring-capitalize
+    2 nstring-downcase 2 nstring-upcase 2 nsublis 2 nsubst 2 nsubst-if 2
+    nsubst-if-not 2 nsubstitute 2 nsubstitute-if 2 nsubstitute-if-not 2 nth 2
+    nth-value 2 nthcdr 2 null 10 number 8 numberp 2 numerator 2 nunion 2 oddp 2
+    open 2 open-stream-p 2 optimize 0 or 2 otherwise 0 output-stream-p 2 package 8
+    package-error 8 package-error-package 2 package-name 2 package-nicknames 2
+    package-shadowing-symbols 2 package-use-list 2 package-used-by-list 2 packagep
+    2 pairlis 2 parse-error 8 parse-integer 2 parse-namestring 2 pathname 10
+    pathname-device 2 pathname-directory 2 pathname-host 2 pathname-match-p 2
+    pathname-name 2 pathname-type 2 pathname-version 2 pathnamep 2 peek-char 2
+    phase 2 pi 5 plusp 2 pop 2 position 2 position-if 2 position-if-not 2 pprint 2
+    pprint-dispatch 2 pprint-exit-if-list-exhausted 2))
 (when (find-symbol "%LOAD-TRUENAME" "SB-FASL") (remf *cl-classification* '*load-truename*))
 
 (defun check-symbols (classification)

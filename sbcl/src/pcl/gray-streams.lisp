@@ -341,7 +341,7 @@
       (let ((fill (- column current-column)))
         (dotimes (i fill)
           (stream-write-char stream #\Space)))
-      T)))
+      t)))
 
 (defgeneric stream-write-sequence (stream seq &optional start end)
   (:documentation

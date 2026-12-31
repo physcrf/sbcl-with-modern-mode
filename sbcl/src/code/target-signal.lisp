@@ -216,13 +216,13 @@
         (alien-funcall sigaddset (vector-sap mask) sigurg)
         (alien-funcall sigaddset (vector-sap mask) sigprof)
         (alien-funcall sigaddset (vector-sap mask) sigpipe)
-        (pthread-sigmask SIG_UNBLOCK mask nil))
+        (pthread-sigmask sig_unblock mask nil))
       ;; The normal thing is to start with no signals blocked
       #-(and unix sb-safepoint)
       (progn
         (when (member :address-sanitizer *features*)
           (alien-funcall sigaddset (vector-sap mask) sigchld))
-        (pthread-sigmask SIG_SETMASK mask nil))))
+        (pthread-sigmask sig_setmask mask nil))))
   (values)))
 
 ;;;; etc.
@@ -248,7 +248,7 @@
                (mask (array (unsigned 8) #.sizeof-sigset_t))
                (num int))
     #+sb-safepoint
-    (pthread-sigmask SIG_BLOCK nil (alien-sap mask)) ; Retrieve current mask
+    (pthread-sigmask sig_block nil (alien-sap mask)) ; Retrieve current mask
     #-sb-safepoint
     (when (member :address-sanitizer *features*)
       (setf (sap-ref-word (alien-sap mask) 0) (extern-alien "blockable_sigset" unsigned))
@@ -256,7 +256,7 @@
       (alien-funcall sigdelset (alien-sap mask) sb-unix:sigvtalrm) ; alternative GC signal
       ;; Start with nearly all blockables blocked so that no signal but the ones
       ;; waited on can be delivered inside the loop.
-      (pthread-sigmask SIG_BLOCK (alien-sap mask) nil)
+      (pthread-sigmask sig_block (alien-sap mask) nil)
       (setf (sap-ref-word (alien-sap mask) 0) 0)
       ;; Wait only for SIGTERM or SIGCHLD
       (alien-funcall sigaddset (alien-sap mask) sb-unix:sigterm)

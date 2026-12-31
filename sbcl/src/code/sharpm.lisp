@@ -77,11 +77,11 @@
                   (t (simple-reader-error
                       stream "illegal element given for bit-vector: ~S"  char)))))))))
 
-(defun sharp-A (stream ignore rank)
+(defun sharp-a (stream ignore rank)
   (declare (ignore ignore))
   (when *read-suppress*
     (read stream t nil t)
-    (return-from sharp-A nil))
+    (return-from sharp-a nil))
   (let* ((*bq-error*
            (if (zerop *backquote-depth*)
                *bq-error*
@@ -124,11 +124,11 @@
 
 ;;;; reading structure instances: the #S readmacro
 
-(defun sharp-S (stream sub-char numarg)
+(defun sharp-s (stream sub-char numarg)
   (ignore-numarg sub-char numarg)
   (when *read-suppress*
     (read stream t nil t)
-    (return-from sharp-S nil))
+    (return-from sharp-s nil))
   (let* ((*bq-error*
           (if (zerop *backquote-depth*)
               *bq-error*
@@ -210,26 +210,26 @@
 
 ;;;; reading numbers: the #B, #C, #O, #R, and #X readmacros
 
-(defun sharp-B (stream sub-char numarg)
+(defun sharp-b (stream sub-char numarg)
   (ignore-numarg sub-char numarg)
-  (sharp-R stream sub-char 2))
+  (sharp-r stream sub-char 2))
 
-(defun sharp-C (stream sub-char numarg)
+(defun sharp-c (stream sub-char numarg)
   (ignore-numarg sub-char numarg)
   ;; The next thing had better be a list of two numbers.
   (let ((cnum (read stream t nil t)))
-    (when *read-suppress* (return-from sharp-C nil))
+    (when *read-suppress* (return-from sharp-c nil))
     (if (and (listp cnum) (= (length cnum) 2))
         (complex (car cnum) (cadr cnum))
         (simple-reader-error stream
                              "illegal complex number format: #C~S"
                              cnum))))
 
-(defun sharp-O (stream sub-char numarg)
+(defun sharp-o (stream sub-char numarg)
   (ignore-numarg sub-char numarg)
-  (sharp-R stream sub-char 8))
+  (sharp-r stream sub-char 8))
 
-(defun sharp-R (stream sub-char radix)
+(defun sharp-r (stream sub-char radix)
   (cond (*read-suppress*
          (read-extended-token stream)
          nil)
@@ -250,9 +250,9 @@
                                   res))
            res))))
 
-(defun sharp-X (stream sub-char numarg)
+(defun sharp-x (stream sub-char numarg)
   (ignore-numarg sub-char numarg)
-  (sharp-R stream sub-char 16))
+  (sharp-r stream sub-char 16))
 
 ;;;; reading circular data: the #= and ## readmacros
 
@@ -512,7 +512,7 @@
 
 ;;;; reading miscellaneous objects: the #P, #\, and #| readmacros
 
-(defun sharp-P (stream sub-char numarg)
+(defun sharp-p (stream sub-char numarg)
   (ignore-numarg sub-char numarg)
   (let ((namestring (read stream t nil t)))
     (unless *read-suppress*
@@ -639,19 +639,19 @@
   ;; This used to set the dispatch-function for pairs of alphabetics, but
   ;; {SET,GET}-DISPATCH-MACRO-CHARACTER and READ-DISPATCH-CHAR
   ;; all use CHAR-UPCASE on the sub-char, so it makes no difference.
-  (set-dispatch-macro-character #\# #\r #'sharp-R)
-  (set-dispatch-macro-character #\# #\b #'sharp-B)
-  (set-dispatch-macro-character #\# #\o #'sharp-O)
-  (set-dispatch-macro-character #\# #\x #'sharp-X)
-  (set-dispatch-macro-character #\# #\a #'sharp-A)
-  (set-dispatch-macro-character #\# #\s #'sharp-S)
+  (set-dispatch-macro-character #\# #\r #'sharp-r)
+  (set-dispatch-macro-character #\# #\b #'sharp-b)
+  (set-dispatch-macro-character #\# #\o #'sharp-o)
+  (set-dispatch-macro-character #\# #\x #'sharp-x)
+  (set-dispatch-macro-character #\# #\a #'sharp-a)
+  (set-dispatch-macro-character #\# #\s #'sharp-s)
   (set-dispatch-macro-character #\# #\= #'sharp-equal)
   (set-dispatch-macro-character #\# #\# #'sharp-sharp)
   (set-dispatch-macro-character #\# #\+ #'sharp-plus-minus)
   (set-dispatch-macro-character #\# #\- #'sharp-plus-minus)
-  (set-dispatch-macro-character #\# #\c #'sharp-C)
+  (set-dispatch-macro-character #\# #\c #'sharp-c)
   (set-dispatch-macro-character #\# #\| #'sharp-vertical-bar)
-  (set-dispatch-macro-character #\# #\p #'sharp-P)
+  (set-dispatch-macro-character #\# #\p #'sharp-p)
   (set-dispatch-macro-character #\# #\) #'sharp-illegal)
   (set-dispatch-macro-character #\# #\< #'sharp-illegal)
   (set-dispatch-macro-character #\# #\Space #'sharp-illegal)

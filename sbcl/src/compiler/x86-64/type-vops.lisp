@@ -326,13 +326,13 @@
   (:generator 5
     (move temp lo)
     (inst add temp temp)
-    (inst jmp :o (if not-p target DONE))
+    (inst jmp :o (if not-p target done))
 
     (inst  sbb temp temp)
 
     (inst cmp temp hi)
     (inst jmp (if not-p :ne :e) target)
-    DONE))
+    done))
 
 ;;; A (SIGNED-BYTE 64) can be represented with either fixnum or a bignum with
 ;;; exactly one digit.
@@ -365,7 +365,7 @@
                      (inst jmp :nz out)
                      (ea temp)))))
       (inst cmp :qword ea (bignum-header-for-length 1)))
-    OUT))
+    out))
 
 (define-vop (signed-byte-64-p-move-to-word type-predicate)
   (:args (value :scs (any-reg descriptor-reg) :to :save))
@@ -387,7 +387,7 @@
           (when fixnum-p
             (move r value)
             (inst sar r n-fixnum-tag-bits)
-            (inst jmp :nc YEP))
+            (inst jmp :nc yep))
           (unless (fixnum-or-other-pointer-tn-ref-p value-ref t)
             (test-type value temp nope t (other-pointer-lowtag)))
           (inst cmp :qword (object-slot-ea value 0 other-pointer-lowtag) (bignum-header-for-length 1))
@@ -803,7 +803,7 @@
                              (fail-if-not-otherptr)
                              (inst sub :byte temp ,min)
                              (inst cmp :byte temp ,(1+ (- max min)))))
-                      OUT)))))
+                      out)))))
     (define simple-rank-1-array-*-p +simple-rank-1-array-widetags+)
     (define vectorp +vector-widetags+)
     (define simple-array-p +simple-array-widetags+)
@@ -890,11 +890,11 @@
 (define-vop (consp type-predicate)
   (:translate consp)
   (:generator 8
-    (let ((is-not-cons-label (if not-p target DROP-THRU)))
+    (let ((is-not-cons-label (if not-p target drop-thru)))
       (inst cmp value null-tn)
       (inst jmp :e is-not-cons-label)
       (test-type value temp target not-p (list-pointer-lowtag)))
-    DROP-THRU))
+    drop-thru))
 
 (define-vop (widetag=)
   (:translate widetag=)
@@ -1110,7 +1110,7 @@
                        (inst jmp :z yep)
                        t))))
               (t
-               (inst jmp :nz BIGNUM)
+               (inst jmp :nz bignum)
                (cond ((eql fixnum 0)
                       (inst test integer integer))
                      ((or (and (eql fixnum #.(fixnumize -1))

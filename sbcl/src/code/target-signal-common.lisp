@@ -178,7 +178,7 @@
                            (when *unblock-deferrables-on-enabling-interrupts-p*
                              ;; This means that storms of interrupts
                              ;; doing an nlx can still run out of stack.
-                             (pthread-sigmask SIG_UNBLOCK
+                             (pthread-sigmask sig_unblock
                                               (foreign-symbol-sap "blockable_sigset" t)
                                               nil)))
               ;; The return value doesn't matter, just return 0

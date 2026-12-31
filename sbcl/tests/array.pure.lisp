@@ -575,7 +575,7 @@
 (with-test (:name (make-array :erroneous-type-specifiers))
   (dolist (atom '(signed-byte unsigned-byte))
     (assert (handler-case (eval `(make-array 10 :element-type '(,atom "oops")))
-              (error (c) (search (format nil "bad size specified for ~A" atom)
+              (error (c) (test-util:search-ci (format nil "bad size specified for ~A" atom)
                                  (princ-to-string c)))
               (:no-error (obj) obj nil)))))
 
@@ -618,7 +618,7 @@
               '(lambda (a)
                 (declare ((simple-array (unsigned-byte 8) (*)) a))
                 (make-array '(10 20) :element-type (array-element-type a))))))
-    (assert (typep (funcall fun #A((1) (UNSIGNED-BYTE 8) 0))
+    (assert (typep (funcall fun #a((1) (unsigned-byte 8) 0))
                    '(simple-array (unsigned-byte 8) (10 20))))
     (assert
      (equal (sb-kernel:%simple-fun-type fun)
@@ -680,7 +680,7 @@
       `(lambda (a)
          (typep a '(simple-array t (2 1))))
     ((1) nil)
-    ((#2A((1) (1))) t)))
+    ((#2a((1) (1))) t)))
 
 (with-test (:name :typep-constant-%array-data-folding)
   (checked-compile-and-assert
@@ -731,7 +731,7 @@
       (:optimize :safe)
       `(lambda (x)
          (aref x 0))
-    ((#2A((1 2) (3 4))) (condition 'type-error))))
+    ((#2a((1 2) (3 4))) (condition 'type-error))))
 
 (with-test (:name :aref-constant-type-derive)
   (flet ((test (form type)
@@ -825,8 +825,8 @@
                   (:no-error (x) (error "Got ~S instead an error" x))
                   (condition (c)
                     (let ((str (princ-to-string c)))
-                      (assert (search "Invalid index" str))
-                      (assert (search "should be" str)))))))
+                      (assert (test-util:search-ci "Invalid index" str))
+                      (assert (test-util:search-ci "should be" str)))))))
     (try (aindex 5 #(1)))
     (try (2d-aindex 5 (make-array '(10 1))))
     (try (seqindex 5 #(1)))
@@ -837,9 +837,9 @@
                   (:no-error (x) (error "Got ~S instead of an error" x))
                   (condition (c)
                     (let ((str (princ-to-string c)))
-                      (assert (search "Invalid index" str))
-                      (assert (not (search "should be" str)))
-                      (assert (not (search "below 0" str))))))))
+                      (assert (test-util:search-ci "Invalid index" str))
+                      (assert (not (test-util:search-ci "should be" str)))
+                      (assert (not (test-util:search-ci "below 0" str))))))))
     (try (aindex 5 #()))
     (try (2d-aindex 5 (make-array '(10 0))))
     (try (seqindex 5 #()))
@@ -988,7 +988,7 @@
          (let ((d (array-dimensions a)))
            (adjust-array a n)
            (make-array d)))
-    (((make-array '(1 2) :adjustable t) '(2 1)) #2A((0 0)) :test #'equalp)))
+    (((make-array '(1 2) :adjustable t) '(2 1)) #2a((0 0)) :test #'equalp)))
 
 (with-test (:name :make-array-list-adjustable)
   (assert-type

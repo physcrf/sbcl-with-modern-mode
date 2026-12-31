@@ -765,9 +765,9 @@
               (loop for extra in (nthcdr arg-count (vop-parse-args inherited-parse))
                     for temp = (operand-parse-temp extra)
                     for name = (string temp)
-                    unless (string= name
-                                    #1="OPERAND-PARSE-TEMP"
-                                    :end1 (min (length name) (length #1#)))
+                    unless (string-equal name
+                                         #1="OPERAND-PARSE-TEMP"
+                                         :end1 (min (length name) (length #1#)))
                     collect `(,temp nil)))))))))
 
 ;;; Make a lambda that parses the VOP TN-REFS, does automatic operand

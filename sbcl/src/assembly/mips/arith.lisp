@@ -42,18 +42,18 @@
                           (:temp ocfp any-reg ocfp-offset))
   (inst or temp x y)
   (inst and temp fixnum-tag-mask)
-  (inst bne temp DO-STATIC-FUN)
+  (inst bne temp do-static-fun)
   (inst addu temp x y)
   ;; check for overflow
   (inst xor temp1 temp x)
   (inst xor temp2 temp y)
   (inst and temp1 temp2)
-  (inst bltz temp1 DO-OVERFLOW)
+  (inst bltz temp1 do-overflow)
   (inst sra temp1 x n-fixnum-tag-bits)
   (inst move res temp)
   (lisp-return lra lip :offset 2)
 
-  DO-OVERFLOW
+  do-overflow
   ;; We did overflow, so do the bignum version
   (inst sra temp2 y n-fixnum-tag-bits)
   (inst addu temp temp1 temp2)
@@ -62,7 +62,7 @@
     (storew temp res bignum-digits-offset other-pointer-lowtag))
   (lisp-return lra lip :offset 2)
 
-  DO-STATIC-FUN
+  do-static-fun
   (inst lw lip null-tn (static-fun-offset 'two-arg-+))
   (inst li nargs (fixnumize 2))
   (move ocfp cfp-tn)
@@ -91,18 +91,18 @@
                           (:temp ocfp any-reg ocfp-offset))
   (inst or temp x y)
   (inst and temp fixnum-tag-mask)
-  (inst bne temp DO-STATIC-FUN)
+  (inst bne temp do-static-fun)
   (inst subu temp x y)
   ;; check for overflow
   (inst xor temp1 x y)
   (inst xor temp2 x temp)
   (inst and temp1 temp2)
-  (inst bltz temp1 DO-OVERFLOW)
+  (inst bltz temp1 do-overflow)
   (inst sra temp1 x n-fixnum-tag-bits)
   (inst move res temp)
   (lisp-return lra lip :offset 2)
 
-  DO-OVERFLOW
+  do-overflow
   ;; We did overflow, so do the bignum version
   (inst sra temp2 y n-fixnum-tag-bits)
   (inst subu temp temp1 temp2)
@@ -111,7 +111,7 @@
     (storew temp res bignum-digits-offset other-pointer-lowtag))
   (lisp-return lra lip :offset 2)
 
-  DO-STATIC-FUN
+  do-static-fun
   (inst lw lip null-tn (static-fun-offset 'two-arg--))
   (inst li nargs (fixnumize 2))
   (move ocfp cfp-tn)
@@ -145,7 +145,7 @@
   ;; If either arg is not a fixnum, call the static function.
   (inst or temp x y)
   (inst and temp fixnum-tag-mask)
-  (inst bne temp DO-STATIC-FUN)
+  (inst bne temp do-static-fun)
   ;; Remove the tag from one arg so that the result will have the correct
   ;; fixnum tag.
   (inst sra temp x n-fixnum-tag-bits)
@@ -155,11 +155,11 @@
   ;; Check to see if the result will fit in a fixnum.  (I.e. the high word
   ;; is just 32 copies of the sign bit of the low word).
   (inst sra temp res 31)
-  (inst bne temp hi DO-BIGNUM)
+  (inst bne temp hi do-bignum)
   (inst srl lo res n-fixnum-tag-bits)
   (lisp-return lra lip :offset 2)
 
-  DO-BIGNUM
+  do-bignum
   ;; Shift the double word hi:res down two bits into hi:low to get rid of the
   ;; fixnum tag.
   (inst sll temp hi (- n-word-bits n-fixnum-tag-bits))
@@ -168,7 +168,7 @@
 
   ;; Do we need one word or two?  Assume two.
   (inst sra temp lo 31)
-  (inst bne temp hi TWO-WORDS)
+  (inst bne temp hi two-words)
   ;; Assume a two word header.
   (inst li temp (logior (ash 2 n-widetag-bits) bignum-widetag))
 
@@ -182,7 +182,7 @@
   (storew lo res bignum-digits-offset other-pointer-lowtag)
   (lisp-return lra lip :offset 2)
 
-  TWO-WORDS
+  two-words
   (pseudo-atomic (pa-flag)
     (allocation bignum-widetag (pad-data-block (+ 2 bignum-digits-offset))
                 res other-pointer-lowtag `(,nargs ,pa-flag))
@@ -192,7 +192,7 @@
   (storew hi res (1+ bignum-digits-offset) other-pointer-lowtag)
   (lisp-return lra lip :offset 2)
 
-  DO-STATIC-FUN
+  do-static-fun
   (inst lw lip null-tn (static-fun-offset 'two-arg-*))
   (inst li nargs (fixnumize 2))
   (move ocfp cfp-tn)
@@ -310,17 +310,17 @@
                                   (:temp ocfp any-reg ocfp-offset))
           (inst or temp x y)
           (inst and temp fixnum-tag-mask)
-          (inst bne temp DO-STATIC-FUN)
+          (inst bne temp do-static-fun)
           ,cmp
 
-          (inst ,branch temp DONE)
+          (inst ,branch temp done)
           (inst move res null-tn)
           (load-symbol res t)
 
-          DONE
+          done
           (lisp-return lra lip :offset 2)
 
-          DO-STATIC-FUN
+          do-static-fun
           (inst lw lip null-tn (static-fun-offset ',static-fn))
           (inst li nargs (fixnumize 2))
           (move ocfp cfp-tn)
@@ -349,22 +349,22 @@
                           (:temp lip any-reg lip-offset)
                           (:temp nargs any-reg nargs-offset)
                           (:temp ocfp any-reg ocfp-offset))
-  (inst beq x y RETURN-T)
+  (inst beq x y return-t)
   (inst or temp x y)
   (inst and temp fixnum-tag-mask)
-  (inst bne temp DO-STATIC-FUN)
+  (inst bne temp do-static-fun)
   (inst nop)
 
-  (inst bne x y DONE)
+  (inst bne x y done)
   (inst move res null-tn)
 
-  RETURN-T
+  return-t
   (load-symbol res t)
 
-  DONE
+  done
   (lisp-return lra lip :offset 2)
 
-  DO-STATIC-FUN
+  do-static-fun
   (inst lw lip null-tn (static-fun-offset 'eql))
   (inst li nargs (fixnumize 2))
   (move ocfp cfp-tn)
@@ -390,17 +390,17 @@
                           (:temp ocfp any-reg ocfp-offset))
   (inst or temp x y)
   (inst and temp fixnum-tag-mask)
-  (inst bne temp DO-STATIC-FUN)
+  (inst bne temp do-static-fun)
   (inst nop)
 
-  (inst bne x y DONE)
+  (inst bne x y done)
   (inst move res null-tn)
   (load-symbol res t)
 
-  DONE
+  done
   (lisp-return lra lip :offset 2)
 
-  DO-STATIC-FUN
+  do-static-fun
   (inst lw lip null-tn (static-fun-offset 'two-arg-=))
   (inst li nargs (fixnumize 2))
   (move ocfp cfp-tn)

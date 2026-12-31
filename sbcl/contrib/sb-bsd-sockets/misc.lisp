@@ -46,6 +46,6 @@
   (let ((fd (socket-file-descriptor socket)))
     (when (= (the (signed-byte 32) -1)
              (the (signed-byte 32)
-               (sockint::ioctl fd sockint::FIONBIO (if non-blocking-p 1 0))))
+               (sockint::ioctl fd sockint::fionbio (if non-blocking-p 1 0))))
       (socket-error "ioctl(FIONBIO)"))
     (when non-blocking-p t)))

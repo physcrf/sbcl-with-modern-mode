@@ -248,12 +248,12 @@
 
 ;;; Check wrt. interplay of generic functions and their methods.
 
-(defgeneric xuuq (gf.a gf.b          &rest gf.rest &key gf.k-X))
-(defmethod  xuuq ((m1.a number) m1.b &rest m1.rest &key gf.k-X m1.k-Y m1.k-Z)
-  (declare (ignore m1.a m1.b m1.rest gf.k-X m1.k-Y m1.k-Z))
+(defgeneric xuuq (gf.a gf.b          &rest gf.rest &key gf.k-x))
+(defmethod  xuuq ((m1.a number) m1.b &rest m1.rest &key gf.k-x m1.k-y m1.k-z)
+  (declare (ignore m1.a m1.b m1.rest gf.k-x m1.k-y m1.k-z))
   'm1)
-(defmethod  xuuq ((m2.a string) m2.b &rest m2.rest &key gf.k-X m1.k-Y m2.k-Q)
-  (declare (ignore m2.a m2.b m2.rest gf.k-X m1.k-Y m2.k-Q))
+(defmethod  xuuq ((m2.a string) m2.b &rest m2.rest &key gf.k-x m1.k-y m2.k-q)
+  (declare (ignore m2.a m2.b m2.rest gf.k-x m1.k-y m2.k-q))
   'm2)
 
 ;; XUUQ's lambda list should look similiar to
@@ -267,10 +267,10 @@
            (null optional)
            (eq (car rest) 'gf.rest)
            (and (sb-int:ll-kwds-keyp llks)
-                (member 'gf.k-X keys)
-                (member 'm1.k-Y keys)
-                (member 'm1.k-Z keys)
-                (member 'm2.k-Q keys))
+                (member 'gf.k-x keys)
+                (member 'm1.k-y keys)
+                (member 'm1.k-z keys)
+                (member 'm2.k-q keys))
            (not (sb-int:ll-kwds-allowp llks))
            (null aux)
            (null more)))

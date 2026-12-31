@@ -44,7 +44,7 @@
   (inst mtxer zero-tn)
   (inst or temp x y)
   (inst andi. temp temp 3)
-  (inst bne DO-STATIC-FUN)
+  (inst bne do-static-fun)
   (inst addo. temp x y)
   (inst bns done)
 
@@ -56,9 +56,9 @@
   (inst mflr lra)
   (lisp-return lra lip :offset 2)
 
-  DO-STATIC-FUN (tail-call-fallback-fun two-arg-+)
+  do-static-fun (tail-call-fallback-fun two-arg-+)
 
-  DONE
+  done
   (move res temp))
 
 
@@ -87,7 +87,7 @@
 
   (inst or temp x y)
   (inst andi. temp temp 3)
-  (inst bne DO-STATIC-FUN)
+  (inst bne do-static-fun)
 
   (inst subo. temp x y)
   (inst bns done)
@@ -100,9 +100,9 @@
   (inst mflr lra)
   (lisp-return lra lip :offset 2)
 
-  DO-STATIC-FUN (tail-call-fallback-fun two-arg--)
+  do-static-fun (tail-call-fallback-fun two-arg--)
 
-  DONE
+  done
   (move res temp))
 
 
@@ -139,21 +139,21 @@
   ;; Remove the tag from both args, so I don't get so confused.
   (inst srawi temp x 2)
   (inst srawi nargs y 2)
-  (inst bne DO-STATIC-FUN)
+  (inst bne do-static-fun)
 
 
   (inst mullwo. lo nargs temp)
   (inst srawi hi lo 31)                 ; hi = 32 copies of lo's sign bit
-  (inst bns ONE-WORD-ANSWER)
+  (inst bns one-word-answer)
   (inst mulhw hi nargs temp)
-  (inst b CONS-BIGNUM)
+  (inst b cons-bignum)
 
-  ONE-WORD-ANSWER                       ; We know that all of the overflow bits are clear.
+  one-word-answer                       ; We know that all of the overflow bits are clear.
   (inst addo temp lo lo)
   (inst addo. res temp temp)
-  (inst bns GO-HOME)
+  (inst bns go-home)
 
-  CONS-BIGNUM
+  cons-bignum
   ;; Allocate a BIGNUM for the result.
   (with-fixed-allocation (res pa-flag temp bignum-widetag
                               (+ bignum-digits-offset 2))
@@ -169,13 +169,13 @@
       (storew temp res 0 other-pointer-lowtag)
       (storew lo res bignum-digits-offset other-pointer-lowtag)))
   ;; Out of here
-  GO-HOME
+  go-home
   (inst mflr lra)
   (lisp-return lra lip :offset 2)
 
-  DO-STATIC-FUN (tail-call-fallback-fun two-arg-*)
+  do-static-fun (tail-call-fallback-fun two-arg-*)
 
-  LOW-FITS-IN-FIXNUM
+  low-fits-in-fixnum
   (move res lo))
 
 (macrolet
@@ -291,15 +291,15 @@
           (inst or nargs x y)
           (inst andi. nargs nargs 3)
           (inst cmpw :cr1 x y)
-          (inst beq DO-COMPARE)
+          (inst beq do-compare)
 
-          DO-STATIC-FN (tail-call-fallback-fun ,static-fn)
+          do-static-fn (tail-call-fallback-fun ,static-fn)
 
-          DO-COMPARE
+          do-compare
           (load-symbol res t)
           (inst b? :cr1 ,cmp done)
           (inst mr res null-tn)
-          DONE)))
+          done)))
 
   (define-cond-assem-rtn generic-< < two-arg-< :lt)
   (define-cond-assem-rtn generic-<= <= two-arg-<= :le)
@@ -324,19 +324,19 @@
                           (:temp ocfp any-reg ocfp-offset))
   (inst cmpw :cr1 x y)
   (inst andi. nargs x 3)
-  (inst beq :cr1 RETURN-T)
-  (inst beq RETURN-NIL)                 ; x was fixnum, not eq y
+  (inst beq :cr1 return-t)
+  (inst beq return-nil)                 ; x was fixnum, not eq y
   (inst andi. nargs y 3)
-  (inst bne DO-STATIC-FN)
+  (inst bne do-static-fn)
 
-  RETURN-NIL
+  return-nil
   (inst mr res null-tn)
   (inst mflr lra)
   (lisp-return lra lip :offset 2)
 
-  DO-STATIC-FN (tail-call-fallback-fun eql)
+  do-static-fn (tail-call-fallback-fun eql)
 
-  RETURN-T
+  return-t
   (load-symbol res t))
 
 (define-assembly-routine
@@ -359,14 +359,14 @@
   (inst or nargs x y)
   (inst andi. nargs nargs 3)
   (inst cmpw :cr1 x y)
-  (inst bne DO-STATIC-FN)
-  (inst beq :cr1 RETURN-T)
+  (inst bne do-static-fn)
+  (inst beq :cr1 return-t)
 
   (inst mr res null-tn)
   (inst mflr lra)
   (lisp-return lra lip :offset 2)
 
-  DO-STATIC-FN (tail-call-fallback-fun two-arg-=)
+  do-static-fn (tail-call-fallback-fun two-arg-=)
 
-  RETURN-T
+  return-t
   (load-symbol res t))

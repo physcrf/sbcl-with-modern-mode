@@ -300,7 +300,7 @@
                      (assert (and (= brute-low test-low)
                                   (= brute-high test-high))))))))
       (dolist (op '(logand logior logxor))
-        (let ((deriver (intern (format nil "~A-DERIVE-UNSIGNED-BOUNDS" op)
+        (let ((deriver (intern (format nil "~A-derive-unsigned-bounds" op)
                                (find-package :sb-c))))
           #+(or) (format t "testing type derivation: ~A~%" deriver)
           (loop for a from 0 below size do
@@ -318,7 +318,7 @@
                                                  ,(expt 2 100000))))
         (type-y (sb-c::specifier-type '(integer 0 1))))
     (dolist (op '(logand logior logxor))
-      (let* ((deriver (intern (format nil "~A-DERIVE-TYPE-AUX" op)
+      (let* ((deriver (intern (format nil "~A-derive-type-aux" op)
                               (find-package :sb-c)))
              (scale (/ (runtime (funcall deriver type-x2 type-y))
                        (runtime (funcall deriver type-x1 type-y)))))
@@ -500,7 +500,7 @@
 
 ;; lp#1317308 - TYPE-OF must not return a type specifier
 ;; involving AND,EQL,MEMBER,NOT,OR,SATISFIES,or VALUES.
-(with-test (:name :ANSIly-report-hairy-array-type)
+(with-test (:name :ansily-report-hairy-array-type)
   (let ((simp-t (make-array 9))
         (simp-bit (make-array 16 :element-type 'bit)))
     ;; TYPE-OF doesn't have an optimization that returns a constant specifier
@@ -893,9 +893,9 @@
    ((36757953510256822603) nil)
    ((36757953510256822604) t)
    ((36757953510256822605) t)
-   ((#C(1d0 1d0)) nil)
-   ((#C(1 1)) t)
-   ((#C(1 #.(expt 2 300))) t)))
+   ((#c(1d0 1d0)) nil)
+   ((#c(1 1)) t)
+   ((#c(1 #.(expt 2 300))) t)))
 
 #+(or arm64 x86-64)
 (with-test (:name :structure-typep-fold)
@@ -954,7 +954,7 @@
    `(lambda (x)
       (typep x '(and (array t) (not simple-array))))
    ((#()) nil)
-   ((#2A()) nil)
+   ((#2a()) nil)
    (((make-array '(10 10) :adjustable t)) t))
   (checked-compile-and-assert
    ()
@@ -967,7 +967,7 @@
    ()
    `(lambda (x)
       (typep x '(and (array t 2) (not simple-array))))
-   ((#2A()) nil)
+   ((#2a()) nil)
    (((make-array '(2 2) :adjustable t)) t)
    (((make-array 2 :adjustable t)) nil)))
 
@@ -1328,7 +1328,7 @@
 
 (with-test (:name :prim-type-opaque-intersection)
   (assert (eql (sb-c:primitive-type (sb-kernel:specifier-type '(or (integer -2 -1) (and x (integer 1 2)))))
-               (sb-c:primitive-type (sb-kernel:specifier-type '(OR (integer -2 2)))))))
+               (sb-c:primitive-type (sb-kernel:specifier-type '(or (integer -2 2)))))))
 
 (with-test (:name :float-overflow)
   (assert (equal (multiple-value-list (types-equal-or-intersect

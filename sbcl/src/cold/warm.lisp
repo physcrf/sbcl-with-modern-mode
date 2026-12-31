@@ -48,7 +48,9 @@ sb-kernel::
 
 (locally
     (declare (notinline find-symbol)) ; don't ask
-  (let ((s (find-symbol "*/SHOW*" "SB-INT")))
+  (let ((s (find-symbol #+modern (sb-impl::modernized-name "*/SHOW*")
+                        #-modern "*/SHOW*"
+                        "SB-INT")))
   ;; If you made it this far, chances are that you no longer wish to see
   ;; whatever it is that show would have shown. Comment this out if you need.
     (when s (set s nil))))
@@ -82,7 +84,7 @@ sb-kernel::
 (let ((p sb-assem::*backend-instruction-set-package*))
   (unless (eq p (find-package "SB-VM"))
     (dolist (expect '("SEGMENT" "MAKE-SEGMENT"))
-      (assert (find expect (package-shadowing-symbols p) :test 'string=)))))
+      (assert (find expect (package-shadowing-symbols p) :test 'string-equal)))))
 
 ;;; Verify that compile-time floating-point math matches load-time.
 (defvar *compile-files-p*)

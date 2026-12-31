@@ -1227,9 +1227,9 @@
   (define-d-si-instruction mulli 7 :cost 5)
   (define-d-si-instruction subfic 8)
 
-  (macrolet ((def (mnemonic op L fmt imm-arg-field)
+  (macrolet ((def (mnemonic op l fmt imm-arg-field)
                `(define-instruction ,mnemonic (segment crf ra &optional (imm nil imm-p))
-                  (:printer ,fmt ((op ,op) (l ,L)) '(:name :tab bf "," ra "," ,imm-arg-field))
+                  (:printer ,fmt ((op ,op) (l ,l)) '(:name :tab bf "," ra "," ,imm-arg-field))
                   (:dependencies (if imm-p (reads ra) (reads crf)) (writes :ccr))
                   (:delay 1)
                   (:emitter
@@ -1237,7 +1237,7 @@
                      (setq imm ra ra crf crf :cr0))
                    (emit-d-form-inst segment
                                      ,op
-                                     (logior (valid-cr-field-encoding crf) ,L)
+                                     (logior (valid-cr-field-encoding crf) ,l)
                                      (reg-tn-encoding ra)
                                      (ldb (byte 16 0) imm))))))
     (def cmpwi  11 0 d-crf-si si)
@@ -1488,7 +1488,7 @@
     (declare (ignore dstate))
     (logior (ash (logand value 1) 5) (ash value -1)))
 
-  (macrolet ((def (mnemonic op Rc)
+  (macrolet ((def (mnemonic op rc)
                `(define-instruction ,mnemonic (segment ra rs sh m)
                   (:declare (type (integer 0 63) sh) (type (or (integer 0 63) fixup) m))
                   (:printer md-form ((op 30) (subop ,op) (rc ,rc)))
@@ -1512,7 +1512,7 @@
     (byte 6 26) (byte 5 21) (byte 5 16) (byte 5 11) (byte 6 5) (byte 4 1) (byte 1 0))
   (def-ppc-iformat (mds-form '(:name :tab ra "," rs "," rb "," mask))
     rs ra rb (mask mask6) (subop mds-form-subop) rc)
-  (macrolet ((def (mnemonic op Rc)
+  (macrolet ((def (mnemonic op rc)
                `(define-instruction ,mnemonic (segment ra rs rb m)
                   (:printer mds-form ((op 30) (subop ,op) (rc ,rc)))
                   (:emitter
@@ -1537,9 +1537,9 @@
   (define-d-rs-ui-instruction andi. 28 :other-dependencies ((writes :ccr)))
   (define-d-rs-ui-instruction andis. 29 :other-dependencies ((writes :ccr)))
 
-  (macrolet ((def (mnemonic L XO)
+  (macrolet ((def (mnemonic l xo)
                `(define-instruction ,mnemonic (segment crf ra  &optional (rb nil rb-p))
-                  (:printer x-14 ((op 31) (xo ,xo) (l ,L)) '(:name :tab bf "," ra "," rb))
+                  (:printer x-14 ((op 31) (xo ,xo) (l ,l)) '(:name :tab bf "," ra "," rb))
                   (:delay 1)
                   (:dependencies (reads ra) (if rb-p (reads rb) (reads crf)) (reads :xer) (writes :ccr))
                   (:emitter
@@ -1547,7 +1547,7 @@
                      (setq rb ra ra crf crf :cr0))
                    (emit-x-form-inst segment
                                      31
-                                     (logior (valid-cr-field-encoding crf) ,L)
+                                     (logior (valid-cr-field-encoding crf) ,l)
                                      (reg-tn-encoding ra)
                                      (reg-tn-encoding rb)
                                      ,xo
@@ -2232,7 +2232,7 @@
        ((unsigned-byte 16)
         (inst lhz reg code-tn (register-inline-constant value :halfword)))
        ((signed-byte 32)
-        (if (not (logtest value #xFFFF))
+        (if (not (logtest value #xffff))
             (inst lis reg (ash value -16))
             (inst lwa reg code-tn (register-inline-constant value :word))))
        ((unsigned-byte 32)

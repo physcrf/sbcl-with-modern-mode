@@ -2005,7 +2005,7 @@
 ;;; the full set of CASP instructions are not terribly interesting for us.
 ;;; The strongest barrier is enough.
 (define-instruction caspal (segment rs rt rn) ; CAS pair acquire + release
-  (:printer cas ((size1 0) (o2 0) (L 1) (o0 1))
+  (:printer cas ((size1 0) (o2 0) (l 1) (o0 1))
             '(:name :tab rs ", " rt ", [" rn "]"))
   (:emitter
    (emit-ldr-str-exclusive segment #b01 0 1 1
@@ -3961,7 +3961,7 @@
   (:printer simd-copy ((q 1) (op 1)))
   (:printer simd-copy-from-general ((q 1) (op 0) (imm4 #b0011)))
   (:emitter
-   (let ((size (position size '(:B :H :S :D))))
+   (let ((size (position size '(:b :h :s :d))))
      (if index2
          (emit-simd-copy segment
                          1
@@ -4375,21 +4375,21 @@
                (:8h
                 (aver (eq sizen
                           (if (zerop ,q)
-                              :8B
-                              :16B)))
+                              :8b
+                              :16b)))
                 (setf immh #b1))
                (:4s
                 (aver (eq sizen
                           (if (zerop ,q)
-                              :4H
-                              :8H)))
+                              :4h
+                              :8h)))
                 (setf immh #b10)
                 (setf (ldb (byte 1 0) immh) (ldb (byte 1 3) shift)))
                (:2d
                 (aver (eq sizen
                           (if (zerop ,q)
-                              :2S
-                              :4S)))
+                              :2s
+                              :4s)))
                 (setf immh #b100)
                 (setf (ldb (byte 2 0) immh) (ldb (byte 2 3) shift))))
              (setf immb (ldb (byte 3 0) shift))
@@ -4527,11 +4527,11 @@
            ((typep value '(unsigned-byte 16))
             (let ((low (ldb (byte 8 0) value)))
               (or (zerop low)
-                  (= low #xFF))))
+                  (= low #xff))))
            ((typep value '(unsigned-byte 24))
             (let ((low (ldb (byte 16 0) value)))
               (or (zerop low)
-                  (= low #xFFFF))))
+                  (= low #xffff))))
            ((typep value '(unsigned-byte 32))
             (zerop (ldb (byte 24 0) value)))))
     ((nil :2d)
@@ -4581,7 +4581,7 @@
                            (let ((low (ldb (byte 8 0) imm)))
                              (when (cond ((zerop low)
                                           (setf cmode #b0010))
-                                         ((= low #xFF)
+                                         ((= low #xff)
                                           (setf cmode #b1100)))
                                (setf abc (ldb (byte 3 (+ 8 5)) imm)
                                      defgh (ldb (byte 5 8) imm)))))
@@ -4589,7 +4589,7 @@
                            (let ((low (ldb (byte 16 0) imm)))
                              (when (cond ((zerop low)
                                           (setf cmode #b0100))
-                                         ((= low #xFFFF)
+                                         ((= low #xffff)
                                           (setf cmode #b1101)))
                                (setf abc (ldb (byte 3 (+ 16 5)) imm)
                                      defgh (ldb (byte 5 16) imm)))))

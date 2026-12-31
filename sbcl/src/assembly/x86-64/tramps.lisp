@@ -78,7 +78,7 @@
     (inst jmp :nz have-ymm)
     (do-fprs push :xmm)
     (inst ret)
-    HAVE-YMM
+    have-ymm
     ;; This routine preserves RDX because when calling from Lisp into C on #+win32
     ;; where the 2nd ABI-specified arg-passing register is RDX, it might be an outgoing
     ;; argument that we have not stashed away safely yet.
@@ -97,7 +97,7 @@
     (test-cpu-feature cpu-has-ymm-registers) (inst jmp :nz have-ymm)
     (do-fprs pop :xmm)
     (inst ret)
-    HAVE-YMM
+    have-ymm
     ;; We can freely clobber RDX and RAX because the surrounding code - namely that
     ;; which invoked FPR-RESTORE - will restore all GPRs upon return from this.
     (inst mov rax-tn 7)
@@ -144,7 +144,7 @@
              ;; UNITS qualfies what the first arg to the handler measures.
              #+system-tlabs
              `(progn (inst test rax-tn rax-tn)
-                     (inst jmp :nz SUCCESS)
+                     (inst jmp :nz success)
                      ,(ecase units
                         (:list-elts `(zeroize ,(first *register-arg-tns*)))
                         (:bytes-non-list `(inst mov ,(first *register-arg-tns*) (fixnumize 1)))
@@ -153,39 +153,39 @@
                      ;; if an oversized object which the predicate determined should be allocated
                      ;; then it was in fact already allocated, and its address is in rax.
                      (inst test rax-tn rax-tn)
-                     (inst jmp :z RESTART))))
+                     (inst jmp :z restart))))
 
   (def-routine-pair (alloc-tramp) ()
     (with-registers-preserved (c)
-      RESTART
+      restart
       (call-c "alloc" (ea 16 rbp-tn) system-tlab-p)
       (test-arena-exhausted :bytes-non-list)
-      SUCCESS
+      success
       (inst mov (ea 16 rbp-tn) rax-tn))) ; result onto stack
 
   (def-routine-pair (list-alloc-tramp) () ; CONS, ACONS, LIST, LIST*
     (with-registers-preserved (c)
-      RESTART
+      restart
       (call-c "alloc_list" (ea 16 rbp-tn) system-tlab-p)
       (test-arena-exhausted :bytes-list)
-      SUCCESS
+      success
       (inst mov (ea 16 rbp-tn) rax-tn))) ; result onto stack
 
   (def-routine-pair (listify-&rest (:return-style :none)) ()
     (with-registers-preserved (c)
-      RESTART
+      restart
       (call-c "listify_rest_arg" (ea 16 rbp-tn) (ea 24 rbp-tn) system-tlab-p)
       (test-arena-exhausted :list-elts)
-      SUCCESS
+      success
       (inst mov (ea 24 rbp-tn) rax-tn)) ; result
     (inst ret 8)) ; pop one argument; the unpopped word now holds the result
 
   (def-routine-pair (make-list (:return-style :none)) ()
     (with-registers-preserved (c)
-      RESTART
+      restart
       (call-c "make_list" (ea 16 rbp-tn) (ea 24 rbp-tn) system-tlab-p)
       (test-arena-exhausted :list-elts)
-      SUCCESS
+      success
       (inst mov (ea 24 rbp-tn) rax-tn)) ; result
     (inst ret 8)) ; pop one argument; the unpopped word now holds the result
   )
@@ -228,12 +228,12 @@
   ;;  * CALL rel32                                  | from immobile code
   ;;  * MOV EBX, imm32 / ADD EBX, [tbl] / CALL RBX  | from dynamic space
   ;;  * multibyte-nop / CALL rbx                    | anonymous call
-  (inst cmp :byte (ea -5 rax-tn) #xE8)
-  (inst jmp :ne TRAP) ; RBX is valid
+  (inst cmp :byte (ea -5 rax-tn) #xe8)
+  (inst jmp :ne trap) ; RBX is valid
   ;; load RBX with the signed 32-bit immediate from the call instruction
   (inst movsx '(:dword :qword) rbx-tn (ea -4 rax-tn))
   (inst add rbx-tn rax-tn)
-  TRAP
+  trap
   (inst pop rax-tn)
   (error-call nil 'undefined-alien-fun-error rbx-tn))
 
@@ -283,10 +283,10 @@
         (inst mov rdi (static-constant-ea text-card-marks))
         (inst bts :dword :lock (ea rdi-tn) rax)
         (inst jmp store))
-      TRY-DYNAMIC-SPACE
+      try-dynamic-space
       (inst mov rax object)
       (mark-gc-card rax)
-      STORE
+      store
       (inst mov rdi object)
       (inst mov rdx word-index)
       (inst mov rax newval)

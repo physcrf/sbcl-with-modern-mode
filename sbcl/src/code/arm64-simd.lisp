@@ -112,10 +112,10 @@
       (inst add left left (lsr start 1))
       (inst sub gl right left)
       (inst cmp gl 32)
-      (inst b :lt WORD)
+      (inst b :lt word)
       (inst sub right right 16)
 
-      LOOP
+      loop
       (inst ldr vl (@ left))
       (inst ldr vr (@ right))
 
@@ -132,9 +132,9 @@
       (inst add right right 16)
 
       (inst sub gl right left)
-      WORD
+      word
       (inst cmp gl 16)
-      (inst b :lt BYTE)
+      (inst b :lt byte)
 
       (inst ldr gl (@ left))
       (inst ldr gr (@ right -8 :pre-index))
@@ -143,10 +143,10 @@
       (inst str gr (@ left 8 :post-index))
       (inst str gl (@ right))
 
-      BYTE
+      byte
       (inst sub right right 1)
       (inst cmp right left)
-      (inst b :lt DONE)
+      (inst b :lt done)
 
       ;; After the 16-element copy above there are at most 15
       ;; elements, have to swap 14 elements with one staying in the
@@ -158,8 +158,8 @@
             (inst strb gr (@ left 1 :post-index))
             (inst strb gl (@ right -1 :post-index))
             (inst cmp left right)
-            (inst b :ge DONE))
-      DONE))
+            (inst b :ge done))
+      done))
   result)
 
 (defun simd-nreverse32 (result vector start end)
@@ -178,10 +178,10 @@
       (inst add left left (lsl start 1))
       (inst sub gl right left)
       (inst cmp gl 32)
-      (inst b :lt SCALAR)
+      (inst b :lt scalar)
       (inst sub right right 16)
 
-      LOOP
+      loop
       (inst ldr vl (@ left))
       (inst ldr vr (@ right))
 
@@ -197,10 +197,10 @@
 
       (inst add right right 16)
 
-      SCALAR
+      scalar
       (inst sub right right 4)
       (inst cmp right left)
-      (inst b :lt DONE)
+      (inst b :lt done)
       (setf gl (32-bit-reg gl)
             gr (32-bit-reg gr))
 
@@ -211,8 +211,8 @@
             (inst str gr (@ left 4 :post-index))
             (inst str gl (@ right -4 :post-index))
             (inst cmp left right)
-            (inst b :ge DONE))
-      DONE))
+            (inst b :ge done))
+      done))
   result)
 
 (defun simd-reverse8 (target source start length)
@@ -231,10 +231,10 @@
       (inst mov t-i 0)
       (inst lsr s-i length 1)
       (inst cmp s-i 16)
-      (inst b :lt WORD)
+      (inst b :lt word)
       (inst sub s-i s-i 16)
 
-      LOOP
+      loop
       (inst ldr v (@ source s-i))
 
       (inst rev64 v v :16b)
@@ -243,21 +243,21 @@
 
       (inst add t-i t-i 16)
       (inst subs s-i s-i 16)
-      (inst b :ge LOOP)
+      (inst b :ge loop)
       (inst add s-i s-i 16)
 
-      WORD
+      word
       (inst cmp s-i 7)
-      (inst b :lt BYTE)
+      (inst b :lt byte)
       (inst sub s-i s-i 8)
       (inst ldr g (@ source s-i))
       (inst rev g g)
       (inst str g (@ target t-i))
       (inst add t-i t-i 8)
 
-      BYTE
+      byte
       (inst subs s-i s-i 1)
-      (inst b :lt DONE)
+      (inst b :lt done)
 
       (loop repeat 7
             do
@@ -265,8 +265,8 @@
             (inst strb g (@ target t-i))
             (inst add t-i t-i 1)
             (inst subs s-i s-i 1)
-            (inst b :lt DONE))
-      DONE))
+            (inst b :lt done))
+      done))
   target)
 
 (defun simd-reverse32 (target source start length)
@@ -285,10 +285,10 @@
       (inst mov t-i 0)
       (inst lsl s-i length 1)
       (inst cmp s-i 16)
-      (inst b :lt SCALAR)
+      (inst b :lt scalar)
       (inst sub s-i s-i 16)
 
-      LOOP
+      loop
       (inst ldr v (@ source s-i))
 
       (inst rev64 v v :4s)
@@ -297,12 +297,12 @@
 
       (inst add t-i t-i 16)
       (inst subs s-i s-i 16)
-      (inst b :ge LOOP)
+      (inst b :ge loop)
       (inst add s-i s-i 16)
 
-      SCALAR
+      scalar
       (inst subs s-i s-i 4)
-      (inst b :lt DONE)
+      (inst b :lt done)
 
       (setf g (32-bit-reg g))
       (loop repeat 3
@@ -311,8 +311,8 @@
             (inst str g (@ target t-i))
             (inst add t-i t-i 4)
             (inst subs s-i s-i 4)
-            (inst b :lt DONE))
-      DONE))
+            (inst b :lt done))
+      done))
   target)
 
 (defun simd-cmp-8-32 (byte-array 32-bit-array length)
@@ -327,9 +327,9 @@
                  ((end)))
         ((res descriptor-reg t :from :load))
       (load-symbol res t)
-      (inst cbz length DONE)
+      (inst cbz length done)
       (inst add end byte-array (lsr length 1))
-      LOOP
+      loop
       (inst ldr bytes (@ byte-array 4 :post-index))
       (inst ldr 32-bits (@ 32-bit-array 16 :post-index))
       (setf bytes (reg-in-sc bytes 'complex-double-reg))
@@ -340,13 +340,13 @@
       (inst cmeq bytes bytes 32-bits :4s)
       (inst uminv bytes bytes :4s)
       (inst umov cmp bytes 0 :s)
-      (inst cbz cmp FALSE)
+      (inst cbz cmp false)
       (inst cmp byte-array end)
-      (inst b :lt LOOP)
-      (inst b DONE)
-      FALSE
+      (inst b :lt loop)
+      (inst b done)
+      false
       (inst mov res null-tn)
-      DONE)))
+      done)))
 
 (defun simd-cmp-8-8 (a b length)
   (declare (optimize speed (safety 0)))
@@ -360,21 +360,21 @@
                  ((end)))
         ((res descriptor-reg t :from :load))
       (load-symbol res t)
-      (inst cbz length DONE)
+      (inst cbz length done)
       (inst add end a-array (lsr length 1))
-      LOOP
+      loop
       (inst ldr a (@ a-array 16 :post-index))
       (inst ldr b (@ b-array 16 :post-index))
       (inst cmeq a a b :16b)
       (inst uminv a a :16b)
       (inst umov cmp a 0 :b)
-      (inst cbz cmp FALSE)
+      (inst cbz cmp false)
       (inst cmp a-array end)
-      (inst b :lt LOOP)
-      (inst b DONE)
-      FALSE
+      (inst b :lt loop)
+      (inst b done)
+      false
       (inst mov res null-tn)
-      DONE)))
+      done)))
 
 (defun simd-cmp-32-32 (a b length)
   (declare (optimize speed (safety 0)))
@@ -388,21 +388,21 @@
                  ((end)))
         ((res descriptor-reg t :from :load))
       (load-symbol res t)
-      (inst cbz length DONE)
+      (inst cbz length done)
       (inst add end a-array (lsl length 1))
-      LOOP
+      loop
       (inst ldr a (@ a-array 16 :post-index))
       (inst ldr b (@ b-array 16 :post-index))
       (inst cmeq a a b :4s)
       (inst uminv a a :4s)
       (inst umov cmp a 0 :s)
-      (inst cbz cmp FALSE)
+      (inst cbz cmp false)
       (inst cmp a-array end)
-      (inst b :lt LOOP)
-      (inst b DONE)
-      FALSE
+      (inst b :lt loop)
+      (inst b done)
+      false
       (inst mov res null-tn)
-      DONE)))
+      done)))
 
 (defun simd-base-string-equal (a b length)
   (declare (simple-base-string a b)
@@ -422,12 +422,12 @@
                  ((temp2)))
         ((res descriptor-reg t :from :load))
       (load-symbol res t)
-      (inst cbz length DONE)
+      (inst cbz length done)
       (inst add end a-array (lsr length 1))
       (inst movi a-mask (char-code #\a) :16b)
       (inst movi z-mask 25 :16b)
       (inst movi flip #x20 :16b)
-      LOOP
+      loop
       (inst ldr a (@ a-array 16 :post-index))
       (inst ldr b (@ b-array 16 :post-index))
 
@@ -446,14 +446,14 @@
       (inst cmeq a a b :16b)
       (inst uminv a a :16b)
       (inst umov cmp a 0 :b)
-      (inst cbz cmp FALSE)
+      (inst cbz cmp false)
 
       (inst cmp a-array end)
-      (inst b :lt LOOP)
-      (inst b DONE)
-      FALSE
+      (inst b :lt loop)
+      (inst b done)
+      false
       (inst mov res null-tn)
-      DONE)))
+      done)))
 
 #+sb-unicode
 (defun simd-base-character-string-equal (base-string character-string length)
@@ -473,12 +473,12 @@
                  ((temp2)))
         ((res descriptor-reg t :from :load))
       (load-symbol res t)
-      (inst cbz length DONE)
+      (inst cbz length done)
       (inst add end base-string (lsr length 1))
       (inst movi a-mask (char-code #\a) :4s)
       (inst movi z-mask 25 :4s)
       (inst movi flip #x20 :4s)
-      LOOP
+      loop
       (inst ldr base-chars (@ base-string 4 :post-index))
       (inst ldr characters (@ character-string 16 :post-index))
       (setf base-chars (reg-in-sc base-chars 'complex-double-reg))
@@ -502,14 +502,14 @@
       (inst cmeq base-chars base-chars characters :4s)
       (inst uminv base-chars base-chars :4s)
       (inst umov cmp base-chars 0 :s)
-      (inst cbz cmp FALSE)
+      (inst cbz cmp false)
 
       (inst cmp base-string end)
-      (inst b :lt LOOP)
-      (inst b DONE)
-      FALSE
+      (inst b :lt loop)
+      (inst b done)
+      false
       (inst mov res null-tn)
-      DONE)))
+      done)))
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defun check-ascii (input temp not-ascii-label size &key not (gpr tmp-tn))
@@ -591,9 +591,9 @@
 
             (inst b start)
 
-            ASCII-LOOP
+            ascii-loop
             (inst ldr bytes (@ byte-array))
-            (check-ascii bytes temp1 NOT-ASCII :16b)
+            (check-ascii bytes temp1 not-ascii :16b)
 
             (inst add byte-array byte-array 16)
 
@@ -612,21 +612,21 @@
             start
             (inst cmp byte-array byte-end)
             (inst ccmp string string-end :ls 2)
-            (inst b :hi DONE)
-            (inst b ASCII-LOOP)
+            (inst b :hi done)
+            (inst b ascii-loop)
 
-            NOT-ASCII
+            not-ascii
             ;; Stop if the first byte is a continuation
             (inst ldrsb tmp-tn (@ byte-array))
             (inst cmn tmp-tn 64)
-            (inst b :lt DONE)
+            (inst b :lt done)
             (load-inline-constant powers :qword #x8040201008040201)
-            (inst movi c-c0 #xC0 :16b)
-            (inst movi c-bf #xBF :8h)
+            (inst movi c-c0 #xc0 :16b)
+            (inst movi c-bf #xbf :8h)
             (inst movi c-c1 #xc1 :16b)
             (load-inline-constant 1-2-table
                                   (let ((table (make-array (* #b10101011 16) :element-type '(unsigned-byte 8)
-                                                                             :initial-element #xFF)))
+                                                                             :initial-element #xff)))
                                     (loop for row to #b10101010 ;; highest possible inverted index for compressing 1/2 bytes
                                           do (loop with indexes = (loop for i below 8
                                                                         unless (logbitp i row)
@@ -640,7 +640,7 @@
                                                    (setf (aref table (+ (* row 16) column)) index)))
                                     table))
 
-            START-1-2
+            start-1-2
             ;; 1/2 bytes
             (let ((next temp2)
                   (continuations prev-len)
@@ -653,7 +653,7 @@
               (assemble ()
 
 
-                1-2-LOOP
+                1-2-loop
                 (inst ldr bytes (@ byte-array))
 
                 ;; Check for 3-4 byte characters using SWAR in GPR,
@@ -666,17 +666,17 @@
                   (inst and tmp-tn tmp-tn (lsl index 2))
                   (inst tst tmp-tn #x8080808080808080)
 
-                  (inst b :eq NOT-FULL)
+                  (inst b :eq not-full)
 
                   ;; Advance by 1 if the first byte is a continuation
                   (inst sxtb tmp-tn index)
                   (inst cmn tmp-tn 64)
                   (inst csinc byte-array byte-array byte-array :ge)
                   (inst cmp byte-array byte-end)
-                  (inst b :hi DONE)
-                  (inst b FULL))
+                  (inst b :hi done)
+                  (inst b full))
 
-                NOT-FULL
+                not-full
 
                 (inst ext next bytes bytes 1 :16b)
                 (progn ;; Validation
@@ -694,7 +694,7 @@
 
                   (inst orr temp1 temp1 temp4 :8b) ;; combine errors
                   (inst umov index temp1 0 :d)
-                  (inst cbnz index ERROR-1-2))
+                  (inst cbnz index error-1-2))
 
                 ;; Build a bit pattern of non-continuation bytes
                 ;; suitable for the lookup table
@@ -710,7 +710,7 @@
                 ;; construct a codepoint from two overlapping bytes,
                 ;; i.e. (dpb b0 (byte 5 6) b1)
                 (inst sli combined bytes16 6 :8h)
-                (inst bic combined #xF800 :8h)
+                (inst bic combined #xf800 :8h)
 
                 ;; Select either the combined two bytes or one ascii byte
                 (inst cmhi is-lead16 bytes16 c-bf :8h)
@@ -734,43 +734,43 @@
 
                 (inst cmp byte-array byte-end)
                 (inst ccmp string string-end :ls 2)
-                (inst b :hi DONE-1-2)
+                (inst b :hi done-1-2)
 
                 (progn
                   (inst ldp index tmp-tn (@ byte-array)) ;; ASCII-LOOP reads 16 bytes
                   (inst orr tmp-tn index tmp-tn)
                   (inst tst tmp-tn #x8080808080808080)
-                  (inst b :eq ASCII-LOOP))
-                (inst b 1-2-LOOP)
-                DONE-1-2
+                  (inst b :eq ascii-loop))
+                (inst b 1-2-loop)
+                done-1-2
                 (inst smov tmp-tn bytes 8 :b)
-                (inst b ADJUST-TAIL)
-                ERROR-1-2
+                (inst b adjust-tail)
+                error-1-2
                 (inst smov tmp-tn bytes 0 :b)
 
-                ADJUST-TAIL
+                adjust-tail
                 ;; Ignore any consumed continuations
                 (inst cmn tmp-tn 64)
                 (inst csinc byte-array byte-array byte-array :ge)
 
-                (inst b DONE)))
+                (inst b done)))
 
-            FULL
+            full
             (inst movi nibble-mask #x0f :16b)
 
             (load-inline-constant tbl1 :oword #x38060001000000000000000000000000)
-            (load-inline-constant tbl2 :oword #x2020242020202020202020100000010B)
-            (load-inline-constant tbl3 :oword #x202020203535332B2020202020202020)
+            (load-inline-constant tbl2 :oword #x2020242020202020202020100000010b)
+            (load-inline-constant tbl3 :oword #x202020203535332b2020202020202020)
             (load-inline-constant tbl4 :oword #x08040202000000000000000000000000)
 
             (inst movi prev     0 :16b)
             (inst movi prev-len 0 :16b)
-            (inst movi c-ff #xFF :8h)
+            (inst movi c-ff #xff :8h)
             (inst movi c-4 4 :4s)
             (inst mov suffix 0)
 
 
-            (load-inline-constant tag-clear :oword #x070F1F1F3F3F3F3F7F7F7F7F7F7F7F7F)
+            (load-inline-constant tag-clear :oword #x070f1f1f3f3f3f3f7f7f7f7f7f7f7f7f)
             (load-inline-constant full-table
                                   (coerce (loop for index below (ash 1 10)
                                                 for low-index = (ldb (byte 8 0) index)
@@ -787,7 +787,7 @@
                                                                                                         (+ suffix 8))) downto start
                                                                                      collect i))
                                                                append (loop for byte below 4
-                                                                            collect (or (pop sources) #xFF)))))
+                                                                            collect (or (pop sources) #xff)))))
                                           '(vector (unsigned-byte 8))))
 
             (flet ((validate ()
@@ -825,13 +825,13 @@
 
                        (inst umaxv temp4 s1 :16b)
                        (inst umov tmp-tn temp4 0 :b)
-                       (inst cbnz tmp-tn ERROR)
+                       (inst cbnz tmp-tn error)
 
                        ;; convert-full consumes only 8
                        (inst ext prev-len prev-len temp1 8 :16b)
                        (inst ext prev prev bytes 8 :16b)
 
-                       VALIDATED))
+                       validated))
                    (convert-full ()
                      ;; Process the leading bytes in the first 8 bytes, loading 16 bytes
                      ;; so that the last leading byte might drag in 3 more bytes
@@ -897,14 +897,14 @@
                      (inst add byte-array byte-array 8)
                      (inst sub string string (lsl char-count 2))))
               (assemble ()
-                FULL-LOOP
+                full-loop
                 (inst ldr bytes (@ byte-array))
                 (validate)
                 (convert-full)
 
                 (inst cmp byte-array byte-end)
                 (inst ccmp string string-end :ls 2)
-                (inst b :hi FULL-DONE)
+                (inst b :hi full-done)
 
                 ;; A SWAR check to go back to the fast path, not
                 ;; utilizing any vector units
@@ -914,14 +914,14 @@
                     ;; of out order execution
                     (inst add ptr byte-array suffix)
                     (inst cmp ptr byte-end)
-                    (inst b :hi FULL-LOOP)
+                    (inst b :hi full-loop)
 
                     (inst ldp index tmp-tn (@ ptr))
                     (inst orr tmp-tn index tmp-tn)
                     (inst tst tmp-tn #x8080808080808080)
-                    (inst b :ne SKIP)
+                    (inst b :ne skip)
                     (move byte-array ptr)
-                    (inst b ASCII-LOOP)
+                    (inst b ascii-loop)
 
                     skip
                     ;; and 3 high bits of a byte together, non-zero
@@ -933,14 +933,14 @@
                     (inst and tmp-tn index (lsl index 1))
                     (inst and tmp-tn tmp-tn (lsl index 2))
                     (inst tst tmp-tn #x8080808080808080)
-                    (inst b :ne FULL-LOOP)
+                    (inst b :ne full-loop)
                     (move byte-array ptr)
-                    (inst b START-1-2)))))
+                    (inst b start-1-2)))))
 
-            ERROR
-            FULL-DONE
+            error
+            full-done
             (inst add byte-array byte-array suffix) ;; strip any consumed continuations bytes
-            DONE
+            done
             (inst sub byte-array byte-array byte-array*)
             (inst sub string string string*)
             (inst lsr string string (- 2 n-fixnum-tag-bits)))
@@ -971,7 +971,7 @@
         (inst mov byte-array byte-array*)
         (inst b start)
 
-        LOOP
+        loop
         (inst ldr bytes (@ byte-array 16 :post-index))
 
         (inst ushll 16-bits :8h bytes :8b)
@@ -986,9 +986,9 @@
 
         start
         (inst cmp byte-array end)
-        (inst b :lt LOOP)
+        (inst b :lt loop)
 
-        DONE))
+        done))
     (loop for i from n below length
           do (setf (aref string i)
                    (code-char (sap-ref-8 sap i))))))
@@ -1008,9 +1008,9 @@
                  ((bytes4 complex-double-reg t :offset 4)))
         ()
       (inst cmp n 64)
-      (inst b :lt TAIL)
+      (inst b :lt tail)
 
-      LOOP
+      loop
 
       (inst ld1 (list bytes bytes2 bytes3 bytes4) (@ 32-bit-array 64 :post-index) :4s)
 
@@ -1020,28 +1020,28 @@
       (inst str  bytes4 (@ byte-array 16 :post-index))
       (inst sub n n 64)
       (inst cmp n 64)
-      (inst b :ge LOOP)
+      (inst b :ge loop)
 
-      TAIL
-      (inst cbz n DONE)
+      tail
+      (inst cbz n done)
       (inst movi bytes2 0 :2d)
       (inst movi bytes3 0 :2d)
 
-      (inst tbz n 5 ONE)
-      (inst tbz n 4 TWO)
+      (inst tbz n 5 one)
+      (inst tbz n 4 two)
 
       (inst ldr bytes3 (@ 32-bit-array 32))
       (inst uzp1 bytes3 bytes3 bytes2 :8h)
-      TWO
+      two
       (inst ldr bytes2 (@ 32-bit-array 16))
-      ONE
+      one
       (inst ldr bytes (@ 32-bit-array))
 
       (inst uzp1 bytes2 bytes bytes2 :8h)
       (inst uzp1 bytes3 bytes2 bytes3 :16b)
       (inst str  bytes3 (@ byte-array))
 
-      DONE))
+      done))
   byte-array)
 
 (defun utf8-to-base-string (start end string ibuf)
@@ -1070,17 +1070,17 @@
                (inst add char-array char-array (lsr string-start 1))
                (inst b start)
 
-               LOOP
+               loop
                (inst ldr bytes (@ byte-array))
-               (check-ascii bytes temp DONE :16b)
+               (check-ascii bytes temp done :16b)
                (inst add byte-array byte-array 16)
                (inst str bytes (@ char-array 16 :post-index))
 
                start
                (inst cmp byte-array end)
-               (inst b :lt LOOP)
+               (inst b :lt loop)
 
-               DONE
+               done
                (inst sub res byte-array byte-array*))))
       (setf (sb-impl::buffer-head ibuf) (+ head copied))
       (+ start copied))))
@@ -1138,7 +1138,7 @@
                            ((count unsigned-reg)))
                   ((new-head unsigned-reg positive-fixnum :from :load)
                    (copied unsigned-reg positive-fixnum :from :load))
-                (inst mov tmp-tn #x0A0D)
+                (inst mov tmp-tn #x0a0d)
                 (inst dup crlf-mask tmp-tn :8h)
 
                 (inst add byte-array byte-array* (lsr head 1))
@@ -1153,12 +1153,12 @@
                                                            (loop for i downfrom 7 to 0
                                                                  collect (ash 1 i)))))
                 (inst ldr next-bytes (@ byte-array))
-                (check-ascii next-bytes temp DONE :16b)
+                (check-ascii next-bytes temp done :16b)
 
-                LOOP
+                loop
                 (inst mov bytes next-bytes :16b)
                 (inst ldr next-bytes (@ byte-array 16))
-                (check-ascii next-bytes temp DONE :16b)
+                (check-ascii next-bytes temp done :16b)
 
                 (inst add byte-array byte-array 16)
 
@@ -1210,9 +1210,9 @@
                 (inst add char-array char-array count)
 
                 (inst cmp byte-array end)
-                (inst b :lt LOOP)
+                (inst b :lt loop)
 
-                DONE
+                done
                 (inst sub copied char-array char-array*)
                 (inst sub new-head byte-array byte-array*))
             (setf (sb-impl::buffer-head ibuf) new-head)
@@ -1278,9 +1278,9 @@
             (inst add byte-end byte-array* (asr byte-end 1))
 
             (inst cmp byte-array byte-end)
-            (inst b :hi DONE)
+            (inst b :hi done)
 
-            (inst mov tmp-tn #x0A0D)
+            (inst mov tmp-tn #x0a0d)
             (inst dup crlf-mask tmp-tn :8h)
             (load-inline-constant powers :oword #x80402010080402018040201008040201)
             (load-inline-constant crlf-table
@@ -1291,7 +1291,7 @@
                                                                         collect i)
                                                    for column below 16
                                                    for index = (or (pop indexes)
-                                                                   #xFF)
+                                                                   #xff)
                                                    do
                                                    (setf (aref table (+ (* row 16) column))
                                                          index)))
@@ -1300,11 +1300,11 @@
             (inst ldr s1 (@ byte-array))
             (inst b start)
 
-            ASCII-LOOP
+            ascii-loop
             (inst mov bytes s1 :16b)
             (inst ldr s1 (@ byte-array 16))
 
-            (check-ascii bytes temp1 NOT-ASCII :16b)
+            (check-ascii bytes temp1 not-ascii :16b)
 
             (inst add byte-array byte-array 16)
 
@@ -1363,28 +1363,28 @@
 
             start
             (inst cmp byte-array byte-end)
-            (inst b :hi DONE)
+            (inst b :hi done)
             (inst cmp string string-end)
-            (inst b :hi DONE)
-            (inst b ASCII-LOOP)
+            (inst b :hi done)
+            (inst b ascii-loop)
 
-            NOT-ASCII
+            not-ascii
             (inst movi nibble-mask #x0f :16b)
 
             (load-inline-constant tbl1 :oword #x38060001000000000000000000000000)
-            (load-inline-constant tbl2 :oword #x2020242020202020202020100000010B)
-            (load-inline-constant tbl3 :oword #x202020203535332B2020202020202020)
+            (load-inline-constant tbl2 :oword #x2020242020202020202020100000010b)
+            (load-inline-constant tbl3 :oword #x202020203535332b2020202020202020)
             (load-inline-constant tbl4 :oword #x08040202000000000000000000000000)
 
 
             (inst movi prev     0 :16b)
             (inst movi prev-len 0 :16b)
             (inst movi c-c0 #xc0 :16b)
-            (inst movi c-ff #xFF :8h)
+            (inst movi c-ff #xff :8h)
             (inst movi c-4 4 :4s)
             (inst movi original-cont 0 :16b)
 
-            (load-inline-constant tag-clear :oword #x070F1F1F3F3F3F3F7F7F7F7F7F7F7F7F)
+            (load-inline-constant tag-clear :oword #x070f1f1f3f3f3f3f7f7f7f7f7f7f7f7f)
             (load-inline-constant full-table (coerce (loop for index below (ash 1 10)
                                                            for low-index = (ldb (byte 8 0) index)
                                                            for suffix = (ldb (byte 2 8) index)
@@ -1400,7 +1400,7 @@
                                                                                                                    (+ suffix 8))) downto start
                                                                                                 collect i))
                                                                           append (loop for byte below 4
-                                                                                       collect (or (pop sources) #xFF)))))
+                                                                                       collect (or (pop sources) #xff)))))
                                                      '(vector (unsigned-byte 8))))
 
             (flet ((validate ()
@@ -1441,13 +1441,13 @@
 
                        (inst umaxv temp4 s1 :16b)
                        (inst umov tmp-tn temp4 0 :b)
-                       (inst cbnz tmp-tn ERROR)
+                       (inst cbnz tmp-tn error)
 
                        ;; convert-full consumes only 8
                        (inst ext prev-len prev-len temp1 8 :16b)
                        (inst ext prev prev bytes 8 :16b)
 
-                       VALIDATED))
+                       validated))
                    (remove-crlf ()
                      ;; Count leading bytes before more are dragged in after removing CR
                      (inst cmge original-cont bytes c-c0 :16b)
@@ -1540,19 +1540,19 @@
                      (inst add byte-array byte-array 8)
                      (inst sub string string (lsl char-count 2))))
               (assemble ()
-                FULL-LOOP
+                full-loop
                 (inst ldr bytes (@ byte-array))
                 (validate)
                 (remove-crlf)
                 (convert-full)
                 (inst cmp byte-array byte-end)
-                (inst b :hi FULL-DONE)
+                (inst b :hi full-done)
                 (inst cmp string string-end)
-                (inst b :hi FULL-DONE)
-                (inst b FULL-LOOP)))
+                (inst b :hi full-done)
+                (inst b full-loop)))
 
-            ERROR
-            FULL-DONE
+            error
+            full-done
             ;; strip any consumed continuations bytes
             (inst umov suffix original-cont 2 :s)
             (inst rbit suffix suffix)
@@ -1560,7 +1560,7 @@
             (inst and suffix suffix (ash #b11 3))
             (inst add byte-array byte-array (lsr suffix 3))
 
-            DONE
+            done
             (inst sub byte-array byte-array byte-array*)
             (inst sub string string string*)
             (inst lsr string string (- 2 n-fixnum-tag-bits)))
@@ -1606,7 +1606,7 @@
                         ((c-d800 complex-double-reg))
                         ((c-80 complex-double-reg))
                         ((c-c0 complex-double-reg))
-                        ((c-80C0 complex-double-reg))
+                        ((c-80c0 complex-double-reg))
                         ((powers complex-double-reg))
 
                         ((length1 complex-double-reg t :offset 8))
@@ -1622,7 +1622,7 @@
                 (last-newline signed-reg signed-num :from :load))
              (flet ((make-table ()
                       (let* ((table-size 256)
-                             (table (make-array (* table-size 16) :element-type '(unsigned-byte 8) :initial-element #xFF)))
+                             (table (make-array (* table-size 16) :element-type '(unsigned-byte 8) :initial-element #xff)))
                         ;; A table for selecting 1 or 2 byte utf8
                         ;; indexed by an 8 bit mask each bit with a set bit representing 1-byte characters
                         (loop for row below table-size
@@ -1646,7 +1646,7 @@
                         (loop for i below (* table-size row-size)
                               when (< (mod i row-size) 16)
                               ;; fill the TBL part with an out of bounds index to get back zeros
-                              do (setf (aref table i) #xFF))
+                              do (setf (aref table i) #xff))
                         (loop for row below table-size
                               do (loop with dest-index = 0
                                        for lane below 4
@@ -1659,9 +1659,9 @@
                                                 for orr-mask = (if lead-p
                                                                    (case bytes
                                                                      (1 #x00)
-                                                                     (2 #xC0)
-                                                                     (3 #xE0)
-                                                                     (4 #xF0))
+                                                                     (2 #xc0)
+                                                                     (3 #xe0)
+                                                                     (4 #xf0))
                                                                    #x80)
                                                 do (setf (aref table (+ (* row row-size) dest-index)) src-index) ;; tbl
                                                    (setf (aref table (+ (* row row-size) 16 dest-index)) orr-mask) ;; orr
@@ -1681,14 +1681,14 @@
 
                  (inst b start)
 
-                 ASCII-LOOP
+                 ascii-loop
                  (inst ldp bytes bytes2 (@ string))
                  (inst ldp bytes3 bytes4 (@ string 32))
 
                  (inst orr temp bytes bytes2 :16b)
                  (inst orr temp2 bytes3 bytes4 :16b)
                  (inst orr temp2 temp temp2 :16b)
-                 (check-ascii temp2 temp2 1-2-START :4s)
+                 (check-ascii temp2 temp2 1-2-start :4s)
 
                  (inst uzp1 bytes2 bytes bytes2 :8h)
                  (inst uzp1 bytes4 bytes3 bytes4 :8h)
@@ -1707,31 +1707,31 @@
                  start
                  (inst cmp byte-array byte-end)
                  (inst ccmp string string-end :ls 2)
-                 (inst b :hi DONE)
-                 (inst b ASCII-LOOP)
+                 (inst b :hi done)
+                 (inst b ascii-loop)
 
-                 1-2-START
+                 1-2-start
                  (load-inline-constant table (make-table))
                  (load-inline-constant powers :oword #x01800140012001100108010401020101)
-                 (inst movi c-c0 #xC0 :16b)
+                 (inst movi c-c0 #xc0 :16b)
                  (inst movi c-80 #x80 :8h)
-                 (inst mov c-80C0 c-c0 :16b)
-                 (inst sli c-80C0 c-80 8 :8h)
+                 (inst mov c-80c0 c-c0 :16b)
+                 (inst sli c-80c0 c-80 8 :8h)
                  (inst movi newlines 10 :8h)
                  (inst movi increment 2 :4s)
                  (inst zip1 indexes indexes indexes :4s) ;; take the two low words
                  (assemble ()
-                   1-2-LOOP
+                   1-2-loop
                    (inst ld1 (list bytes bytes2) (@ string) :4s)
                    ;; Stop if anything is 3-4 bytes in utf8
                    (inst orr temp bytes bytes2 :4s)
                    (inst umaxv temp temp :4s)
                    (inst umov tmp temp 0 :s)
                    (inst cmp tmp 127)
-                   (inst b :ls 32-ASCII-START)
-                   1-2-LOOP-START
+                   (inst b :ls 32-ascii-start)
+                   1-2-loop-start
                    (inst cmp tmp #x800)
-                   (inst b :ge FULL-START)
+                   (inst b :ge full-start)
 
                    ;; Narrow to 16 bits
                    (inst uzp1 bytes bytes bytes2 :8h)
@@ -1761,7 +1761,7 @@
                    ;;       (ldb (byte 5 6) bits)))
                    (inst ushr bytes2 bytes 6 :8h)
                    (inst sli bytes2 bytes 8 :8h)
-                   (inst bit bytes2 c-80C0 c-c0 :16b)
+                   (inst bit bytes2 c-80c0 c-c0 :16b)
 
                    (inst ldr shuf (@ table tmp2))
                    (inst tbl bytes (list bytes bytes2) shuf :16b)
@@ -1774,19 +1774,19 @@
 
                    (inst cmp byte-array byte-end)
                    (inst ccmp string string-end :ls 2)
-                   (inst b :ls 1-2-LOOP)
-                   (inst b DONE)
+                   (inst b :ls 1-2-loop)
+                   (inst b done)
 
                    ;; An escape from 1-2-LOOP, it's slower than the full
                    ;; ASCII loop but it reads the same amount of
                    ;; characters and doesn't need any state transitions
                    ;; if it's going to bounce back quickly.
-                   32-ASCII-LOOP
+                   32-ascii-loop
                    (inst ld1 (list bytes bytes2) (@ string) :4s)
                    (inst orr temp bytes bytes2 :4s)
-                   (check-ascii temp temp2 1-2-LOOP-START :4s :gpr tmp)
+                   (check-ascii temp temp2 1-2-loop-start :4s :gpr tmp)
 
-                   32-ASCII-START
+                   32-ascii-start
 
                    ;; Narrow to 16 bits
                    (inst uzp1 bytes bytes bytes2 :8h)
@@ -1804,9 +1804,9 @@
 
                    (inst cmp byte-array byte-end)
                    (inst ccmp string string-end :ls 2)
-                   (inst b :ls 32-ASCII-LOOP)
-                   (inst b DONE))
-                 FULL-START
+                   (inst b :ls 32-ascii-loop)
+                   (inst b done))
+                 full-start
                  (inst add string-end string-end 48) ;; now it reads 16 bytes instead of 64
                  (inst dup indexes indexes :4s 0)
                  (inst movi newlines 10 :4s)
@@ -1820,7 +1820,7 @@
                  (load-inline-constant length1 :oword #x03030303030000000000000000000000)
                  (load-inline-constant length2 :oword #x00000000000000010101010202020202)
 
-                 FULL-LOOP
+                 full-loop
                  (progn
                    ;; Check for surrogates #xD800-#xDFFF
                    (inst sub temp bytes c-d800 :4s)
@@ -1852,7 +1852,7 @@
                    (inst addv temp temp :4s)
                    (inst umov tmp temp 0 :h)
 
-                   (inst and tmp-tn tmp #xF) ;; length
+                   (inst and tmp-tn tmp #xf) ;; length
                    (inst lsr tmp tmp 4) ;; index
 
                    (inst add tmp full-table (lsl tmp 5))
@@ -1872,24 +1872,24 @@
 
                  (inst cmp byte-array byte-end)
                  (inst ccmp string string-end :ls 2)
-                 (inst b :hi DONE-FULL)
+                 (inst b :hi done-full)
 
                  (inst ldr bytes (@ string))
                  (inst b full-loop)
 
-                 DONE-FULL
+                 done-full
                  (inst uminv temp errors :4s)
                  (inst umov tmp temp 0 :s)
-                 (inst cmp tmp #x7FF)
-                 (inst b :le ERROR)
+                 (inst cmp tmp #x7ff)
+                 (inst b :le error)
 
-                 DONE
+                 done
                  (inst sub string string string*)
                  (inst lsr string string (- 2 n-fixnum-tag-bits))
 
                  (inst smaxv temp last-newlines :4s)
                  (inst smov last-newline temp 0 :s)
-                 (inst tbnz last-newline 63 NO-NL)
+                 (inst tbnz last-newline 63 no-nl)
 
                  ;; Find the actual position of the newline, its index&-4 was saved
                  (inst movi newlines 10 :4s)
@@ -1905,7 +1905,7 @@
                  (inst umov tmp-tn temp 0 :b)
                  (inst add last-newline tmp-tn (lsl last-newline 2))
                  (inst add last-newline last-newline (lsr string-start n-fixnum-tag-bits))
-                 NO-NL
+                 no-nl
 
                  (inst sub byte-array byte-array byte-array*)))))
        (setf (sb-impl::buffer-tail obuf) written)
@@ -1961,29 +1961,29 @@
       (inst lsl tmp-tn diff 2)
       (inst lsr length length tmp-tn)
 
-      (inst cbnz length FOUND)
+      (inst cbnz length found)
 
       (inst add vector vector-start 16)
 
-      LOOP
+      loop
       (inst cmp vector end)
-      (inst b :eq DONE)
+      (inst b :eq done)
       (inst ldr bytes (@ vector))
       (inst cmeq cmp bytes search :16b)
       (inst shrn cmp cmp 4 :8b)
       (inst fmov length cmp)
-      (inst cbnz length FOUND)
+      (inst cbnz length found)
       (inst add vector vector 16)
-      (inst b LOOP)
+      (inst b loop)
 
-      FOUND
+      found
       (inst rbit length length)
       (inst clz length length)
       (inst add vector vector (lsr length 2))
 
       (inst sub length vector vector*)
       (inst lsl res length n-fixnum-tag-bits)
-      DONE)))
+      done)))
 
 (defun simd-position8-from-end (element vector start end)
   (declare (type index start end)
@@ -2017,20 +2017,20 @@
       (inst and padded-length padded-length -16)
       (inst sub padded vector padded-length)
 
-      LOOP
+      loop
       (inst sub vector vector 16)
       (inst cmp vector padded)
-      (inst b :le TAIL)
+      (inst b :le tail)
 
       (inst ldr bytes (@ vector))
       (inst cmeq cmp bytes search :16b)
       (inst shrn cmp cmp 4 :8b)
       (inst fmov found-bits cmp)
-      (inst cbnz found-bits FOUND)
+      (inst cbnz found-bits found)
 
-      (inst b LOOP)
+      (inst b loop)
 
-      TAIL
+      tail
       ;; Read past the start if needed.
       ;; Vector header and length are 16-byte long, making it safe.
       (inst ldr bytes (@ vector))
@@ -2048,17 +2048,17 @@
 
       (inst fmov found-bits cmp)
       (inst and found-bits found-bits padded)
-      (inst cbz found-bits DONE)
+      (inst cbz found-bits done)
 
 
-      FOUND
+      found
       (inst clz found-bits found-bits)
       (inst eor found-bits found-bits 63)
       (inst add vector vector (lsr found-bits 2))
 
       (inst sub found-bits vector vector*)
       (inst lsl res found-bits n-fixnum-tag-bits)
-      DONE)))
+      done)))
 
 (defun simd-position32 (element vector start end)
   (declare (type index start end)
@@ -2105,29 +2105,29 @@
       (inst lsl tmp-tn diff 2)
       (inst lsr length length tmp-tn)
 
-      (inst cbnz length FOUND)
+      (inst cbnz length found)
 
       (inst add vector vector-start 16)
 
-      LOOP
+      loop
       (inst cmp vector end)
-      (inst b :eq DONE)
+      (inst b :eq done)
       (inst ldr bytes (@ vector))
       (inst cmeq cmp bytes search :4s)
       (inst shrn cmp cmp 4 :8b)
       (inst fmov length cmp)
-      (inst cbnz length FOUND)
+      (inst cbnz length found)
       (inst add vector vector 16)
-      (inst b LOOP)
+      (inst b loop)
 
-      FOUND
+      found
       (inst rbit length length)
       (inst clz length length)
       (inst add vector vector (lsr length 2))
 
       (inst sub length vector vector*)
       (inst lsr res length 1)
-      DONE)))
+      done)))
 
 (defun simd-position32-from-end (element vector start end)
   (declare (type index start end)
@@ -2161,18 +2161,18 @@
       (inst and padded-length padded-length -16)
       (inst sub padded vector padded-length)
 
-      LOOP
+      loop
       (inst sub vector vector 16)
       (inst cmp vector padded)
-      (inst b :le TAIL)
+      (inst b :le tail)
       (inst ldr bytes (@ vector))
       (inst cmeq cmp bytes search :4s)
       (inst shrn cmp cmp 4 :8b)
       (inst fmov found-bits cmp)
-      (inst cbnz found-bits FOUND)
-      (inst b LOOP)
+      (inst cbnz found-bits found)
+      (inst b loop)
 
-      TAIL
+      tail
       ;; Read past the start if needed.
       ;; Vector header and length are 16-byte long, making it safe.
       (inst ldr bytes (@ vector))
@@ -2190,11 +2190,11 @@
 
       (inst fmov found-bits cmp)
       (inst and found-bits found-bits padded)
-      (inst cbz found-bits DONE)
+      (inst cbz found-bits done)
 
 
 
-      FOUND
+      found
       (inst lsr found-bits found-bits 15)
       (inst clz found-bits found-bits)
       (inst eor found-bits found-bits 63)
@@ -2203,7 +2203,7 @@
 
       (inst sub found-bits vector vector*)
       (inst lsr res found-bits 1)
-      DONE)))
+      done)))
 
 (defun utf8-strlen (sap)
   (declare (system-area-pointer sap)
@@ -2243,7 +2243,7 @@
              (assemble ()
                ;; Skip an all-ASCII block
                (inst umax tmp2 current prev :16b)
-               (check-ascii tmp2 tmp2 VALIDATED :16b :not t :gpr tmp)
+               (check-ascii tmp2 tmp2 validated :16b :not t :gpr tmp)
 
                (inst ext tmp1 prev current 15 :16b)
 
@@ -2279,7 +2279,7 @@
 
                (inst b validated)
 
-               FULL
+               full
                ;; The Keiser, Lemire algorithm
                (inst ushr tmp2 tmp1 4 :16b)
                (inst and tmp3 tmp1 nibble-mask :16b)
@@ -2311,7 +2311,7 @@
 
                (unless last
                  (inst mov prev-len tmp1 :16b))
-               VALIDATED)))
+               validated)))
       (assemble ()
         ;; Align the start and then mask off the extra bits
         (inst and ptr bytes -16)
@@ -2319,7 +2319,7 @@
 
         (inst ldr current (@ ptr))
 
-        (load-inline-constant indexes :oword #x0F0E0D0C0B0A09080706050403020100)
+        (load-inline-constant indexes :oword #x0f0e0d0c0b0a09080706050403020100)
 
         ;; Replace the aligned bits with ones, avoiding null termination
         (inst dup tmp1 byte-length :16b)
@@ -2327,16 +2327,16 @@
         (inst bic current current tmp1 :16b)
         (inst sub current current tmp1 :16b)
 
-        ASCII
+        ascii
         (inst sminv tmp1 current :16b)
         (inst smov tmp tmp1 0 :b)
         (inst cmp tmp 0) ;; either a null or a non-ascii character
-        (inst b :le ASCII-TAIL)
+        (inst b :le ascii-tail)
 
         (inst ldr current (@ ptr 16 :pre-index))
-        (inst b ASCII)
+        (inst b ascii)
 
-        ASCII-TAIL
+        ascii-tail
 
         ;; Find the first zero
         (inst cmtst tmp1 current current :16b)
@@ -2349,23 +2349,23 @@
         (inst cmhi tmp1 tmp1 indexes :16b)
         (inst and current current tmp1 :16b)
 
-        (check-ascii current tmp1 NON-ASCII :16b)
+        (check-ascii current tmp1 non-ascii :16b)
 
         (inst add ptr ptr tmp)
         (inst sub byte-length ptr bytes)
         (load-symbol all-ascii t)
         (inst mov char-length (lsl byte-length 1))
-        (inst b DONE)
+        (inst b done)
 
-        NON-ASCII
+        non-ascii
         (inst mov char-length null-tn)
         (inst movi nibble-mask #x0f :16b)
         (inst movi twos 2 :16b)
         (inst mov total-conts 0)
 
         (load-inline-constant tbl1 :oword #x38060001000000000000000000000000)
-        (load-inline-constant tbl2 :oword #x2020242020202020202020100000010B)
-        (load-inline-constant tbl3 :oword #x202020203535332B2020202020202020)
+        (load-inline-constant tbl2 :oword #x2020242020202020202020100000010b)
+        (load-inline-constant tbl3 :oword #x202020203535332b2020202020202020)
         (load-inline-constant tbl4 :oword #x08040202000000000000000000000000)
 
         (inst movi errors   0 :16b)
@@ -2374,24 +2374,24 @@
         (inst movi c-c0 #xc0 :16b)
         (inst movi c-c1 #xc1 :16b)
 
-        (inst b START)
+        (inst b start)
 
-        LOOP
+        loop
         (inst ldr current (@ ptr))
 
-        START
+        start
         (inst uminv tmp1 current :16b)
         (inst fmov tmp (reg-in-sc tmp1 'single-reg))
-        (inst cbz tmp TAIL)
+        (inst cbz tmp tail)
 
         (validate)
 
         (inst mov prev current :16b)
 
         (inst add ptr ptr 16)
-        (inst b LOOP)
+        (inst b loop)
 
-        TAIL
+        tail
         ;; Find the first zero
         (inst cmtst tmp1 current current :16b)
         (inst orr tmp1 tmp1 indexes :16b)
@@ -2411,11 +2411,11 @@
 
         (inst umaxv errors errors :16b)
         (inst fmov tmp (reg-in-sc errors 'single-reg))
-        (inst cbnz tmp DONE)
+        (inst cbnz tmp done)
 
         (inst sub tmp-tn byte-length total-conts)
         (inst lsl char-length tmp-tn n-fixnum-tag-bits)
-        DONE))))
+        done))))
 
 (defun sb-impl::character-string-utf8-length (string)
   (declare (optimize speed (safety 0)))
@@ -2444,20 +2444,20 @@
 
       (load-symbol all-ascii t)
 
-      (inst cbz length DONE)
+      (inst cbz length done)
 
       (inst lsr chars-left length n-fixnum-tag-bits)
 
-      ASCII-LOOP
+      ascii-loop
       (inst ldr current (@ ptr 16 :post-index))
 
-      (check-ascii current tmp1 NON-ASCII :4s)
+      (check-ascii current tmp1 non-ascii :4s)
 
       (inst subs chars-left chars-left 4)
-      (inst b :gt ASCII-LOOP)
-      (inst b DONE)
+      (inst b :gt ascii-loop)
+      (inst b done)
 
-      NON-ASCII
+      non-ascii
       (inst mov res null-tn)
       (inst mov all-ascii null-tn)
       (inst movi extra-len 0 :16b)
@@ -2468,17 +2468,17 @@
       (load-inline-constant length1 :oword #x03030303030303030303030303030300)
       (load-inline-constant length2 :oword #x00000000000000010101010202020202)
 
-      (inst b START)
+      (inst b start)
 
-      LOOP
+      loop
       (inst subs chars-left chars-left 4)
-      (inst b :le EXIT)
+      (inst b :le exit)
       (inst ldr current (@ ptr 16 :post-index))
 
       ;; ASCII fast path
-      (check-ascii current tmp1 LOOP :4s :not t)
+      (check-ascii current tmp1 loop :4s :not t)
 
-      START
+      start
       ;; Check for surrogates #xD800-#xDFFF
       (inst sub tmp1 current c-d800 :4s)
       (inst umin errors errors tmp1 :4s)
@@ -2487,19 +2487,19 @@
       (inst tbl tmp1 (list length1 length2) tmp1 :16b)
       (inst uadalp extra-len tmp1 :4s)
 
-      (inst b LOOP)
+      (inst b loop)
 
-      EXIT
+      exit
       (inst uminv tmp1 errors :4s)
       (inst umov tmp tmp1 0 :s)
-      (inst cmp tmp #x07FF)
-      (inst b :le DONE)
+      (inst cmp tmp #x07ff)
+      (inst b :le done)
 
       (inst addp tmp1 extra-len extra-len :2d)
       (inst fmov tmp tmp1)
 
       (inst add res length (lsl tmp n-fixnum-tag-bits))
-      DONE)))
+      done)))
 
 (defun utf8-sap-to-character-string (sap string byte-array-length)
   (declare (index byte-array-length)
@@ -2548,14 +2548,14 @@
 
           (assemble ()
             (move byte-array byte-array*)
-            (inst movi c-c0 #xC0 :16b)
+            (inst movi c-c0 #xc0 :16b)
             (inst mov byte-index 0)
             (inst mov char-index 0)
             (load-inline-constant powers :qword #x8040201008040201)
-            (inst movi c-bf #xBF :8h)
+            (inst movi c-bf #xbf :8h)
             (load-inline-constant table
                                   (let ((table (make-array (* #b10101011 16) :element-type '(unsigned-byte 8)
-                                                                             :initial-element #xFF)))
+                                                                             :initial-element #xff)))
                                     (loop for row to #b10101010 ;; highest possible inverted index for compressing 1/2 bytes
                                           do (loop with indexes = (loop for i below 8
                                                                         unless (logbitp i row)
@@ -2570,10 +2570,10 @@
                                     table))
             (flet ((convert-1-2 (full)
                      (assemble ()
-                       LOOP
+                       loop
                        (inst sub tmp-tn byte-array-length byte-index)
                        (inst cmp tmp-tn 9)
-                       (inst b :lt DONE)
+                       (inst b :lt done)
 
                        (inst add ptr byte-array byte-index)
                        (inst ldr bytes (@ ptr) :d)
@@ -2581,7 +2581,7 @@
 
                        (inst umaxv temp bytes :8b)
                        (inst umov index temp 0 :b)
-                       (inst cmp index #xE0) ;; 3 or 4 bytes
+                       (inst cmp index #xe0) ;; 3 or 4 bytes
                        (inst b :ge full)
 
                        (inst ldr next (@ ptr 1) :d)
@@ -2600,7 +2600,7 @@
                        ;; construct a codepoint from two overlapping bytes,
                        ;; i.e. (dpb b0 (byte 5 6) b1)
                        (inst sli combined bytes16 6 :8h)
-                       (inst bic combined #xF800 :8h)
+                       (inst bic combined #xf800 :8h)
 
                        ;; Select either the combined two bytes or one ascii byte
                        (inst cmhi is-lead16 bytes16 c-bf :8h)
@@ -2627,14 +2627,14 @@
                        (inst add char-index char-index 8)
                        (inst add char-index char-index tmp-tn) ;; subtract continuations
 
-                       (inst b LOOP))))
+                       (inst b loop))))
               (assemble ()
-                (convert-1-2 START-FULL)
+                (convert-1-2 start-full)
 
-                START-FULL
-                (inst movi c-ff #xFF :8h)
+                start-full
+                (inst movi c-ff #xff :8h)
                 (inst movi c-4 4 :4s)
-                (load-inline-constant tag-clear :oword #x070F1F1F3F3F3F3F7F7F7F7F7F7F7F7F)
+                (load-inline-constant tag-clear :oword #x070f1f1f3f3f3f3f7f7f7f7f7f7f7f7f)
                 (load-inline-constant full-table (coerce (loop for index below (ash 1 10)
                                                                for low-index = (ldb (byte 8 0) index)
                                                                for suffix = (ldb (byte 2 8) index)
@@ -2650,18 +2650,18 @@
                                                                                                                        (+ suffix 8))) downto start
                                                                                                     collect i))
                                                                               append (loop for byte below 4
-                                                                                           collect (or (pop sources) #xFF)))))
+                                                                                           collect (or (pop sources) #xff)))))
                                                          '(vector (unsigned-byte 8))))
 
-                FULL-LOOP
+                full-loop
                 (inst sub tmp-tn byte-array-length byte-index)
-                FULL-LOOP-LENGTH-COMPUTED
+                full-loop-length-computed
                 (inst cmp tmp-tn 16)
-                (inst b :lt DONE)
+                (inst b :lt done)
 
                 (inst sub tmp-tn string-length char-index)
                 (inst cmp tmp-tn 8)
-                (inst b :lt DONE)
+                (inst b :lt done)
 
 
 
@@ -2735,10 +2735,10 @@
                 ;; add suffix to byte-index, as it will kill out of
                 ;; order execution)
                 (inst cbnz suffix full-loop)
-                (convert-1-2 FULL-LOOP-LENGTH-COMPUTED)))
-            TAIL-16
+                (convert-1-2 full-loop-length-computed)))
+            tail-16
             (inst cmp tmp-tn 8)
-            (inst b :lt DONE)
+            (inst b :lt done)
             ;; Clear the upper bits
             (inst shl continuations continuations 32 :d)
             (inst addv count continuations :8b)
@@ -2747,7 +2747,7 @@
             (inst add byte-index byte-index 4)
             (inst add char-index char-index 4)
             (inst add char-index char-index tmp-tn)
-            DONE))
+            done))
       (loop while (and (< byte-index byte-array-length)
                        (<= #x80 (sap-ref-8 sap byte-index) #xbf))
             ;; Remove any continuations consumed by the above loop
@@ -2759,12 +2759,12 @@
                 ((< b0 #x80)
                  (setf (schar string char-index) (code-char b0))
                  (incf byte-index))
-                ((< b0 #xE0)
+                ((< b0 #xe0)
                  (let ((b1 (sap-ref-8 sap (+ byte-index 1))))
                    (setf (schar string char-index)
                          (code-char (dpb b0 (byte 5 6) b1)))
                    (incf byte-index 2)))
-                ((< b0 #xF0)
+                ((< b0 #xf0)
                  (let ((b1 (sap-ref-8 sap (+ byte-index 1)))
                        (b2 (sap-ref-8 sap (+ byte-index 2))))
                    (setf (schar string char-index)
@@ -2822,12 +2822,12 @@
                (char-index unsigned-reg positive-fixnum :from :load))
             (inst movi c-80 #x80 :8h)
             (move string string*)
-            (load-inline-constant 2byte-mask :oword #x80C080C080C080C080C080C080C080C0)
+            (load-inline-constant 2byte-mask :oword #x80c080c080c080c080c080c080c080c0)
             (load-inline-constant powers :qword (concat-ub 8 '(128 64 32 16 8 4 2 1)))
             (flet ((make-table ()
                      (let* ((table-size 256)
                             (table (make-array (* table-size 16) :element-type '(unsigned-byte 8)
-                                                                 :initial-element #xFF)))
+                                                                 :initial-element #xff)))
                        ;; A table for selecting 1 or 2 byte utf8
                        ;; indexed by an 8 bit mask each bit with a set bit representing 1-byte characters
                        (loop for row below table-size
@@ -2852,7 +2852,7 @@
                        (loop for i below (* table-size row-size)
                              when (< (mod i row-size) 16)
                              ;; fill the TBL part with an out of bounds index to get back zeros
-                             do (setf (aref table i) #xFF))
+                             do (setf (aref table i) #xff))
                        (loop for row below table-size
                              do (loop with dest-index = 0
                                       for lane below 4
@@ -2864,17 +2864,17 @@
                                                for lead-p = (= b 0)
                                                for and-mask = (if lead-p
                                                                   (case bytes
-                                                                    (1 #x7F)
-                                                                    (2 #x1F)
-                                                                    (3 #x0F)
+                                                                    (1 #x7f)
+                                                                    (2 #x1f)
+                                                                    (3 #x0f)
                                                                     (4 #x07))
-                                                                  #x3F)
+                                                                  #x3f)
                                                for orr-mask = (if lead-p
                                                                   (case bytes
                                                                     (1 #x00)
-                                                                    (2 #xC0)
-                                                                    (3 #xE0)
-                                                                    (4 #xF0))
+                                                                    (2 #xc0)
+                                                                    (3 #xe0)
+                                                                    (4 #xf0))
                                                                   #x80)
                                                do (setf (aref table (+ (* row row-size) dest-index)) src-index) ;; tbl
                                                   (setf (aref table (+ (* row row-size) 16 dest-index)) and-mask) ;; and
@@ -2908,7 +2908,7 @@
                               (inst xtn bytes bytes :4h)
                               (values :4h :8b)))
                          (inst cmp byte-array-length (/ size 2))
-                         (inst b :lt DONE)
+                         (inst b :lt done)
 
                          ;; Construct
                          ;; (logior
@@ -2918,7 +2918,7 @@
                          ;;       (ldb (byte 5 6) bits)))
                          (inst ushr bytes2 bytes 6 h-size)
                          (inst sli bytes2 bytes 8 h-size)
-                         (inst bic bytes2 #xC000 h-size)
+                         (inst bic bytes2 #xc000 h-size)
                          (inst orr bytes2 bytes2 2byte-mask h-size)
 
                          (inst cmhi ascii c-80 bytes h-size)
@@ -2947,7 +2947,7 @@
                             (inst sub n n 32))))))
                    (convert-full ()
                      (inst cmp byte-array-length 16)
-                     (inst b :lt DONE)
+                     (inst b :lt done)
 
                      ;; Remove the low bits for each of the possible 4 resulting bytes
                      (inst ushr f1 bytes 18 :4s)
@@ -2994,37 +2994,37 @@
                 (inst mov char-index 0)
 
                 (inst cmp n 32)
-                (inst b :lt TAIL)
-                LOOP
-                (convert 32 START-FULL-LENGTH)
+                (inst b :lt tail)
+                loop
+                (convert 32 start-full-length)
                 (inst cmp n 32)
-                (inst b :ge LOOP)
+                (inst b :ge loop)
 
-                TAIL
-                (inst cbz n DONE)
+                tail
+                (inst cbz n done)
 
-                (convert 16 START-FULL-LENGTH)
-                (inst b DONE)
+                (convert 16 start-full-length)
+                (inst b done)
 
-                START-FULL-LENGTH
+                start-full-length
                 (load-inline-constant shift-mask :oword #x6000000040000000200000000)
                 (load-inline-constant full-table (make-full-table))
                 (inst movi length1 3 :16b)
                 (load-inline-constant length2 :oword #x00000000000000010101010202020202)
-                FULL-LENGTH
+                full-length
                 (convert-full)
 
                 (inst cmp n 32)
-                (inst b :lt TAIL2)
-                LOOP2
-                (convert 32 FULL-LENGTH)
+                (inst b :lt tail2)
+                loop2
+                (convert 32 full-length)
                 (inst cmp n 32)
-                (inst b :ge LOOP2)
+                (inst b :ge loop2)
 
-                TAIL2
-                (inst cbz n DONE)
-                (convert 16 FULL-LENGTH)))
-            DONE)
+                tail2
+                (inst cbz n done)
+                (convert 16 full-length)))
+            done)
         (setf char-index (truncate char-index 4))
         (let ((sap (vector-sap byte-array)))
           (loop while (< char-index length)
@@ -3036,7 +3036,7 @@
                         ((< bits 2048)
                          (setf (sap-ref-16 sap byte-index)
                                (logior
-                                #x80C0
+                                #x80c0
                                 (dpb (ldb (byte 6 0) bits)
                                      (byte 8 8)
                                      (ldb (byte 5 6) bits))))
@@ -3053,7 +3053,7 @@
                         (t
                          (setf (sap-ref-32 sap byte-index)
                                (logior
-                                #x808080F0
+                                #x808080f0
                                 (dpb (ldb (byte 6 0) bits)
                                      (byte 8 24)
                                      (dpb (ldb (byte 6 6) bits)

@@ -103,13 +103,13 @@
              (- (ash offset word-shift) lowtag))))
 
     (inst sync)
-    LOOP
+    loop
     (inst lwarx result temp object)
     (inst cmpw result old-value)
-    (inst bne EXIT)
+    (inst bne exit)
     (inst stwcx. new-value temp object)
-    (inst bne LOOP)
-    EXIT
+    (inst bne loop)
+    exit
     (inst isync)))
 
 (define-vop (set-instance-hashed)
@@ -118,9 +118,9 @@
   (:generator 5
     (inst addi baseptr object (- instance-pointer-lowtag))
     (inst sync)
-    LOOP
+    loop
     (inst lwarx header 0 baseptr)
     (inst ori header header (ash 1 stable-hash-required-flag))
     (inst stwcx. header 0 baseptr)
-    (inst bne LOOP)
+    (inst bne loop)
     (inst isync)))

@@ -129,9 +129,9 @@
             (t
              (%lea-for-lowtag-test temp value other-pointer-lowtag :qword)
              (inst test :byte temp lowtag-mask)
-             (inst jmp :ne OUT)
+             (inst jmp :ne out)
              (inst cmp :word (ea temp) c))))
-    OUT))
+    out))
 
 
 (defun power-of-two-limit-p (x)
@@ -480,23 +480,23 @@
            (assemble ()
              (inst test :byte value
                    (if (sc-is value control-stack signed-stack unsigned-stack) #xff value))
-             (inst jmp :z ZERO)
+             (inst jmp :z zero)
              (emit-sbit-op 'bts bv index)
-             (inst jmp OUT)
-             ZERO
+             (inst jmp out)
+             zero
              (emit-sbit-op 'btr bv index)
-             OUT))
+             out))
           (t
            (emit-sbit-op (lambda ()
                            (assemble ()
                              (inst test :byte value
                                    (if (sc-is value control-stack signed-stack unsigned-stack) #xff value))
-                             (inst jmp :z ZERO)
+                             (inst jmp :z zero)
                              (inst bts temp index)
-                             (inst jmp OUT)
-                             ZERO
+                             (inst jmp out)
+                             zero
                              (inst btr temp index)
-                             OUT))
+                             out))
                          bv index word temp)))))
 
 (define-vop (data-vector-ref-with-offset/simple-bit-vector-c dvref)

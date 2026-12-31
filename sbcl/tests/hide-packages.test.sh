@@ -51,8 +51,8 @@ run_sbcl <<EOF
   ;; they end up in the *SOURCE-INFO* for this file, which is pinned while
   ;; loading the file, which would enliven the symbols.
   $CLOBBER_INTERNAL_FEATURES
-  (dolist (x '("EVAL" "THREAD" "UNICODE"))
-    (let ((sym (find-symbol (concatenate 'string '(#\S #\B #\-) x) "KEYWORD")))
+  (dolist (x '("eval" "thread" "unicode"))
+    (let ((sym (find-symbol (concatenate 'string "sb-" x) "keyword")))
       (when sym
         (setf *features* (delete sym *features*))
         (push (make-weak-pointer sym) *weak-ptrs*)
@@ -62,11 +62,11 @@ run_sbcl <<EOF
   (sb-ext:without-package-locks
    (dolist (package (list-all-packages))
      (let ((name (package-name package)))
-       (unless (or (string= name "COMMON-LISP")
-                   (string= name "COMMON-LISP-USER")
-                   (string= name "KEYWORD"))
+       (unless (or (string= name "common-lisp")
+                   (string= name "common-lisp-user")
+                   (string= name "keyword"))
          (push (make-weak-pointer name) *weak-ptrs*)
-         (rename-package name (concatenate 'string "HIDDEN-" name)))))))
+         (rename-package name (concatenate 'string "hidden-" name)))))))
 
 (gc :gen 7)
 (setq *weak-ptrs* (remove-if-not #'weak-pointer-value *weak-ptrs*))
@@ -109,7 +109,7 @@ run_sbcl <<\EOF
       ;; keyword package
       (and (eq this (sb-impl::symtbl-cells
                      (sb-impl::package-external-symbols
-                      (find-package "KEYWORD"))))
+                      (find-package "keyword"))))
            (keywordp that)))))
 
 (defun points-to-string-ok (this that)
@@ -139,9 +139,9 @@ run_sbcl <<\EOF
 		(hashes (make-array 100)))
   ;; Compute symbols we don't want to see
   (let ((i -1))
-    (dolist (tail '("EVAL" "THREAD" "UNICODE"))
+    (dolist (tail '("eval" "thread" "unicode"))
       (let ((list (find-all-symbols
-		   (concatenate 'string "SB-" tail))))
+		   (concatenate 'string "sb-" tail))))
 	(dolist (symbol list)
 	  (setf (aref undesired-symbols (incf i)) symbol))
 	(fill list nil))))
@@ -149,8 +149,8 @@ run_sbcl <<\EOF
   (let ((n 0))
     (dolist (pkg (list-all-packages))
       (let ((name (package-name pkg)))
-	(when (and (char= (char name 0) #\S)
-		   (char= (char name 1) #\B))
+	(when (and (char= (char name 0) #\s)
+		   (char= (char name 1) #\b))
 	  (setf (aref undesired-strings n) name)
 	  (incf n))))
     (sb-kernel:%shrink-vector undesired-strings n)

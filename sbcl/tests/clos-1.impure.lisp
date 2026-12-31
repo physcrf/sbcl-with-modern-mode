@@ -407,7 +407,7 @@
 (with-test (:name :clhs-example-method-combination-order-nil)
   (let ((string (with-output-to-string (s)
                   (example-method-combination-order-nil-gf t s))))
-    (assert (string= string "1: T and 2: T"))))
+    (assert (string= string "1: t and 2: t"))))
 
 (defmethod one-required-argument ((x standard-object))
   (list x))

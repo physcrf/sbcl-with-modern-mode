@@ -128,7 +128,7 @@
       (read-sequence array stream)
       array)))
 
-(defun sb-impl::ubN-array-from-octets (raw-bytes element-type raw-octets-per-elt)
+(defun sb-impl::ubn-array-from-octets (raw-bytes element-type raw-octets-per-elt)
   (let* ((n raw-octets-per-elt)
          (array (sb-xc:make-array (/ (length raw-bytes) n) :element-type element-type
                                   :retain-specialization-for-after-xc-core t)))

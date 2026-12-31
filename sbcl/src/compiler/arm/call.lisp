@@ -340,11 +340,11 @@
                (inst cmp nargs-tn 0)
                (inst add dest result nargs-tn)
                (move csp-tn dest)
-               (inst b :eq DONE))
+               (inst b :eq done))
               (t
                (inst subs count nargs-tn (fixnumize fixed))
                (move csp-tn result :le)
-               (inst b :le DONE)
+               (inst b :le done)
                (inst add dest result count)
                (move csp-tn dest)))
 
@@ -364,35 +364,35 @@
         ;; because DEST points to the space AFTER the value being
         ;; moved.
 
-        LOOP
+        loop
         (let ((delta (- (sb-allocated-size 'control-stack) fixed)))
           (cond ((zerop delta)) ;; nothing to move
                 ((plusp delta)  ;; copy backward
                  (inst cmp dest result)
                  (inst ldr :gt temp (@ dest (- (* (1+ delta) n-word-bytes))))
                  (inst str :gt temp (@ dest (- n-word-bytes) :pre-index))
-                 (inst b :gt LOOP))
+                 (inst b :gt loop))
                 (t ;; copy forward
                  (inst cmp dest result)
                  (inst ldr :gt temp (@ result (- (* delta n-word-bytes))))
                  (inst str :gt temp (@ result n-word-bytes :post-index))
-                 (inst b :gt LOOP))))
+                 (inst b :gt loop))))
 
-        DO-REGS
+        do-regs
         (when (< fixed register-arg-count)
           ;; Now we have to deposit any more args that showed up in registers.
           (inst subs count nargs-tn (fixnumize fixed))
           (do ((i fixed (1+ i)))
               ((>= i register-arg-count))
             ;; Don't deposit any more than there are.
-            (inst b :eq DONE)
+            (inst b :eq done)
             (inst subs count count (fixnumize 1))
             ;; Store it into the space reserved to it, by displacement
             ;; from the frame pointer.
             (storew (nth i *register-arg-tns*)
                     cfp-tn (+ (sb-allocated-size 'control-stack)
                               (- i fixed)))))
-        DONE
+        done
 
         ;; Now that we're done with the &MORE args, we can set up the
         ;; number stack frame.
@@ -459,7 +459,7 @@
     ;; Check to see if there are any arguments.
     (inst cmp count 0)
     (move result null-tn)
-    (inst b :eq DONE)
+    (inst b :eq done)
 
     ;; We need to do this atomically.
     (pseudo-atomic (pa-flag)
@@ -476,15 +476,15 @@
       (move result dst)
       ;; FIXME: This entire loop is based on the PPC version, which is
       ;; a poor fit for the ARM instruction set.
-      (inst b ENTER)
+      (inst b enter)
 
       ;; Compute the next cons and store it in the current one.
-      LOOP
+      loop
       (inst add dst dst (* 2 n-word-bytes))
       (storew dst dst -1 list-pointer-lowtag)
 
       ;; Grab one value.
-      ENTER
+      enter
       (loadw temp context)
       (inst add context context n-word-bytes)
 
@@ -492,11 +492,11 @@
       (inst subs count count (fixnumize 1))
       ;; Store the value into the car of the current cons.
       (storew temp dst 0 list-pointer-lowtag)
-      (inst b :gt LOOP)
+      (inst b :gt loop)
 
       ;; NIL out the last cons.
       (storew null-tn dst 1 list-pointer-lowtag))
-    DONE))
+    done))
 
 ;;; Return the location and size of the more arg glob created by
 ;;; Copy-More-Arg.  Supplied is the total number of arguments supplied
@@ -873,7 +873,7 @@
                       (inst byte (tn-offset callable-tn))
                       (emit-alignment 2)
 
-                      STEP-DONE-LABEL))))
+                      step-done-label))))
            (declare (ignorable #'insert-step-instrumenting))
            ,@(case named
                ((t)
@@ -1081,7 +1081,7 @@
 
     ;; Check for the single case.
     (inst cmp nvals-arg (fixnumize 1))
-    (inst b :ne NOT-SINGLE)
+    (inst b :ne not-single)
 
     ;; Return with one value.
     (inst ldr r0 (@ vals-arg))
@@ -1090,12 +1090,12 @@
     (lisp-return lra :single-value)
 
     ;; Nope, not the single case.
-    NOT-SINGLE
+    not-single
     (move old-fp old-fp-arg)
     (move vals vals-arg)
     (move nvals nvals-arg)
     (inst ldr pc-tn (@ fixup))
-    FIXUP
+    fixup
     (inst word (make-fixup 'return-multiple :assembly-routine))))
 
 ;;; Single-stepping
@@ -1107,7 +1107,7 @@
     (load-symbol-value stepping sb-impl::*stepping*)
     ;; If it's not zero, trap.
     (inst cmp stepping 0)
-    (inst b :eq DONE)
+    (inst b :eq done)
     ;; CONTEXT-PC will be pointing here when the interrupt is handled,
     ;; not after the BREAK.
     (note-this-location vop :internal-error)
@@ -1116,4 +1116,4 @@
     (inst debug-trap)
     (inst byte single-step-before-trap)
     (emit-alignment 2)
-    DONE))
+    done))

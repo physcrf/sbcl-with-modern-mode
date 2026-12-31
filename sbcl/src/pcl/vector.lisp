@@ -313,7 +313,7 @@
         (let* ((parameter-entry (assq parameter slots))
                (slot-entry      (assq slot-name (cdr parameter-entry)))
                (position (posq parameter-entry slots))
-               (pv-offset-form (list 'pv-offset ''.PV-OFFSET.)))
+               (pv-offset-form (list 'pv-offset ''.pv-offset.)))
           (unless parameter-entry
             (bug "slot optimization bewilderment: O-I-A"))
           (unless slot-entry

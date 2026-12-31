@@ -36,7 +36,7 @@
   (move res vector) ; to "use" res
 
   (inst cmp start end)
-  (inst jmp :ge DONE)
+  (inst jmp :ge done)
   ;; stash ITEM safely away, exactly where we usually need it
   (inst movq wordpair item)
   ;; Mark each GC card of the vector unless ITEM is not a pointer
@@ -50,9 +50,9 @@
   (assemble ()
     (inst lea :dword card-index (ea -3 item)) ; same as POINTERP (see type-vops)
     (inst test :byte card-index #b11)
-    (inst jmp :nz DONE-CARD-MARKING)
+    (inst jmp :nz done-card-marking)
     (inst cmp item null-tn)
-    (inst jmp :e DONE-CARD-MARKING)
+    (inst jmp :e done-card-marking)
 
     ;; Compute EA of starting and ending (inclusive) indices
     (inst lea card-index (ea disp vector start scale))
@@ -65,19 +65,19 @@
     (inst shr end-card-index gencgc-card-shift)
     (inst inc :dword end-card-index)
     (inst and :dword end-card-index card-index-mask)
-    LOOP
+    loop
     ;; Were we to use MARK-GC-CARD which is technically the right abstraction,
     ;; it emits different encodings of the 'disp 'field for #+/-sb-safepoint
     ;; because in one case the disp is imm8 and the other imm32.
     ;; Then we would have an annoyance in the C runtime of having to #ifdef
     ;; the hot-patching of the "JMP UNROLL" below - its address would change.
-    (inst mov :byte (ea :disp32 nil-cardtable-disp null-tn card-index) CARD-MARKED)
+    (inst mov :byte (ea :disp32 nil-cardtable-disp null-tn card-index) card-marked)
     (inst inc :dword card-index)
     (inst and :dword card-index card-index-mask)
     (inst cmp :dword card-index end-card-index)
-    (inst jmp :ne LOOP))
+    (inst jmp :ne loop))
 
-  DONE-CARD-MARKING
+  done-card-marking
   ;; restore ITEM from its saved location. Needed for the STOS instruction
   ;; and for the final elements after loop unrolling.
   (inst movq item wordpair)
@@ -104,22 +104,22 @@
   (inst rep)
   (inst stos :qword)
   (move rdi-tn scratch) ; restore the return value
-  DONE
+  done
   (inst ret)
-  UNROLL
+  unroll
   (inst lea scratch (ea start count scale)) ; compute end pointer
   ;; if address ends in 8, we must write 1 word before using MOVDQA
   (inst test :byte start #b1000)
-  (inst jmp :z SETUP)
+  (inst jmp :z setup)
   (inst mov (ea start) item)
   (inst add start n-word-bytes)
   (inst sub count (fixnumize 1))
-  SETUP
+  setup
   ;; Compute (FLOOR COUNT 8) to get the number of fast iterations.
   ;; We can untagify and divide by 8 in the same operation
   (inst shr count (+ 3 n-fixnum-tag-bits)) ; It's a native integer now.
   ;; For a very small number of elements, the unrolled loop won't execute.
-  (inst jmp :z FINISH)
+  (inst jmp :z finish)
   ;; WORDPAIR already holds ITEM in its low 64 bits
   (inst pshufd wordpair wordpair #b01000100)
   ;; Multiply count by 64 (= 8 lisp objects) and add to 'start'
@@ -128,15 +128,15 @@
   (inst add count start) ; remember: COUNT and END are the same register!
   ;; MOVNTDQ is supposedly faster, but would require a trailing SFENCE
   ;; which measurably harms performance on a small number of iterations.
-  UNROLL-LOOP ; Write 4 double-quads = 8 lisp objects
+  unroll-loop ; Write 4 double-quads = 8 lisp objects
   (inst movdqa (ea  0 start) wordpair)
   (inst movdqa (ea 16 start) wordpair)
   (inst movdqa (ea 32 start) wordpair)
   (inst movdqa (ea 48 start) wordpair)
   (inst add start (* 8 n-word-bytes))
   (inst cmp start end)
-  (inst jmp :b UNROLL-LOOP)
-  FINISH
+  (inst jmp :b unroll-loop)
+  finish
   ;; Now we're going to complete the fill with no looping by jumping
   ;; to the middle of a sequence of stores.
   ;; SCRATCH is the ending byte address. Bytes remaining is (SCRATCH - START)
@@ -146,7 +146,7 @@
   (inst sub scratch start)
   (inst shr :dword scratch 1)
   ;; Subtract from TAIL to get the entry point without using a lookup table
-  (inst lea end (rip-relative-ea TAIL))
+  (inst lea end (rip-relative-ea tail))
   (inst sub end scratch)
   (inst jmp end)
   ;; entry points
@@ -157,7 +157,7 @@
   (inst mov (ea 16 start) item)
   (inst mov (ea  8 start) item)
   (inst mov (ea :disp8 0 start) item)
-  TAIL))
+  tail))
 
 (define-assembly-routine (%data-vector-and-index
                           (:translate %data-vector-and-index)
@@ -169,19 +169,19 @@
      (:res result descriptor-reg (:lisp-reg 0))
      (:res offset any-reg (:lisp-reg 1)))
   (declare (ignore result offset))
-  LOOP
+  loop
   (inst mov :byte temp (ea (- other-pointer-lowtag) array))
 
   (inst cmp :byte temp simple-array-widetag)
-  (inst jmp :e SKIP)
+  (inst jmp :e skip)
   (inst cmp :byte temp complex-base-string-widetag)
-  (inst jmp :l DONE)
-  SKIP
+  (inst jmp :l done)
+  skip
 
   (inst add index (object-slot-ea array array-displacement-slot other-pointer-lowtag))
   (loadw array array array-data-slot other-pointer-lowtag)
-  (inst jmp LOOP)
-  DONE)
+  (inst jmp loop)
+  done)
 
 
 (define-assembly-routine (%data-vector-and-index/check-bound
@@ -199,31 +199,31 @@
     (assemble ()
       (inst mov :byte temp (ea (- other-pointer-lowtag) array))
       (inst cmp :byte temp simple-array-widetag)
-      (inst jmp :e HEADER)
+      (inst jmp :e header)
       (inst cmp :byte temp complex-base-string-widetag)
-      (inst jmp :ge HEADER)
+      (inst jmp :ge header)
 
       (loadw temp array array-fill-pointer-slot other-pointer-lowtag)
       (inst cmp temp index)
       (inst jmp :be error)
-      (inst jmp DONE)
+      (inst jmp done)
 
-      HEADER
+      header
       (loadw temp array array-elements-slot other-pointer-lowtag)
       (inst cmp temp index)
       (inst jmp :be error)
 
-      LOOP
+      loop
       (inst add index (object-slot-ea array array-displacement-slot other-pointer-lowtag))
       (loadw array array array-data-slot other-pointer-lowtag)
 
       (inst mov :byte temp (ea (- other-pointer-lowtag) array))
       (inst cmp :byte temp simple-array-widetag)
-      (inst jmp :e LOOP)
+      (inst jmp :e loop)
       (inst cmp :byte temp complex-base-string-widetag)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
 
-      DONE)))
+      done)))
 
 (define-assembly-routine (%data-vector-pop
                           (:translate %data-vector-pop)
@@ -241,26 +241,26 @@
 
       (multiple-value-bind (imm8 shift) (header-byte-imm8 (ash +array-fill-pointer-p+ array-flags-data-position))
         (inst test :byte (ea (- (1+ shift) other-pointer-lowtag) array) imm8))
-      (inst jmp :z ERROR)
+      (inst jmp :z error)
 
       (loadw offset array array-fill-pointer-slot other-pointer-lowtag)
       (inst test offset offset)
-      (inst jmp :z ERROR)
+      (inst jmp :z error)
       (inst sub offset (fixnumize 1))
       (storew offset array array-fill-pointer-slot other-pointer-lowtag)
 
 
-      LOOP
+      loop
       (inst add offset (object-slot-ea array array-displacement-slot other-pointer-lowtag))
       (loadw array array array-data-slot other-pointer-lowtag)
 
       (inst mov :byte temp (ea (- other-pointer-lowtag) array))
       (inst cmp :byte temp simple-array-widetag)
-      (inst jmp :e LOOP)
+      (inst jmp :e loop)
       (inst cmp :byte temp complex-base-string-widetag)
-      (inst jmp :ge LOOP)
+      (inst jmp :ge loop)
 
-      DONE)))
+      done)))
 
 (define-assembly-routine (%data-vector-push
                           (:translate %data-vector-push)
@@ -282,22 +282,22 @@
   (move old-fp offset)
   (loadw temp array array-elements-slot other-pointer-lowtag)
   (inst cmp temp offset)
-  (inst jmp :ne SKIP)
+  (inst jmp :ne skip)
   (inst mov offset null-tn)
   (inst ret)
 
-  SKIP
+  skip
   (inst lea temp (ea (fixnumize 1) offset))
   (storew temp array array-fill-pointer-slot other-pointer-lowtag)
 
-  LOOP
+  loop
   (inst add offset (object-slot-ea array array-displacement-slot other-pointer-lowtag))
   (loadw array array array-data-slot other-pointer-lowtag)
 
   (inst mov :byte temp (ea (- other-pointer-lowtag) array))
   (inst cmp :byte temp simple-array-widetag)
-  (inst jmp :e LOOP)
+  (inst jmp :e loop)
   (inst cmp :byte temp complex-base-string-widetag)
-  (inst jmp :ge LOOP)
+  (inst jmp :ge loop)
 
-  DONE)
+  done)

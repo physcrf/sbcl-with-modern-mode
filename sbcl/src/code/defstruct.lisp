@@ -1695,13 +1695,16 @@ or they must be declared locally notinline at each call site.~@:>"
                (let ((objdef (find 'funcallable-instance sb-vm::*primitive-objects*
                                    :key 'sb-vm::primitive-object-name))
                      (mask 0))
-                 (dovector (slot (sb-vm::primitive-object-slots objdef) mask)
-                   (destructuring-bind (index name . rest) slot
-                     (declare (ignore rest))
-                     (when (or (string= name "TRAMPOLINE")
-                               (eql (string/= name "INSTWORD") 8)
-                               (string= name "LAYOUT"))
-                       (setf mask (logior mask (ash 1 (1- index))))))))))
+                (dovector (slot (sb-vm::primitive-object-slots objdef) mask)
+                  (destructuring-bind (index name . rest) slot
+                    (declare (ignore rest))
+                    (when (or (string= name #+modern-native "trampoline"
+                                              #-modern-native "TRAMPOLINE")
+                              (eql (string/= name #+modern-native "instword"
+                                                   #-modern-native "INSTWORD") 8)
+                              (string= name #+modern-native "layout"
+                                             #-modern-native "LAYOUT"))
+                      (setf mask (logior mask (ash 1 (1- index))))))))))
     (lognot (untagged-slot-mask))))
 
 ;;;

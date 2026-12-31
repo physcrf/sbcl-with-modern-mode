@@ -859,7 +859,7 @@
   (assert (eql
            (svein-2005-ii-07
             '(0)
-            #3A(((1 1 1) (1 1 1) (1 1 1))
+            #3a(((1 1 1) (1 1 1) (1 1 1))
                 ((1 1 1) (1 1 1) (4 1 1))
                 ((1 1 1) (1 1 1) (1 1 1))))
            4)))
@@ -1042,7 +1042,7 @@
     (assert-notes 0 `(lambda (name)
                        (with-alien
                            ((posix-getenv (function c-string c-string)
-                                          :EXTERN "getenv"))
+                                          :extern "getenv"))
                          (values
                           (alien-funcall posix-getenv name)))))
     (assert-notes 0 `(lambda (x)
@@ -1483,7 +1483,7 @@
       (let ((v
               (vector
                (list 10)
-               (BLOCK NIL
+               (block nil
                  (let ((loop-repeat-550 1)
                        (loop-sum-551 0))
                    (tagbody
@@ -1754,7 +1754,7 @@
        (assert (sb-ext:stack-allocated-p x))
        (assert (sb-ext:stack-allocated-p (cdr x))))
      nil)
-   ((3) NIL)))
+   ((3) nil)))
 
 (with-test (:name :dx-anonymous-closure)
   (checked-compile-and-assert

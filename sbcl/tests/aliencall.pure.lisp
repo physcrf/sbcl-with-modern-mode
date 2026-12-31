@@ -19,14 +19,14 @@
     #+(and x86-64 immobile-space (not win32))
     (let (typep callout other)
       (dolist (line lines)
-        (when (search "CALL" line)
-          (cond ((search "ALIEN-VALUE-TYPEP" line) (setq typep t))
-                ((search "printf" line) (setq callout t))
+        (when (test-util:search-ci "CALL" line)
+          (cond ((test-util:search-ci "ALIEN-VALUE-TYPEP" line) (setq typep t))
+                ((test-util:search-ci "printf" line) (setq callout t))
                 (t (setq other t)))))
       (assert (and typep callout (not other))))
 
     ;; x86 disassembly is not as well-annotated as I'd like, so just check for two calls
-    #+x86 (assert (= (loop for line in lines count (search "CALL" line)) 2))
+    #+x86 (assert (= (loop for line in lines count (test-util:search-ci "CALL" line)) 2))
 
     ;; arm64 shows comments, but correlating them to the BLR instruction requires thought
     ;;    F6FAFF58         LDR LEXENV, #x1001A10020 ; #<SB-KERNEL:FDEFN SB-ALIEN-INTERNALS:ALIEN-VALUE-TYPEP>
@@ -38,7 +38,7 @@
     ;;    ...
     ;;    53F9FF58         LDR R9, #x1001A10048     ; printf
     ;; 2) 60023FD6         BLR R9
-    #+arm64 (assert (= (loop for line in lines count (search "BLR" line)) 2))))
+    #+arm64 (assert (= (loop for line in lines count (test-util:search-ci "BLR" line)) 2))))
 
 (define-alien-type ascii-string (c-string :external-format :ascii :element-type base-char))
 (locally
@@ -51,10 +51,10 @@
   (let ((lines (ctu:disassembly-lines #'strerror)))
     ;; should tail-call the naturalize function
     (assert (loop for line in lines
-                  thereis (and (search "JMP" line) (search "%NATURALIZE-BASE-STRING/WORD" line))))
+                  thereis (and (test-util:search-ci "JMP" line) (test-util:search-ci "%NATURALIZE-BASE-STRING/WORD" line))))
     ;; no alloc-tramp (no SAP consing), nor BIGNUM consing
     (assert (loop for line in lines
-                  never (or (search "ALLOC" line) (search "BIGNUM" line))))))
+                  never (or (test-util:search-ci "ALLOC" line) (test-util:search-ci "BIGNUM" line))))))
 
 ;;; 0-length strings from an ASCII-STRING returned by a alien function
 ;;; should all be EQ.  This is not a hard-and-fast rule but we try.

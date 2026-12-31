@@ -104,13 +104,13 @@
 (defun non-zero-posn (c x)
   (declare ((unsigned-byte 8) x))
   (typep (rotate-byte c (byte 8 3) x) '(unsigned-byte 8)))
-(assert (not (non-zero-posn 1 #xFF)))
+(assert (not (non-zero-posn 1 #xff)))
 
 (declaim (notinline rb))
 (defun rb (c s p i)
   (rotate-byte c (byte s p) i))
 
-(dolist (x '(#x5AE12D96 #x-5AE12D96))
+(dolist (x '(#x5ae12d96 #x-5ae12d96))
   (dotimes (p 64)
     (assert (= (rb 1 32 p x)
                (let ((chunk (ldb (byte 32 p) x)))

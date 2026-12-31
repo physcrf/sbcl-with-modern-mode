@@ -194,11 +194,11 @@
   (%chars ""))
 (defun update-window-imag (line &aux string)
   (tagbody
-   TOP
+   top
      (if (null line)
-         (go DONE)
-         (go TOP))
-   DONE
+         (go done)
+         (go top))
+   done
      (unless (eq current the-sentinel)
        (let* ((cc (car current))
               (old-line (dis-line-line cc)))
@@ -217,41 +217,41 @@
 ;;; and similar cases found by Paul Dietz
 (defun #:foo (a b c)
   (declare (optimize (speed 0) (safety 3) (debug 3)))
-  (FLET ((%F11 ()
-           (BLOCK B6
-             (LET ((V2 B))
-               (IF (LDB-TEST (BYTE 27 14) V2)
-                   (LET ((V6
-                          (FLET ((%F7 ()
-                                   B))
+  (flet ((%f11 ()
+           (block b6
+             (let ((v2 b))
+               (if (ldb-test (byte 27 14) v2)
+                   (let ((v6
+                          (flet ((%f7 ()
+                                   b))
                             -1)))
-                     (RETURN-FROM B6 V2))
-                   C)))))
-    A))
+                     (return-from b6 v2))
+                   c)))))
+    a))
 (defun #:foo (a b c)
   (declare (optimize (speed 0) (safety 3) (debug 3)))
-  (FLET ((%F15 ()
-           (BLOCK B8
-             (LET ((V5 B))
-               (MIN A (RETURN-FROM B8 C))))))
-    C))
+  (flet ((%f15 ()
+           (block b8
+             (let ((v5 b))
+               (min a (return-from b8 c))))))
+    c))
 
 ;;; bug 292, reported by Paul Dietz
-(defun #:foo (C)
-  (DECLARE (TYPE (INTEGER -5945502333 12668542) C)
-           (OPTIMIZE (SPEED 3)))
-  (LET ((V2 (* C 12)))
-    (- (MAX (IF (/= 109335113 V2) -26479 V2)
-            (DEPOSIT-FIELD 311
-                           (BYTE 14 28)
-                           (MIN (MAX 521326 C) -51))))))
+(defun #:foo (c)
+  (declare (type (integer -5945502333 12668542) c)
+           (optimize (speed 3)))
+  (let ((v2 (* c 12)))
+    (- (max (if (/= 109335113 v2) -26479 v2)
+            (deposit-field 311
+                           (byte 14 28)
+                           (min (max 521326 c) -51))))))
 
 ;;; zombie variables, arising from constraints
-(defun #:foo (A B)
-  (DECLARE (TYPE (INTEGER -40945116 24028306) B)
-           (OPTIMIZE (SPEED 3)))
-  (LET ((V5 (MIN 31883 (LOGCOUNT A))))
-    (IF (/= B V5) (IF (EQL 122911784 V5) -43765 1487) B)))
+(defun #:foo (a b)
+  (declare (type (integer -40945116 24028306) b)
+           (optimize (speed 3)))
+  (let ((v5 (min 31883 (logcount a))))
+    (if (/= b v5) (if (eql 122911784 v5) -43765 1487) b)))
 
 ;;; let-conversion of a function into deleted one
 (defun #:foo (a c)
@@ -313,18 +313,18 @@
     (princ k)))
 
 ;;; bug reported by Brian Downing: incorrect detection of MV-LET
-(DEFUN #:failure-testcase (SESSION)
-  (LABELS ((CONTINUATION-1 ()
-             (PROGN
-               (IF (foobar-1 SESSION)
-                   (CONTINUATION-2))
-               (LET ((CONTINUATION-3
-                      #'(LAMBDA ()
-                          (MULTIPLE-VALUE-CALL #'CONTINUATION-2
-                            (CONTINUATION-1)))))
-                 (foobar-2 CONTINUATION-3))))
-           (CONTINUATION-2 (&REST OTHER-1)
-             (DECLARE (IGNORE OTHER-1))))
+(defun #:failure-testcase (session)
+  (labels ((continuation-1 ()
+             (progn
+               (if (foobar-1 session)
+                   (continuation-2))
+               (let ((continuation-3
+                      #'(lambda ()
+                          (multiple-value-call #'continuation-2
+                            (continuation-1)))))
+                 (foobar-2 continuation-3))))
+           (continuation-2 (&rest other-1)
+             (declare (ignore other-1))))
     (continuation-1)))
 
 ;;; reported by antifuchs/bdowning/etc on #lisp: ITERATE failure on

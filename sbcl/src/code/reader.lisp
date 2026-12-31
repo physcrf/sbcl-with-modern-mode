@@ -464,7 +464,7 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
 
 ;;;; definitions to support internal programming conventions
 
-(defconstant +EOF+ 0)
+(defconstant +eof+ 0)
 
 (defun flush-whitespace (stream readtable)
   ;; This flushes whitespace chars, returning the last char it read (a
@@ -480,12 +480,12 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
                            (done-with-fast-read-char)
                            (return char))))))
         ;; CLOS stream
-          (loop (let ((char (read-char stream nil +EOF+)))
+          (loop (let ((char (read-char stream nil +eof+)))
                   ;; (THE) should not be needed if DONE-P, but it was not
                   ;; being derived to return a character, causing an extra
                   ;; check in consumers of flush-whitespace despite the
                   ;; promise to return a character or else signal EOF.
-                  (cond ((eq char +EOF+) (error 'end-of-file :stream stream))
+                  (cond ((eq char +eof+) (error 'end-of-file :stream stream))
                         ((done-p) (return (the character char))))))))))
 
 ;;;; temporary initialization hack
@@ -719,8 +719,8 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
               (and tracking-p
                    (null (form-tracking-stream-form-start-char-pos stream)))))
         (loop
-         (let ((char (read-char stream eof-error-p +EOF+)))
-           (cond ((eq char +EOF+) (return eof-value))
+         (let ((char (read-char stream eof-error-p +eof+)))
+           (cond ((eq char +eof+) (return eof-value))
                  ((whitespace[2]p char rt))
                  (t
                   (when outermost-p
@@ -791,8 +791,8 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
     ;; don't want to discard trailing whitespace, call
     ;; CL:READ-PRESERVING-WHITESPACE instead.
     (unless (or (eql result local-eof-val) recursive-p)
-      (let ((next-char (read-char stream nil +EOF+)))
-        (unless (or (eq next-char +EOF+)
+      (let ((next-char (read-char stream nil +eof+)))
+        (unless (or (eq next-char +eof+)
                     (whitespace[2]p next-char *readtable*))
           (unread-char next-char stream))))
     (if (eq result local-eof-val) eof-value result)))
@@ -819,12 +819,12 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
             (invoke-restart 'attempt-resync))))
     (if (ansi-stream-p stream)
         (prepare-for-fast-read-char stream
-           (loop (let ((char (fast-read-char nil +EOF+)))
-                   (when (or (eq char +EOF+) (char= char #\newline))
+           (loop (let ((char (fast-read-char nil +eof+)))
+                   (when (or (eq char +eof+) (char= char #\newline))
                      (return (done-with-fast-read-char))))))
           ;; CLOS stream
-        (loop (let ((char (read-char stream nil +EOF+)))
-                  (when (or (eq char +EOF+) (char= char #\newline))
+        (loop (let ((char (read-char stream nil +eof+)))
+                  (when (or (eq char +eof+) (char= char #\newline))
                     (return))))))
   ;; Don't return anything.
   (values))
@@ -971,7 +971,7 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
           (prepare-for-fast-read-char stream
            (scan (fast-read-char t) nil (done-with-fast-read-char)))
           ;; CLOS stream
-          (scan (read-char stream nil +EOF+) (eq char +EOF+)))
+          (scan (read-char stream nil +eof+) (eq char +eof+)))
       (if suppress
           ""
           (let* ((element-type (if only-base-chars
@@ -1004,12 +1004,12 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
   (reset-read-buffer read-buffer)
   (when escape-firstchar
     (ouch-read-buffer-escaped firstchar read-buffer)
-    (setq firstchar (read-char stream nil +EOF+)))
-  (do ((char firstchar (read-char stream nil +EOF+))
+    (setq firstchar (read-char stream nil +eof+)))
+  (do ((char firstchar (read-char stream nil +eof+))
        (seen-multiple-escapes nil)
        (rt *readtable*)
        (colon nil))
-      ((cond ((eq char +EOF+) t)
+      ((cond ((eq char +eof+) t)
              ((token-delimiterp char rt)
               (unread-char char stream)
               t)
@@ -1024,8 +1024,8 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
     (flet ((escape-1-char ()
              ;; It can't be a number, even if it's 1\23.
              ;; Read next char here, so it won't be casified.
-             (let ((nextchar (read-char stream nil +EOF+)))
-               (if (eq nextchar +EOF+)
+             (let ((nextchar (read-char stream nil +eof+)))
+               (if (eq nextchar +eof+)
                    (reader-eof-error stream "after escape character")
                    (ouch-read-buffer-escaped nextchar read-buffer)))))
       (cond ((single-escape-p char rt) (escape-1-char))
@@ -1034,8 +1034,8 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
              ;; Read to next multiple-escape, escaping single chars
              ;; along the way.
              (loop
-              (let ((ch (read-char stream nil +EOF+)))
-                (cond ((eq ch +EOF+)
+              (let ((ch (read-char stream nil +eof+)))
+                (cond ((eq ch +eof+)
                        (reader-eof-error stream "inside extended token"))
                       ((multiple-escape-p ch rt) (return))
                       ((single-escape-p ch rt) (escape-1-char))
@@ -1158,6 +1158,12 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
   (let ((case (readtable-case *readtable*))
         (escapes (token-buf-escapes token-buf)))
     (cond
+     #+modern-native
+     ((and *fold-symbol-case* (eq case :downcase))
+      (let ((buffer (token-buf-string token-buf)))
+        (dotimes (i (token-buf-fill-ptr token-buf))
+          (declare (optimize (sb-c:insert-array-bounds-checks 0)))
+          (setf (schar buffer i) (char-downcase (schar buffer i))))))
      ((and (zerop (length escapes)) (eq case :upcase))
       (let ((buffer (token-buf-string token-buf)))
         (dotimes (i (token-buf-fill-ptr token-buf))
@@ -1255,256 +1261,256 @@ extended <package-name>::<form-in-package> syntax."
     (declare (token-buf buf))
     (reset-read-buffer buf)
     (macrolet ((getchar-or-else (what)
-                 `(when (eq (setq char (read-char stream nil +EOF+)) +EOF+)
+                 `(when (eq (setq char (read-char stream nil +eof+)) +eof+)
                     ,what)))
      (prog ((char firstchar))
       (case (char-class3 char attribute-array attribute-hash-table base)
-        (#.+char-attr-constituent-sign+ (go SIGN))
-        (#.+char-attr-constituent-digit+ (go LEFTDIGIT))
+        (#.+char-attr-constituent-sign+ (go sign))
+        (#.+char-attr-constituent-digit+ (go leftdigit))
         (#.+char-attr-constituent-digit-or-expt+
          (setq seen-digit-or-expt t)
-         (go LEFTDIGIT))
-        (#.+char-attr-constituent-decimal-digit+ (go LEFTDECIMALDIGIT))
-        (#.+char-attr-constituent-dot+ (go FRONTDOT))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
+         (go leftdigit))
+        (#.+char-attr-constituent-decimal-digit+ (go leftdecimaldigit))
+        (#.+char-attr-constituent-dot+ (go frontdot))
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
         (#.+char-attr-invalid+ (simple-reader-error stream
                                                     "invalid constituent: ~s" char))
         ;; can't have eof, whitespace, or terminating macro as first char!
-        (t (go SYMBOL)))
-     SIGN ; saw "sign"
+        (t (go symbol)))
+     sign ; saw "sign"
       (ouch-read-buffer char buf)
-      (getchar-or-else (go RETURN-SYMBOL))
+      (getchar-or-else (go return-symbol))
       (setq possibly-rational t
             possibly-float t)
       (case (char-class3 char attribute-array attribute-hash-table base)
-        (#.+char-attr-constituent-digit+ (go LEFTDIGIT))
+        (#.+char-attr-constituent-digit+ (go leftdigit))
         (#.+char-attr-constituent-digit-or-expt+
          (setq seen-digit-or-expt t)
-         (go LEFTDIGIT))
-        (#.+char-attr-constituent-decimal-digit+ (go LEFTDECIMALDIGIT))
-        (#.+char-attr-constituent-dot+ (go SIGNDOT))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-delimiter+ (unread-char char stream) (go RETURN-SYMBOL))
-        (t (go SYMBOL)))
-     LEFTDIGIT ; saw "[sign] {digit}+"
+         (go leftdigit))
+        (#.+char-attr-constituent-decimal-digit+ (go leftdecimaldigit))
+        (#.+char-attr-constituent-dot+ (go signdot))
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-delimiter+ (unread-char char stream) (go return-symbol))
+        (t (go symbol)))
+     leftdigit ; saw "[sign] {digit}+"
       (ouch-read-buffer char buf)
       (getchar-or-else (return (make-integer)))
       (setq was-possibly-float possibly-float)
       (case (char-class3 char attribute-array attribute-hash-table base)
-        (#.+char-attr-constituent-digit+ (go LEFTDIGIT))
+        (#.+char-attr-constituent-digit+ (go leftdigit))
         (#.+char-attr-constituent-decimal-digit+ (if possibly-float
-                                                     (go LEFTDECIMALDIGIT)
-                                                     (go SYMBOL)))
+                                                     (go leftdecimaldigit)
+                                                     (go symbol)))
         (#.+char-attr-constituent-dot+ (if possibly-float
-                                           (go MIDDLEDOT)
-                                           (go SYMBOL)))
+                                           (go middledot)
+                                           (go symbol)))
         (#.+char-attr-constituent-digit-or-expt+
          (if (or seen-digit-or-expt (not was-possibly-float))
-             (progn (setq seen-digit-or-expt t) (go LEFTDIGIT))
-             (progn (setq seen-digit-or-expt t) (go LEFTDIGIT-OR-EXPT))))
+             (progn (setq seen-digit-or-expt t) (go leftdigit))
+             (progn (setq seen-digit-or-expt t) (go leftdigit-or-expt))))
         (#.+char-attr-constituent-expt+
          (if was-possibly-float
-             (go EXPONENT)
-             (go SYMBOL)))
+             (go exponent)
+             (go symbol)))
         (#.+char-attr-constituent-slash+ (if possibly-rational
-                                             (go RATIO)
-                                             (go SYMBOL)))
+                                             (go ratio)
+                                             (go symbol)))
         (#.+char-attr-delimiter+ (unread-char char stream)
                                  (return (make-integer)))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     LEFTDIGIT-OR-EXPT
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     leftdigit-or-expt
       (ouch-read-buffer char buf)
       (getchar-or-else (return (make-integer)))
       (case (char-class3 char attribute-array attribute-hash-table base)
-        (#.+char-attr-constituent-digit+ (go LEFTDIGIT))
+        (#.+char-attr-constituent-digit+ (go leftdigit))
         (#.+char-attr-constituent-decimal-digit+ (bug "impossible!"))
-        (#.+char-attr-constituent-dot+ (go SYMBOL))
-        (#.+char-attr-constituent-digit-or-expt+ (go LEFTDIGIT))
-        (#.+char-attr-constituent-expt+ (go SYMBOL))
-        (#.+char-attr-constituent-sign+ (go EXPTSIGN))
+        (#.+char-attr-constituent-dot+ (go symbol))
+        (#.+char-attr-constituent-digit-or-expt+ (go leftdigit))
+        (#.+char-attr-constituent-expt+ (go symbol))
+        (#.+char-attr-constituent-sign+ (go exptsign))
         (#.+char-attr-constituent-slash+ (if possibly-rational
-                                             (go RATIO)
-                                             (go SYMBOL)))
+                                             (go ratio)
+                                             (go symbol)))
         (#.+char-attr-delimiter+ (unread-char char stream)
                                  (return (make-integer)))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     LEFTDECIMALDIGIT ; saw "[sign] {decimal-digit}+"
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     leftdecimaldigit ; saw "[sign] {decimal-digit}+"
       (aver possibly-float)
       (ouch-read-buffer char buf)
-      (getchar-or-else (go RETURN-SYMBOL))
+      (getchar-or-else (go return-symbol))
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-constituent-digit+ (go LEFTDECIMALDIGIT))
-        (#.+char-attr-constituent-dot+ (go MIDDLEDOT))
-        (#.+char-attr-constituent-expt+ (go EXPONENT))
+        (#.+char-attr-constituent-digit+ (go leftdecimaldigit))
+        (#.+char-attr-constituent-dot+ (go middledot))
+        (#.+char-attr-constituent-expt+ (go exponent))
         (#.+char-attr-constituent-slash+ (aver (not possibly-rational))
-                                         (go SYMBOL))
+                                         (go symbol))
         (#.+char-attr-delimiter+ (unread-char char stream)
-                                 (go RETURN-SYMBOL))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     MIDDLEDOT ; saw "[sign] {digit}+ dot"
+                                 (go return-symbol))
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     middledot ; saw "[sign] {digit}+ dot"
       (ouch-read-buffer char buf)
       (getchar-or-else (return (make-integer 10)))
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-constituent-digit+ (go RIGHTDIGIT))
-        (#.+char-attr-constituent-expt+ (go EXPONENT))
+        (#.+char-attr-constituent-digit+ (go rightdigit))
+        (#.+char-attr-constituent-expt+ (go exponent))
         (#.+char-attr-delimiter+
          (unread-char char stream)
          (return (make-integer 10)))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     RIGHTDIGIT ; saw "[sign] {decimal-digit}* dot {digit}+"
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     rightdigit ; saw "[sign] {decimal-digit}* dot {digit}+"
       (ouch-read-buffer char buf)
       (getchar-or-else (return (make-float stream)))
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-constituent-digit+ (go RIGHTDIGIT))
-        (#.+char-attr-constituent-expt+ (go EXPONENT))
+        (#.+char-attr-constituent-digit+ (go rightdigit))
+        (#.+char-attr-constituent-expt+ (go exponent))
         (#.+char-attr-delimiter+
          (unread-char char stream)
          (return (make-float stream)))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     SIGNDOT ; saw "[sign] dot"
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     signdot ; saw "[sign] dot"
       (ouch-read-buffer char buf)
-      (getchar-or-else (go RETURN-SYMBOL))
+      (getchar-or-else (go return-symbol))
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-constituent-digit+ (go RIGHTDIGIT))
-        (#.+char-attr-delimiter+ (unread-char char stream) (go RETURN-SYMBOL))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (t (go SYMBOL)))
-     FRONTDOT ; saw "dot"
+        (#.+char-attr-constituent-digit+ (go rightdigit))
+        (#.+char-attr-delimiter+ (unread-char char stream) (go return-symbol))
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (t (go symbol)))
+     frontdot ; saw "dot"
       (ouch-read-buffer char buf)
       (getchar-or-else (simple-reader-error stream "dot context error"))
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-constituent-digit+ (go RIGHTDIGIT))
-        (#.+char-attr-constituent-dot+ (go DOTS))
+        (#.+char-attr-constituent-digit+ (go rightdigit))
+        (#.+char-attr-constituent-dot+ (go dots))
         (#.+char-attr-delimiter+  (simple-reader-error stream
                                                        "dot context error"))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     EXPONENT
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     exponent
       (ouch-read-buffer char buf)
-      (getchar-or-else (go RETURN-SYMBOL))
+      (getchar-or-else (go return-symbol))
       (setq possibly-float t)
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-constituent-sign+ (go EXPTSIGN))
-        (#.+char-attr-constituent-digit+ (go EXPTDIGIT))
-        (#.+char-attr-delimiter+ (unread-char char stream) (go RETURN-SYMBOL))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     EXPTSIGN ; got to EXPONENT, and saw a sign character
+        (#.+char-attr-constituent-sign+ (go exptsign))
+        (#.+char-attr-constituent-digit+ (go exptdigit))
+        (#.+char-attr-delimiter+ (unread-char char stream) (go return-symbol))
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     exptsign ; got to EXPONENT, and saw a sign character
       (ouch-read-buffer char buf)
-      (getchar-or-else (go RETURN-SYMBOL))
+      (getchar-or-else (go return-symbol))
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-constituent-digit+ (go EXPTDIGIT))
-        (#.+char-attr-delimiter+ (unread-char char stream) (go RETURN-SYMBOL))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     EXPTDIGIT ; got to EXPONENT, saw "[sign] {digit}+"
+        (#.+char-attr-constituent-digit+ (go exptdigit))
+        (#.+char-attr-delimiter+ (unread-char char stream) (go return-symbol))
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     exptdigit ; got to EXPONENT, saw "[sign] {digit}+"
       (ouch-read-buffer char buf)
       (getchar-or-else (return (make-float stream)))
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-constituent-digit+ (go EXPTDIGIT))
+        (#.+char-attr-constituent-digit+ (go exptdigit))
         (#.+char-attr-delimiter+
          (unread-char char stream)
          (return (make-float stream)))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     RATIO ; saw "[sign] {digit}+ slash"
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     ratio ; saw "[sign] {digit}+ slash"
       (ouch-read-buffer char buf)
-      (getchar-or-else (go RETURN-SYMBOL))
+      (getchar-or-else (go return-symbol))
       (case (char-class2 char attribute-array attribute-hash-table base)
-        (#.+char-attr-constituent-digit+ (go RATIODIGIT))
-        (#.+char-attr-delimiter+ (unread-char char stream) (go RETURN-SYMBOL))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     RATIODIGIT ; saw "[sign] {digit}+ slash {digit}+"
+        (#.+char-attr-constituent-digit+ (go ratiodigit))
+        (#.+char-attr-delimiter+ (unread-char char stream) (go return-symbol))
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     ratiodigit ; saw "[sign] {digit}+ slash {digit}+"
       (ouch-read-buffer char buf)
       (getchar-or-else (return (make-ratio stream)))
       (case (char-class2 char attribute-array attribute-hash-table base)
-        (#.+char-attr-constituent-digit+ (go RATIODIGIT))
+        (#.+char-attr-constituent-digit+ (go ratiodigit))
         (#.+char-attr-delimiter+
          (unread-char char stream)
          (return (make-ratio stream)))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     DOTS ; saw "dot {dot}+"
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     dots ; saw "dot {dot}+"
       (ouch-read-buffer char buf)
       (getchar-or-else (simple-reader-error stream "too many dots"))
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-constituent-dot+ (go DOTS))
+        (#.+char-attr-constituent-dot+ (go dots))
         (#.+char-attr-delimiter+
          (unread-char char stream)
          (simple-reader-error stream "too many dots"))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-     SYMBOL ; not a dot, dots, or number
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+     symbol ; not a dot, dots, or number
       (macrolet
            ((scan (read-a-char &optional finish)
              `(prog ()
-               SYMBOL-LOOP
+               symbol-loop
                (ouch-read-buffer char buf)
                (setq char ,read-a-char)
-               (when (eq char +EOF+) (go RETURN-SYMBOL))
+               (when (eq char +eof+) (go return-symbol))
                (case (char-class char attribute-array attribute-hash-table)
-                 (#.+char-attr-single-escape+ ,finish (go SINGLE-ESCAPE))
+                 (#.+char-attr-single-escape+ ,finish (go single-escape))
                  (#.+char-attr-delimiter+ ,finish
                                           (unread-char char stream)
-                                          (go RETURN-SYMBOL))
-                 (#.+char-attr-multiple-escape+ ,finish (go MULT-ESCAPE))
-                 (#.+char-attr-package-delimiter+ ,finish (go COLON))
-                 (t (go SYMBOL-LOOP))))))
+                                          (go return-symbol))
+                 (#.+char-attr-multiple-escape+ ,finish (go mult-escape))
+                 (#.+char-attr-package-delimiter+ ,finish (go colon))
+                 (t (go symbol-loop))))))
         (if (ansi-stream-p stream)
             (prepare-for-fast-read-char stream
-              (scan (fast-read-char nil +EOF+) (done-with-fast-read-char)))
+              (scan (fast-read-char nil +eof+) (done-with-fast-read-char)))
             ;; CLOS stream
-            (scan (read-char stream nil +EOF+))))
-     SINGLE-ESCAPE ; saw a single-escape
+            (scan (read-char stream nil +eof+))))
+     single-escape ; saw a single-escape
       ;; Don't put the escape character in the read buffer.
       ;; READ-NEXT CHAR, put in buffer (no case conversion).
-      (let ((nextchar (read-char stream nil +EOF+)))
-        (when (eq nextchar +EOF+)
+      (let ((nextchar (read-char stream nil +eof+)))
+        (when (eq nextchar +eof+)
           (reader-eof-error stream "after single-escape character"))
         (ouch-read-buffer-escaped nextchar buf))
-      (getchar-or-else (go RETURN-SYMBOL))
+      (getchar-or-else (go return-symbol))
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-delimiter+ (unread-char char stream) (go RETURN-SYMBOL))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-      MULT-ESCAPE
+        (#.+char-attr-delimiter+ (unread-char char stream) (go return-symbol))
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+      mult-escape
       (setq seen-multiple-escapes t)
       ;; sometimes we pass eof-error=nil but check. here we just let it err.
       ;; should pick one style and stick with it.
@@ -1512,14 +1518,14 @@ extended <package-name>::<form-in-package> syntax."
           ((multiple-escape-p char rt))
         (if (single-escape-p char rt) (setq char (read-char stream t)))
         (ouch-read-buffer-escaped char buf))
-      (getchar-or-else (go RETURN-SYMBOL))
+      (getchar-or-else (go return-symbol))
       (case (char-class char attribute-array attribute-hash-table)
-        (#.+char-attr-delimiter+ (unread-char char stream) (go RETURN-SYMBOL))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go COLON))
-        (t (go SYMBOL)))
-      COLON
+        (#.+char-attr-delimiter+ (unread-char char stream) (go return-symbol))
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go colon))
+        (t (go symbol)))
+      colon
       (unless (zerop colons)
         (simple-reader-error
          stream "too many colons in ~S" (copy-token-buf-string buf)))
@@ -1541,11 +1547,11 @@ extended <package-name>::<form-in-package> syntax."
          (simple-reader-error stream
                               "illegal terminating character after a colon: ~S"
                               char))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
-        (#.+char-attr-package-delimiter+ (go INTERN))
-        (t (go SYMBOL)))
-      INTERN
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
+        (#.+char-attr-package-delimiter+ (go intern))
+        (t (go symbol)))
+      intern
       (setq colons 2)
       (getchar-or-else (reader-eof-error stream "after reading a colon"))
       (case (char-class char attribute-array attribute-hash-table)
@@ -1560,14 +1566,14 @@ extended <package-name>::<form-in-package> syntax."
          (simple-reader-error stream
                               "illegal terminating character after a double-colon: ~S"
                               char))
-        (#.+char-attr-single-escape+ (go SINGLE-ESCAPE))
-        (#.+char-attr-multiple-escape+ (go MULT-ESCAPE))
+        (#.+char-attr-single-escape+ (go single-escape))
+        (#.+char-attr-multiple-escape+ (go mult-escape))
         (#.+char-attr-package-delimiter+
          (simple-reader-error stream
                               "too many colons after ~S name"
                               package-designator))
-        (t (go SYMBOL)))
-      RETURN-SYMBOL
+        (t (go symbol)))
+      return-symbol
         (setf buf (normalize-read-buffer buf))
         (casify-read-buffer buf)
         (multiple-value-bind (pkg restart-kind)
@@ -1615,8 +1621,8 @@ extended <package-name>::<form-in-package> syntax."
 ;;; any package delimiter. The returned token-buf is not case-converted.
 (defun read-extended-token (stream)
   ;; recursive-p = T is basically irrelevant.
-  (let ((first-char (read-char stream nil +EOF+ t)))
-    (if (neq first-char +EOF+)
+  (let ((first-char (read-char stream nil +eof+ t)))
+    (if (neq first-char +eof+)
         (internal-read-extended-token stream first-char nil)
         (values (reset-read-buffer *read-buffer*) nil nil))))
 
@@ -1625,8 +1631,8 @@ extended <package-name>::<form-in-package> syntax."
 ;;; Read an extended token with the first character escaped. Return
 ;;; the token-buf. The returned token-buf is not case-converted.
 (defun read-extended-token-escaped (stream)
-  (let ((first-char (read-char stream nil +EOF+)))
-    (if (neq first-char +EOF+)
+  (let ((first-char (read-char stream nil +eof+)))
+    (if (neq first-char +eof+)
         (values (internal-read-extended-token stream first-char t))
         (reader-eof-error stream "after escape"))))
 
@@ -1849,8 +1855,8 @@ extended <package-name>::<form-in-package> syntax."
   (let* ((numarg nil)
          (sub-char
           (loop
-           (let ((ch (read-char stream nil +EOF+)))
-             (if (eq ch +EOF+)
+           (let ((ch (read-char stream nil +eof+)))
+             (if (eq ch +eof+)
                  (reader-eof-error stream "inside dispatch character")
                 ;; Take care of the extra char.
                  (let ((dig (digit-char-p ch)))

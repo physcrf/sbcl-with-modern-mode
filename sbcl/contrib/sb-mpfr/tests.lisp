@@ -1,22 +1,22 @@
 ;;; FIXME: how are these testing anything???
 
 (defun sample ()
-  (let ((sb-mpfr:*mpfr-rnd* :MPFR_RNDD))
+  (let ((sb-mpfr:*mpfr-rnd* :mpfr_rndd))
     (sb-mpfr:with-precision 200
       (let ((u (sb-mpfr:coerce 1.0d0 'sb-mpfr:mpfr-float)))
         (loop for i from 1 to 100
-              for v = u then (sb-mpfr:mul v i :MPFR_RNDU)
+              for v = u then (sb-mpfr:mul v i :mpfr_rndu)
               collect (sb-mpfr:div u v)
                 into vals
               finally (return (sb-mpfr:sum (cons u vals))))))))
 
 (defun sample2 ()
-  (let ((sb-mpfr:*mpfr-rnd* :MPFR_RNDD))
+  (let ((sb-mpfr:*mpfr-rnd* :mpfr_rndd))
     (sb-mpfr:with-precision 200
       (let* ((u (sb-mpfr:coerce 1.0d0 'sb-mpfr:mpfr-float))
              (s u))
         (loop for i from 1 to 100
-              for v = u then (sb-mpfr:mul v i :MPFR_RNDU)
+              for v = u then (sb-mpfr:mul v i :mpfr_rndu)
               do (setf s (sb-mpfr:add s (sb-mpfr:div u v)))
               finally (return s))))))
 

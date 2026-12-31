@@ -1168,8 +1168,8 @@ default-value-8
   (:generator 3
     (load-symbol-value stepping sb-impl::*stepping*)
     (inst cmp stepping zero-tn)
-    (inst b :eq DONE)
+    (inst b :eq done)
     (inst nop)
     (note-this-location vop :internal-error)
     (inst unimp single-step-before-trap)
-    DONE))
+    done))

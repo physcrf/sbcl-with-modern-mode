@@ -232,7 +232,7 @@
     (when (and (not string) (position 0 array))
       (setq string (generate-perfect-hash-sexpr
                     (map '(simple-array (unsigned-byte 32) (*))
-                         (lambda (x) (logxor x #xFFFFFFFF))
+                         (lambda (x) (logxor x #xffffffff))
                          array)
                     minimal fast)
             invert-keys t))
@@ -271,7 +271,7 @@
                      expr))))
       ;; Inject 32-bit LOGNOT if keys need to be bitwise inverted
       (when invert-keys
-        (setq expr `((^= val #xFFFFFFFF) ,@expr)))
+        (setq expr `((^= val #xffffffff) ,@expr)))
       (let* ((result-type `(mod ,(power-of-two-ceiling (length array))))
              (calc `(the ,result-type (uint32-modularly val ,@expr)))
              (lambda
@@ -291,12 +291,12 @@
 
 (sb-xc:defmacro uint32-modularly (input &body exprs &environment env)
   (declare (ignore input env)) ; might use ENV to detect compiled vs interpreted code
-  (let ((uint-max #xFFFFFFFF))
+  (let ((uint-max #xffffffff))
     ;; Replace C-ish operators with Lisp functions.
     (labels
-        ((u32+ (a b) `(logand (+ ,a ,b) ,UINT-MAX))
-         (u32- (a) `(logand (- ,a) ,UINT-MAX))
-         (<< (n c) `(logand (ash ,n ,c) ,UINT-MAX))
+        ((u32+ (a b) `(logand (+ ,a ,b) ,uint-max))
+         (u32- (a) `(logand (- ,a) ,uint-max))
+         (<< (n c) `(logand (ash ,n ,c) ,uint-max))
          (>> (n c) `(ash ,n ,(- c)))
          (rewrite (expr)
            ;; Naive code-walking is OK here. Forms shaped like calls are calls.

@@ -155,8 +155,8 @@
              imm)))
         (t
          (when (case operand-size
-                 (:word (typep imm '(integer #xFF80 #xFFFF)))
-                 (:dword (typep imm '(integer #xFFFFFF80 #xFFFFFFFF))))
+                 (:word (typep imm '(integer #xff80 #xffff)))
+                 (:dword (typep imm '(integer #xffffff80 #xffffffff))))
            (sb-c::mask-signed-field 8 imm)))))
 
 ;;;; disassembler argument types
@@ -528,7 +528,7 @@
 (define-instruction-format (ext-reg-reg/mem 24
                                         :default-printer
                                         `(:name :tab reg ", " reg/mem))
-  (prefix  :field (byte 8 0)    :value #x0F)
+  (prefix  :field (byte 8 0)    :value #x0f)
   (op      :field (byte 7 9))
   (width   :field (byte 1 8)    :type 'width)
   (reg/mem :fields (list (byte 2 22) (byte 3 16)) :type 'reg/mem)
@@ -539,7 +539,7 @@
 (define-instruction-format (ext-reg-reg/mem-no-width 24
                                         :default-printer
                                         `(:name :tab reg ", " reg/mem))
-  (prefix  :field (byte 8 0)    :value #x0F)
+  (prefix  :field (byte 8 0)    :value #x0f)
   (op      :field (byte 8 8))
   (reg/mem :fields (list (byte 2 22) (byte 3 16))
                                 :type 'reg/mem)
@@ -550,7 +550,7 @@
 (define-instruction-format (ext-reg/mem-no-width 24
                                         :default-printer
                                         `(:name :tab reg/mem))
-  (prefix  :field (byte 8 0)    :value #x0F)
+  (prefix  :field (byte 8 0)    :value #x0f)
   (op      :fields (list (byte 8 8) (byte 3 19)))
   (reg/mem :fields (list (byte 2 22) (byte 3 16))
                                 :type 'reg/mem))
@@ -558,7 +558,7 @@
 ;;; reg-no-width with #x0f prefix
 (define-instruction-format (ext-reg-no-width 16
                                         :default-printer '(:name :tab reg))
-  (prefix  :field (byte 8 0)    :value #x0F)
+  (prefix  :field (byte 8 0)    :value #x0f)
   (op    :field (byte 5 11))
   (reg   :field (byte 3 8) :type 'reg-b))
 
@@ -772,7 +772,7 @@
   (label :field (byte 8 8) :type 'displacement))
 
 (define-instruction-format (near-cond-jump 48)
-  (op    :fields (list (byte 8 0) (byte 4 12)) :value '(#x0F #b1000))
+  (op    :fields (list (byte 8 0) (byte 4 12)) :value '(#x0f #b1000))
   (cc    :field (byte 4 8) :type 'condition-code)
   (label :field (byte 32 16) :type 'displacement :reader near-cond-jump-displacement))
 
@@ -781,7 +781,7 @@
   (label :field (byte 32 8) :type 'displacement :reader near-jump-displacement))
 
 (define-instruction-format (cond-set 24 :default-printer '('set cc :tab reg/mem))
-  (prefix :field (byte 8 0) :value #x0F)
+  (prefix :field (byte 8 0) :value #x0f)
   (op    :field (byte 4 12) :value #b1001)
   (cc    :field (byte 4 8) :type 'condition-code)
   (reg/mem :fields (list (byte 2 22) (byte 3 16))
@@ -791,7 +791,7 @@
 (define-instruction-format (cond-move 24
                                      :default-printer
                                         '('cmov cc :tab reg ", " reg/mem))
-  (prefix  :field (byte 8 0)    :value #x0F)
+  (prefix  :field (byte 8 0)    :value #x0f)
   (op      :field (byte 4 12)   :value #b0100)
   (cc      :field (byte 4 8)    :type 'condition-code)
   (reg/mem :fields (list (byte 2 22) (byte 3 16))
@@ -896,7 +896,7 @@
          (print-unreadable-object (ea stream :type t)
            (format stream
                    "~@[ base=~S~]~@[ index=~S~]~@[ scale=~S~]~@[ disp=~S~]"
-                   (let ((b (ea-base ea))) (if (eq b rip-tn) :RIP b))
+                   (let ((b (ea-base ea))) (if (eq b rip-tn) :rip b))
                    (ea-index ea)
                    (let ((scale (ea-scale ea)))
                      (if (= scale 1) nil scale))
@@ -1425,18 +1425,18 @@
             nil :print-name nil))
 
 (define-instruction lock (segment)
-  (:printer byte ((op #xF0)) nil))
+  (:printer byte ((op #xf0)) nil))
 
 (define-instruction rep (segment)
-  (:emitter (emit-byte segment #xF3)))
+  (:emitter (emit-byte segment #xf3)))
 
 (define-instruction repe (segment)
-  (:printer byte ((op #xF3)) nil)
-  (:emitter (emit-byte segment #xF3)))
+  (:printer byte ((op #xf3)) nil)
+  (:emitter (emit-byte segment #xf3)))
 
 (define-instruction repne (segment)
-  (:printer byte ((op #xF2)) nil)
-  (:emitter (emit-byte segment #xF2)))
+  (:printer byte ((op #xf2)) nil)
+  (:emitter (emit-byte segment #xf2)))
 
 ;;;; general data transfer
 
@@ -1481,36 +1481,36 @@
                               size)))
                      (emit-prefixes segment dst nil imm-size))
                    (acond ((neq size :qword) ; :dword or smaller dst is straightforward
-                           (emit-byte+reg segment (if (eq size :byte) #xB0 #xB8) dst)
+                           (emit-byte+reg segment (if (eq size :byte) #xb0 #xb8) dst)
                            (emit-imm-operand segment src size))
                           ;; This must be move to a :qword register.
                           ((typep src '(unsigned-byte 32))
                            ;; Encode as B8+dst using operand size of 32 bits
                            ;; and implicit zero-extension.
                            ;; Instruction size: 5 if no REX prefix, or 6 with.
-                           (emit-byte+reg segment #xB8 dst)
+                           (emit-byte+reg segment #xb8 dst)
                            (emit-dword segment src))
                           ((imm32-p src)
                            ;; It's either a signed-byte-32, or a large unsigned
                            ;; value whose 33 high bits are all 1.
                            ;; Encode as C7 which sign-extends a 32-bit imm to 64 bits.
                            ;; Instruction size: 7 bytes.
-                           (emit-byte segment #xC7)
+                           (emit-byte segment #xc7)
                            (emit-mod-reg-r/m-byte segment #b11 #b000
                                                   (reg-encoding dst segment))
                            (emit-signed-dword segment it))
                           (t
                            ;; 64-bit immediate. Instruction size: 10 bytes.
-                           (emit-byte+reg segment #xB8 dst)
+                           (emit-byte+reg segment #xb8 dst)
                            (emit-qword segment src))))
                   ((fixup-p src) ; treat as a 32-bit unsigned integer
                    ;; But imm-to-reg could take a 64-bit operand if needed.
                    (emit-prefixes segment dst nil :dword)
-                   (emit-byte+reg segment #xB8 dst)
+                   (emit-byte+reg segment #xb8 dst)
                    (emit-absolute-fixup segment src))
                   (t
                    (emit-prefixes segment src dst size)
-                   (emit-byte segment (opcode+size-bit #x8A size))
+                   (emit-byte segment (opcode+size-bit #x8a size))
                    (emit-ea segment src dst))))
         ((integerp src) ; imm to memory
             ;; C7 only deals with 32 bit immediates even if the
@@ -1523,7 +1523,7 @@
                                     (imm32-p src))
                                src)))
               (emit-prefixes segment dst nil size)
-              (emit-byte segment (opcode+size-bit #xC6 size))
+              (emit-byte segment (opcode+size-bit #xc6 size))
               ;; The EA could be RIP-relative, thus it is important
               ;; to get :REMAINING-BYTES correct.
               (emit-ea segment dst #b000 :remaining-bytes (size-nbyte imm-size))
@@ -1536,7 +1536,7 @@
             ;; imm-to-mem can not take a 64-bit operand, but could sign-extend
             ;; to 8 bytes, which is probably not what you want.
             (emit-prefixes segment dst nil size)
-            (emit-byte segment #xC7)
+            (emit-byte segment #xc7)
             (emit-ea segment dst #b000)
             (emit-absolute-fixup segment src))
         (t
@@ -1545,16 +1545,16 @@
 (define-instruction-format (movbe 32
                             :default-printer
                             `(:name :tab reg ", " reg/mem))
-  (prefix  :field (byte 16 0)    :value #x380F)
+  (prefix  :field (byte 16 0)    :value #x380f)
   (op      :field (byte 8 16))
   (reg/mem :fields (list (byte 2 30) (byte 3 24))
                                 :type 'reg/mem)
   (reg     :field (byte 3 27)   :type 'reg))
 
 (define-instruction movbe (segment &prefix prefix dst src)
-  (:printer movbe ((op #xF0))
+  (:printer movbe ((op #xf0))
             '(:name :tab reg ", " reg/mem))
-  (:printer movbe ((op #xF1))
+  (:printer movbe ((op #xf1))
             '(:name :tab reg/mem ", " reg))
   (:emitter
    (let* ((size (pick-operand-size prefix dst src))
@@ -1564,15 +1564,15 @@
        (error "MOVBE does not support 8-bit operands: ~S ~S" dst src))
      (cond ((and (gpr-p dst) (not (gpr-p src)))
             (emit-prefixes segment src dst size)
-            (emit-byte segment #x0F)
+            (emit-byte segment #x0f)
             (emit-byte segment #x38)
-            (emit-byte segment #xF0)
+            (emit-byte segment #xf0)
             (emit-ea segment src dst))
            ((and (gpr-p src) (not (gpr-p dst)))
             (emit-prefixes segment dst src size)
-            (emit-byte segment #x0F)
+            (emit-byte segment #x0f)
             (emit-byte segment #x38)
-            (emit-byte segment #xF1)
+            (emit-byte segment #xf1)
             (emit-ea segment dst src))
            (t
             (error "Invalid arguments to MOVBE: ~S ~S (requires one GPR and one memory operand)" dst src))))))
@@ -1597,7 +1597,7 @@
      (aver (and (accumulator-p reg) (typep ea 'word)))
      (let ((size (operand-size reg)))
        (emit-prefixes segment nil nil size)
-       (emit-byte segment (logior (opcode+size-bit #xA0 size) dir-bit))
+       (emit-byte segment (logior (opcode+size-bit #xa0 size) dir-bit))
        (emit-qword segment ea)))))
 
 ;; MOV[SZ]X - #x66 or REX selects the destination REG size, wherein :byte isn't
@@ -1622,8 +1622,8 @@
                ;; only 32 bits. That is discouraged, and we don't do it.
                ;; (As checked by the AVER that dst is strictly larger than src)
                (emit-byte segment #x63)
-               (emit-bytes segment #x0F
-                           (opcode+size-bit (if signed-p #xBE #xB6) src-size)))
+               (emit-bytes segment #x0f
+                           (opcode+size-bit (if signed-p #xbe #xb6) src-size)))
            (emit-ea segment src dst))))
 
   ;; Mnemonic: Intel specifies [V]PMOV[SZ]sd where 's' and 'd' denote the src
@@ -1662,7 +1662,7 @@
     ;; register
     (:printer reg-no-width-default-qword ((op #b01010)))
     ;; register/memory
-    (:printer reg/mem-default-qword ((op '(#xFF 6))))
+    (:printer reg/mem-default-qword ((op '(#xff 6))))
     ;; immediate
     (:printer byte ((op #b01101010) (imm nil :type 'signed-imm-byte))
               '(:name :tab imm))
@@ -1678,7 +1678,7 @@
             (binding* ((imm (or (imm32-p src) src))
                        ((opcode operand-size)
                         (if (typep imm '(signed-byte 8))
-                            (values #x6A :byte)
+                            (values #x6a :byte)
                             (values #x68 :qword))))
               (emit-byte segment opcode)
               (emit-imm-operand segment imm operand-size)))
@@ -1686,12 +1686,12 @@
             (emit-byte segment #x68)
             (emit-absolute-fixup segment src))
            (t
-            (emit* segment src #x50 #xFF 6)))))
+            (emit* segment src #x50 #xff 6)))))
 
   (define-instruction pop (segment dst)
     (:printer reg-no-width-default-qword ((op #b01011)))
-    (:printer reg/mem-default-qword ((op '(#x8F 0))))
-    (:emitter (emit* segment dst #x58 #x8F 0))))
+    (:printer reg/mem-default-qword ((op '(#x8f 0))))
+    (:emitter (emit* segment dst #x58 #x8f 0))))
 
 ;;; Compared to x86 we need to take two particularities into account
 ;;; here:
@@ -1767,7 +1767,7 @@
    (let ((size (pick-operand-size prefix dst)))
      (aver (member size '(:dword :qword)))
      (emit-prefixes segment src dst size)
-     (emit-byte segment #x8D)
+     (emit-byte segment #x8d)
      (emit-ea segment src dst))))
 
 (define-instruction cmpxchg (segment &prefix prefix dst src)
@@ -1777,23 +1777,23 @@
    (let ((size (pick-operand-size prefix dst src)))
      (aver (gpr-p src))
      (emit-prefixes segment dst (sized-thing src size) size :lock (lockp prefix))
-     (emit-bytes segment #x0F (opcode+size-bit #xB0 size))
+     (emit-bytes segment #x0f (opcode+size-bit #xb0 size))
      (emit-ea segment dst src))))
 
 (define-instruction cmpxchg16b (segment &prefix prefix mem)
-  (:printer ext-reg/mem-no-width ((op '(#xC7 1))))
+  (:printer ext-reg/mem-no-width ((op '(#xc7 1))))
   (:emitter
    (aver (not (gpr-p mem)))
    (emit-prefixes segment mem nil :qword :lock (lockp prefix))
-   (emit-bytes segment #x0F #xC7)
+   (emit-bytes segment #x0f #xc7)
    (emit-ea segment mem 1)))
 
 (define-instruction rdrand (segment dst)
-  (:printer ext-reg/mem-no-width ((op '(#xC7 6))))
+  (:printer ext-reg/mem-no-width ((op '(#xc7 6))))
   (:emitter
    (aver (gpr-p dst))
    (emit-prefixes segment dst nil (operand-size dst))
-   (emit-bytes segment #x0F #xC7)
+   (emit-bytes segment #x0f #xc7)
    (emit-ea segment dst 6)))
 
 ;;;; flag control instructions
@@ -1802,20 +1802,20 @@
              `(define-instruction ,mnemonic (segment)
                 (:printer byte ((op ,opcode)))
                 (:emitter (emit-byte segment ,opcode)))))
-  (def wait  #x9B) ; Wait.
-  (def pushf #x9C) ; Push flags.
-  (def popf  #x9D) ; Pop flags.
-  (def sahf  #x9E) ; Store AH into flags.
-  (def lahf  #x9F) ; Load AH from flags.
-  (def icebp #xF1) ; ICE breakpoint
-  (def hlt   #xF4) ; Halt
-  (def cmc   #xF5) ; Complement Carry Flag.
-  (def clc   #xF8) ; Clear Carry Flag.
-  (def stc   #xF9) ; Set Carry Flag.
-  (def cli   #xFA) ; Clear Iterrupt Enable Flag.
-  (def sti   #xFB) ; Set Interrupt Enable Flag.
-  (def cld   #xFC) ; Clear Direction Flag.
-  (def std   #xFD) ; Set Direction Flag.
+  (def wait  #x9b) ; Wait.
+  (def pushf #x9c) ; Push flags.
+  (def popf  #x9d) ; Pop flags.
+  (def sahf  #x9e) ; Store AH into flags.
+  (def lahf  #x9f) ; Load AH from flags.
+  (def icebp #xf1) ; ICE breakpoint
+  (def hlt   #xf4) ; Halt
+  (def cmc   #xf5) ; Complement Carry Flag.
+  (def clc   #xf8) ; Clear Carry Flag.
+  (def stc   #xf9) ; Set Carry Flag.
+  (def cli   #xfa) ; Clear Iterrupt Enable Flag.
+  (def sti   #xfb) ; Set Interrupt Enable Flag.
+  (def cld   #xfc) ; Clear Direction Flag.
+  (def std   #xfd) ; Set Direction Flag.
 )
 
 ;;;; arithmetic
@@ -1917,14 +1917,14 @@
   ;; something like "IMUL EAX, [mem]" which implies a 32-bit result.
   (:printer accum-reg/mem ((op '(#b1111011 #b101)))
             '(:name :tab (:using #'print-sized-reg/mem reg/mem)))
-  (:printer ext-reg-reg/mem-no-width ((op #xAF))) ; 2-operand
+  (:printer ext-reg-reg/mem-no-width ((op #xaf))) ; 2-operand
   (:printer imul-3-operand () '(:name :tab reg ", " reg/mem ", " imm))
   (:emitter
    (let ((operand-size (pick-operand-size prefix dst src)))
      (cond ((not src) ; 1-operand form affects RDX:RAX or subregisters thereof
             (aver (not imm))
             (emit-prefixes segment dst nil (or operand-size :qword))
-            (emit-byte segment (opcode+size-bit #xF6 operand-size))
+            (emit-byte segment (opcode+size-bit #xf6 operand-size))
             (emit-ea segment dst #b101))
            (t
             (aver (neq operand-size :byte))
@@ -1935,8 +1935,8 @@
             (let ((imm-size (if (typep imm '(signed-byte 8)) :byte operand-size)))
               (emit-prefixes segment src dst operand-size)
               (if imm
-                  (emit-byte segment (if (eq imm-size :byte) #x6B #x69))
-                  (emit-bytes segment #x0F #xAF))
+                  (emit-byte segment (if (eq imm-size :byte) #x6b #x69))
+                  (emit-bytes segment #x0f #xaf))
               (emit-ea segment src dst :remaining-bytes (if imm (size-nbyte imm-size) 0))
               (if imm
                   (emit-imm-operand segment imm imm-size))))))))
@@ -1944,7 +1944,7 @@
 (flet ((emit* (segment subcode prefix src)
          (let ((size (pick-operand-size prefix src)))
            (emit-prefixes segment src nil size)
-           (emit-byte segment (opcode+size-bit #xF6 size))
+           (emit-byte segment (opcode+size-bit #xf6 size))
            (emit-ea segment src subcode))))
   (define-instruction mul (segment &prefix prefix src)
     (:printer reg/mem ((op '(#b1111011 #b100))))
@@ -1963,7 +1963,7 @@
      (aver (member size '(:dword :qword)))
      (emit-prefixes segment dst nil size)
      (emit-byte segment #x0f)
-     (emit-byte+reg segment #xC8 dst))))
+     (emit-byte+reg segment #xc8 dst))))
 
 ;;; CBW -- Convert Byte to Word. AX <- sign_xtnd(AL)
 (define-instruction cbw (segment)
@@ -2010,7 +2010,7 @@
    (aver (gpr-p src))
    (let ((size (pick-operand-size prefix dst src)))
      (emit-prefixes segment dst src size :lock (lockp prefix))
-     (emit-bytes segment #x0F (opcode+size-bit #xC0 size))
+     (emit-bytes segment #x0f (opcode+size-bit #xc0 size))
      (emit-ea segment dst src))))
 
 
@@ -2053,9 +2053,9 @@
            (when (eq size :byte)
              (error "Double shift requires word or larger operand"))
            (emit-prefixes segment dst src size)
-           (emit-bytes segment #x0F
+           (emit-bytes segment #x0f
                        ;; SHLD = A4 or A5; SHRD = AC or AD
-                       (dpb opcode (byte 1 3) (if (eq amt :cl) #xA5 #xA4)))
+                       (dpb opcode (byte 1 3) (if (eq amt :cl) #xa5 #xa4)))
            (emit-ea segment dst src :remaining-bytes (if (eq amt :cl) 0 1))
            (unless (eq amt :cl)
              (emit-byte segment (the (mod 64) amt))))))
@@ -2091,9 +2091,9 @@
             (awhen (and (eq size :qword) (imm32-p that))
               (setq that it))
             (cond ((accumulator-p this)
-                   (emit-byte segment (opcode+size-bit #xA8 size)))
+                   (emit-byte segment (opcode+size-bit #xa8 size)))
                   (t
-                   (emit-byte segment (opcode+size-bit #xF6 size))
+                   (emit-byte segment (opcode+size-bit #xf6 size))
                    (emit-ea segment this #b000 :remaining-bytes 1)))
             (emit-imm-operand segment that size))
            (t
@@ -2146,16 +2146,16 @@
            (when (eq size :byte)
              (error "can't scan bytes: ~S" src))
            (emit-prefixes segment src dst size)
-           (emit-bytes segment #x0F opcode)
+           (emit-bytes segment #x0f opcode)
            (emit-ea segment src dst))))
 
   (define-instruction bsf (segment &prefix prefix dst src)
-    (:printer ext-reg-reg/mem-no-width ((op #xBC)))
-    (:emitter (emit* segment #xBC prefix dst src)))
+    (:printer ext-reg-reg/mem-no-width ((op #xbc)))
+    (:emitter (emit* segment #xbc prefix dst src)))
 
   (define-instruction bsr (segment &prefix prefix dst src)
-    (:printer ext-reg-reg/mem-no-width ((op #xBD)))
-    (:emitter (emit* segment #xBD prefix dst src))))
+    (:printer ext-reg-reg/mem-no-width ((op #xbd)))
+    (:emitter (emit* segment #xbd prefix dst src))))
 
 (flet ((emit* (segment prefix src index opcode)
          (let ((size (pick-operand-size prefix src index)))
@@ -2163,17 +2163,17 @@
              (error "can't test byte: ~S" src))
            (emit-prefixes segment src index size :lock (lockp prefix))
            (cond ((integerp index)
-                  (emit-bytes segment #x0F #xBA)
+                  (emit-bytes segment #x0f #xba)
                   (emit-ea segment src opcode :remaining-bytes 1)
                   (emit-byte segment index))
                  (t
-                  (emit-bytes segment #x0F (dpb opcode (byte 3 3) #b10000011))
+                  (emit-bytes segment #x0f (dpb opcode (byte 3 3) #b10000011))
                   (emit-ea segment src index))))))
 
   (macrolet ((define (inst opcode-extension)
                `(define-instruction ,inst (segment &prefix prefix src index)
                   (:printer ext-reg/mem-no-width+imm8
-                            ((op '(#xBA ,opcode-extension))
+                            ((op '(#xba ,opcode-extension))
                              (reg/mem nil :type 'sized-reg/mem)))
                   (:printer ext-reg-reg/mem-no-width
                             ((op ,(dpb opcode-extension (byte 3 3) #b10000011))
@@ -2189,20 +2189,20 @@
 ;;;; control transfer
 
 (define-instruction call (segment where)
-  (:printer near-jump ((op #xE8)))
-  (:printer reg/mem-default-qword ((op '(#xFF #b010))
+  (:printer near-jump ((op #xe8)))
+  (:printer reg/mem-default-qword ((op '(#xff #b010))
                                    (reg/mem nil :printer #'print-jmp-ea)))
   (:emitter
    (typecase where
      (label
-      (emit-byte segment #xE8) ; 32 bit relative
+      (emit-byte segment #xe8) ; 32 bit relative
       (emit-dword-displacement-backpatch segment where))
      (fixup
-      (emit-byte segment #xE8)
+      (emit-byte segment #xe8)
       (emit-relative-fixup segment where))
      (t
       (emit-prefixes segment where nil :do-not-set)
-      (emit-byte segment #xFF)
+      (emit-byte segment #xff)
       (emit-ea segment where #b010)))))
 
 (define-instruction jmp (segment cond &optional where)
@@ -2211,8 +2211,8 @@
   (:printer near-cond-jump () '('j cc :tab label))
   ;; unconditional jumps
   (:printer short-jump ((op #b1011)))
-  (:printer near-jump ((op #xE9)))
-  (:printer reg/mem-default-qword ((op '(#xFF #b100))
+  (:printer near-jump ((op #xe9)))
+  (:printer reg/mem-default-qword ((op '(#xff #b100))
                                    (reg/mem nil :printer #'print-jmp-ea)))
   (:emitter
    (flet ((byte-disp-p (source target disp shrinkage) ; T if 1-byte displacement
@@ -2226,7 +2226,7 @@
      (cond
         (where
           (cond ((fixup-p where)
-                 (emit-bytes segment #x0F
+                 (emit-bytes segment #x0f
                              (dpb (encoded-condition cond)
                                   (byte 4 0)
                                   #b10000000))
@@ -2248,7 +2248,7 @@
                         t)))
                   (lambda (segment posn)
                     (let ((disp (- (label-position where) (+ posn 6))))
-                      (emit-bytes segment #x0F
+                      (emit-bytes segment #x0f
                                   (dpb (encoded-condition cond)
                                        (byte 4 0)
                                        #b10000000))
@@ -2260,15 +2260,15 @@
              (let ((disp (- (label-position where posn delta-if-after)
                             (+ posn 2))))
                (when (byte-disp-p chooser where disp 3)
-                 (emit-byte segment #xEB)
+                 (emit-byte segment #xeb)
                  (emit-byte-displacement-backpatch segment where)
                  t)))
            (lambda (segment posn)
              (let ((disp (- (label-position where) (+ posn 5))))
-               (emit-byte segment #xE9)
+               (emit-byte segment #xe9)
                (emit-signed-dword segment disp)))))
          ((fixup-p where)
-          (emit-byte segment #xE9)
+          (emit-byte segment #xe9)
           (emit-relative-fixup segment where))
          (t
           (unless (typep where '(or reg ea))
@@ -2280,34 +2280,34 @@
           (emit-ea segment where #b100))))))
 
 (define-instruction ret (segment &optional (stack-delta 0))
-  (:printer byte ((op #xC3)))
-  (:printer byte ((op #xC2) (imm nil :type 'imm-word-16)) '(:name :tab imm))
+  (:printer byte ((op #xc3)))
+  (:printer byte ((op #xc2) (imm nil :type 'imm-word-16)) '(:name :tab imm))
   (:emitter
-   (emit-byte segment (if (eql stack-delta 0) #xC3 #xC2))
+   (emit-byte segment (if (eql stack-delta 0) #xc3 #xc2))
    (unless (eql stack-delta 0) (emit-word segment stack-delta))))
 
 (define-instruction jrcxz (segment target)
   (:printer short-jump ((op #b0011)))
   (:emitter
-   (emit-byte segment #xE3)
+   (emit-byte segment #xe3)
    (emit-byte-displacement-backpatch segment target)))
 
 (define-instruction loop (segment target)
   (:printer short-jump ((op #b0010)))
   (:emitter
-   (emit-byte segment #xE2)
+   (emit-byte segment #xe2)
    (emit-byte-displacement-backpatch segment target)))
 
 (define-instruction loopz (segment target)
   (:printer short-jump ((op #b0001)))
   (:emitter
-   (emit-byte segment #xE1)
+   (emit-byte segment #xe1)
    (emit-byte-displacement-backpatch segment target)))
 
 (define-instruction loopnz (segment target)
   (:printer short-jump ((op #b0000)))
   (:emitter
-   (emit-byte segment #xE0)
+   (emit-byte segment #xe0)
    (emit-byte-displacement-backpatch segment target)))
 
 ;;;; conditional move
@@ -2318,7 +2318,7 @@
      (aver (gpr-p dst))
      (aver (neq size :byte))
      (emit-prefixes segment src dst size))
-   (emit-byte segment #x0F)
+   (emit-byte segment #x0f)
    (emit-byte segment (dpb (encoded-condition cond) (byte 4 0) #b01000000))
    (emit-ea segment src dst)))
 
@@ -2328,7 +2328,7 @@
   (:printer cond-set ())
   (:emitter
    (emit-prefixes segment (sized-thing dst :byte) nil :byte)
-   (emit-byte segment #x0F)
+   (emit-byte segment #x0f)
    (emit-byte segment (dpb (encoded-condition cond) (byte 4 0) #b10010000))
    (emit-ea segment dst #b000)))
 
@@ -2337,15 +2337,15 @@
 (define-instruction enter (segment disp &optional (level 0))
   (:declare (type (unsigned-byte 16) disp)
             (type (unsigned-byte 8) level))
-  (:printer enter-format ((op #xC8)))
+  (:printer enter-format ((op #xc8)))
   (:emitter
-   (emit-byte segment #xC8)
+   (emit-byte segment #xc8)
    (emit-word segment disp)
    (emit-byte segment level)))
 
 (define-instruction leave (segment)
-  (:printer byte ((op #xC9)))
-  (:emitter (emit-byte segment #xC9)))
+  (:printer byte ((op #xc9)))
+  (:emitter (emit-byte segment #xc9)))
 
 ;;;; interrupt instructions
 
@@ -2361,54 +2361,54 @@
 ;;; a problem for gdb. To workaround that we can emit a call to a asm routine which
 ;;; has essentially the same effect as the signal.
 (define-instruction break (segment &optional (code nil codep))
-  (:printer byte-imm ((op #xCC)) :default :print-name 'int3 :control #'break-control)
+  (:printer byte-imm ((op #xcc)) :default :print-name 'int3 :control #'break-control)
   #+ud2-breakpoints ; do NOT decode UD2 as BREAK unless using ud2-breakpoints
-  (:printer word-imm ((op #x0B0F)) :default :print-name 'ud2 :control #'break-control)
+  (:printer word-imm ((op #x0b0f)) :default :print-name 'ud2 :control #'break-control)
   ;; INTO always signals SIGILL in 64-bit code. Using it avoids conflicting with gdb's
   ;; use of sigtrap and shortens the error break by 1 byte relative to UD2.
-  (:printer byte-imm ((op #xCE)) :default :print-name 'into :control #'break-control)
+  (:printer byte-imm ((op #xce)) :default :print-name 'into :control #'break-control)
   (:emitter
    #+sw-int-avoidance ; emit CALL [EA] to skip over the trap instruction
    (let ((where (ea (make-fixup 'sb-vm::synchronous-trap :assembly-routine))))
      (emit-prefixes segment where nil :do-not-set)
-     (emit-byte segment #xFF)
+     (emit-byte segment #xff)
      (emit-ea segment where #b010))
-   #-ud2-breakpoints (emit-byte segment (or #+int4-breakpoints #xCE #xCC))
-   #+ud2-breakpoints (emit-word segment #x0B0F)
+   #-ud2-breakpoints (emit-byte segment (or #+int4-breakpoints #xce #xcc))
+   #+ud2-breakpoints (emit-word segment #x0b0f)
    (when codep (emit-byte segment (the (unsigned-byte 8) code)))))
 
 (define-instruction int (segment number)
   (:declare (type (unsigned-byte 8) number))
-  (:printer byte-imm ((op #xCD)))
+  (:printer byte-imm ((op #xcd)))
   (:emitter
    (etypecase number
      ((member 3 4)
-      (emit-byte segment (if (eql number 4) #xCE #xCC)))
+      (emit-byte segment (if (eql number 4) #xce #xcc)))
      ((unsigned-byte 8)
-      (emit-bytes segment #xCD number)))))
+      (emit-bytes segment #xcd number)))))
 
 (define-instruction ud0 (segment reg rm)
-  (:printer ext-reg-reg/mem-no-width ((op #xFF)))
+  (:printer ext-reg-reg/mem-no-width ((op #xff)))
   (:emitter
    (emit-prefixes segment rm reg :dword)
-   (emit-bytes segment #x0F #xFF)
+   (emit-bytes segment #x0f #xff)
    (emit-ea segment rm reg)))
 
 (define-instruction ud1 (segment reg rm)
-  (:printer ext-reg-reg/mem-no-width ((op #xB9)))
+  (:printer ext-reg-reg/mem-no-width ((op #xb9)))
   (:emitter
    (emit-prefixes segment rm reg :dword)
-   (emit-bytes segment #x0F #xB9)
+   (emit-bytes segment #x0f #xb9)
    (emit-ea segment rm reg)))
 
 #-ud2-breakpoints ; UD2 is a perfectly ordinary UD2 instruction in this case
 (define-instruction ud2 (segment)
-  (:printer two-bytes ((op '(#x0F #x0B))))
-  (:emitter (emit-word segment #x0B0F)))
+  (:printer two-bytes ((op '(#x0f #x0b))))
+  (:emitter (emit-word segment #x0b0f)))
 
 (define-instruction iret (segment)
-  (:printer byte ((op #xCF)))
-  (:emitter (emit-byte segment #xCF)))
+  (:printer byte ((op #xcf)))
+  (:emitter (emit-byte segment #xcf)))
 
 ;;;; processor control
 
@@ -2451,8 +2451,8 @@
           (return))))))
 
 (define-instruction syscall (segment)
-  (:printer two-bytes ((op '(#x0F #x05))))
-  (:emitter (emit-bytes segment #x0F #x05)))
+  (:printer two-bytes ((op '(#x0f #x05))))
+  (:emitter (emit-bytes segment #x0f #x05)))
 
 
 ;;;; miscellaneous hackery
@@ -2515,7 +2515,7 @@
   ;; dst/src is encoded in the r/m field, not r; REX.B must be
   ;; set to use extended XMM registers
   (emit-prefixes segment dst/src nil operand-size)
-  (emit-byte segment #x0F)
+  (emit-byte segment #x0f)
   (emit-byte segment opcode)
   (emit-byte segment (logior (ash (logior #b11000 /i) 3)
                              (reg-encoding dst/src segment)))
@@ -2845,11 +2845,11 @@
   . #.(2byte-sse-inst-printer '2byte-xmm-xmm/mem #x66 #x38 #x2a))
 
 (define-instruction lddqu (segment dst src)
-  (:printer ext-xmm-xmm/mem ((prefix #xF2) (op #xF0)))
+  (:printer ext-xmm-xmm/mem ((prefix #xf2) (op #xf0)))
   (:emitter
    (aver (xmm-register-p dst))
    (aver (ea-p src))
-   (emit-regular-sse-inst segment dst src #xF2 #xF0)))
+   (emit-regular-sse-inst segment dst src #xf2 #xf0)))
 
 ;;; Move a 32-bit value (MOVD) or 64-bit value (MOVQ)
 ;;; MOVD has encodings for xmm <-> r/m32.
@@ -2940,7 +2940,7 @@
                                   :printer '(:name :tab reg/mem ", " reg)))))
 
 (define-instruction rdfsbase (segment dst)
-  (:printer ext-xmm-reg/mem ((prefix #xF3) (op #xAE)
+  (:printer ext-xmm-reg/mem ((prefix #xf3) (op #xae)
                              (reg nil :prefilter nil :printer #("RDFSBASE" "RDGSBASE")))
             '(reg :tab reg/mem))
   (:emitter (emit-sse-inst segment 0 dst #xf3 #xae)))
@@ -3262,9 +3262,9 @@
                `(define-instruction ,name (segment)
                   (:printer three-bytes ((op '(#x0f #xae ,last-byte))))
                   (:emitter (emit-bytes segment #x0f #xae ,last-byte)))))
-  (define-fence-instruction lfence #xE8)
-  (define-fence-instruction mfence #xF0)
-  (define-fence-instruction sfence #xF8))
+  (define-fence-instruction lfence #xe8)
+  (define-fence-instruction mfence #xf0)
+  (define-fence-instruction sfence #xf8))
 
 (define-instruction pause (segment)
   (:printer two-bytes ((op '(#xf3 #x90))))
@@ -3285,7 +3285,7 @@
     (:emitter (emit* segment dst 3))))
 
 (define-instruction popcnt (segment &prefix prefix dst src)
-  (:printer ext-xmm-reg/mem ((prefix #xF3) (op #xB8) (reg nil :type 'reg)))
+  (:printer ext-xmm-reg/mem ((prefix #xf3) (op #xb8) (reg nil :type 'reg)))
   (:emitter
    (let ((size (pick-operand-size prefix dst src)))
      (aver (neq size :byte))
@@ -3295,19 +3295,19 @@
      (emit-sse-inst segment dst src #xf3 #xb8 :operand-size size))))
 
 (define-instruction tzcnt (segment &prefix prefix dst src)
-  (:printer ext-xmm-reg/mem ((prefix #xF3) (op #xBC) (reg nil :type 'reg)))
+  (:printer ext-xmm-reg/mem ((prefix #xf3) (op #xbc) (reg nil :type 'reg)))
   (:emitter
    (let ((size (pick-operand-size prefix dst src)))
      (aver (neq size :byte))
      ;; FIXME: same bug as POPCNT - we can't disassemble if size is :WORD
-     (emit-sse-inst segment dst src #xf3 #xBC :operand-size size))))
+     (emit-sse-inst segment dst src #xf3 #xbc :operand-size size))))
 
 (define-instruction lzcnt (segment &prefix prefix dst src)
-  (:printer ext-xmm-reg/mem ((prefix #xF3) (op #xBD) (reg nil :type 'reg)))
+  (:printer ext-xmm-reg/mem ((prefix #xf3) (op #xbd) (reg nil :type 'reg)))
   (:emitter
    (let ((size (pick-operand-size prefix dst src)))
      (aver (neq size :byte))
-     (emit-sse-inst segment dst src #xf3 #xBD :operand-size size))))
+     (emit-sse-inst segment dst src #xf3 #xbd :operand-size size))))
 
 (define-instruction crc32 (segment src-size dst src)
   ;; The low bit of the final opcode byte sets the source size.
@@ -3336,11 +3336,11 @@
 ;;;; Miscellany
 
 (define-instruction cpuid (segment)
-  (:printer two-bytes ((op '(#x0F #xA2))))
-  (:emitter (emit-bytes segment #x0F #xA2)))
+  (:printer two-bytes ((op '(#x0f #xa2))))
+  (:emitter (emit-bytes segment #x0f #xa2)))
 
 (define-instruction rdtsc (segment)
-  (:printer two-bytes ((op '(#x0F #x31))))
+  (:printer two-bytes ((op '(#x0f #x31))))
   (:emitter (emit-bytes segment #x0f #x31)))
 
 ;;;; Intel TSX - some user library (STMX) used to define these,

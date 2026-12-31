@@ -201,7 +201,7 @@
                             sb-posix:prot-none
                             (logior sb-posix:map-private sb-posix:map-anon sb-posix:map-fixed)
                             -1 0)))
-    (loop for byte in '(#x8B #x50 #xFD #x8B #xE5 #xF8 #x5D)
+    (loop for byte in '(#x8b #x50 #xfd #x8b #xe5 #xf8 #x5d)
           for i from 0
           do (setf (sb-sys:sap-ref-8 addr i) byte))
     (sb-disassem:disassemble-memory addr 7 :stream (make-broadcast-stream))))

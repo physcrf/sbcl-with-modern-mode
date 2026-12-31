@@ -741,8 +741,8 @@
         (dotimes (j 3)
           (cas (aref unsigned i j) 0 (incf uint))
           (cas (aref signed i j) 0 (incf sint))))
-      (assert (equalp unsigned #2A((1 2 3) (4 5 6) (7 8 9))))
-      (assert (equalp signed #2A((-4 -3 -2) (-1 0 1) (2 3 4)))))))
+      (assert (equalp unsigned #2a((1 2 3) (4 5 6) (7 8 9))))
+      (assert (equalp signed #2a((-4 -3 -2) (-1 0 1) (2 3 4)))))))
 
 (test-util:with-test (:name :cas-aref-float :implemented-on :x86-64)
   (dolist (et '(single-float double-float))

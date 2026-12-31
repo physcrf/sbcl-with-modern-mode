@@ -137,7 +137,7 @@
              (assert-error (funcall fun)))))
     (test '("~<~W~>" 'foo))
     (test '("~<~<~A~:>~>" '(foo))))
-  (assert (string= (format nil "~<~<~A~>~>" 'foo) "FOO")))
+  (assert (string= (format nil "~<~<~A~>~>" 'foo) "foo")))
 
 (with-test (:name (format :justification-directive :atsign-check))
   (multiple-value-bind (fun failure-p)
@@ -237,7 +237,7 @@
   (with-standard-io-syntax
     (let* ((*package* (find-package "SCRATCH-WRITE-TO-STRING"))
            (answer (write-to-string 'scratch-write-to-string::x :readably nil)))
-      (assert (string= answer "X")))))
+      (assert (string= answer "x")))))
 
 ;;; and a couple from Bruno Haible
 (defun my-pprint-reverse (out list)
@@ -253,7 +253,7 @@
     (let ((*print-pprint-dispatch* (copy-pprint-dispatch)))
       (set-pprint-dispatch '(cons (member foo)) 'my-pprint-reverse 0)
       (let ((answer (write-to-string '(foo bar :boo 1) :pretty t :escape t)))
-        (assert (string= answer "(1 :BOO BAR FOO)"))))))
+        (assert (string= answer "(1 :boo bar foo)"))))))
 
 (defun my-pprint-logical (out list)
   (pprint-logical-block (out list :prefix "(" :suffix ")")
@@ -269,7 +269,7 @@
     (let ((*print-pprint-dispatch* (copy-pprint-dispatch)))
       (set-pprint-dispatch '(cons (member bar)) 'my-pprint-logical 0)
       (let ((answer (write-to-string '(bar foo :boo 1) :pretty t :escape t)))
-        (assert (string= answer "(?BAR? ?FOO? ?:BOO? ?1?)"))))))
+        (assert (string= answer "(?bar? ?foo? ?:boo? ?1?)"))))))
 
 ;;; FORMAT string compile-time checker failure, reported by Thomas
 ;;; F. Burdick
@@ -315,7 +315,7 @@
 ;;; in FORMAT, ~^ inside ~:{ should go to the next case, not break
 ;;; iteration, even if one argument is just a one-element list.
 (with-test (:name (format :escape-upward-directive :in :iteration-directive))
-  (assert (string= (format nil "~:{~A~^~}" '((A) (C D))) "AC")))
+  (assert (string= (format nil "~:{~A~^~}" '((a) (c d))) "ac")))
 
 ;;; errors should be signaled if pprint and justification are mixed
 ;;; injudiciously...
@@ -537,7 +537,7 @@
                                      (write-string "FOO" stream)))
     (with-standard-io-syntax
       (let ((*print-pretty* t))
-        (assert (string= (princ-to-string 'bar) "BAR"))))))
+        (assert (string= (princ-to-string 'bar) "bar"))))))
 
 ;;; lp#1398290 (which obsoletes lp#488979)
 
@@ -571,7 +571,7 @@
   (let ((test (checked-compile
                `(lambda (object &optional output-stream)
                   (write object :stream output-stream)))))
-    (assert (equal "(HELLO WORLD)"
+    (assert (equal "(hello world)"
                    (with-output-to-string (*standard-output*)
                      (let ((list '(hello world)))
                        (assert (eq list (funcall test list)))))))
@@ -657,7 +657,7 @@
   (assert (equal "ab" (format nil "a~0&b"))))
 
 (with-test (:name :print-unreadably-function)
-  (assert (search "#<HASH-TABLE"
+  (assert (search "#<hash-table"
                   (handler-bind ((print-not-readable #'sb-ext:print-unreadably))
                     (let ((*read-eval* nil))
                       (write-to-string (make-hash-table) :readably t))))))
@@ -755,7 +755,7 @@
   (:metaclass sb-mop:funcallable-standard-class))
 (with-test (:name (print-object sb-mop:funcallable-standard-object))
   (let ((instance (make-instance 'f-s-o-for-print-object)))
-    (assert (eql 0 (search "#<F-S-O-FOR-PRINT-OBJECT"
+    (assert (eql 0 (search "#<f-s-o-for-print-object"
                            (with-output-to-string (stream)
                              (print-object instance stream)))))))
 
@@ -809,13 +809,16 @@
   (checked-compile '(lambda (x) (format t "~/nopackage:nofun/" x))))
 
 (with-test (:name (write :case :capitalize))
-  (assert (string= (write-to-string 'fluffy-bunny-count :case :capitalize)
-                   "Fluffy-Bunny-Count")))
+  (let ((*readtable* (copy-readtable nil)))
+    ;; *PRINT-CASE* only applies when the readtable case is not :PRESERVE.
+    (setf (readtable-case *readtable*) :downcase)
+    (assert (string= (write-to-string 'fluffy-bunny-count :case :capitalize)
+                     "Fluffy-Bunny-Count"))))
 
 (defclass foo2 () ())
 (with-test (:name (print :random standard-object :lp1654550))
-  (assert (search "#<FOO2 {" (write-to-string (make-instance 'foo2) :pretty nil)))
-  (assert (search "#<FOO2 {" (write-to-string (make-instance 'foo2) :pretty t))))
+  (assert (search "#<foo2 {" (write-to-string (make-instance 'foo2) :pretty nil)))
+  (assert (search "#<foo2 {" (write-to-string (make-instance 'foo2) :pretty t))))
 
 ;; STRINGIFY-OBJECT failed to use the pretty-print dispatch table
 ;; for integers.
@@ -847,33 +850,33 @@ there"))))
 (with-test (:name :sharp-s-respect-io-syntax)
   (let ((s (sb-c::make-definition-source-location)))
     (let ((str (write-to-string s :escape t :pretty t)))
-      (assert (eql (search "#S(SB-C:DEFINITION-SOURCE-LOCATION" str) 0)))
+      (assert (eql (search "#S(sb-c:definition-source-location" str) 0)))
     (let ((str (write-to-string s :escape t :pretty nil)))
-      (assert (eql (search "#S(SB-C:DEFINITION-SOURCE-LOCATION" str) 0)))
+      (assert (eql (search "#S(sb-c:definition-source-location" str) 0)))
     (let ((str (write-to-string s :escape nil :pretty t)))
-      (assert (eql (search "#S(DEFINITION-SOURCE-LOCATION" str) 0)))
+      (assert (eql (search "#S(definition-source-location" str) 0)))
     (let ((str (write-to-string s :escape nil :pretty nil)))
-      (assert (eql (search "#S(DEFINITION-SOURCE-LOCATION" str) 0)))))
+      (assert (eql (search "#S(definition-source-location" str) 0)))))
 
 (with-test (:name :print-layoutless-instance)
   (let ((x (sb-kernel:%make-instance 5)))
     (let ((str (write-to-string x :pretty nil)))
-      (assert (search "#<SB-KERNEL:INSTANCE {" str)))
+      (assert (search "#<sb-kernel:instance {" str)))
     ;; pretty goes through the non-pretty function unless you've
     ;; modified the pprint-dispatch table, in which case this crashes.
     ;; The unmodified dispatch table never attempts to handle a subtype of INSTANCE.
     (let ((str (with-standard-io-syntax
                  (write-to-string x :pretty t :readably nil))))
-      (assert (search "#<SB-KERNEL:INSTANCE {" str))))
+      (assert (search "#<sb-kernel:instance {" str))))
   (let ((x (test-util::make-funcallable-instance 5)))
     (let ((str (write-to-string x :pretty nil)))
-      (assert (search "#<SB-KERNEL:FUNCALLABLE-INSTANCE {" str)))))
+      (assert (search "#<sb-kernel:funcallable-instance {" str)))))
 
 (with-test (:name :functionless-funcallable-instance)
   (let ((x (sb-pcl::%make-standard-funcallable-instance
             #()
             #-executable-funinstances #xdead)))
-    (assert (search "#<SB-PCL::STANDARD-FUNCALLABLE-INSTANCE"
+    (assert (search "#<sb-pcl::standard-funcallable-instance"
                     (write-to-string x :pretty nil))))) ; should not crash
 
 (with-test (:name :bug-885320)
@@ -908,11 +911,11 @@ there"))))
 (with-test (:name (prin1 float :subnormal :known-outputs))
   (loop for (x expected)
           in `((,least-positive-single-float "1.0e-45")
-               (,(sb-kernel:make-single-float #x000F90FA) "1.42954e-39")
-               (,(sb-kernel:make-single-float #x007FFFFF) "1.1754942e-38")
+               (,(sb-kernel:make-single-float #x000f90fa) "1.42954e-39")
+               (,(sb-kernel:make-single-float #x007fffff) "1.1754942e-38")
                (,least-positive-double-float "5.0d-324")
                (,(sb-kernel:make-double-float #x00040000 0) "5.562684646268003d-309")
-               (,(sb-kernel:make-double-float #x000FFFFF #xFFFFFFFF) "2.225073858507201d-308"))
+               (,(sb-kernel:make-double-float #x000fffff #xffffffff) "2.225073858507201d-308"))
         do (assert (string= (prin1-to-string x) expected) ()
                    "~S printed as ~S" expected (prin1-to-string x))))
 

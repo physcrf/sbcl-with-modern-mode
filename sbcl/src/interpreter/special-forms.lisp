@@ -84,13 +84,13 @@
               (if (and type (neq type *universal-type*))
                   ;; Don't need to additionally capture the original expansion
                   ;; because it is available as the third subform of (THE).
-                  (hlambda SYMEVAL (symbol expanded-sexpr) (env sexpr)
+                  (hlambda symeval (symbol expanded-sexpr) (env sexpr)
                     (multiple-value-bind (x winp)
                         (info :variable :macro-expansion symbol)
                       (if (and winp (eq (third (sexpr-form expanded-sexpr)) x))
                           (dispatch expanded-sexpr env)
                           (digest-form symbol env sexpr))))
-                  (hlambda SYMEVAL (symbol expanded-sexpr) (env sexpr)
+                  (hlambda symeval (symbol expanded-sexpr) (env sexpr)
                     (multiple-value-bind (x winp)
                         (info :variable :macro-expansion symbol)
                       (if (and winp (eq (sexpr-form expanded-sexpr) x))
@@ -101,7 +101,7 @@
            ;; can there be a type restriction?
            (let ((info (info :variable :alien-info symbol)))
              (setf (sexpr-handler sexpr)
-                   (hlambda SYMEVAL (symbol info) (env sexpr)
+                   (hlambda symeval (symbol info) (env sexpr)
                      (if (eq (info :variable :alien-info symbol) info)
                          (%heap-alien info)
                          (digest-form symbol env sexpr))))
@@ -168,12 +168,12 @@
                         ;; special var than by its globally declaimed type
                         ;; which is checked by SET, but check again anyway.
                         (if type
-                            (hlambda SETQ (newval symbol type) (env)
+                            (hlambda setq (newval symbol type) (env)
                               (let ((newval (dispatch newval env)))
                                 (if (itypep newval type)
                                     (set symbol newval)
                                     (typecheck-fail symbol newval type))))
-                            (hlambda SETQ (newval symbol) (env)
+                            (hlambda setq (newval symbol) (env)
                               (set symbol (dispatch newval env))))
                         (lexvar-setter frame-ptr newval type)))
               (%dispatch sexpr env)))
@@ -187,7 +187,7 @@
                  (newval (%sexpr newval)))
              ;; don't care that we're unable to optimize %HEAP-ALIEN
              (setf (sexpr-handler sexpr)
-                   (hlambda SETQ (newval symbol info) (env sexpr)
+                   (hlambda setq (newval symbol info) (env sexpr)
                      (if (eq (info :variable :alien-info symbol) info)
                          (locally (declare (muffle-conditions compiler-note))
                            (setf (%heap-alien info) (dispatch newval env)))
@@ -197,7 +197,7 @@
            ;; FIXME: missing type check
            (let ((newval (%sexpr newval)))
              (setf (sexpr-handler sexpr)
-                   (hlambda SETQ (newval symbol) (env sexpr)
+                   (hlambda setq (newval symbol) (env sexpr)
                      (if (member (info :variable :kind symbol) '(:alien :macro))
                          (digest-form (sexpr-form sexpr) env sexpr)
                          (set symbol (dispatch newval env)))))
@@ -209,7 +209,7 @@
         ((not (cdr forms)) (handler #'digest-form (first forms)))
         ((not (cddr forms))
          (let ((one (%sexpr (first forms))) (two (%sexpr (second forms))))
-         (hlambda PROGN (one two) (env)
+         (hlambda progn (one two) (env)
            (dispatch one env) (dispatch two env))))
         ((not (list-length forms))
          (error "Circular list"))
@@ -219,7 +219,7 @@
          ;; which would allow this evaluator to handle circular forms,
          ;; albeit with great inefficiency.
          (let ((forms (nreverse (vector-of-sexpr forms))))
-           (hlambda PROGN (forms) (env)
+           (hlambda progn (forms) (env)
              (declare (simple-vector forms))
              (let ((i (1- (length forms))))
                (loop (dispatch (svref forms i) env)
@@ -317,10 +317,10 @@
               (handler #'digest-form form)
               (let ((form (%sexpr form)))
                 (if (sb-kernel::values-type-p type)
-                    (hlambda THE/MULTI (type form) (env)
+                    (hlambda the/multi (type form) (env)
                        (multiple-value-call #'enforce-values-types
                          type (dispatch form env)))
-                    (hlambda THE/SINGLE (type form) (env)
+                    (hlambda the/single (type form) (env)
                        (multiple-value-call #'enforce-single-type
                          type (dispatch form env))))))))))
 
@@ -341,17 +341,17 @@
   ;; only one consequent.
   (let ((test (%sexpr test)) (then (%sexpr then)) (else (%sexpr else)))
     (cond ((and then else)
-           (hlambda IF (test then else) (env)
+           (hlambda if (test then else) (env)
              (if (dispatch test env) (dispatch then env) (dispatch else env))))
           ((and then (not else))
-           (hlambda IF (test then) (env)
+           (hlambda if (test then) (env)
              (if (dispatch test env) (dispatch then env))))
           ((and (not then) else)
-           (hlambda IF (test else) (env)
+           (hlambda if (test else) (env)
              (if (dispatch test env) nil (dispatch else env))))
           (t
            ;; Does (IF (HAIRY-TEST) nil nil) actually occur in real life?
-           (hlambda IF (test) (env)
+           (hlambda if (test) (env)
              (dispatch test env)
              nil)))))
 
@@ -359,14 +359,14 @@
   :immediate (env) (catch (%eval tag env) (eval-progn forms env))
   :deferred ()
   (let ((tag (%sexpr tag)) (forms (%progn forms)))
-    (hlambda CATCH (tag forms) (env)
+    (hlambda catch (tag forms) (env)
       (catch (dispatch tag env) (dispatch forms env)))))
 
 (defspecial throw (tag result)
   :immediate (env) (throw (%eval tag env) (%eval result env))
   :deferred ()
   (let ((tag (%sexpr tag)) (result (%sexpr result)))
-    (hlambda THROW (tag result) (env)
+    (hlambda throw (tag result) (env)
       (throw (dispatch tag env) (dispatch result env)))))
 
 (defspecial unwind-protect (protected-form &rest cleanup-forms)
@@ -376,7 +376,7 @@
   :deferred ()
   (let ((protected-form (%sexpr protected-form))
         (cleanup-forms (%progn cleanup-forms)))
-    (hlambda UNWIND-PROTECT (protected-form cleanup-forms) (env)
+    (hlambda unwind-protect (protected-form cleanup-forms) (env)
       (unwind-protect (dispatch protected-form env)
         (dispatch cleanup-forms env)))))
 
@@ -386,7 +386,7 @@
   :deferred ()
   (let ((symbols (%sexpr symbols)) (values (%sexpr values))
         (forms (%progn forms)))
-    (hlambda PROGV (symbols values forms) (env)
+    (hlambda progv (symbols values forms) (env)
       (checking-progv (dispatch symbols env) (dispatch values env)
         (dispatch forms env)))))
 
@@ -413,19 +413,19 @@
       (let ((function (%sexpr function)))
         (cond ((not (cdr forms))
                (let ((form (%sexpr (car forms))))
-                 (hlambda MULTIPLE-VALUE-CALL (function form) (env)
+                 (hlambda multiple-value-call (function form) (env)
                    (locally (declare (muffle-conditions compiler-note))
                      (multiple-value-call (dispatch function env)
                        (dispatch form env))))))
               ((not (cddr forms))
                (let ((a (%sexpr (car forms))) (b (%sexpr (cadr forms))))
-                 (hlambda MULTIPLE-VALUE-CALL (function a b) (env)
+                 (hlambda multiple-value-call (function a b) (env)
                    (locally (declare (muffle-conditions compiler-note))
                      (multiple-value-call (dispatch function env)
                        (dispatch a env) (dispatch b env))))))
               (t
                (let ((forms (vector-of-sexpr forms)))
-                 (hlambda MULTIPLE-VALUE-CALL (function forms) (env)
+                 (hlambda multiple-value-call (function forms) (env)
                    (locally (declare (muffle-conditions compiler-note))
                      (apply (dispatch function env)
                             (loop for x across (the simple-vector forms)
@@ -437,7 +437,7 @@
   (multiple-value-prog1 (%eval first-form env) (eval-progn more-forms env))
   :deferred ()
   (let ((first-form (%sexpr first-form)) (more-forms (%progn more-forms)))
-    (hlambda MULTIPLE-VALUE-PROG1 (first-form more-forms) (env)
+    (hlambda multiple-value-prog1 (first-form more-forms) (env)
       (multiple-value-prog1 (dispatch first-form env)
         (dispatch more-forms env)))))
 
@@ -460,7 +460,7 @@
     :immediate (env) (eval-it eval-progn)
     :deferred ()
     (let ((forms (%progn forms)))
-      (hlambda BLOCK (name forms) (env) (eval-it dispatch)))))
+      (hlambda block (name forms) (env) (eval-it dispatch)))))
 
 ;;; Establishing a handler to catch SIMPLE-CONTROL-ERROR would incorrectly
 ;;; alter the handler chain as established by user code, in addition
@@ -490,13 +490,13 @@
     :deferred (env)
     (let ((result (%sexpr result)))
       (if (lambda-env-p block-env)
-          (hlambda RETURN-FROM (depth result) (env)
+          (hlambda return-from (depth result) (env)
             (eval-it (lambda-env-block (env-ancestor env depth)) dispatch))
-          (hlambda RETURN-FROM (depth result) (env)
+          (hlambda return-from (depth result) (env)
             (eval-it (env-payload (env-ancestor env depth)) dispatch))))))
 
 ;;;;
-#+Nil
+#+nil
 (defun map-into-vector-reversed (f list length)
   (let ((output (make-array length)) (i length))
     (loop (if (minusp (decf i)) (return))
@@ -637,7 +637,7 @@
              (when (setq cell (assoc tag (car (env-payload env)))) (return))))
        (setq env (env-parent env)) (incf depth))
     (let ((index (make-frame-ptr (cdr cell) depth)))
-      (hlambda GO (index) (env)
+      (hlambda go (index) (env)
         (throw (env-payload (env-ancestor env index))
           (frame-ptr-cell-index index))))))
 
@@ -692,7 +692,7 @@
                        (%make-local-scope decls (new-policy env decls)
                                           (%progn forms) specials)
                        env 0 specials)))
-          (hlambda LOCALLY (scope) (env)
+          (hlambda locally (scope) (env)
             (enforce-types scope env)
             (dispatch (local-scope-body scope)
                       (make-basic-env env nil
@@ -748,7 +748,7 @@
     (if (not defs)
         (digest-locally env body)
         (let ((scope (parse-symbol-macrolet env defs body #'%progn)))
-          (hlambda SYMBOL-MACROLET (scope) (env)
+          (hlambda symbol-macrolet (scope) (env)
             (enforce-types scope env)
             (dispatch (symbol-macro-body scope) (new-env)))))))
 
@@ -847,7 +847,7 @@
               ,eval-body))))
     ;; WITH-LET-BINDINGS accumulates special bindings in reverse
     ;; so we have to reverse the symbols too.
-    (defspecial* LET #'nreverse))
+    (defspecial* let #'nreverse))
 
   (macrolet
       ((eval-it (value-source-v eval-fn eval-body &rest more)
@@ -870,7 +870,7 @@
               (enforce-types frame env) ; the OLD env
               ,eval-body))))
     ;; WITH-LET*-BINDER needs each special in a singleton list
-    (defspecial* LET* (lambda (x) (mapcar #'list x)))))
+    (defspecial* let* (lambda (x) (mapcar #'list x)))))
 
 ;;;; Macrolet
 
@@ -924,7 +924,7 @@
       (multiple-value-bind (forms decls) (parse-body body nil t)
         (let ((scope (make-local-fn-scope decls (eval-local-macros env defs)
                                           forms env)))
-          (hlambda MACROLET (scope) (env)
+          (hlambda macrolet (scope) (env)
             (enforce-types scope env)
             (dispatch
              (local-fn-scope-body scope)
@@ -1090,7 +1090,7 @@
                              (handler-guts env))))))))
 
   (macrolet ((handler-guts (closed-over-env)
-               `(hlambda FLET (frame) (env)
+               `(hlambda flet (frame) (env)
                   (enforce-types frame env)
                   (let* ((closure-env ,closed-over-env)
                          (funs
@@ -1105,7 +1105,7 @@
     (defspecial* flet))
 
   (macrolet ((handler-guts (closed-over-env)
-               `(hlambda LABELS (frame) (env)
+               `(hlambda labels (frame) (env)
                   (enforce-types frame env)
                   (let* ((funs (make-array (length (local-fn-scope-funs frame))))
                          (closure-env (make-function-env ,closed-over-env funs
@@ -1149,12 +1149,12 @@
           (cond (definition ; lexical function
                  (if (eq kind :macro)
                      (not-a-function name)
-                     (hlambda FUNCTION (frame-ptr) (env)
+                     (hlambda function (frame-ptr) (env)
                        (local-fdefinition frame-ptr env))))
                 ((symbolp name) ; could be a macro
                  ;; Relying solely on SAFE-FDEFN-FUN here is not ideal
                  ;; because it can produce an error-signaling closure.
-                 (hlambda FUNCTION (fdefn) (env)
+                 (hlambda function (fdefn) (env)
                    (declare (ignore env))
                    (let ((fun (sb-c:safe-fdefn-fun fdefn)))
                      (if (sb-impl::macro/special-guard-fun-p fun)
@@ -1162,7 +1162,7 @@
                                          #-linkage-space (fdefn-name fdefn))
                          fun))))
                 (t ; could not be a macro
-                 (hlambda FUNCTION (fdefn) (env)
+                 (hlambda function (fdefn) (env)
                    (declare (ignore env))
                    (sb-c:safe-fdefn-fun fdefn))))))))
 
@@ -1189,8 +1189,8 @@
                   (loop (let ((result (dispatch (svref forms i) env))) ,test)
                      (if (zerop (decf i))
                          (return (dispatch (svref forms 0) env))))))))))))
-  (define-boole OR nil (when result (return result)))
-  (define-boole AND t (unless result (return nil))))
+  (define-boole or nil (when result (return result)))
+  (define-boole and t (unless result (return nil))))
 
 ;;;; CL functions that are handled semi-magically
 
@@ -1208,7 +1208,7 @@
                 (mapcar
                   (lambda (f)
                     `(cons ',f
-                           (named-lambda (EVAL ,f) (arg env sexpr)
+                           (named-lambda (eval ,f) (arg env sexpr)
                              (declare (ignore sexpr)
                                       (optimize (sb-c:verify-arg-count 0))
                                       (muffle-conditions compiler-note))
@@ -1218,66 +1218,66 @@
       ;; non-alphabetic
       - / /= 1+ 1- < <= = > >=
       ;; CxR
-      CAR CDR CAAR CADR CDAR CDDR
-      CAAAR CAADR CADAR CADDR CDAAR CDADR CDDAR CDDDR
-      CAAAAR CAAADR CAADAR CAADDR CADAAR CADADR CADDAR CADDDR
-      CDAAAR CDAADR CDADAR CDADDR CDDAAR CDDADR CDDDAR CDDDDR
+      car cdr caar cadr cdar cddr
+      caaar caadr cadar caddr cdaar cdadr cddar cdddr
+      caaaar caaadr caadar caaddr cadaar cadadr caddar cadddr
+      cdaaar cdaadr cdadar cdaddr cddaar cddadr cdddar cddddr
       ;; other list accessors
-      FIRST REST
-      SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH
+      first rest
+      second third fourth fifth sixth seventh eighth ninth tenth
       ;; alphabetical order from here down
-      ABS
-      ADJUSTABLE-ARRAY-P
-      ALPHA-CHAR-P ALPHANUMERICP
+      abs
+      adjustable-array-p
+      alpha-char-p alphanumericp
       ;;; Compiling ARRAY-ELEMENT-TYPE refers to the type CLASS
       ;;; which isn't defined yet. Why does it?
-      ARRAY-DIMENSIONS #|ARRAY-ELEMENT-TYPE|# ARRAY-HAS-FILL-POINTER-P
-      ARRAY-IN-BOUNDS-P ARRAY-RANK ARRAY-TOTAL-SIZE ARRAYP
-      ATOM
-      BIT-NOT BIT-VECTOR-P BOTH-CASE-P BOUNDP
-      BUTLAST BYTE-POSITION BYTE-SIZE
-      CEILING CHAR-CODE CHAR-DOWNCASE CHAR-EQUAL CHAR-GREATERP
-      CHAR-INT CHAR-LESSP CHAR-NOT-EQUAL
-      CHAR-NOT-GREATERP CHAR-NOT-LESSP CHAR-UPCASE
-      CHAR/= CHAR< CHAR<= CHAR= CHAR> CHAR>=
-      CHARACTER CHARACTERP
-      CODE-CHAR COMPILED-FUNCTION-P COMPLEMENT
-      COMPLEX COMPLEXP CONSP
-      DENOMINATOR
-      DIGIT-CHAR DIGIT-CHAR-P
-      ENDP EVENP FBOUNDP FDEFINITION FIND-SYMBOL
-      FLOAT FLOATP FLOOR FUNCALL FUNCTIONP
-      GRAPHIC-CHAR-P
-      HASH-TABLE-P
-      IDENTITY
-      INTEGER-LENGTH
-      INTEGERP
-      INTERN
-      ISQRT
-      KEYWORDP
-      LAST LENGTH LIST* LIST-LENGTH LISTP
-      LOGCOUNT LOGNOT LOWER-CASE-P
-      MAX MIN MINUSP
-      NBUTLAST NOT NREVERSE
-      NSTRING-CAPITALIZE NSTRING-DOWNCASE NSTRING-UPCASE
-      NULL NUMBERP NUMERATOR
-      ODDP
-      PACKAGEP PATHNAMEP PLUSP
-      REALP REVERSE ROUND
-      SBIT SIGNUM
-      SIMPLE-BIT-VECTOR-P SIMPLE-STRING-P SIMPLE-VECTOR-P
-      SPECIAL-OPERATOR-P SQRT
-      STANDARD-CHAR-P
-      STREAMP STRING
-      STRING-CAPITALIZE STRING-DOWNCASE STRING-UPCASE STRINGP SXHASH
-      SYMBOL-FUNCTION SYMBOL-NAME SYMBOL-PACKAGE SYMBOL-PLIST
-      SYMBOL-VALUE SYMBOLP
-      TRUNCATE
-      UPPER-CASE-P
-      VALUES-LIST
-      VECTOR-POP
-      VECTORP
-      ZEROP))))
+      array-dimensions #|ARRAY-ELEMENT-TYPE|# array-has-fill-pointer-p
+      array-in-bounds-p array-rank array-total-size arrayp
+      atom
+      bit-not bit-vector-p both-case-p boundp
+      butlast byte-position byte-size
+      ceiling char-code char-downcase char-equal char-greaterp
+      char-int char-lessp char-not-equal
+      char-not-greaterp char-not-lessp char-upcase
+      char/= char< char<= char= char> char>=
+      character characterp
+      code-char compiled-function-p complement
+      complex complexp consp
+      denominator
+      digit-char digit-char-p
+      endp evenp fboundp fdefinition find-symbol
+      float floatp floor funcall functionp
+      graphic-char-p
+      hash-table-p
+      identity
+      integer-length
+      integerp
+      intern
+      isqrt
+      keywordp
+      last length list* list-length listp
+      logcount lognot lower-case-p
+      max min minusp
+      nbutlast not nreverse
+      nstring-capitalize nstring-downcase nstring-upcase
+      null numberp numerator
+      oddp
+      packagep pathnamep plusp
+      realp reverse round
+      sbit signum
+      simple-bit-vector-p simple-string-p simple-vector-p
+      special-operator-p sqrt
+      standard-char-p
+      streamp string
+      string-capitalize string-downcase string-upcase stringp sxhash
+      symbol-function symbol-name symbol-package symbol-plist
+      symbol-value symbolp
+      truncate
+      upper-case-p
+      values-list
+      vector-pop
+      vectorp
+      zerop))))
 
  (setq *binary-functions*
   (sb-impl::%stuff-hash-table

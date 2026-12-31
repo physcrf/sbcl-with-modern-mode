@@ -854,9 +854,9 @@
        ,@(unless (eq named :direct)  ;; handle-single-step-around-trap can't handle it
            `((when step-instrumenting
                (emit-single-step-test)
-               (inst jmp :e DONE)
+               (inst jmp :e done)
                (inst break single-step-around-trap))))
-       DONE
+       done
 
        (note-this-location vop :call-site)
 
@@ -1082,10 +1082,10 @@
     ;; Avoid the copy if there are no more args.
     (cond ((zerop fixed)
            (inst test ecx-tn ecx-tn)
-           (inst jmp :z JUST-ALLOC-FRAME))
+           (inst jmp :z just-alloc-frame))
           (t
            (inst cmp ecx-tn (fixnumize fixed))
-           (inst jmp :be JUST-ALLOC-FRAME)))
+           (inst jmp :be just-alloc-frame)))
 
     ;; Allocate the space on the stack.
     ;; stack = ebp + sp->fp-offset - (max 3 frame-size) - (nargs - fixed)
@@ -1118,7 +1118,7 @@
            ;; Number to copy = nargs-3
            (inst sub ecx-tn (fixnumize register-arg-count))
            ;; Everything of interest in registers.
-           (inst jmp :be DO-REGS))
+           (inst jmp :be do-regs))
           (t
            ;; Number to copy = nargs-fixed
            (inst sub ecx-tn (fixnumize fixed))))
@@ -1126,7 +1126,7 @@
     (let ((delta (* n-word-bytes
                     (- (max 3 (sb-allocated-size 'stack))
                        fixed)))
-          (LOOP (gen-label)))
+          (loop (gen-label)))
       (cond ((zerop delta)
              ;; nothing to move!
              )
@@ -1137,7 +1137,7 @@
              ;; esp currently points at the end of the source args.
              (inst push ebx-tn)
 
-             (emit-label LOOP)
+             (emit-label loop)
              (inst sub ecx-tn n-word-bytes)
              (inst mov ebx-tn (make-ea :dword
                                        :base esp-tn :index ecx-tn
@@ -1149,7 +1149,7 @@
                                 ;; add (abs delta)
                                 :disp (- n-word-bytes delta))
                    ebx-tn)
-             (inst jmp :nz LOOP)
+             (inst jmp :nz loop)
 
              (inst pop ebx-tn))
             ((plusp delta)
@@ -1160,7 +1160,7 @@
              (inst push esi-tn)
 
              (inst xor ebx-tn ebx-tn)
-             (emit-label LOOP)
+             (emit-label loop)
              (inst mov esi-tn (make-ea :dword
                                        :base esp-tn :index ebx-tn
                                        ;; PUSHed 2 words
@@ -1172,11 +1172,11 @@
                    esi-tn)
              (inst add ebx-tn n-word-bytes)
              (inst sub ecx-tn n-word-bytes)
-             (inst jmp :nz LOOP)
+             (inst jmp :nz loop)
 
              (inst pop esi-tn)
              (inst pop ebx-tn))))
-    DO-REGS
+    do-regs
     ;; stack can now be set to its final size
     (when (< (max 3 (sb-allocated-size 'stack)) fixed)
       (inst add esp-tn (* n-word-bytes
@@ -1210,18 +1210,18 @@
         (if (zerop i)
             (inst test ecx-tn ecx-tn)
             (inst cmp ecx-tn (fixnumize i)))
-        (inst jmp :e DONE)))
+        (inst jmp :e done)))
 
-    (inst jmp DONE)
+    (inst jmp done)
 
-    JUST-ALLOC-FRAME
+    just-alloc-frame
     (inst lea esp-tn
           (make-ea :dword :base ebp-tn
                    :disp (* n-word-bytes
                             (- sp->fp-offset
                                (max 3 (sb-allocated-size 'stack))))))
 
-    DONE))
+    done))
 
 (define-vop ()
   (:translate sb-c::%more-kw-arg)
@@ -1307,7 +1307,7 @@
             (inst lea ecx (make-ea :dword :index count :scale (ash 1 shift)))))
       ;; Setup for the CDR of the last cons (or the entire result) being NIL.
       (inst mov result nil-value)
-      (inst jecxz DONE)
+      (inst jecxz done)
       (pseudo-atomic (:elide-if stack-allocate-p)
        ;; Produce an untagged pointer into DST
        (allocation 'list ecx 0 node stack-allocate-p dst)
@@ -1318,7 +1318,7 @@
        ;; The rightmost arguments are at lower addresses.
        ;; Start by indexing the last argument
        (inst neg ecx)
-       (emit-label LOOP)
+       (emit-label loop)
        ;; Grab one value and store into this cons. Use ECX as an index into the
        ;; vector of values in CONTEXT, but add 4 because CONTEXT points exactly at
        ;; the 0th value, which means that the index is 1 word too low.
@@ -1404,10 +1404,10 @@
   #+sb-thread
   (progn
     #+win32 (inst push eax-tn)
-    (with-tls-ea (EA :base #+win32 eax-tn #-win32 :unused
+    (with-tls-ea (ea :base #+win32 eax-tn #-win32 :unused
                      :disp-type :constant
                      :disp (* thread-stepping-slot n-word-bytes))
-      (inst cmp EA 0 :maybe-fs))
+      (inst cmp ea 0 :maybe-fs))
     #+win32 (inst pop eax-tn))
   #-sb-thread
   (inst cmp (make-ea-for-symbol-value sb-impl::*stepping*) 0))
@@ -1416,7 +1416,7 @@
   (:vop-var vop)
   (:generator 3
      (emit-single-step-test)
-     (inst jmp :e DONE)
+     (inst jmp :e done)
      (inst break single-step-before-trap)
-     DONE
+     done
      (note-this-location vop :internal-error)))

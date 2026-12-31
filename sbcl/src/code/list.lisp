@@ -1525,7 +1525,7 @@
                         `(do ((list list (cdr list)))
                              ((null list) nil)
                            (let ((this (car list)))
-                             ,(let ((cxx (if (char= #\A (char (string name) 0))
+                             ,(let ((cxx (if (char-equal #\A (char (string name) 0))
                                              'car    ; assoc, assoc-if, assoc-if-not
                                              'cdr))) ; rassoc, rassoc-if, rassoc-if-not
                                    (ecase name

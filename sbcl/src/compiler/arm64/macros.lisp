@@ -235,20 +235,20 @@
         (inst ldp tmp-tn flag-tn (@ thread-tn (* n-word-bytes tlab)))
         (inst add result-tn tmp-tn (add-sub-immediate size result-tn))
         (inst cmp result-tn flag-tn)
-        (inst b :hi ALLOC)
+        (inst b :hi alloc)
         #-sb-thread (inst str result-tn (@ null-tn (load-store-offset (- region-offset nil-value-offset))))
         #+sb-thread (storew result-tn thread-tn tlab)
 
-        (emit-label BACK-FROM-ALLOC)
+        (emit-label back-from-alloc)
         (inst add result-tn tmp-tn lowtag)
         (assemble (:elsewhere)
-          (emit-label ALLOC)
+          (emit-label alloc)
           (if overflow
               (funcall overflow)
               (allocation-tramp type
                                 result-tn
                                 size
-                                BACK-FROM-ALLOC
+                                back-from-alloc
                                 systemp))))))
 
 (defmacro with-fixed-allocation ((result-tn flag-tn type-code size

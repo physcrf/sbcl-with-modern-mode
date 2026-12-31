@@ -32,7 +32,7 @@
   (flet ((assemble-it (n)
            (let ((segment (sb-assem:make-segment)))
              (sb-assem:assemble (segment)
-               (dolist (instruction (subst n :ARGC c-prog)
+               (dolist (instruction (subst n :argc c-prog)
                                     (sb-assem:segment-buffer segment))
                  (apply #'sb-assem:inst* (car instruction) (cdr instruction)))))))
     (dotimes (n-args 4)
@@ -43,7 +43,7 @@
           (let ((my-little-alien
                  (%sap-alien (vector-sap the-code)
                              (parse-alien-type '(function long) nil)))
-                (expect  (concatenate 'list (subseq '(#\A 311 T) 0 n-args)
+                (expect  (concatenate 'list (subseq '(#\A 311 t) 0 n-args)
                                       (subseq '(0 0 0) n-args 3)))
                 (monkeybiz-result))
             (declare (special monkeybiz-result))
@@ -51,7 +51,7 @@
             (format t "Call with ~D arg~:P: ~S~%" n-args monkeybiz-result)
             (assert (equal monkeybiz-result expect))))))))
 
-#+X86-64
+#+x86-64
 (test-util:with-test (:name :call-into-lisp)
   ;; Obviously we need a C function to call the Lisp function, so here's one,
   ;; carefully hand-crafted so as to need no input arguments,
@@ -61,13 +61,13 @@
      ;; Making room for 3 args aligns the stack to a 16-byte boundary
      ;; presuming it was at CALL to me. Darwin requires the alignment, others don't care.
      `((sub ,rsp-tn 24)
-       (mov ,rdi-tn ,(get-lisp-obj-address T)) ; in case T is above #x7fffffff
+       (mov ,rdi-tn ,(get-lisp-obj-address t)) ; in case T is above #x7fffffff
        (mov :qword ,(ea 16 rsp-tn) ,rdi-tn)
        (mov :qword ,(ea  8 rsp-tn) ,(fixnumize 311))
        (mov :qword ,(ea  0 rsp-tn) ,(get-lisp-obj-address #\A))
        (mov ,rdi-tn ,(get-lisp-obj-address #'monkeybiz)) ; C arg 0 = Lisp function
        (mov ,rsi-tn ,rsp-tn)                             ; C arg 1 = argv
-       (mov ,rdx-tn :ARGC)                               ; C arg 2 = argc
+       (mov ,rdx-tn :argc)                               ; C arg 2 = argc
        (mov ,rcx-tn ,thread-tn)                          ; C arg 3 = thread
        (mov ,rax-tn ,(sap-int
                       (alien-value-sap

@@ -93,7 +93,7 @@
      (assert (equal (apply #'non-eql-arguments arguments) expected)))
    '(((1)       (integer (real (number (t 4)))))
      ((1/2)     (real (number (t 5/2))))
-     ((#C(1 2)) (number (t #C(2 2)))))))
+     ((#c(1 2)) (number (t #c(2 2)))))))
 
 ;;; Test EQL specializers which always require a dedicated method in
 ;;; the CALL-NEXT-METHOD argument checker.
@@ -130,5 +130,5 @@
      ((5)       error)
      ((6)       (integer (real (number (t 9)))))
      ((1/2)     (real (number (t 5/2))))
-     ((#C(1 2)) (number (t #C(2 2))))
+     ((#c(1 2)) (number (t #c(2 2))))
      ((:foo)    (t :foo)))))

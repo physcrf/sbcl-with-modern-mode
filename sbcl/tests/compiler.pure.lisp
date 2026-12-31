@@ -318,7 +318,7 @@
            (assert (= (length expected) (length style-warnings)))
            (dolist (warning style-warnings)
              (let ((expect-one (pop expected)))
-               (assert (search expect-one
+               (assert (test-util:search-ci expect-one
                                (with-standard-io-syntax
                                  (let ((*print-right-margin* nil))
                                    (princ-to-string warning))))
@@ -347,7 +347,7 @@
              (macrolet ((mint (y) `'(:mint ,(mext y))))
                (list (mext '(1 2))
                      (mint (1 2)))))
-           '((:MEXT 1 2) (:MINT (:MEXT 1 2))))))
+           '((:mext 1 2) (:mint (:mext 1 2))))))
 
 ;;; bug 48c: SYMBOL-MACROLET should signal PROGRAM-ERROR if introduced
 ;;; symbol is declared to be SPECIAL
@@ -1562,7 +1562,7 @@
 
 ;;; bug 304: SBCL produced something similar to (/ (ASH x 4) 8)
 (defun %ash/right-note-p (condition)
-  (search "%ASH/RIGHT" (first (simple-condition-format-arguments condition))))
+  (test-util:search-ci "%ASH/RIGHT" (first (simple-condition-format-arguments condition))))
 (with-test (:name (compile deref :bug-304))
   (checked-compile
    '(lambda (a i)
@@ -1711,18 +1711,18 @@
    :allow-warnings t)
 
   (checked-compile
-   '(LAMBDA (A B C D)
-     (DECLARE (NOTINLINE LOGORC1 BYTE MASK-FIELD))
-     (DECLARE
-      (OPTIMIZE (SPEED 1)
-       (SPACE 1)
-       (SAFETY 1)
-       (DEBUG 3)
-       (COMPILATION-SPEED 0)))
-     (MASK-FIELD (BYTE 7 26)
-      (PROGN
-        (TAGBODY (THE INTEGER (CATCH 'CT4 (LOGORC1 C -15950))) 1)
-        B)))
+   '(lambda (a b c d)
+     (declare (notinline logorc1 byte mask-field))
+     (declare
+      (optimize (speed 1)
+       (space 1)
+       (safety 1)
+       (debug 3)
+       (compilation-speed 0)))
+     (mask-field (byte 7 26)
+      (progn
+        (tagbody (the integer (catch 'ct4 (logorc1 c -15950))) 1)
+        b)))
    :allow-style-warnings t)
 
   (checked-compile
@@ -2224,7 +2224,7 @@
           (error "This is unreachable."))))))
 
 (with-test (:name (:compiler :constraint-propagation :float-bounds-3
-                             :LP-894498))
+                             :lp-894498))
   (assert-code-deletion-note
    `(lambda (x)
       (declare (type (single-float 0.0) x))
@@ -2233,7 +2233,7 @@
           (error "This is unreachable."))))))
 
 (with-test (:name (:compiler :constraint-propagation :float-bounds-4
-                             :LP-894498))
+                             :lp-894498))
   (assert-code-deletion-note
    `(lambda (x y)
       (declare (type (single-float 0.0) x)
@@ -2868,7 +2868,7 @@
 ;;; (&OPTIONAL-DISPATCH ...) as their names.
 (with-test (:name :hairy-function-name)
   (assert (eq 'read-line (nth-value 2 (function-lambda-expression #'read-line))))
-  (assert (equal "#<FUNCTION READ-LINE>" (princ-to-string #'read-line))))
+  (assert (equal "#<function read-line>" (princ-to-string #'read-line))))
 
 ;;; PROGV + RESTRICT-COMPILER-POLICY
 ;; META: there's a test in compiler.impure.lisp that also tests
@@ -3503,7 +3503,7 @@
   (checked-compile-and-assert ()
       `(lambda (stuff)
          (make-array (map 'list 'length stuff)))
-    (('((1 2) (1 2 3))) #2A((0 0 0) (0 0 0)) :test #'equalp )))
+    (('((1 2) (1 2 3))) #2a((0 0 0) (0 0 0)) :test #'equalp )))
 
 (with-test (:name :fp-decoding-funs-not-flushable-in-safe-code)
   (dolist (name '(float-sign float-radix float-digits float-precision decode-float
@@ -3803,18 +3803,18 @@
 
 (with-test (:name (compile :bug-655203-regression))
   (let ((fun (checked-compile
-              `(LAMBDA (VARIABLE)
-                 (LET ((CONTINUATION
-                        (LAMBDA
-                            (&OPTIONAL DUMMY &REST OTHER)
-                          (DECLARE (IGNORE OTHER))
-                          (PRIN1 DUMMY)
-                          (PRIN1 VARIABLE))))
-                   (FUNCALL CONTINUATION (LIST 1 2)))))))
+              `(lambda (variable)
+                 (let ((continuation
+                        (lambda
+                            (&optional dummy &rest other)
+                          (declare (ignore other))
+                          (prin1 dummy)
+                          (prin1 variable))))
+                   (funcall continuation (list 1 2)))))))
     ;; This used to signal a bogus type-error.
     (assert (equal (with-output-to-string (*standard-output*)
                      (funcall fun t))
-                   "(1 2)T"))))
+                   "(1 2)t"))))
 
 (with-test (:name :constant-concatenate-compile-time)
   (flet ((make-lambda (n)
@@ -4058,16 +4058,16 @@
 (with-test (:name (compile :cmpps))
   (checked-compile-and-assert ()
       `(lambda (x)
-         (= #C(2.0 3.0) (the (complex single-float) x)))
-    ((#C(2.0 3.0)) t)
-    ((#C(1.0 2.0)) nil)))
+         (= #c(2.0 3.0) (the (complex single-float) x)))
+    ((#c(2.0 3.0)) t)
+    ((#c(1.0 2.0)) nil)))
 
 (with-test (:name (compile :cmppd))
   (checked-compile-and-assert ()
       `(lambda (x)
-         (= #C(2d0 3d0) (the (complex double-float) x)))
-    ((#C(2d0 3d0)) t)
-    ((#C(1d0 2d0)) nil)))
+         (= #c(2d0 3d0) (the (complex double-float) x)))
+    ((#c(2d0 3d0)) t)
+    ((#c(1d0 2d0)) nil)))
 
 (with-test (:name (compile :lvar-externally-checkable-type-nil))
   ;; Used to signal a BUG during compilation.
@@ -4083,8 +4083,8 @@
                       (expt 10 (expt 7 (- 2 i))))))
 
 (with-test (:name (compile simple-type-error :in-bound-propagation-b))
-  (assert (equal `(FUNCTION (UNSIGNED-BYTE)
-                            (VALUES (SINGLE-FLOAT -1F0 1F0) &OPTIONAL))
+  (assert (equal `(function (unsigned-byte)
+                            (values (single-float -1f0 1f0) &optional))
                  (sb-kernel:%simple-fun-type
                   (checked-compile `(lambda (i)
                                       (declare (unsigned-byte i))
@@ -4125,8 +4125,8 @@
   (checked-compile-and-assert ()
       `(lambda (x)
          (declare (type (complex single-float) x))
-         (+ #C(0.0 1.0) x))
-    ((#C(1.0 2.0)) #C(1.0 3.0))))
+         (+ #c(0.0 1.0) x))
+    ((#c(1.0 2.0)) #c(1.0 3.0))))
 
 ;; A refactoring  1.0.12.18 caused lossy computation of primitive
 ;; types for member types.
@@ -4181,7 +4181,7 @@
 
 (with-test (:name (compile :interval-div-signed-zero))
   (checked-compile-and-assert ()
-      `(Lambda (a)
+      `(lambda (a)
          (declare (type (member 0 -272413371076) a))
          (ffloor (the number a) -63243.127451934015d0))
     ((0) (values -0d0 0d0))))
@@ -4370,7 +4370,7 @@
          (equal source '#'(lambda ("foo"))))))))
 
 (defun cell-note-p (condition)
-  (search "Allocating a value-cell at runtime for"
+  (test-util:search-ci "Allocating a value-cell at runtime for"
           (princ-to-string condition)))
 (with-test (:name (compile :escape-analysis-for-nlxs)
             :serial t
@@ -4564,7 +4564,7 @@
 
 (with-test (:name (compile :bug-1181684))
   (checked-compile `(lambda ()
-                      (let ((hash #xD13CCD13))
+                      (let ((hash #xd13ccd13))
                         (setf hash (logand most-positive-word
                                            (ash hash 5)))))))
 
@@ -4590,7 +4590,7 @@
 ;; be reported as mismatches with the value NIL.  Make sure we get
 ;; a warning, but that it doesn't complain about a constant NIL ...
 ;; of type FIXNUM.
-(with-test (:name (compile :multiple-use-lvar-interpreted-as-NIL :cast))
+(with-test (:name (compile :multiple-use-lvar-interpreted-as-nil :cast))
   (let ((warnings (nth-value
                    2 (checked-compile `(lambda (x y z)
                                          (declare (type fixnum y z))
@@ -4598,13 +4598,13 @@
                                       :allow-warnings 'sb-int:type-warning))))
     (assert warnings)
     (assert (notany (lambda (condition)
-                      (search "Constant "
+                      (test-util:search-ci "Constant "
                               (sb-format::unparse-fmt-control
                                (simple-condition-format-control
                                 condition))))
                     warnings))))
 
-(with-test (:name (compile :multiple-use-lvar-interpreted-as-NIL catch))
+(with-test (:name (compile :multiple-use-lvar-interpreted-as-nil catch))
   (let ((warnings (nth-value
                    3 (checked-compile `(lambda (x y z f)
                                          (declare (type fixnum y z))
@@ -4873,7 +4873,7 @@
         (list (make-list 1000 :initial-element nil))
         (vector (make-array 1000 :initial-element nil)))
     (macrolet ((test (quantifier)
-                 (let ((function (make-symbol (format nil "TEST-~A" quantifier))))
+                 (let ((function (make-symbol (format nil "test-~A" quantifier))))
                    `(flet ((,function (function sequence)
                              (,quantifier function sequence)))
                       (ctu:assert-no-consing (,function constantly-t list))
@@ -5038,7 +5038,7 @@
     (assert (= 1 (length warnings)))
     (multiple-value-bind (ok err) (ignore-errors (funcall fun 42))
       (assert (not ok))
-      (assert (search "FLET FOO" (princ-to-string err))))))
+      (assert (test-util:search-ci "FLET FOO" (princ-to-string err))))))
 
 (with-test (:name :bug-1310574-0)
   (checked-compile `(lambda (a)
@@ -5106,11 +5106,11 @@
                  (let* ((hint-permitted-carriers (first hint))
                         (preferred-end-airports
                          (ecase schedule-generation-method
-                           (:DEPARTURE preferred-destinations)
-                           (:ARRIVAL preferred-origins)))
+                           (:departure preferred-destinations)
+                           (:arrival preferred-origins)))
                         (revised-permitted-carriers
                          (cond ((and hint-permitted-carriers
-                                     (not (eq permitted-carriers :ANY)))
+                                     (not (eq permitted-carriers :any)))
                                 (intersection permitted-carriers
                                               hint-permitted-carriers))
                                (hint-permitted-carriers)
@@ -5185,7 +5185,7 @@
    `(lambda (a &optional (b (error "nope")) (c (error "nope")))
       (values c b a))))
 
-(with-test (:name :nth-value-of-non-constant-N :skipped-on :interpreter
+(with-test (:name :nth-value-of-non-constant-n :skipped-on :interpreter
             :serial t)
   (labels ((foo (n f) (nth-value n (funcall f)))
            (bar () (values 0 1 2 3 4 5 6 7 8 9)))
@@ -5232,7 +5232,7 @@
   (assert (constantp `(the (function (list) t) ,#'car))))
 
 (with-test (:name :arg-count-error)
-  (assert (eq :win (handler-case (funcall (intern "CONS") 1 2 3)
+  (assert (eq :win (handler-case (funcall (intern "cons") 1 2 3)
                      (sb-int:simple-program-error () :win)
                      (condition () :lose)))))
 
@@ -5382,7 +5382,7 @@
               (flet ((jump () (go loop)))
                 (jump))
             loop
-              (setf z (the fixnum (if (= x 1) #xFFF a)))
+              (setf z (the fixnum (if (= x 1) #xfff a)))
               (unless (= x 0)
                 (setf x 0)
                 (go loop)))
@@ -5472,7 +5472,7 @@
          (declare (type (complex single-float) x))
          (member (the (eql #c(0.0 0.0)) x)
                  '(1 2 3 9912477572127105188)))
-    ((#C(0.0 0.0)) nil)))
+    ((#c(0.0 0.0)) nil)))
 
 (with-test (:name (compile svref :constant))
   (checked-compile-and-assert ()
@@ -5579,7 +5579,7 @@
     (declare (ignore fun failure warnings))
     (loop for c in style-warnings
           do
-          (assert (search "NINTERSECTION"
+          (assert (test-util:search-ci "NINTERSECTION"
                           (princ-to-string c))))))
 
 (with-test (:name :adjust-array-semi-important-result)
@@ -5604,14 +5604,14 @@
     (declare (ignore fun failure))
     (loop for c in warnings
           do
-          (assert (search "NUNION"
+          (assert (test-util:search-ci "NUNION"
                           (princ-to-string c))))))
 
 (with-test (:name :%array-data-complex-type-derivation)
   (let ((type (funcall (checked-compile
                         `(lambda (x)
                            (ctu:compiler-derived-type (sb-kernel:%array-data (the array x)))))
-                       #2A())))
+                       #2a())))
     (assert (eq type 'array))))
 
 (with-test (:name :equalp-transofrm)
@@ -5887,7 +5887,7 @@
     (declare (ignore fun))
     (assert failure-p)
     (assert (= (length warnings) 1))
-    (search "The function CONS is called by"
+    (test-util:search-ci "The function CONS is called by"
             (princ-to-string (first warnings)))))
 
 (with-test (:name :set-type-conflict)
@@ -5992,8 +5992,8 @@
       `(lambda (x) (* 4.457268f31 4 x -46253801283659))
     ((5.0f-9) -4.123312f37))
   (checked-compile-and-assert ()
-      `(lambda (x) (* #C(4.457268f31 0.0) 4 x -46253801283659))
-    ((5.0f-9) #C(-4.123312f37 -0.0))))
+      `(lambda (x) (* #c(4.457268f31 0.0) 4 x -46253801283659))
+    ((5.0f-9) #c(-4.123312f37 -0.0))))
 
 (with-test (:name :reducing-constants.2)
   (let* ((fun (checked-compile `(lambda () (* 1.0 2 (expt 2 127))))))
@@ -6038,7 +6038,7 @@
   (checked-compile-and-assert ()
       `(lambda (x)
          (make-array '(1 2) :element-type 'list :initial-contents x))
-      (('(((1 2) (3 4)))) #2A(((1 2) (3 4))) :test #'equalp)))
+      (('(((1 2) (3 4)))) #2a(((1 2) (3 4))) :test #'equalp)))
 
 (with-test (:name :unknown-values-receiver-register-clobber)
   (checked-compile-and-assert ()
@@ -6066,7 +6066,7 @@
              (declare (ignore fun warnings style-warnings notes))
              (assert failure-p)
              (assert (= 1 (length compiler-errors)))
-             (assert (search "is not a proper list."
+             (assert (test-util:search-ci "is not a proper list."
                              (princ-to-string (first compiler-errors)))))))
     (test '(cons 1 . 2))
     (test '((lambda (x) x) . 3))
@@ -6522,7 +6522,7 @@
                         :allow-style-warnings 'sb-c::type-style-warning
                         :allow-notes nil))))
     (assert (= (length style-warnings) 1))
-    (assert (search "Constant \"str\" conflicts with its asserted type FIXNUM."
+    (assert (test-util:search-ci "Constant \"str\" conflicts with its asserted type FIXNUM."
                     (princ-to-string (first style-warnings)))))
   (checked-compile '(lambda (foo)
                      (let ((x (if foo 13 nil)))

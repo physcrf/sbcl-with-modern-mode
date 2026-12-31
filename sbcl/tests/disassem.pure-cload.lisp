@@ -13,7 +13,7 @@
 (with-test (:name :disassemble-annotate-funs
             :fails-on (or :ppc :sparc :mips))
   (let ((dis (with-output-to-string (str) (disassemble #'disassemble-annotate-funs :use-labels nil :stream str))))
-    (assert (search "PRINC" dis))
-    (assert (search "PRINT" dis))
-    (assert (search "DISASSEMBLE-ANNOTATE-FUNS-F" dis))
-    (assert (search "DISASSEMBLE-ANNOTATE-FUNS-F2" dis))))
+    (assert (test-util:search-ci "PRINC" dis))
+    (assert (test-util:search-ci "PRINT" dis))
+    (assert (test-util:search-ci "DISASSEMBLE-ANNOTATE-FUNS-F" dis))
+    (assert (test-util:search-ci "DISASSEMBLE-ANNOTATE-FUNS-F2" dis))))

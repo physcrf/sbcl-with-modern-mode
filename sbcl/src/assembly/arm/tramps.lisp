@@ -36,7 +36,7 @@
                          :assembly-routine))
   (dotimes (i (- simple-fun-insts-offset 2))
     (inst word nil-value))
-  UNDEFINED-ALIEN-TRAMP
+  undefined-alien-tramp
   ;; Zero out C arguments, they are not descriptors
   (inst mov r0 0)
   (inst mov r1 0)

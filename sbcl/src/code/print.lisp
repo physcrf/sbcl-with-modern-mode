@@ -800,7 +800,7 @@ variable: an unreadable object representing the error is printed instead.")
   (macrolet ((advance (tag &optional (at-end t))
                `(progn
                  (when (= index len)
-                   ,(if at-end '(go TEST-SIGN) '(return nil)))
+                   ,(if at-end '(go test-sign) '(return nil)))
                  (setq current (schar name index)
                        code (char-code current)
                        bits (cond ; FIXME
@@ -843,12 +843,12 @@ variable: an unreadable object representing the error is printed instead.")
            (code 0)
            current)
       (declare (fixnum len base index bits code))
-      (advance START t)
+      (advance start t)
 
-     TEST-SIGN ; At end, see whether it is a sign...
+     test-sign ; At end, see whether it is a sign...
       (return (not (test sign)))
 
-     OTHER ; not potential number, see whether funny chars...
+     other ; not potential number, see whether funny chars...
       (let ((mask (logxor (logior lowercase-attribute uppercase-attribute
                                   funny-attribute)
                           letter-attribute)))
@@ -866,98 +866,98 @@ variable: an unreadable object representing the error is printed instead.")
                                    mask))
               (return-from symbol-quotep t)))))
 
-     START
+     start
       (when (digitp)
         (if (test letter)
-            (advance LAST-DIGIT-ALPHA)
-            (advance DIGIT)))
-      (when (test letter number other slash) (advance OTHER nil))
-      (when (char= current #\.) (advance DOT-FOUND))
-      (when (test sign extension) (advance START-STUFF nil))
+            (advance last-digit-alpha)
+            (advance digit)))
+      (when (test letter number other slash) (advance other nil))
+      (when (char= current #\.) (advance dot-found))
+      (when (test sign extension) (advance start-stuff nil))
       (return t)
 
-     DOT-FOUND ; leading dots...
-      (when (test letter) (advance START-DOT-MARKER nil))
-      (when (digitp) (advance DOT-DIGIT))
-      (when (test number other) (advance OTHER nil))
-      (when (test extension slash sign) (advance START-DOT-STUFF nil))
-      (when (char= current #\.) (advance DOT-FOUND))
+     dot-found ; leading dots...
+      (when (test letter) (advance start-dot-marker nil))
+      (when (digitp) (advance dot-digit))
+      (when (test number other) (advance other nil))
+      (when (test extension slash sign) (advance start-dot-stuff nil))
+      (when (char= current #\.) (advance dot-found))
       (return t)
 
-     START-STUFF ; leading stuff before any dot or digit
+     start-stuff ; leading stuff before any dot or digit
       (when (digitp)
         (if (test letter)
-            (advance LAST-DIGIT-ALPHA)
-            (advance DIGIT)))
-      (when (test number other) (advance OTHER nil))
-      (when (test letter) (advance START-MARKER nil))
-      (when (char= current #\.) (advance START-DOT-STUFF nil))
-      (when (test sign extension slash) (advance START-STUFF nil))
+            (advance last-digit-alpha)
+            (advance digit)))
+      (when (test number other) (advance other nil))
+      (when (test letter) (advance start-marker nil))
+      (when (char= current #\.) (advance start-dot-stuff nil))
+      (when (test sign extension slash) (advance start-stuff nil))
       (return t)
 
-     START-MARKER ; number marker in leading stuff...
-      (when (test letter) (advance OTHER nil))
-      (go START-STUFF)
+     start-marker ; number marker in leading stuff...
+      (when (test letter) (advance other nil))
+      (go start-stuff)
 
-     START-DOT-STUFF ; leading stuff containing dot without digit...
-      (when (test letter) (advance START-DOT-STUFF nil))
-      (when (digitp) (advance DOT-DIGIT))
-      (when (test sign extension dot slash) (advance START-DOT-STUFF nil))
-      (when (test number other) (advance OTHER nil))
+     start-dot-stuff ; leading stuff containing dot without digit...
+      (when (test letter) (advance start-dot-stuff nil))
+      (when (digitp) (advance dot-digit))
+      (when (test sign extension dot slash) (advance start-dot-stuff nil))
+      (when (test number other) (advance other nil))
       (return t)
 
-     START-DOT-MARKER ; number marker in leading stuff with dot..
+     start-dot-marker ; number marker in leading stuff with dot..
       ;; leading stuff containing dot without digit followed by letter...
-      (when (test letter) (advance OTHER nil))
-      (go START-DOT-STUFF)
+      (when (test letter) (advance other nil))
+      (go start-dot-stuff)
 
-     DOT-DIGIT ; in a thing with dots...
-      (when (test letter) (advance DOT-MARKER))
-      (when (digitp) (advance DOT-DIGIT))
-      (when (test number other) (advance OTHER nil))
-      (when (test sign extension dot slash) (advance DOT-DIGIT))
+     dot-digit ; in a thing with dots...
+      (when (test letter) (advance dot-marker))
+      (when (digitp) (advance dot-digit))
+      (when (test number other) (advance other nil))
+      (when (test sign extension dot slash) (advance dot-digit))
       (return t)
 
-     DOT-MARKER ; number marker in number with dot...
-      (when (test letter) (advance OTHER nil))
-      (go DOT-DIGIT)
+     dot-marker ; number marker in number with dot...
+      (when (test letter) (advance other nil))
+      (go dot-digit)
 
-     LAST-DIGIT-ALPHA ; previous char is a letter digit...
+     last-digit-alpha ; previous char is a letter digit...
       (when (or (digitp) (test sign slash))
-        (advance ALPHA-DIGIT))
-      (when (test letter number other dot) (advance OTHER nil))
+        (advance alpha-digit))
+      (when (test letter number other dot) (advance other nil))
       (return t)
 
-     ALPHA-DIGIT ; seen a digit which is a letter...
+     alpha-digit ; seen a digit which is a letter...
       (when (or (digitp) (test sign slash))
         (if (test letter)
-            (advance LAST-DIGIT-ALPHA)
-            (advance ALPHA-DIGIT)))
-      (when (test letter) (advance ALPHA-MARKER))
-      (when (test number other dot) (advance OTHER nil))
+            (advance last-digit-alpha)
+            (advance alpha-digit)))
+      (when (test letter) (advance alpha-marker))
+      (when (test number other dot) (advance other nil))
       (return t)
 
-     ALPHA-MARKER ; number marker in number with alpha digit...
-      (when (test letter) (advance OTHER nil))
-      (go ALPHA-DIGIT)
+     alpha-marker ; number marker in number with alpha digit...
+      (when (test letter) (advance other nil))
+      (go alpha-digit)
 
-     DIGIT ; seen only ordinary (non-alphabetic) numeric digits...
+     digit ; seen only ordinary (non-alphabetic) numeric digits...
       (when (digitp)
         (if (test letter)
-            (advance ALPHA-DIGIT)
-            (advance DIGIT)))
-      (when (test number other) (advance OTHER nil))
-      (when (test letter) (advance MARKER))
-      (when (test extension slash sign) (advance DIGIT))
-      (when (char= current #\.) (advance DOT-DIGIT))
+            (advance alpha-digit)
+            (advance digit)))
+      (when (test number other) (advance other nil))
+      (when (test letter) (advance marker))
+      (when (test extension slash sign) (advance digit))
+      (when (char= current #\.) (advance dot-digit))
       (return t)
 
-     MARKER ; number marker in a numeric number...
+     marker ; number marker in a numeric number...
       ;; ("What," you may ask, "is a 'number marker'?" It's something
       ;; that a conforming implementation might use in number syntax.
       ;; See ANSI 2.3.1.1 "Potential Numbers as Tokens".)
-      (when (test letter) (advance OTHER nil))
-      (go DIGIT))))
+      (when (test letter) (advance other nil))
+      (go digit))))
 
 ;;;; case hackery: One of these functions is chosen to output symbol
 ;;;; names according to the values of *PRINT-CASE* and READTABLE-CASE.
@@ -1165,7 +1165,7 @@ variable: an unreadable object representing the error is printed instead.")
   (let ((*print-level* nil)
         (*print-length* nil))
     (if (and (not (array-element-type array)) *print-readably* *read-eval*)
-        (format stream "#.(~S '~D :ELEMENT-TYPE ~S)"
+        (format stream "#.(~S '~D :element-type ~S)"
                 'make-array (array-dimensions array) nil)
         (print-unreadable-object (array stream :type t :identity t)))))
 
@@ -1453,7 +1453,7 @@ variable: an unreadable object representing the error is printed instead.")
                                     (%write-string buffer stream ptr sb-vm:n-word-bits)
                                     (go remainder)))
                                 (recurse q new-len)
-                              REMAINDER
+                              remainder
                                 (let ((ptr sb-vm:n-word-bits))
                                   (iterative-algorithm r)
                                   (let ((pad (- ptr (- sb-vm:n-word-bits zeros))))

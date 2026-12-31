@@ -228,16 +228,16 @@
     (move num ecx)
     (inst shr ecx word-shift)
     ;; If we got zero, we be done.
-    (inst jmp :z DONE)
+    (inst jmp :z done)
     ;; Copy them down.
-    COPY-LOOP
+    copy-loop
     (inst mov temp-dword (make-ea :dword :base esi))
     (inst sub esi n-word-bytes)
     (inst mov (make-ea :dword :base edi) temp-dword)
     (inst sub edi n-word-bytes)
     (inst sub ecx 1)
     (inst jmp :nz copy-loop)
-    DONE
+    done
     ;; Reset the CSP at last moved arg.
     (inst lea esp-tn (make-ea :dword :base edi :disp n-word-bytes))))
 
@@ -298,7 +298,7 @@
 
     ;; Run any required UWPs.
     (inst jmp (make-fixup 'unwind :assembly-routine))
-    ENTRY-LABEL
+    entry-label
 
     ;; Move our saved function to where we want it now.
     (move block saved-function)

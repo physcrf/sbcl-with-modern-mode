@@ -31,7 +31,7 @@
   ;; registers, then we need to arrange for the excess values to be
   ;; moved.
   (inst cmp nvals (fixnumize 3))
-  (inst b :gt MOVE-STACK-VALUES)
+  (inst b :gt move-stack-values)
 
   ;; We don't need to copy stack values at this point, so default any
   ;; unsupplied values that should be in arg-passing registers.  First
@@ -60,14 +60,14 @@
   ;; If we need to copy stack values, we land here so as to load the
   ;; first two register values (the third will be loaded after the
   ;; values are copied, due to register pressure).
-  MOVE-STACK-VALUES
+  move-stack-values
   (inst ldr r1 (@ vals n-word-bytes))
   (inst ldr r0 (@ vals))
 
   ;; The last instruction to set the flags was the CMP to check to see
   ;; if we needed to move the values on the stack.  If we do not need
   ;; to move the values on the stack then we're almost done.
-  (inst b :le DONE)
+  (inst b :le done)
 
   ;; Copy the remaining args (including the future R2 register value)
   ;; over the outbound stack frame.
@@ -75,16 +75,16 @@
   (inst add dst cfp-tn (* 2 n-word-bytes))
   (inst sub count nvals (fixnumize 2))
 
-  LOOP
+  loop
   (inst subs count count (fixnumize 1))
   (inst ldr r2 (@ src n-word-bytes :post-index))
   (inst str r2 (@ dst n-word-bytes :post-index))
-  (inst b :ge LOOP)
+  (inst b :ge loop)
 
   ;; Load the last remaining register result.
   (inst ldr r2 (@ cfp-tn (* 2 n-word-bytes)))
 
-  DONE
+  done
 
   ;; Deallocate the unused stack space.
   (move ocfp-tn cfp-tn)
@@ -141,19 +141,19 @@
   ;; Figure out how many arguments we really need to shift.
   (inst subs count nargs (fixnumize register-arg-count))
   ;; If there aren't any stack args then we're done.
-  (inst b :le DONE)
+  (inst b :le done)
 
   ;; Find where our shifted arguments ned to go.
   (inst add dest cfp-tn nargs)
 
-  LOOP
+  loop
   ;; Copy one arg.
   (inst ldr temp (@ csp-tn (- count)))
   (inst str temp (@ dest (- count)))
   (inst subs count count n-word-bytes)
-  (inst b :ne LOOP)
+  (inst b :ne loop)
 
-  DONE
+  done
   ;; The call frame is all set up, so all that remains is to jump to
   ;; the new function.  We need a boxed register to hold the actual
   ;; function object (in case of closure functions or funcallable
@@ -175,7 +175,7 @@
 
   (load-symbol-value catch *current-catch-block*)
 
-  LOOP
+  loop
 
   (inst cmp catch 0)
   (inst b :eq (generate-error-code nil 'unseen-throw-tag-error target))
@@ -183,7 +183,7 @@
   (loadw tag catch catch-block-tag-slot)
   (inst cmp tag target)
   (loadw catch catch catch-block-previous-catch-slot 0 :ne)
-  (inst b :ne LOOP)
+  (inst b :ne loop)
 
   ;; As a dreadful cleverness, make use of the fact that assembly
   ;; routines are emitted in order, with no padding, and that the body
@@ -212,13 +212,13 @@
   (inst cmp block 0)
   (inst b :eq (generate-error-code nil 'invalid-unwind-error))
 
-  AGAIN
+  again
   (load-symbol-value cur-uwp *current-unwind-protect-block*)
   (loadw temp block unwind-block-uwp-slot)
   (inst cmp cur-uwp temp)
-  (inst b :eq DO-EXIT)
+  (inst b :eq do-exit)
 
-  (inst adr temp RET)
+  (inst adr temp ret)
   (inst add csp-tn csp-tn 16)
   (inst str block (@ csp-tn -16))
   (inst str start (@ csp-tn -12))
@@ -241,14 +241,14 @@
 
   (inst blx lr)
 
-  RET
+  ret
   (inst ldr count (@ csp-tn -8))
   (inst ldr start (@ csp-tn -12))
   (inst ldr block (@ csp-tn -16))
   (inst sub csp-tn csp-tn 16)
-  (inst b AGAIN)
+  (inst b again)
 
-  DO-EXIT
+  do-exit
   (loadw where block unwind-block-bsp-slot)
   (unbind-to-here where symbol value bsp temp)
   (loadw cfp-tn block unwind-block-cfp-slot)

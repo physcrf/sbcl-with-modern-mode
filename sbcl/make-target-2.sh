@@ -52,15 +52,23 @@ elif [ "x$1" != x ]; then
 fi
 if [ "$warm_compile" = yes ]; then
     echo //doing warm init - compilation phase
-    ./src/runtime/sbcl --core output/cold-sbcl.core \
-     --lose-on-corruption $SBCL_MAKE_TARGET_2_OPTIONS --no-sysinit --no-userinit \
-     --eval '(sb-fasl::!warm-load "src/cold/warm.lisp")' --quit
+    if [ "$SBCL_MODERN_NATIVE" = true ]; then
+        ./src/runtime/sbcl --core output/cold-sbcl.core \
+         --lose-on-corruption $SBCL_MAKE_TARGET_2_OPTIONS --no-sysinit --no-userinit \
+         --eval '(sb-impl::initialize-native-modern-image)' \
+         --eval '(sb-fasl::!warm-load "src/cold/warm.lisp")' --quit
+    else
+        ./src/runtime/sbcl --core output/cold-sbcl.core \
+         --lose-on-corruption $SBCL_MAKE_TARGET_2_OPTIONS --no-sysinit --no-userinit \
+         --eval '(sb-fasl::!warm-load "src/cold/warm.lisp")' --quit
+    fi
 fi
 echo //doing warm init - load and dump phase
 ./src/runtime/sbcl --noinform --core output/cold-sbcl.core \
                    --lose-on-corruption $SBCL_MAKE_TARGET_2_OPTIONS \
                    --no-sysinit --no-userinit --noprint <<EOF
 (progn ${devel})
+#+modern-native (sb-impl::initialize-native-modern-image)
 (sb-fasl::!warm-load "make-target-2-load.lisp")
 (setf (extern-alien "gc_coalesce_string_literals" char) 2)
 ;;; Use the historical (bad) convention for *compile-file-pathname*
@@ -70,7 +78,10 @@ echo //doing warm init - load and dump phase
 ; Turn off IR consistency checking in release mode.
 (setq sb-c::*check-consistency* nil)
 #+modern
-(sb-impl::modernize-image)
+(if (member :modern-native sb-impl:+internal-features+)
+    (funcall (symbol-function
+              (find-symbol "finalize-native-modern-image" "sb-impl")))
+    (sb-impl::modernize-image))
 (let ((sb-ext:*invoke-debugger-hook* (prog1 sb-ext:*invoke-debugger-hook* (sb-ext:enable-debugger))))
  (sb-ext:save-lisp-and-die "output/sbcl.core"))
 EOF

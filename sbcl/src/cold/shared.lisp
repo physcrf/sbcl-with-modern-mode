@@ -19,7 +19,29 @@
 ;;; (including not only the final construction of the core file, but
 ;;; also the preliminary steps like e.g. building the cross-compiler
 ;;; and running the cross-compiler to produce target FASL files).
-(defpackage "SB-COLD"
+;;;
+;;; A native modern build uses a pinned modern SBCL as its host, with the
+;;; host reader switched to :DOWNCASE.  The host wrapper passes this flag
+;;; through CL-USER; it is deliberately separate from the :MODERN host
+;;; feature, which the stage-0 host has in both build modes.
+(defun native-build-p ()
+  (or (and (boundp 'cl-user::*sbcl-modern-native*)
+           (symbol-value 'cl-user::*sbcl-modern-native*))
+      ;; Build scripts can also be loaded in a finished native modern image
+      ;; (for example by the genheaders test).  Recognize that environment
+      ;; through the internal feature that finalization moves out of
+      ;; *FEATURES*.
+      #+modern
+      (let ((package (find-package "sb-impl")))
+        (and package
+             (multiple-value-bind (symbol access)
+                 (find-symbol "+internal-features+" package)
+               (declare (ignore access))
+               (and symbol
+                    (boundp symbol)
+                    (member :modern-native (symbol-value symbol))))))))
+
+(defpackage #.(if (native-build-p) "sb-cold" "SB-COLD")
   (:use "CL")
   (:export genesis))
 
@@ -34,6 +56,41 @@
   (sb-ext:lock-package "CL"))
 
 (in-package "SB-COLD")
+
+(defvar *modern-native*
+  (or (and (boundp 'cl-user::*sbcl-modern-native*)
+           (symbol-value 'cl-user::*sbcl-modern-native*))
+      #+modern
+      (let ((package (find-package "sb-impl")))
+        (and package
+             (multiple-value-bind (symbol access)
+                 (find-symbol "+internal-features+" package)
+               (declare (ignore access))
+               (and symbol
+                    (boundp symbol)
+                    (member :modern-native (symbol-value symbol))))))))
+
+(defvar *fold-escaped-symbol-case* nil
+  "True while reading target sources in a native modern build.
+  The host reader then downcases characters written with |...| escapes,
+  so target symbols are created with the same lowercase names that
+  genesis stores in the cold core.")
+
+;;; In a native build the target packages and symbols are created lowercase.
+;;; Bootstrap scripts still spell designators in ANSI uppercase, so install
+;;; the compatibility wrappers before any package or symbol data is read.
+(when *modern-native*
+  ;; Resolve relative to this file so that scripts loaded from elsewhere
+  ;; (e.g. tests/genheaders.test.sh) still find the host compatibility layer.
+  (load (merge-pathnames "modern-native-host.lisp" *load-pathname*)))
+
+;;; Helpers for the few scripts that run in CL-USER.  In a native build
+;;; these go through the designator-normalizing wrappers above.
+(defun target-symbol (name package)
+  (intern name package))
+
+(defun find-target-package (name)
+  (find-package name))
 
 (defun parse-make-host-parallelism (str)
   (multiple-value-bind (value1 end) (parse-integer str :junk-allowed t)
@@ -404,6 +461,15 @@
 ;;; Call for effect of signaling an error if no target picked.
 (target-platform-keyword)
 
+;;; A native modern build must imply :MODERN on the target, and the
+;;; host-side flag must agree with the target feature.
+(when (member :modern-native sb-xc:*features*)
+  (assert (member :modern sb-xc:*features*) ()
+          ":MODERN-NATIVE requires :MODERN in the target feature list")
+  (assert *modern-native* () "native target feature without the host build flag")
+  (assert (string= (package-name (find-package "SB-COLD")) "sb-cold") ()
+          "native build did not create a lowercase SB-COLD package"))
+
 ;;; You can get all the way through make-host-1 without either one of these
 ;;; features, but then 'bit-bash' will fail to cross-compile.
 (unless (intersection '(:big-endian :little-endian) sb-xc:*features*)
@@ -461,7 +527,7 @@
       (failed-test-descriptions nil))
   (dolist (test feature-compatibility-tests)
     (let ((*readtable* *xc-readtable*))
-      (when (read-from-string (concatenate 'string "#+" (first test) "T NIL"))
+      (when (read-from-string (concatenate 'string "#+" (first test) "t nil"))
         (push (second test) failed-test-descriptions))))
   (when failed-test-descriptions
     (error "Feature compatibility check failed, ~S"
@@ -737,27 +803,31 @@
        retry-compile
          (multiple-value-bind (output-truename warnings-p failure-p)
              (restart-case
-                 (apply compilation-fn src
-                        :output-file tmp-obj
-                        :block-compile (and
-                                        ;; Block compilation was
-                                        ;; completely broken from the
-                                        ;; beginning of SBCL history
-                                        ;; until version 2.0.2.
-                                        #+sbcl
-                                        (or (eq mode :target-compile)
-                                            (and (find-symbol "SPLIT-VERSION-STRING" "HOST-SB-C")
-                                                 (funcall (find-symbol "VERSION>=" "HOST-SB-C")
-                                                          (funcall (find-symbol "SPLIT-VERSION-STRING" "HOST-SB-C")
-                                                                   (lisp-implementation-version))
-                                                          '(2 0 2))))
-                                        block-compile)
-                        :allow-other-keys t
-                        ;; If tracing, also print, but don't specify :PRINT unless specifying
-                        ;; :TRACE-FILE so that whatever the default is for *COMPILE-PRINT*
-                        ;; prevails, insensitively to whether it's the SB-XC: or CL: symbol.
-                        (when trace-file
-                          '(:trace-file t :print t)))
+                 (let ((*fold-escaped-symbol-case*
+                         (and *modern-native*
+                              (or (eq mode :target-compile)
+                                  (not (member :not-target flags))))))
+                   (apply compilation-fn src
+                          :output-file tmp-obj
+                          :block-compile (and
+                                          ;; Block compilation was
+                                          ;; completely broken from the
+                                          ;; beginning of SBCL history
+                                          ;; until version 2.0.2.
+                                          #+sbcl
+                                          (or (eq mode :target-compile)
+                                              (and (find-symbol "SPLIT-VERSION-STRING" "HOST-SB-C")
+                                                   (funcall (find-symbol "VERSION>=" "HOST-SB-C")
+                                                            (funcall (find-symbol "SPLIT-VERSION-STRING" "HOST-SB-C")
+                                                                     (lisp-implementation-version))
+                                                            '(2 0 2))))
+                                          block-compile)
+                          :allow-other-keys t
+                          ;; If tracing, also print, but don't specify :PRINT unless specifying
+                          ;; :TRACE-FILE so that whatever the default is for *COMPILE-PRINT*
+                          ;; prevails, insensitively to whether it's the SB-XC: or CL: symbol.
+                          (when trace-file
+                            '(:trace-file t :print t))))
                (recompile ()
                  :report report-recompile-restart
                  (go retry-compile)))

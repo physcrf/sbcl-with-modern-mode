@@ -301,15 +301,15 @@
 (defun signal-dealine-check-interrupt-enablement ()
   (let ((mutex (sb-thread:make-mutex :name "testmut"))
         (waitq (sb-thread:make-waitqueue :name "testcv"))
-        (A-holds? :unknown)
-        (B-holds? :unknown)
-        (A-interrupts-enabled? :unknown)
-        (B-interrupts-enabled? :unknown)
+        (a-holds? :unknown)
+        (b-holds? :unknown)
+        (a-interrupts-enabled? :unknown)
+        (b-interrupts-enabled? :unknown)
         (gate (sb-thread:make-semaphore :name "testsem"))
         (initial-deadline .3)
         (sleep-amount .6)
-        (A)
-        (B))
+        (a)
+        (b))
     ;; The gate semaphore is just a half-assed attempt to trigger both worker threads
     ;; to start running their bodies at the exact same time. If they don't do that,
     ;; then it's entirely possible that one thread gets run start to finish before
@@ -319,7 +319,7 @@
     (let ((cv (sb-thread::semaphore-queue gate)))
       (setf (sb-thread:waitqueue-name cv) "gate sem cv"))
     #+nil (alien-funcall (extern-alien "lisp_mutex_start_eventrecording" (function void)))
-    (setq A (sb-thread:make-thread
+    (setq a (sb-thread:make-thread
              (lambda ()
                (sb-thread:wait-on-semaphore gate)
                (handler-bind
@@ -329,8 +329,8 @@
                        ;; We came here through the call to DECODE-TIMEOUT
                        ;; in CONDITION-WAIT; hence both here are supposed
                        ;; to evaluate to T.
-                       (setq A-holds? (sb-thread:holding-mutex-p mutex))
-                       (setq A-interrupts-enabled?
+                       (setq a-holds? (sb-thread:holding-mutex-p mutex))
+                       (setq a-interrupts-enabled?
                              sb-sys:*interrupts-enabled*)
                        (timestamp "start sleep")
                        (sleep sleep-amount)
@@ -343,7 +343,7 @@
                    (sb-thread:with-mutex (mutex)
                      (sb-thread:condition-wait waitq mutex)))))
              :name "A"))
-    (setq B (sb-thread:make-thread
+    (setq b (sb-thread:make-thread
              (lambda ()
                (sb-thread:wait-on-semaphore gate)
                (handler-bind
@@ -354,8 +354,8 @@
                        ;; in CONDITION-WAIT (contended case of
                        ;; reaquiring the mutex) - so the former will
                        ;; be NIL, but interrupts should still be enabled.
-                       (setq B-holds? (sb-thread:holding-mutex-p mutex))
-                       (setq B-interrupts-enabled?
+                       (setq b-holds? (sb-thread:holding-mutex-p mutex))
+                       (setq b-interrupts-enabled?
                              sb-sys:*interrupts-enabled*)
                        (timestamp "start sleep")
                        (sleep sleep-amount)
@@ -369,28 +369,28 @@
                      (sb-thread:condition-wait waitq mutex)))))
              :name "B"))
     (sb-thread:signal-semaphore gate 3)
-    (sb-thread:join-thread A)
-    (sb-thread:join-thread B)
+    (sb-thread:join-thread a)
+    (sb-thread:join-thread b)
     #+nil (alien-funcall (extern-alien "lisp_mutex_done_eventrecording" (function void)))
-    (let ((A-result (list A-holds? A-interrupts-enabled?))
-          (B-result (list B-holds? B-interrupts-enabled?)))
+    (let ((a-result (list a-holds? a-interrupts-enabled?))
+          (b-result (list b-holds? b-interrupts-enabled?)))
       ;; We also check some subtle behaviour w.r.t. whether a deadline
       ;; handler in CONDITION-WAIT got the mutex, or not. This is most
       ;; probably very internal behaviour (so user should not depend
       ;; on it) -- I added the testing here just to manifest current
       ;; behaviour.
-      (cond ((equal A-result '(t t))
-             (or (equal B-result '(nil t))
-                 (equal B-result '(:unknown :unknown))
-                 (error "thread B result: ~s" B-result)))
-            ((equal B-result '(t t))
-             (or (equal A-result '(nil t))
-                 (equal A-result '(:unknown :unknown))
-                 (error "thread A result: ~s" A-result)))
+      (cond ((equal a-result '(t t))
+             (or (equal b-result '(nil t))
+                 (equal b-result '(:unknown :unknown))
+                 (error "thread B result: ~s" b-result)))
+            ((equal b-result '(t t))
+             (or (equal a-result '(nil t))
+                 (equal a-result '(:unknown :unknown))
+                 (error "thread A result: ~s" a-result)))
             (t
              (error "Failure: fell through with A: ~S, B: ~S"
-                    A-result
-                    B-result))))))
+                    a-result
+                    b-result))))))
 
 ;;; Test from git rev 5e55f426de8fa579a0d6cfbfb3ac5433d530d3c9 formerly in threads.impure
 (test-util:with-test (:name (:deadline :interrupts-enabled) :skipped-on (:not :sb-thread)

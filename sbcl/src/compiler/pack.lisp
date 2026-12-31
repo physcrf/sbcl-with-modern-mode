@@ -1256,7 +1256,7 @@
                (unpack-tn victim))
              (throw 'unpacked-tn nil)))
       (do-sc-locations (loc (sc-locations sc) nil (sc-element-size sc))
-        (block SKIP
+        (block skip
           (collect ((victims nil adjoin))
             (do ((i loc (1+ i))
                  (end (+ loc (sc-element-size sc))))
@@ -1265,7 +1265,7 @@
               (let ((victim (svref (finite-sb-live-tns sb) i)))
                 (when victim
                   (unless (find-in #'tn-next victim normal-tns)
-                    (return-from SKIP))
+                    (return-from skip))
                   (victims victim))))
 
             (let ((conf (load-tn-conflicts-in-sc op sc loc t)))

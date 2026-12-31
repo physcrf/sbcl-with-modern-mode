@@ -509,11 +509,11 @@
     (inst add lip object offset)
 
     (inst dsb)
-    LOOP
+    loop
     (inst ldxr result lip)
     (inst add sum result diff)
     (inst stlxr tmp-tn sum lip)
-    (inst cbnz tmp-tn LOOP)
+    (inst cbnz tmp-tn loop)
     (inst dmb)))
 
 (define-vop (array-atomic-incf/word-v8.1)

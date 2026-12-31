@@ -206,11 +206,11 @@
     (inst b done)
     (zeroize result)
 
-    POSITIVE
+    positive
     ;; The result-type assures us that this shift will not overflow.
     (inst sll result number amount)
 
-    DONE))
+    done))
 
 (define-vop (ash/signed=>signed)
   (:note "inline ASH")
@@ -231,11 +231,11 @@
     (inst b done)
     (inst sra result number 31)
 
-    POSITIVE
+    positive
     ;; The result-type assures us that this shift will not overflow.
     (inst sll result number amount)
 
-    DONE))
+    done))
 
 
 (define-vop (ash-c/unsigned=>unsigned)
@@ -718,13 +718,13 @@
       (inst b done)
       (inst sltu carry res b)
 
-      CARRY-IN
+      carry-in
       (inst addu res 1)
       (inst nor temp a zero-tn)
       (inst sltu carry b temp)
       (inst xor carry 1)
 
-      DONE
+      done
       (move result res)))
 
 (define-vop (sub-w/borrow)
@@ -745,11 +745,11 @@
       (inst b done)
       (inst sltu borrow b a)
 
-      NO-BORROW-IN
+      no-borrow-in
       (inst sltu borrow a b)
       (inst xor borrow 1)
 
-      DONE
+      done
       (move result res)))
 
 (define-vop (bignum-mult-and-add-3-arg)

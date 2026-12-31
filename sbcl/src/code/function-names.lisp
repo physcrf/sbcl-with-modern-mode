@@ -72,12 +72,12 @@ use as a BLOCK name in the function in question."
 
 ;;; Packages in which all external symbols will definitely survive tree-shaking.
 (define-load-time-global *immortal-externals-pkgs*
-    (let ((L (mapcar 'find-package
+    (let ((l (mapcar 'find-package
                    '("SB-ASSEM" "SB-BROTHERTREE" "SB-C" "SB-DISASSEM" "SB-FORMAT" "SB-IMPL"
                      "SB-KERNEL" "SB-MOP" "SB-PCL" "SB-PRETTY" "SB-PROFILE" "SB-REGALLOC"
                      "SB-SYS" "SB-UNICODE" "SB-UNIX" "SB-WALKER"))))
-      #-sb-xc-host (loop for x in L sum (ash 1 (package-id x)))
-      #+sb-xc-host L))
+      #-sb-xc-host (loop for x in l sum (ash 1 (package-id x)))
+      #+sb-xc-host l))
 
 ;;; Return T if we can skip storing the linkage index for NAME in code that uses it
 (defun permanent-fname-p (name)

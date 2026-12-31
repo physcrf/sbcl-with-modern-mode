@@ -186,22 +186,22 @@
     (load-stack-tn result top)
     (inst cmp count 0)
     (inst mov num 0)
-    (inst b :eq DONE)
+    (inst b :eq done)
 
     ;; Compute dst as one slot down from result, because we inc the index
     ;; before we use it.
     (inst sub dst result 4)
 
     ;; Copy stuff down the stack.
-    LOOP
+    loop
     (inst ldr temp (@ src num))
     (inst add num num (fixnumize 1))
     (inst cmp num count)
     (inst str temp (@ dst num))
-    (inst b :ne LOOP)
+    (inst b :ne loop)
 
     ;; Reset the CSP.
-    DONE
+    done
     (inst add csp-tn result num)))
 
 ;;; This VOP is just to force the TNs used in the cleanup onto the stack.
@@ -279,7 +279,7 @@
         (inst word (make-fixup 'unwind :assembly-routine)))
       (inst load-from-label pc-tn lr-tn uwp-label)
 
-      (emit-label ENTRY-LABEL)
+      (emit-label entry-label)
       (inst mov nargs 0)
 
       (move lexenv saved-function)

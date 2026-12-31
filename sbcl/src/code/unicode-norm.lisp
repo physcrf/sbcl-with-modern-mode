@@ -30,7 +30,7 @@
   ;; Caller should have gotten length from char-decomposition-info
   (let* ((cp (char-code char))
          (cp-high (ash cp -8))
-         (decompositions #.(sb-impl::ubN-array-from-octets
+         (decompositions #.(sb-impl::ubn-array-from-octets
                             (sb-impl::read-ub8-vector
                              (sb-cold:find-bootstrap-file "output/ucd/decomp.dat"))
                             '(unsigned-byte 31) 3))

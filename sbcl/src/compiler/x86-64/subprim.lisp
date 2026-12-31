@@ -30,23 +30,23 @@
     (zeroize count)
     ;; If we are starting with NIL, then it's really easy.
     (inst cmp ptr null-tn)
-    (inst jmp :e DONE)
+    (inst jmp :e done)
     ;; Note: we don't have to test to see whether the original argument is a
     ;; list, because this is a :fast-safe vop.
-    LOOP
+    loop
     ;; Get the CDR and boost the count.
     (loadw ptr ptr cons-cdr-slot list-pointer-lowtag)
     (inst add count (fixnumize 1))
     ;; If we hit NIL, then we are done.
     (inst cmp ptr null-tn)
-    (inst jmp :e DONE)
+    (inst jmp :e done)
     ;; Otherwise, check to see whether we hit the end of a dotted list. If
     ;; not, loop back for more.
-    (%test-lowtag ptr rax LOOP nil list-pointer-lowtag)
+    (%test-lowtag ptr rax loop nil list-pointer-lowtag)
     ;; It's dotted all right. Flame out.
     (error-call vop 'object-not-list-error ptr)
     ;; We be done.
-    DONE))
+    done))
 
 (define-vop (fast-length/list)
   (:translate length)
@@ -65,12 +65,12 @@
     (zeroize count)
     ;; If we are starting with NIL, we be done.
     (inst cmp ptr null-tn)
-    (inst jmp :e DONE)
+    (inst jmp :e done)
     ;; Indirect the next cons cell, and boost the count.
-    LOOP
+    loop
     (loadw ptr ptr cons-cdr-slot list-pointer-lowtag)
     (inst add count (fixnumize 1))
     ;; If we aren't done, go back for more.
     (inst cmp ptr null-tn)
-    (inst jmp :ne LOOP)
-    DONE))
+    (inst jmp :ne loop)
+    done))

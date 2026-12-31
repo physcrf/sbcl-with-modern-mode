@@ -31,18 +31,18 @@
   ;; Note, because of the way the return-multiple vop is written, we can
   ;; assume that we are never called with nvals == 1 and that a0 has already
   ;; been loaded.
-  (inst blez nvals DEFAULT-A0-AND-ON)
+  (inst blez nvals default-a0-and-on)
   (inst subu count nvals (fixnumize 2))
-  (inst blez count DEFAULT-A2-AND-ON)
+  (inst blez count default-a2-and-on)
   (inst lw a1 vals (* 1 n-word-bytes))
   (inst subu count (fixnumize 1))
-  (inst blez count DEFAULT-A3-AND-ON)
+  (inst blez count default-a3-and-on)
   (inst lw a2 vals (* 2 n-word-bytes))
   (inst subu count (fixnumize 1))
-  (inst blez count DEFAULT-A4-AND-ON)
+  (inst blez count default-a4-and-on)
   (inst lw a3 vals (* 3 n-word-bytes))
   (inst subu count (fixnumize 1))
-  (inst blez count DEFAULT-A5-AND-ON)
+  (inst blez count default-a5-and-on)
   (inst lw a4 vals (* 4 n-word-bytes))
   (inst subu count (fixnumize 1))
   (inst blez count done)
@@ -52,29 +52,29 @@
   (inst addu vals (fixnumize register-arg-count))
   (inst addu dst cfp-tn (fixnumize register-arg-count))
 
-  LOOP
+  loop
   (inst lw temp vals)
   (inst addu vals n-word-bytes)
   (inst subu count (fixnumize 1))
   (inst sw temp dst)
-  (inst bne count LOOP)
+  (inst bne count loop)
   (inst addu dst n-word-bytes)
 
-  (inst b DONE)
+  (inst b done)
   (inst nop)
 
-  DEFAULT-A0-AND-ON
+  default-a0-and-on
   (move a0 null-tn)
   (move a1 null-tn)
-  DEFAULT-A2-AND-ON
+  default-a2-and-on
   (move a2 null-tn)
-  DEFAULT-A3-AND-ON
+  default-a3-and-on
   (move a3 null-tn)
-  DEFAULT-A4-AND-ON
+  default-a4-and-on
   (move a4 null-tn)
-  DEFAULT-A5-AND-ON
+  default-a5-and-on
   (move a5 null-tn)
-  DONE
+  done
 
   ;; Clear the stack.
   (move ocfp-tn cfp-tn)
@@ -135,16 +135,16 @@
   (inst addu src args (fixnumize register-arg-count))
   (inst addu dst cfp-tn (fixnumize register-arg-count))
 
-  LOOP
+  loop
   ;; Copy one arg.
   (inst lw temp src)
   (inst addu src n-word-bytes)
   (inst subu count (fixnumize 1))
   (inst sw temp dst)
-  (inst bgtz count LOOP)
+  (inst bgtz count loop)
   (inst addu dst n-word-bytes)
 
-  DONE
+  done
   ;; We are done.  Do the jump.
   (loadw temp lexenv closure-fun-slot fun-pointer-lowtag)
   (lisp-jump temp lip))
@@ -175,10 +175,10 @@
     (inst beq block zero-tn error)
     (inst nop))
 
-  AGAIN
+  again
   (load-symbol-value cur-uwp *current-unwind-protect-block*)
   (loadw target-uwp block unwind-block-uwp-slot)
-  (inst beq cur-uwp target-uwp DO-EXIT)
+  (inst beq cur-uwp target-uwp do-exit)
   (inst nop)
 
   (inst addu csp-tn csp-tn (* 4 n-word-bytes))
@@ -186,18 +186,18 @@
   (storew start csp-tn -3)
   (storew count csp-tn -2)
 
-  (inst bal DO-UWP)
+  (inst bal do-uwp)
   (inst nop)
 
-  RET
+  ret
   (loadw count csp-tn -2)
   (loadw start csp-tn -3)
   (loadw block csp-tn -4)
   (inst addu csp-tn csp-tn (* -4 n-word-bytes))
-  (inst b AGAIN)
+  (inst b again)
   (inst nop)
 
-  DO-UWP
+  do-uwp
   (storew lip csp-tn -1)
 
   (loadw where cur-uwp unwind-block-bsp-slot)
@@ -216,7 +216,7 @@
 
   (lisp-return lra lip)
 
-  DO-EXIT
+  do-exit
   (loadw where block unwind-block-bsp-slot)
   (unbind-to-here where symbol value temp)
   (loadw cfp-tn block unwind-block-cfp-slot)
@@ -251,15 +251,15 @@
 
   (load-symbol-value catch *current-catch-block*)
 
-  LOOP
+  loop
   (let ((error (generate-error-code nil 'unseen-throw-tag-error target)))
     (inst beq catch error)
     (inst nop))
 
   (loadw tag catch catch-block-tag-slot)
-  (inst beq tag target EXIT)
+  (inst beq tag target exit)
   (inst nop)
-  (inst b LOOP)
+  (inst b loop)
   ;; Is this legal MIPS I code? The LW instruction is in the delay slot of the preceding B,
   ;; going to an instruction that uses the value right away. LOADW thinks it's so clever
   ;; by inserting a NOP, but the control flow is altered to not hit that NOP. I wonder if
@@ -270,6 +270,6 @@
   ;; It looks ok for MIPS II though (which eliminated load delays).
   (loadw catch catch catch-block-previous-catch-slot)
 
-  EXIT
+  exit
   (inst beq zero-tn (make-fixup 'unwind :assembly-routine))
   (inst move target catch))

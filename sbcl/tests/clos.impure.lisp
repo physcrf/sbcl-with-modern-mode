@@ -114,7 +114,7 @@
              (assert (= (length messages) (+ (length warnings) (length errors))))
              (loop for message in messages
                 for error in (append warnings errors)
-                do (assert (search message (princ-to-string error))))))))
+                do (assert (test-util:search-ci message (princ-to-string error))))))))
 
   (with-test (:name (defgeneric :lambda-list))
     (mapc
@@ -126,17 +126,17 @@
        ((x))
        ;; repeated names and keywords
        ((x x)
-        t nil "The variable X occurs more than once")
+        t nil "The variable x occurs more than once")
        ((x &rest x)
-        t nil "The variable X occurs more than once")
+        t nil "The variable x occurs more than once")
        ((&optional x x)
-        t nil "The variable X occurs more than once")
+        t nil "The variable x occurs more than once")
        ((&key x ((:y x)))
-        t nil "The variable X occurs more than once")
+        t nil "The variable x occurs more than once")
        ((&key x ((:x y)))
-        t nil "The keyword :X occurs more than once")
+        t nil "The keyword :x occurs more than once")
        ((&key ((:x a)) ((:x b)))
-        t nil "The keyword :X occurs more than once")
+        t nil "The keyword :x occurs more than once")
        ;; illegal variable names
        ((nil)
         t nil "NIL cannot be used")
@@ -180,18 +180,18 @@
      (lambda (spec) (apply #'test-case 'defmethod spec))
      '(;; Invalid specialized required argument
        (((x t t))
-        t nil "arg is not a non-NIL symbol or a list of two elements: (X T T)")
+        t nil "arg is not a non-NIL symbol or a list of two elements: (x t t)")
        ;; Repeated names and keywords
        (((x t) (x t))
-        t nil "The variable X occurs more than once")
+        t nil "The variable x occurs more than once")
        (((x t) &rest x)
-        t nil "The variable X occurs more than once")
+        t nil "The variable x occurs more than once")
        ((&optional x x)
-        t nil "The variable X occurs more than once")
+        t nil "The variable x occurs more than once")
        ((&key x ((:y x)))
-        t nil "The variable X occurs more than once")
+        t nil "The variable x occurs more than once")
        ((&key x ((:x y)))
-        t nil "The keyword :X occurs more than once")
+        t nil "The keyword :x occurs more than once")
        ;; Illegal variable names
        (((nil t))
         t nil "NIL cannot be used")
@@ -671,8 +671,8 @@
 ;;; simultaneously to fix 140 while not exposing 176 (by Gerd
 ;;; Moellmann, merged in sbcl-0.7.9.12).
 (dotimes (i 10)
-  (let ((lastname (intern (format nil "C176-~D" (1- i))))
-        (name (intern (format nil "C176-~D" i))))
+  (let ((lastname (intern (format nil "c176-~D" (1- i))))
+        (name (intern (format nil "c176-~D" i))))
   (eval `(defclass ,name
              (,@(if (= i 0) nil (list lastname)))
            ()))
@@ -1194,8 +1194,8 @@
 ;;; Bug reported by Istvan Marko 2003-07-09
 (let ((class-name (gentemp)))
   (loop for i from 1 to 9
-        for slot-name = (intern (format nil "X~D" i))
-        for initarg-name = (intern (format nil "X~D" i) :keyword)
+        for slot-name = (intern (format nil "x~D" i))
+        for initarg-name = (intern (format nil "x~D" i) :keyword)
         collect `(,slot-name :initarg ,initarg-name) into slot-descs
         append `(,initarg-name (list 0)) into default-initargs
         finally (eval `(defclass ,class-name ()
@@ -2347,8 +2347,8 @@
     (tagbody
        (quux-520366 #'(lambda ()
                         (setf slot :value)
-                        (go TAG)))
-     TAG)))
+                        (go tag)))
+     tag)))
 (with-test (:name :bug-520366 :skipped-on :interpreter)
   (let ((callees (find-named-callees #'bar-520366)))
     (assert (equal '(quux-520366) callees))))
@@ -2429,7 +2429,7 @@
     (setf (find-class alias) (find-class 'symbol))
     (eval `(defmethod lp-618387 ((s ,alias))
              (symbol-name s)))
-    (assert (equal "FOO" (funcall 'lp-618387 :foo)))))
+    (assert (equal "foo" (funcall 'lp-618387 :foo)))))
 
 (with-test (:name (defmethod :pcl-spurious-ignore-warnings) :skipped-on :interpreter)
   (defgeneric no-spurious-ignore-warnings (req &key key))

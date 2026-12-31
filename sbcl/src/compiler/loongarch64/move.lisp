@@ -153,9 +153,9 @@
        (inst srai.d y x n-fixnum-tag-bits))
       (unsigned-reg
        (inst srli.d y x n-fixnum-tag-bits)))
-    (inst beq temp zero-tn DONE)
+    (inst beq temp zero-tn done)
     (loadw y x bignum-digits-offset other-pointer-lowtag)  ; Handle bignum case
-    DONE))
+    done))
 
 (define-move-vop move-to-word/integer :move
   (descriptor-reg) (signed-reg unsigned-reg))
@@ -189,7 +189,7 @@
     (inst beq pa-flag zero-tn done)
     (with-fixed-allocation (y pa-flag bignum-widetag (1+ bignum-digits-offset))
       (storew x y bignum-digits-offset other-pointer-lowtag))
-    DONE))
+    done))
 
 (define-move-vop move-from-signed :move
   (signed-reg) (descriptor-reg))
@@ -207,7 +207,7 @@
     (inst s_xori temp temp -1)
     (inst beq temp zero-tn done)
     (load-constant vop (emit-constant constant) y)
-    DONE))
+    done))
 
 (define-vop (move-from-fixnum+1 move-from-fixnum+/-1)
   (:variant (1+ most-positive-fixnum)))
@@ -237,7 +237,7 @@
       (inst addi.d pa-flag pa-flag (logior (ash 1 n-widetag-bits) bignum-widetag))
       (storew pa-flag y 0 other-pointer-lowtag)
       (storew x y bignum-digits-offset other-pointer-lowtag))
-    DONE))
+    done))
 
 (define-move-vop move-from-unsigned :move
   (unsigned-reg) (descriptor-reg))

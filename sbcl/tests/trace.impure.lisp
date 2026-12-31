@@ -20,7 +20,7 @@
 
 (test-util:with-test (:name (:print-object-function-name :untraced))
   ;; The SEARCH allows for SB-KERNEL:INTERPRETED-FUNCTION as well.
-  (assert (search "FUNCTION F1>" (prin1-to-string #'f1))))
+  (assert (test-util:search-ci "FUNCTION F1>" (prin1-to-string #'f1))))
 
 (defvar *f1/base* #'f1)
 (trace f1)
@@ -41,7 +41,7 @@
 (test-util:with-test (:name :strip-encap)
   (let ((s (with-output-to-string (*trace-output*)
              (f1))))
-    (assert (search "F1 returned 1" s)))
+    (assert (test-util:search-ci "F1 returned 1" s)))
   (let ((s (with-output-to-string (*trace-output*)
              (f2))))
     (assert (= (length s) 0)))
@@ -50,32 +50,32 @@
     (assert (= (length s) 0)))
   (let ((s (with-output-to-string (*trace-output*)
              (f4))))
-    (assert (search "F4 returned 4" s)))
+    (assert (test-util:search-ci "F4 returned 4" s)))
   (let ((s (with-output-to-string (*trace-output*)
              (f5))))
-    (assert (search "F5 returned 5" s))))
+    (assert (test-util:search-ci "F5 returned 5" s))))
 
 (test-util:with-test (:name (:printed-function-name :traced))
-  (assert (search "FUNCTION F1 ENCAPSULATED>"
+  (assert (test-util:search-ci "FUNCTION F1 ENCAPSULATED>"
                   (prin1-to-string (symbol-function 'f1))))
-  (assert (search "FUNCTION F1 ENCAPSULATED>"
+  (assert (test-util:search-ci "FUNCTION F1 ENCAPSULATED>"
                   (prin1-to-string (fdefinition 'f1))))
   (let ((sub (if (typep #'f2 'sb-kernel:interpreted-function)
                  "FUNCTION F1"
                  "FUNCTION F1 {")))
     (dolist (name '(f2 f3))
-      (assert (search sub (prin1-to-string (symbol-function name)))
+      (assert (test-util:search-ci sub (prin1-to-string (symbol-function name)))
               () "(SYMBOL-FUNCTION ~S) printed as ~S"
               name (prin1-to-string (symbol-function name)))
-      (assert (search sub (prin1-to-string (fdefinition name)))
+      (assert (test-util:search-ci sub (prin1-to-string (fdefinition name)))
               () "(FDEFINITION ~S) printed as ~S"
               name (prin1-to-string (fdefinition name)))))
   (dolist (name '(f4 f5))
-    (assert (search "FUNCTION F1 ENCAPSULATED {"
+    (assert (test-util:search-ci "FUNCTION F1 ENCAPSULATED {"
                     (prin1-to-string (symbol-function name)))
             () "(SYMBOL-FUNCTION ~S) printed as ~S"
             name (prin1-to-string (symbol-function name)))
-    (assert (search "FUNCTION F1 ENCAPSULATED {"
+    (assert (test-util:search-ci "FUNCTION F1 ENCAPSULATED {"
                     (prin1-to-string (fdefinition name)))
             () "(FDEFINITION ~S) printed as ~S"
             name (prin1-to-string (fdefinition name)))))
@@ -86,7 +86,7 @@
 (test-util:with-test (:name :no-strip-encap)
   (let ((s (with-output-to-string (*trace-output*)
              (f1))))
-    (assert (search "F1 returned INVOKED" s))))
+    (assert (test-util:search-ci "F1 returned INVOKED" s))))
 
 
 ;;;; Same thing for generic functions
@@ -114,7 +114,7 @@
 (test-util:with-test (:name (:strip-encap :generic-function))
   (let ((s (with-output-to-string (*trace-output*)
              (g1))))
-    (assert (search "G1 returned 1" s)))
+    (assert (test-util:search-ci "G1 returned 1" s)))
   (let ((s (with-output-to-string (*trace-output*)
              (f2))))
     (assert (= (length s) 0)))
@@ -123,10 +123,10 @@
     (assert (= (length s) 0)))
   (let ((s (with-output-to-string (*trace-output*)
              (f4))))
-    (assert (search "F4 returned 4" s)))
+    (assert (test-util:search-ci "F4 returned 4" s)))
   (let ((s (with-output-to-string (*trace-output*)
              (f5))))
-    (assert (search "F5 returned 5" s))))
+    (assert (test-util:search-ci "F5 returned 5" s))))
 
 (defvar *foo*)
 ;; this should keep the tracing encapsulation
@@ -136,7 +136,7 @@
 (test-util:with-test (:name (:no-strip-encap :generic-function))
   (let ((s (with-output-to-string (*trace-output*)
              (g1))))
-    (assert (search "G1 returned INVOKED" s))))
+    (assert (test-util:search-ci "G1 returned INVOKED" s))))
 
 
 (defun echo (x)

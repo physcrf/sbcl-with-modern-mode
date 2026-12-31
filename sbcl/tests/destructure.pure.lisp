@@ -22,7 +22,7 @@
                                `(lambda (x) (destructuring-bind (y . z) x (list y z))))
                               1)))))
     ;; Printing ERROR shouldn't cause an error.
-    (assert (search "(Y . Z)" (princ-to-string error)))))
+    (assert (search "(y . z)" (princ-to-string error)))))
 
 (with-test (:name (destructuring-bind :dotted-list error :printable 2))
   (let ((c (make-condition 'sb-kernel::arg-count-error
@@ -32,7 +32,7 @@
                            :maximum nil
                            :name 'foo
                            :kind 'macro)))
-    (assert (search "(A . B)" (write-to-string c :escape nil))))
+    (assert (search "(a . b)" (write-to-string c :escape nil))))
   (let ((c (make-condition 'sb-kernel::arg-count-error
                            :args '(x . y)
                            :lambda-list '(a b . c)
@@ -40,7 +40,7 @@
                            :maximum nil
                            :name 'foo
                            :kind 'macro)))
-    (assert (search "(A B . C)" (write-to-string c :escape nil)))))
+    (assert (search "(a b . c)" (write-to-string c :escape nil)))))
 
 (with-test (:name :supplied-p-multiple-values)
   (checked-compile-and-assert

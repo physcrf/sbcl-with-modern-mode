@@ -28,8 +28,10 @@ value only if SBCL has been compiled with either the `sb-eval` or the
 #+modern
 (progn
   ;; NIL while building the ANSI-prefixed image, T in the finalized image.
+  ;; A native modern image is modern from the start, so its name-generating
+  ;; helpers must already behave that way during the build.
   ;; Kept as a special variable so that already-compiled code can test it.
-  (defvar *modernized* nil)
+  (defvar *modernized* #+modern-native t #-modern-native nil)
   ;; Used by code which builds internal symbol names from strings.
   ;; Before finalization the image is still ANSI (uppercase names);
   ;; afterwards the image is modern (lowercase names).
@@ -1567,24 +1569,24 @@ NOTE: This interface is experimental and subject to change."
                                               (eq cdr (cdr subtree)))
                                          subtree
                                          (cond ((and (typep car '(cons symbol))
-                                                     (string= (car car) "$WHEN"))
+                                                     (string-equal (car car) "$WHEN"))
                                                 (if (eval (second car))
                                                     (append (cddr car) cdr)
                                                     cdr))
                                                ((and (typep car '(cons symbol))
-                                                     (string= (car car) "$UNLESS"))
+                                                     (string-equal (car car) "$UNLESS"))
                                                 (if (eval (second car))
                                                     cdr
                                                     (append (cddr car) cdr)))
                                                ((and (typep car '(cons symbol))
-                                                     (string= (car car) "$IF"))
+                                                     (string-equal (car car) "$IF"))
                                                 (cons
                                                  (if (eval (second car))
                                                      (third car)
                                                      (fourth car))
                                                  cdr))
                                                ((and (typep car '(cons symbol))
-                                                     (string= (car car) "$VALUE"))
+                                                     (string-equal (car car) "$VALUE"))
                                                 (cons (symbol-value (second car)) cdr))
                                                (t
                                                 (cons car cdr))))))))))

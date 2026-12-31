@@ -255,7 +255,7 @@
                             :default-printer '(:name cond :tab rm))
   (cond :field (byte 4 28) :type 'condition-code)
   (opcode-8 :field (byte 8 20))
-  (sbo :field (byte 12 8) :value #xFFF)
+  (sbo :field (byte 12 8) :value #xfff)
   (opcode-4 :field (byte 4 4))
   (rm :field (byte 4 0) :type 'reg))
 
@@ -492,19 +492,19 @@
        (t (error "Don't know how to encode TN ~A as a SHIFTER-OPERAND" operand))))
 
     (shifter-operand
-     (let ((Rm (tn-offset (shifter-operand-register operand)))
+     (let ((rm (tn-offset (shifter-operand-register operand)))
            (shift-code (shifter-operand-function-code operand))
            (shift-amount (shifter-operand-operand operand)))
        (etypecase shift-amount
          (integer
           (dpb shift-amount (byte 5 7)
                (dpb shift-code (byte 2 5)
-                    Rm)))
+                    rm)))
          (tn
           (dpb (tn-offset shift-amount) (byte 4 8)
                (dpb shift-code (byte 2 5)
                     (dpb 1 (byte 1 4)
-                         Rm)))))))))
+                         rm)))))))))
 
 (defun lowest-set-bit-index (integer-value)
   (max 0 (1- (integer-length (logand integer-value (- integer-value))))))
@@ -1654,12 +1654,12 @@
 ;;; This has the same encoding as FMRX R15, FPSCR
 (define-instruction fmstat (segment &rest args)
   (:printer conditional
-            ((op #xEF1FA10)))
+            ((op #xef1fa10)))
   (:emitter
    (with-condition-defaulted (args (condition))
      (emit-conditional-instruction  segment
                                     (conditional-opcode condition)
-                                    #xEF1FA10))))
+                                    #xef1fa10))))
 
 (defun system-reg-encoding (float-reg)
   (ecase float-reg

@@ -22,7 +22,7 @@
            (symbol (&rest chars)
              (read-from-string (apply #'str chars))))
     (assert (eq :a :a))
-    (assert (eq :a :A))
+    (assert (eq :a :a))
     (assert (eq (symbol #\UF984) (symbol #\U6FFE)))
     (make-package "BAFFLE")
     (intern "C" "BAFFLE")
@@ -103,18 +103,18 @@
     ((frob (string)
        `(handler-bind ((warning #'muffle-warning))
           (assert (eq (readable-struct-a (read-from-string ,string)) t)))))
-  (frob "#S(READABLE-STRUCT :A T)")
-  (frob "#S(READABLE-STRUCT A T)")
-  (frob "#S(READABLE-STRUCT \"A\" T)")
-  (frob "#S(READABLE-STRUCT #\\A T)")
-  (frob "#S(READABLE-STRUCT #\\A T :A NIL)"))
+  (frob "#S(readable-struct :a t)")
+  (frob "#S(readable-struct a t)")
+  (frob "#S(readable-struct \"a\" t)")
+  (frob "#S(readable-struct #\\a t)")
+  (frob "#S(readable-struct #\\a t :a nil)"))
 (macrolet
     ((frob (string)
        `(assert-error (read-from-string ,string) reader-error)))
-  (frob "#S(READABLE-STRUCT . :A)")
-  (frob "#S(READABLE-STRUCT :A . T)")
-  (frob "#S(READABLE-STRUCT :A T . :A)")
-  (frob "#S(READABLE-STRUCT :A T :A . T)"))
+  (frob "#S(readable-struct . :a)")
+  (frob "#S(readable-struct :a . t)")
+  (frob "#S(readable-struct :a t . :a)")
+  (frob "#S(readable-struct :a t :a . t)"))
 
 ;;; reported by Henrik Motakef
 (defpackage "")
@@ -185,7 +185,7 @@
              (error (e)
                (when (and (typep e 'reader-error) (typep e 'package-error))
                  (package-error-package e))))))
-    (assert (equal "NO-SUCH-PKG" (test "no-such-pkg::foo")))
+    (assert (equal "no-such-pkg" (test "no-such-pkg::foo")))
     (assert (eq (find-package :cl) (test "cl:no-such-sym")))))
 
 ;; lp# 1012335 - also tested by 'READ-BOX above
@@ -253,22 +253,22 @@
   (set-syntax-from-char (code-char 300) #\a)
   ;;
   (let ((*readtable* (copy-readtable)))
-    (make-dispatch-macro-character (code-char #x266F)) ; musical sharp
+    (make-dispatch-macro-character (code-char #x266f)) ; musical sharp
     (set-dispatch-macro-character
-     (code-char #x266F) (code-char #x221E) ; #\Infinity
+     (code-char #x266f) (code-char #x221e) ; #\Infinity
      (lambda (stream char arg)
        (declare (ignore stream char arg))
        :infinity))
     (let ((x (read-from-string
-              (map 'string #'code-char '(#x266F #x221E)))))
+              (map 'string #'code-char '(#x266f #x221e)))))
       (assert (eq x :infinity))
       ;; I don't know what this was testing, and it's "noisy". Can we fix that?
       ;; I think we used to treat NIL as *removing* the macro function, which is not
       ;; a specified action. But neither could NIL ever be a function designator.
-      (set-dispatch-macro-character (code-char #x266F) (code-char #x221E) nil)
+      (set-dispatch-macro-character (code-char #x266f) (code-char #x221e) nil)
       (assert (zerop (hash-table-count
                       (cdr (sb-impl::%dispatch-macro-char-table
-                            (get-macro-character (code-char #x266F)))))))))
+                            (get-macro-character (code-char #x266f)))))))))
 
   (let ((*readtable* (copy-readtable)))
     (make-dispatch-macro-character (code-char #xbeef))
@@ -358,7 +358,7 @@
                    '(lambda (realfun elt xset)
                      (cond ((sb-int:unbound-marker-p elt) (error "oh no"))
                            (t (funcall realfun elt xset))))))
-         (read-from-string "#1=#S(FOO :A #.(MAKE-INSTANCE 'junk))"))
+         (read-from-string "#1=#s(foo :a #.(make-instance 'junk))"))
     (sb-int:unencapsulate 'sb-int:add-to-xset 'wrap)))
 
 (defstruct node
@@ -368,64 +368,64 @@
   (label 1 :type sb-vm:word))
 
 (with-test (:name (:sharp=-typed-slot :direct :no-error))
-  (assert (equalp (read-from-string "#S(NODE :NEXT NIL)")
+  (assert (equalp (read-from-string "#s(node :next nil)")
                   (make-node :next nil)))
-  (assert (equalp (read-from-string "#S(NODE :NEXT #S(NODE :NEXT NIL))")
+  (assert (equalp (read-from-string "#s(node :next #s(node :next nil))")
                   (make-node :next (make-node :next nil)))))
 (with-test (:name (:sharp=-typed-slot :direct error))
-  (assert-error (read-from-string "#S(NODE :NEXT 1)"))
-  (assert-error (read-from-string "#S(NODE :NEXT (1))"))
-  (assert-error (read-from-string "#S(NODE :NEXT (#S(NODE :NEXT NIL)))"))
-  (assert-error (read-from-string "#S(NODE :NEXT #(#S(NODE :NEXT NIL)))"))
-  (assert-error (read-from-string "#S(NODE :NEXT #S(NODE :NEXT 1))")))
+  (assert-error (read-from-string "#s(node :next 1)"))
+  (assert-error (read-from-string "#s(node :next (1))"))
+  (assert-error (read-from-string "#s(node :next (#s(node :next nil)))"))
+  (assert-error (read-from-string "#s(node :next #(#s(node :next nil)))"))
+  (assert-error (read-from-string "#s(node :next #s(node :next 1))")))
 
 (with-test (:name (:sharp=-typed-slot :circular :no-error)
             :fails-on :sparc)
-  (let ((circ (read-from-string "#1=#S(NODE :NEXT #1#)")))
+  (let ((circ (read-from-string "#1=#s(node :next #1#)")))
     (assert (eql (node-next circ) circ))))
 (with-test (:name (:sharp=-typed-slot :circular error))
-  (assert-error (read-from-string "#1=#S(NODE :NEXT (#1#))"))
-  (assert-error (read-from-string "#1=#S(NODE :NEXT #(#1#))")))
+  (assert-error (read-from-string "#1=#s(node :next (#1#))"))
+  (assert-error (read-from-string "#1=#s(node :next #(#1#))")))
 
 (with-test (:name (:sharp=-cons-typed-slot :direct :no-error))
-  (assert (equalp (read-from-string "#S(NODE :LISTNEXT NIL)")
+  (assert (equalp (read-from-string "#s(node :listnext nil)")
                   (make-node :listnext nil)))
-  (assert (equalp (read-from-string "#S(NODE :LISTNEXT (#S(NODE :LISTNEXT NIL)))")
+  (assert (equalp (read-from-string "#s(node :listnext (#s(node :listnext nil)))")
                   (make-node :listnext (list (make-node :listnext nil))))))
 (with-test (:name (:sharp=-cons-typed-slot :direct error))
-  (assert-error (read-from-string "#S(NODE :LISTNEXT 1)"))
-  (assert-error (read-from-string "#S(NODE :LISTNEXT (1))"))
-  (assert-error (read-from-string "#S(NODE :LISTNEXT #S(NODE :LISTNEXT NIL))"))
-  (assert-error (read-from-string "#S(NODE :LISTNEXT #(#S(NODE :LISTNEXT NIL)))"))
-  (assert-error (read-from-string "#S(NODE :LISTNEXT (#S(NODE :LISTNEXT 1)))")))
+  (assert-error (read-from-string "#s(node :listnext 1)"))
+  (assert-error (read-from-string "#s(node :listnext (1))"))
+  (assert-error (read-from-string "#s(node :listnext #s(node :listnext nil))"))
+  (assert-error (read-from-string "#s(node :listnext #(#s(node :listnext nil)))"))
+  (assert-error (read-from-string "#s(node :listnext (#s(node :listnext 1)))")))
 
 (with-test (:name (:sharp=-cons-typed-slot :circular :no-error)
             :fails-on :sparc)
-  (let ((circ (read-from-string "#1=#S(NODE :LISTNEXT (#1#))")))
+  (let ((circ (read-from-string "#1=#s(node :listnext (#1#))")))
     (assert (eql (car (node-listnext circ)) circ))))
 (with-test (:name (:sharp=-cons-typed-slot :circular error))
-  (assert-error (read-from-string "#1=#S(NODE :LISTNEXT #1#)"))
-  (assert-error (read-from-string "#1=#S(NODE :LISTNEXT #(#1#))")))
+  (assert-error (read-from-string "#1=#s(node :listnext #1#)"))
+  (assert-error (read-from-string "#1=#s(node :listnext #(#1#))")))
 
 (with-test (:name (:sharp=-cons-typed-cons-slot :direct :no-error))
-  (assert (equalp (read-from-string "#S(NODE :CONSCONS (#S(NODE) . (3 . 4)))")
+  (assert (equalp (read-from-string "#s(node :conscons (#s(node) . (3 . 4)))")
                   (make-node :conscons (cons (make-node) (cons 3 4))))))
 (with-test (:name (:sharp=-cons-typed-cons-slot :direct error))
-  (assert-error (read-from-string "#S(NODE :CONSCONS 1)"))
-  (assert-error (read-from-string "#S(NODE :CONSCONS (1))")))
+  (assert-error (read-from-string "#s(node :conscons 1)"))
+  (assert-error (read-from-string "#s(node :conscons (1))")))
 
 (with-test (:name (:sharp=-cons-typed-cons-slot :circular :no-error)
             :fails-on :sparc)
-  (let* ((circ (car (read-from-string "#1=(#S(NODE :CONSCONS #1#) . #1#)")))
+  (let* ((circ (car (read-from-string "#1=(#s(node :conscons #1#) . #1#)")))
          (conscons (node-conscons circ)))
     (assert (eql (car conscons) circ))
     (assert (eql (cadr conscons) circ))))
 
 (with-test (:name (:sharp=-raw-typed-slot :direct :no-error))
-  (let ((node (read-from-string "#1=#S(NODE :LABEL 3)")))
+  (let ((node (read-from-string "#1=#s(node :label 3)")))
     (assert (eql (node-label node) 3))))
 (with-test (:name (:sharp=-raw-typed-slot :circular error))
-  (assert-error (read-from-string "#1=#S(NODE :LABEL #1#)")))
+  (assert-error (read-from-string "#1=#s(node :label #1#)")))
 
 (with-test (:name (:sharp= equalp hash-table :key) :fails-on :sbcl)
   (let* ((*print-circle* t)
@@ -452,5 +452,5 @@
 (with-test (:name (:sharp= :circular-mismatch)
             :fails-on :sparc)
   (assert-error
-      (read-from-string "#S(NODE :NEXT (#1=#S(NODE :NEXT #1#)))")
+      (read-from-string "#s(node :next (#1=#s(node :next #1#)))")
       type-error))

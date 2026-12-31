@@ -24,20 +24,20 @@
                                        (ash symbol-value-slot word-shift)
                                        (- other-pointer-lowtag)))
   (pseudo-atomic (temp)
-    ACQUIRE-LOCK
+    acquire-lock
     (inst li const 1)
     (inst slli.d const const (1- n-word-bits))
-    WITH-LOCK-BIT
+    with-lock-bit
     (loadw tls-index free-tls-index)
     ;; The MSB (i.e. sign) is the semaphore.
-    (inst blt tls-index zero-tn WITH-LOCK-BIT)
+    (inst blt tls-index zero-tn with-lock-bit)
     (inst amor_db.d temp const free-tls-index)
-    (inst bne tls-index temp ACQUIRE-LOCK)
+    (inst bne tls-index temp acquire-lock)
 
     ;; With the spinlock now held, see if the symbol's tls-index has
     ;; been set in the meantime.
     (load-tls-index tls-index symbol)
-    (inst bne tls-index zero-tn RELEASE-LOCK)
+    (inst bne tls-index zero-tn release-lock)
 
     ;; Allocate a new tls-index.
     (move tls-index temp)
@@ -47,11 +47,11 @@
     (store-tls-index tls-index symbol)
     (inst addi.d temp tls-index n-word-bytes)
 
-    RELEASE-LOCK
+    release-lock
     ;; Update the free-tls-index and release the lock in one go.
     (inst amswap_db.d zero-tn temp free-tls-index))
   (inst jirl zero-tn lip-tn 0)
-  TLS-FULL
+  tls-full
   ;; Release the lock.
   (storew tls-index free-tls-index)
   (clear-pseudo-atomic-bit)

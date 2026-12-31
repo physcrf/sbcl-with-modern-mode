@@ -451,7 +451,7 @@
          (handler-bind
              ((condition
                (lambda (e)
-                 (if (eql (search "READ error during LOAD:"
+                 (if (eql (search "read error during load:"
                                   (write-to-string e :escape nil))
                           0)
                      (return-from result t)

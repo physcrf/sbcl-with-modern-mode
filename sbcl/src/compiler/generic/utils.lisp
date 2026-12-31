@@ -596,12 +596,12 @@
                  (= n (ash 1 (1- l))))))
         (if (is-pow2 d)
             (values (1- (integer-length d)) 1)
-            (loop for L from 0
-                  do (let* ((F (+ N L))
-                            (2^F (expt 2 F)))
-                       (when (<= d (+ (mod 2^F d) (expt 2 L)))
-                         (let ((c (ceiling (expt 2 F) d)))
-                           (return (values F c))))))))
+            (loop for l from 0
+                  do (let* ((f (+ n l))
+                            (2^f (expt 2 f)))
+                       (when (<= d (+ (mod 2^f d) (expt 2 l)))
+                         (let ((c (ceiling (expt 2 f) d)))
+                           (return (values f c))))))))
     (cond ((eq fraction-bits :minimum) ; return the smallest F
            (values c smallest-f))
           (t

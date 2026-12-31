@@ -378,7 +378,7 @@
 ;;; PI is needed in order to build the cross-compiler mainly so that vm-fndb
 ;;; can define bounds on irrational functions.
 #-c-headers-only
-(defconstant pi 3.14159265358979323846264338327950288419716939937511L0)
+(defconstant pi 3.14159265358979323846264338327950288419716939937511l0)
 
 (macrolet ((def (name lambda-list)
              `(defun ,(intern (string name) "SB-XC") ,lambda-list

@@ -547,9 +547,9 @@
       (let ((list initial-contents))
         (tagbody
            (go init)
-         ERROR
+         error
            (sb-vm::initial-contents-list-error initial-contents length)
-         INIT
+         init
            (loop for i below length
                  do
                  (when (atom list)

@@ -232,15 +232,15 @@
                   ;; default it if there isn't.
                   (inst subi nargs-tn nargs-tn decrement)
                   (setf decrement (fixnumize 1))
-                  (inst blt nargs-tn zero-tn NONE)
+                  (inst blt nargs-tn zero-tn none)
                   (loadw move-temp ocfp-tn i)
-                  (inst j DEFAULTED)
-                  NONE
+                  (inst j defaulted)
+                  none
                   (move (sc-case tn
                           (control-stack move-temp)
                           (t tn))
                         null-tn)
-                  DEFAULTED
+                  defaulted
                   (sc-case tn
                     (control-stack
                      (store-stack-tn tn move-temp))
@@ -271,21 +271,21 @@
   (declare (type tn args nargs start count))
   (assemble ()
     (inst compute-code-from-ra code-tn ra-tn lip label)
-    (inst bge nargs-tn zero-tn MULTIPLE)
+    (inst bge nargs-tn zero-tn multiple)
     (move start csp-tn)
     (inst addi csp-tn csp-tn n-word-bytes)
     (storew (first *register-arg-tns*) csp-tn -1)
     (inst li count (fixnumize 1))
 
-    (inst j DONE)
-    MULTIPLE
+    (inst j done)
+    multiple
     (do ((arg *register-arg-tns* (rest arg))
          (i 0 (1+ i)))
         ((null arg))
       (storew (first arg) args i))
     (move start args)
     (move count nargs)
-    DONE))
+    done))
 
 ;;; VOP that can be inherited by unknown values receivers.  The main
 ;;; thing this handles is allocation of the result temporaries.
@@ -639,7 +639,7 @@
                     (when step-instrumenting
                       (load-stepping stepping)
                       ;; If it's not 0, trap.
-                      (inst beq stepping zero-tn STEP-DONE-LABEL)
+                      (inst beq stepping zero-tn step-done-label)
                       ;; CONTEXT-PC will be pointing here when the
                       ;; interrupt is handled, not after the EBREAK.
                       (note-this-location vop :internal-error)
@@ -852,7 +852,7 @@
     (loadw a0 vals-arg)
     (inst li a1 (fixnumize 1))
     ;; Check for the single case.
-    (inst bne nvals-arg a1 NOT-SINGLE)
+    (inst bne nvals-arg a1 not-single)
 
     ;; Return with one value.
     (move csp-tn cfp-tn)
@@ -861,7 +861,7 @@
     (move ra return-pc)
     (inst jalr zero-tn ra 0)
 
-    NOT-SINGLE
+    not-single
     (move old-fp old-fp-arg)
     (move ra return-pc)
     (move vals vals-arg)
@@ -1131,7 +1131,7 @@
   (:generator 3
     (load-stepping stepping)
     ;; If it's not 0, trap.
-    (inst beq stepping zero-tn DONE)
+    (inst beq stepping zero-tn done)
     ;; CONTEXT-PC will be pointing here when the interrupt is handled,
     ;; not after the EBREAK.
     (note-this-location vop :internal-error)
@@ -1139,4 +1139,4 @@
     ;; can just use a bare SINGLE-STEP-BEFORE-TRAP as the code.
     (inst ebreak single-step-before-trap)
     (emit-alignment 2)
-    DONE))
+    done))

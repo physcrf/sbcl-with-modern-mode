@@ -956,7 +956,7 @@ invoked. In that case it will store into PLACE and start over."
              (declare (optimize (safety 0)))
              ,(sb-pcl::emit-cache-lookup 'cache '(layout) 'miss 'clause)
              (return clause)
-           MISS
+           miss
              (return (sb-pcl::%struct-typecase-miss ,object cache-cell)))))))
 
 ;;; Decide whether to bind EXPR to a random gensym or a COPY-SYMBOL, or not at all,

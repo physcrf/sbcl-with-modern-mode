@@ -377,7 +377,7 @@
             (inst b :le done)
             (inst sra result number ndesc)
             (inst sra result number 31)))
-      DONE))
+      done))
 
 (define-vop (ash-c/signed=>signed)
   (:note "inline constant ASH")
@@ -418,7 +418,7 @@
             (inst b :lt done)
             (inst srl result number ndesc)
             (move result zero-tn)))
-      DONE))
+      done))
 
 (define-vop (ash-c/unsigned=>unsigned)
   (:note "inline constant ASH")
@@ -506,10 +506,10 @@
       (inst b test)
       (inst not shift)
 
-      LOOP
+      loop
       (inst add res (fixnumize 1))
 
-      TEST
+      test
       (inst cmp shift)
       (inst b :ne loop)
       (inst srl shift 1)))
@@ -833,7 +833,7 @@
       (inst b :lt done)
       (move result null-tn)
       (load-symbol result t)
-      DONE))
+      done))
 
 (define-vop (v9-digit-0-or-plus-cmove)
   (:translate sb-bignum:%digit-0-or-plusp)

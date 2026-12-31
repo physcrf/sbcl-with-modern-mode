@@ -4,7 +4,7 @@
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defclass inet6-socket (socket)
-    ((family :initform sockint::AF-INET6))
+    ((family :initform sockint::af-inet6))
     (:documentation "Class representing TCP and UDP over IPv6 sockets.
 
 Examples:
@@ -34,7 +34,7 @@ Examples:
 
 (defun unparse-inet6-address (address)
   (sb-alien:with-alien ((octets (array sb-alien:unsigned-char 16))
-                        (storage (array sb-alien:char #.sockint::INET6-ADDRSTRLEN)))
+                        (storage (array sb-alien:char #.sockint::inet6-addrstrlen)))
     (dotimes (i 16)
       (setf (sb-alien:deref octets i) (elt address i)))
     (socket-error-case ("inet_ntop"
@@ -42,7 +42,7 @@ Examples:
                          sockint::af-inet6
                          (sb-alien:cast octets (* t))
                          (sb-alien:cast storage (* sb-alien:char))
-                         sockint::INET6-ADDRSTRLEN)
+                         sockint::inet6-addrstrlen)
                         result (null result))
         result)))
 

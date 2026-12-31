@@ -152,15 +152,15 @@
                  ((descriptor-reg any-reg)
                   (assemble ()
                     (move tn null-tn)
-                    (inst blt count zero-tn LESS-THAN)
+                    (inst blt count zero-tn less-than)
                     (loadw tn start i)
-                    LESS-THAN))
+                    less-than))
                  (control-stack
                   (assemble ()
                     (move move-temp null-tn)
-                    (inst blt count zero-tn LESS-THAN)
+                    (inst blt count zero-tn less-than)
                     (loadw move-temp start i)
-                    LESS-THAN
+                    less-than
                     (store-stack-tn tn move-temp))))))))
     (load-stack-tn csp-tn sp)))
 

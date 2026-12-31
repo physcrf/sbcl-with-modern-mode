@@ -70,10 +70,10 @@
   ;; The header word has already been set, skip it.
   (inst add temp tmp-tn (* n-word-bytes 2))
   (inst add bytes tmp-tn bytes)
-  LOOP
+  loop
   (inst stp zr-tn zr-tn (@ temp (* n-word-bytes 2) :post-index))
   (inst cmp temp bytes)
-  (inst b :lt LOOP))
+  (inst b :lt loop))
 
 (define-assembly-routine (allocate-vector-on-number-stack
                           (:arg-types positive-fixnum
@@ -96,10 +96,10 @@
 
   ;; Zero fill
   (inst add words tmp-tn words)
-  LOOP
+  loop
   (inst stp zr-tn zr-tn (@ words (- (* n-word-bytes 2)) :pre-index))
   (inst cmp words tmp-tn)
-  (inst b :gt LOOP)
+  (inst b :gt loop)
   (inst stp temp length (@ tmp-tn)))
 
 (define-assembly-routine (%data-vector-and-index
@@ -111,20 +111,20 @@
      (:res result descriptor-reg r0-offset)
      (:res offset any-reg r1-offset))
   (declare (ignore result offset))
-  LOOP
+  loop
   (inst ldrb tmp-tn (@ array (- other-pointer-lowtag)))
 
   (inst cmp tmp-tn simple-array-widetag)
-  (inst b :eq SKIP)
+  (inst b :eq skip)
   (inst cmp tmp-tn complex-base-string-widetag)
-  (inst b :lt DONE)
-  SKIP
+  (inst b :lt done)
+  skip
 
   (loadw tmp-tn array array-displacement-slot other-pointer-lowtag)
   (inst add index index tmp-tn)
   (loadw array array array-data-slot other-pointer-lowtag)
-  (inst b LOOP)
-  DONE)
+  (inst b loop)
+  done)
 
 (define-assembly-routine (%data-vector-and-index/check-bound
                           (:translate %data-vector-and-index/check-bound)
@@ -142,21 +142,21 @@
 
       (inst ldrb tmp-tn (@ array (- other-pointer-lowtag)))
       (inst cmp tmp-tn simple-array-widetag)
-      (inst b :eq HEADER)
+      (inst b :eq header)
       (inst cmp tmp-tn complex-base-string-widetag)
-      (inst b :ge HEADER)
+      (inst b :ge header)
 
       (loadw tmp-tn array array-fill-pointer-slot other-pointer-lowtag)
       (inst cmp tmp-tn index)
-      (inst b :ls ERROR)
-      (inst b DONE)
+      (inst b :ls error)
+      (inst b done)
 
-      HEADER
+      header
       (loadw tmp-tn array array-elements-slot other-pointer-lowtag)
       (inst cmp tmp-tn index)
       (inst b :ls error)
 
-      LOOP
+      loop
       (loadw tmp-tn array array-displacement-slot other-pointer-lowtag)
       (inst add index index tmp-tn)
       (loadw array array array-data-slot other-pointer-lowtag)
@@ -164,11 +164,11 @@
 
       (inst ldrb tmp-tn (@ array (- other-pointer-lowtag)))
       (inst cmp tmp-tn simple-array-widetag)
-      (inst b :eq LOOP)
+      (inst b :eq loop)
       (inst cmp tmp-tn complex-base-string-widetag)
-      (inst b :ge LOOP)
+      (inst b :ge loop)
 
-      DONE)))
+      done)))
 
 (define-assembly-routine (%data-vector-pop
                           (:translate %data-vector-pop)
@@ -191,7 +191,7 @@
       (inst sub offset offset (fixnumize 1))
       (storew offset array array-fill-pointer-slot other-pointer-lowtag)
 
-      LOOP
+      loop
       (loadw tmp-tn array array-displacement-slot other-pointer-lowtag)
       (inst add offset offset tmp-tn)
       (loadw array array array-data-slot other-pointer-lowtag)
@@ -199,11 +199,11 @@
 
       (inst ldrb tmp-tn (@ array (- other-pointer-lowtag)))
       (inst cmp tmp-tn simple-array-widetag)
-      (inst b :eq LOOP)
+      (inst b :eq loop)
       (inst cmp tmp-tn complex-base-string-widetag)
-      (inst b :ge LOOP)
+      (inst b :ge loop)
 
-      DONE)))
+      done)))
 
 (define-assembly-routine (%data-vector-push
                           (:translate %data-vector-push)
@@ -224,15 +224,15 @@
   (move old-fp offset)
   (loadw tmp-tn array array-elements-slot other-pointer-lowtag)
   (inst cmp tmp-tn offset)
-  (inst b :ne SKIP)
+  (inst b :ne skip)
   (inst mov offset null-tn)
   (inst ret)
 
-  SKIP
+  skip
   (inst add tmp-tn offset (fixnumize 1))
   (storew tmp-tn array array-fill-pointer-slot other-pointer-lowtag)
 
-  LOOP
+  loop
   (loadw tmp-tn array array-displacement-slot other-pointer-lowtag)
   (inst add offset offset tmp-tn)
   (loadw array array array-data-slot other-pointer-lowtag)
@@ -240,8 +240,8 @@
 
   (inst ldrb tmp-tn (@ array (- other-pointer-lowtag)))
   (inst cmp tmp-tn simple-array-widetag)
-  (inst b :eq LOOP)
+  (inst b :eq loop)
   (inst cmp tmp-tn complex-base-string-widetag)
-  (inst b :ge LOOP)
+  (inst b :ge loop)
 
-  DONE)
+  done)

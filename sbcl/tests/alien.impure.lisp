@@ -589,28 +589,28 @@
             :skipped-on (or (not :x86-64) :win32))
   (compile-so "alien-128.c" "alien-128.so")
   ;; Verify that both halves of a 128-bit alien value survive the FFI call.
-  (let ((val (+ (ash #xDEADBEEFCAFEBABE 64) #x0123456789ABCDEF)))
+  (let ((val (+ (ash #xdeadbeefcafebabe 64) #x0123456789abcdef)))
     (assert (= (alien-funcall
                 (extern-alien "uint128_low_64"
                               (function (unsigned 64) (unsigned 128)))
                 val)
-               #x0123456789ABCDEF))
+               #x0123456789abcdef))
     (assert (= (alien-funcall
                 (extern-alien "uint128_high_64"
                               (function (unsigned 64) (unsigned 128)))
                 val)
-               #xDEADBEEFCAFEBABE)))
-  (let ((val (+ (ash #x-DEADBEEFCAFEBAB 64) #x0123456789ABCDEF)))
+               #xdeadbeefcafebabe)))
+  (let ((val (+ (ash #x-deadbeefcafebab 64) #x0123456789abcdef)))
     (assert (= (alien-funcall
                 (extern-alien "int128_low_64"
                               (function (unsigned 64) (signed 128)))
                 val)
-               #x0123456789ABCDEF))
+               #x0123456789abcdef))
     (assert (= (alien-funcall
                 (extern-alien "int128_high_64"
                               (function (signed 64) (signed 128)))
                 val)
-               #x-DEADBEEFCAFEBAB))))
+               #x-deadbeefcafebab))))
 
 (cl:in-package "SB-KERNEL")
 (test-util:with-test (:name :hash-consing)

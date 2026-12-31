@@ -52,7 +52,7 @@
   (with-compiled-and-interpreted-format ()
     (assert-error (format* "~[~]" 1d0) format-error-with-control-string)))
 
-(with-test (:name (:P-directive :no-previous-argument))
+(with-test (:name (:p-directive :no-previous-argument))
   (with-compiled-and-interpreted-format ()
     (assert-error (format* "~@<~:P~@:>" '()) format-error-with-control-string)))
 
@@ -72,7 +72,7 @@
                           (write-string "}}" stream)))
     (format s "~/sb-ext:print-symbol-with-prefix/" 'cl-user::test)
     (sb-int:unencapsulate 'sb-ext:print-symbol-with-prefix 'test)
-    (assert (string= "{{COMMON-LISP-USER::TEST}}" (get-output-stream-string s)))))
+    (assert (string= "{{common-lisp-user::test}}" (get-output-stream-string s)))))
 
 (with-test (:name :non-simple-string)
   (let ((control (make-array 2 :element-type 'base-char

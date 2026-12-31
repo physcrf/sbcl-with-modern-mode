@@ -134,7 +134,7 @@
         (emit-gengc-barrier fdefn nil type)) ; type = temp
       (load-type type function (- fun-pointer-lowtag))
       (inst xor type simple-fun-widetag)
-      (inst beq type SIMPLE)
+      (inst beq type simple)
       (inst addu lip function
             (- (ash simple-fun-insts-offset word-shift)
                fun-pointer-lowtag))
@@ -148,7 +148,7 @@
       ;;   - lack of thread support makes a GC interrupt somewhat unlikely,
       ;;     (though any interrupt could call into lisp, also unlikely)
       (inst li lip (make-fixup 'closure-tramp :assembly-routine))
-    SIMPLE
+    simple
       (storew lip fdefn fdefn-raw-addr-slot other-pointer-lowtag)
       (storew function fdefn fdefn-fun-slot other-pointer-lowtag)))
 
@@ -202,7 +202,7 @@
     (inst beq where bsp-tn done)
     (inst nop)
 
-    LOOP
+    loop
     (loadw symbol bsp-tn (- binding-symbol-slot binding-size))
     (inst beq symbol skip)
     (loadw value bsp-tn (- binding-value-slot binding-size))
@@ -211,13 +211,13 @@
       (storew value symbol symbol-value-slot other-pointer-lowtag))
     (storew zero-tn bsp-tn (- binding-symbol-slot binding-size))
 
-    SKIP
+    skip
     (storew zero-tn bsp-tn (- binding-value-slot binding-size))
     (inst addu bsp-tn bsp-tn (* -2 n-word-bytes))
     (inst bne where bsp-tn loop)
     (inst nop)
 
-    DONE))
+    done))
 
 (define-vop (unbind-to-here)
   (:args (where :scs (descriptor-reg any-reg)))

@@ -34,14 +34,14 @@
     (inst sub edi n-word-bytes)
     (inst cmp esp-tn esi)
     (inst jmp :a done)
-    LOOP
+    loop
     (inst mov temp-dword (make-ea :dword :base esi))
     (inst mov (make-ea :dword :base edi) temp-dword)
     (inst sub esi n-word-bytes)
     (inst sub edi n-word-bytes)
     (inst cmp esp-tn esi)
     (inst jmp :be loop)
-    DONE
+    done
     (inst lea esp-tn (make-ea :dword :base edi :disp n-word-bytes))
     (inst sub edi esi)
     (loop for moved = moved-ptrs then (tn-ref-across moved)
@@ -91,7 +91,7 @@
     (move start esp-tn)                 ; WARN pointing 1 below
     (inst mov nil-temp nil-value)
 
-    LOOP
+    loop
     (inst cmp list nil-temp)
     (inst jmp :e done)
     (pushw list cons-car-slot list-pointer-lowtag)
@@ -102,7 +102,7 @@
     (inst jmp :e loop)
     (cerror-call vop 'bogus-arg-to-values-list-error list)
 
-    DONE
+    done
     (inst mov count start)              ; start is high address
     (inst sub count esp-tn)))           ; stackp is low address
 
@@ -134,12 +134,12 @@
     (inst sub esp-tn count)
     (inst sub src count)
 
-    LOOP
+    loop
     (inst mov temp (make-ea :dword :base src :index loop-index))
     (inst sub loop-index n-word-bytes)
     (inst mov (make-ea :dword :base esp-tn :index loop-index) temp)
-    (inst jmp :nz LOOP)
+    (inst jmp :nz loop)
 
-    DONE
+    done
     ))
 

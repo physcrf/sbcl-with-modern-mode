@@ -90,43 +90,43 @@
   (with-test (:name (pathname-directory :case))
     (accessor-cases
      :directory #'pathname-directory
-     `((,#P"/ab/cd/" :local  (:absolute "ab" "cd"))
-       (,#P"/AB/CD/" :local  (:absolute "AB" "CD"))
-       (,#P"/Ab/Cd/" :local  (:absolute "Ab" "Cd"))
-       (,#P"/AB/cd/" :local  (:absolute "AB" "cd"))
-       (,#P"/a*b/"   :local  (:absolute ("a" :multi-char-wild "b")))
+     `((,#p"/ab/cd/" :local  (:absolute "ab" "cd"))
+       (,#p"/AB/CD/" :local  (:absolute "AB" "CD"))
+       (,#p"/Ab/Cd/" :local  (:absolute "Ab" "Cd"))
+       (,#p"/AB/cd/" :local  (:absolute "AB" "cd"))
+       (,#p"/a*b/"   :local  (:absolute ("a" :multi-char-wild "b")))
 
-       (,#P"/ab/cd/" :common (:absolute "AB" "CD"))
-       (,#P"/AB/CD/" :common (:absolute "ab" "cd"))
-       (,#P"/Ab/Cd/" :common (:absolute "Ab" "Cd"))
-       (,#P"/AB/cd/" :common (:absolute "ab" "CD"))
-       (,#P"/a*b/"   :common (:absolute ("A" :multi-char-wild "B"))))))
+       (,#p"/ab/cd/" :common (:absolute "AB" "CD"))
+       (,#p"/AB/CD/" :common (:absolute "ab" "cd"))
+       (,#p"/Ab/Cd/" :common (:absolute "Ab" "Cd"))
+       (,#p"/AB/cd/" :common (:absolute "ab" "CD"))
+       (,#p"/a*b/"   :common (:absolute ("A" :multi-char-wild "B"))))))
 
   (with-test (:name (pathname-name :case))
     (accessor-cases
      :name #'pathname-name
-     `((,#P"foo" :local  "foo")
-       (,#P"FOO" :local  "FOO")
-       (,#P"Foo" :local  "Foo")
-       (,#P"a*b" :local  ("a" :multi-char-wild "b"))
+     `((,#p"foo" :local  "foo")
+       (,#p"FOO" :local  "FOO")
+       (,#p"Foo" :local  "Foo")
+       (,#p"a*b" :local  ("a" :multi-char-wild "b"))
 
-       (,#P"foo" :common "FOO")
-       (,#P"FOO" :common "foo")
-       (,#P"Foo" :common "Foo")
-       (,#P"a*b" :common ("A" :multi-char-wild "B")))))
+       (,#p"foo" :common "FOO")
+       (,#p"FOO" :common "foo")
+       (,#p"Foo" :common "Foo")
+       (,#p"a*b" :common ("A" :multi-char-wild "B")))))
 
   (with-test (:name (pathname-type :case))
     (accessor-cases
      :type #'pathname-type
-     `((,#P"n.foo" :local  "foo")
-       (,#P"n.FOO" :local  "FOO")
-       (,#P"n.Foo" :local  "Foo")
-       (,#P"n.a*b" :local  ("a" :multi-char-wild "b"))
+     `((,#p"n.foo" :local  "foo")
+       (,#p"n.FOO" :local  "FOO")
+       (,#p"n.Foo" :local  "Foo")
+       (,#p"n.a*b" :local  ("a" :multi-char-wild "b"))
 
-       (,#P"n.foo" :common "FOO")
-       (,#P"n.FOO" :common "foo")
-       (,#P"n.Foo" :common "Foo")
-       (,#P"n.a*b" :common ("A" :multi-char-wild "B"))))))
+       (,#p"n.foo" :common "FOO")
+       (,#p"n.FOO" :common "foo")
+       (,#p"n.Foo" :common "Foo")
+       (,#p"n.a*b" :common ("A" :multi-char-wild "B"))))))
 
 
 ;;;; Logical pathnames
@@ -359,7 +359,7 @@
 (with-test (:name (merge-pathnames 1))
   (loop for (expected-result . params) in
         `( ;; trivial merge
-          (#P"/usr/local/doc/foo" #p"foo" #p"/usr/local/doc/")
+          (#p"/usr/local/doc/foo" #p"foo" #p"/usr/local/doc/")
           ;; If pathname does not specify a host, device, directory,
           ;; name, or type, each such component is copied from
           ;; default-pathname.
@@ -379,7 +379,7 @@
           ;; except that if the resulting list contains a string or
           ;; :wild immediately followed by :back, both of them are
           ;; removed.
-          (#P"/aaa/bbb/ccc/blah/eee"
+          (#p"/aaa/bbb/ccc/blah/eee"
              ;; "../" in a namestring is parsed as :up not :back, so make-pathname
              ,(make-pathname :directory '(:relative :back "blah"))
              #p"/aaa/bbb/ccc/ddd/eee")
@@ -387,7 +387,7 @@
           ;; (pathname-directory pathname) is not a list whose car is
           ;; :relative, the merged directory is (or (pathname-directory
           ;; pathname) (pathname-directory default-pathname))
-          (#P"/absolute/path/name.type"
+          (#p"/absolute/path/name.type"
              #p"/absolute/path/name"
              #p"/dir/default-name.type")
           ;; === logical pathnames ===
@@ -402,13 +402,13 @@
           ;; irrelevant. The result is (correctly) different if
           ;; '#p"name1"' is replaced by "name1", below, though it's
           ;; still not what one might expect... -- CSR, 2002-05-09
-          #+nil (#P"scratch:foo;name1" #p"name1" #p"scratch:foo;")
+          #+nil (#p"scratch:foo;name1" #p"name1" #p"scratch:foo;")
           ;; or when the namestring begins with the name of a defined
           ;; logical host followed by a colon [I assume that refers to pathname
           ;; rather than default-pathname]
           (#p"SCRATCH:FOO;NAME2" #p"scratch:;name2" #p"scratch:foo;")
           ;; conduct the previous set of tests again, with a lpn first argument
-          (#P"SCRATCH:USR;LOCAL;DOC;FOO" #p"scratch:;foo" #p"/usr/local/doc/")
+          (#p"SCRATCH:USR;LOCAL;DOC;FOO" #p"scratch:;foo" #p"/usr/local/doc/")
           (#p"SCRATCH:SUPPLIED-DIR;NAME.TYPE"
              #p"scratch:supplied-dir;"
              #p"/dir/name.type")
@@ -511,7 +511,7 @@
 ;;; default argument" ...and streams as well
 (with-test (:name (parse-namestring stream))
   (assert (equal (parse-namestring "foo" nil "/")
-                 (parse-namestring "foo" nil #P"/")))
+                 (parse-namestring "foo" nil #p"/")))
   (with-scratch-file (test "tmp")
         (with-open-file (f test :direction :output)
           ;; FIXME: This test is a bit flaky, since we only check that
@@ -537,20 +537,20 @@
            (assert (equal (namestring pathname) expected))))
     ;; The second variant using MAKE-PATHNAME makes sure we don't just
     ;; return the original namestring.
-    (test "/tmp/*/" #P"/tmp/*/")
+    (test "/tmp/*/" #p"/tmp/*/")
     (test "/tmp/*/" (make-pathname :directory '(:absolute "tmp" :wild)))
 
     ;; lp#1738775 reported breakage in case FIRST in (:absolute FIRST
     ;; ...) is not of type STRING.
-    (test "/*/" #P"/*/")
+    (test "/*/" #p"/*/")
     (test "/*/" (make-pathname :directory '(:absolute :wild)))
 
-    (test "/**/" #P"/**/")
+    (test "/**/" #p"/**/")
     (test "/**/" (make-pathname :directory '(:absolute :wild-inferiors)))
 
     ;; FIXME "Invalid combinations" in 19.2.2.4.3 requires :ABSOLUTE
     ;; :UP to signal a FILE-ERROR, but we don't.
-    (test "/../" #P"/../")
+    (test "/../" #p"/../")
     (test "/../" (make-pathname :directory '(:absolute :up)))))
 
 (with-test (:name (namestring :escape-pattern-pieces))
@@ -751,16 +751,16 @@
            #-win32
               #|type  NIL       :UNSPECIFIC   ""        "a"         |#
   #|name       |#
-  #|NIL        |#   '("/tmp/"   "/tmp/"       NIL       NIL
-  #|:UNSPECIFIC|#     "/tmp/"   "/tmp/"       NIL       NIL
+  #|NIL        |#   '("/tmp/"   "/tmp/"       nil       nil
+  #|:UNSPECIFIC|#     "/tmp/"   "/tmp/"       nil       nil
   #|""         |#     "/tmp/"   "/tmp/"       "/tmp/."  "/tmp/.a"
   #|"a"        |#     "/tmp/a"  "/tmp/a"      "/tmp/a." "/tmp/a.a")
 
            #+win32
               #|type  NIL           :UNSPECIFIC   ""            "a"     |#
   #|name       |#
-  #|NIL        |#   '("C:\\tmp\\"   "C:\\tmp\\"   NIL           NIL
-  #|:UNSPECIFIC|#     "C:\\tmp\\"   "C:\\tmp\\"   NIL           NIL
+  #|NIL        |#   '("C:\\tmp\\"   "C:\\tmp\\"   nil           nil
+  #|:UNSPECIFIC|#     "C:\\tmp\\"   "C:\\tmp\\"   nil           nil
   #|""         |#     "C:\\tmp\\"   "C:\\tmp\\"   "C:\\tmp\\."  "C:\\tmp\\.a"
   #|"a"        |#     "C:\\tmp\\a"  "C:\\tmp\\a"  "C:\\tmp\\a." "C:\\tmp\\a.a"))))
 
@@ -893,7 +893,7 @@
                              :displaced-index-offset 1)))
     (multiple-value-bind (path pos)
         (parse-namestring disp)
-      (assert (equal path #P""))
+      (assert (equal path #p""))
       (assert (zerop pos)))))
 
 (with-test (:name (sb-ext:parse-native-namestring :displaced))
@@ -903,7 +903,7 @@
                              :displaced-index-offset 1)))
     (multiple-value-bind (path pos)
         (sb-ext:parse-native-namestring disp)
-      (assert (equal path #P""))
+      (assert (equal path #p""))
       (assert (zerop pos)))))
 
 (with-test (:name (:parse-logical-pathname :displaced))
@@ -950,13 +950,13 @@
 (with-test (:name :cfp-examples)
   (let ((*default-pathname-defaults* #p""))
     (assert (equal (compile-file-pathname "a/b/srcfile.lsp" :output-file "build/bin/")
-                   #P"build/bin/srcfile.fasl"))
+                   #p"build/bin/srcfile.fasl"))
     (assert (equal (compile-file-pathname "a/b/srcfile.lsp" :output-file "build/bin/f")
-                   #P"build/bin/f.fasl"))
+                   #p"build/bin/f.fasl"))
     (assert (equal (compile-file-pathname "a/b/srcfile.lsp" :output-file "build/bin/foo.tmp")
-                   #P"build/bin/foo.tmp"))
+                   #p"build/bin/foo.tmp"))
     (assert (equal (compile-file-pathname "a/b/srcfile.lsp")
-                   #P"a/b/srcfile.fasl"))))
+                   #p"a/b/srcfile.fasl"))))
 
 (with-test (:name :intern-pathname-non-consy
             :fails-on (or :mips :sparc)
@@ -981,11 +981,11 @@
 
 (with-test (:name :pathname-hash-more-strongly)
   ;; examples from xof's email
-  (assert (/= (sxhash #P"APPVA") (sxhash #P"APPKZ")))
-  (assert (/= (sxhash #P"AVERA") (sxhash #P"AVEQR")))
-  (assert (/= (sxhash #P"AVERB") (sxhash #P"AVEQS")))
+  (assert (/= (sxhash #p"APPVA") (sxhash #p"APPKZ")))
+  (assert (/= (sxhash #p"AVERA") (sxhash #p"AVEQR")))
+  (assert (/= (sxhash #p"AVERB") (sxhash #p"AVEQS")))
   ;; still more
-  (assert (/= (sxhash #P"a[bc]d?x") (sxhash #P"a[bc]d?z"))))
+  (assert (/= (sxhash #p"a[bc]d?x") (sxhash #p"a[bc]d?z"))))
 
 ;;; Assert that random bits of the symbols :ABSOLUTE,:RELATIVE,:WILD,etc
 ;;; aren't used, as CLHS mandates externalizable SXHASH for pathnames.

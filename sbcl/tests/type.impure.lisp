@@ -880,12 +880,12 @@
            (map 'list (lambda (x) (funcall fn (sb-vm:saetp-specifier x)))
                 sb-vm:*specialized-array-element-type-properties*)))
 
-    (let ((answers '(VECTOR
-                     (SIMPLE-ARRAY * (*))
-                     (AND VECTOR (NOT SIMPLE-ARRAY))
-                     (VECTOR * 400)
-                     (SIMPLE-ARRAY * (400))
-                     (AND (VECTOR * 400) (NOT SIMPLE-ARRAY)))))
+    (let ((answers '(vector
+                     (simple-array * (*))
+                     (and vector (not simple-array))
+                     (vector * 400)
+                     (simple-array * (400))
+                     (and (vector * 400) (not simple-array)))))
       (dolist (dim '(() (400)))
         (dolist (simpleness '(() (simple-array) ((not simple-array))))
           (assert

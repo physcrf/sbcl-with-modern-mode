@@ -4,7 +4,7 @@
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defclass inet-socket (socket)
-    ((family :initform sockint::AF-INET))
+    ((family :initform sockint::af-inet))
     (:documentation "Class representing TCP and UDP over IPv4 sockets.
 
 Examples:

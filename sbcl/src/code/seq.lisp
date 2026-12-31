@@ -104,8 +104,9 @@
             (funargs sym)))
         (cond
           ((and (symbolp arg)
-                (search "SEQUENCE" (string arg)))
-           (let* ((length-var (ecase (char (string arg) (1- (length (string arg))))
+                (search "SEQUENCE" (string arg) :test #'char-equal))
+           (let* ((length-var (ecase (char-upcase (char (string arg)
+                                                       (1- (length (string arg)))))
                                 (#\E
                                  'length)
                                 (#\1

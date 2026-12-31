@@ -59,8 +59,8 @@
    #:symbol-macro
    #:unused))
 
-(defvar *uninterned* "UNINTERNED")
-(defvar *interned* "INTERNED")
+(defvar *uninterned* "uninterned")
+(defvar *interned* "interned")
 
 (defun maybe-unintern (name package)
     (let ((s (find-symbol name package)))
@@ -75,7 +75,7 @@
           (sb-ext:unlock-package p)))))
 
 (defun reset-test (lock)
-  "Reset TEST package to a known state, ensure that TEST-DELETE exists."
+  "reset test package to a known state, ensure that test-delete exists."
   (unless (find-package :test-delete)
     (make-package :test-delete))
   (sb-ext:with-unlocked-packages (:test :test-aux)
@@ -88,7 +88,7 @@
     (dolist (nickname (package-local-nicknames :test))
       (remove-package-local-nickname (car nickname) :test))
     (add-package-local-nickname :nicknamed :test-nicknamed :test)
-    (unexport (intern "INTERNAL" :test) :test)
+    (unexport (intern "internal" :test) :test)
     (intern *interned* :test)
     (use-package :test-used :test)
     (export 'test::external :test)
@@ -100,7 +100,7 @@
     (defvar test:*unbound-special*)
     (set 'test:bound-non-special 10)
     (defconstant test:constant 'test:constant)
-    (intern "UNUSED" :test)
+    (intern "unused" :test)
     (dolist (s '(test:nocondition-slot test:noclass-slot test:nostruct-slot
                  test-aux:noslot test-aux:noslot2))
       (fmakunbound s))
@@ -108,9 +108,9 @@
                      (fmakunbound 'test:unused)
                      (makunbound 'test:unused)))
     (maybe-unintern *uninterned* :test)
-    (maybe-unintern "NOT-FROM-TEST" :test)
+    (maybe-unintern "not-from-test" :test)
     (defconstant test:num 0)
-    (define-symbol-macro test:symbol-macro "SYMBOL-MACRO")
+    (define-symbol-macro test:symbol-macro "symbol-macro")
     (defun test:numfun (n) n)
     (defun test:car (cons) (cl:car cons))
     (defun (setf test:cdr) (obj cons) (setf (cl:cdr cons) obj))
@@ -118,7 +118,7 @@
   (set-test-locks lock))
 
 (defun tmp-fmakunbound (x)
-  "FMAKUNDBOUND x, then restore the original binding."
+  "fmakundbound x, then restore the original binding."
   (let ((f (fdefinition x)))
     (fmakunbound x)
     (ignore-errors (setf (fdefinition x) f))))
@@ -145,7 +145,7 @@
       (rename-package p :test))
     (use-package :test-used :test)
     (unuse-package :test-unused :test)
-    (shadow "SHADOWED" :test)
+    (shadow "shadowed" :test)
     (let ((s (with-unlocked-packages (:test)
                (let ((s (intern *uninterned* :test)))
                  (unintern s :test)
@@ -350,7 +350,7 @@
 
 (with-test (:name :unlocked-package)
   (dolist (form (append *legal-forms* *illegal-forms*))
-    (with-error-info ("Unlocked form: ~S~%" form)
+    (with-error-info ("unlocked form: ~s~%" form)
       (eval form))))
 
 ;;; Locked. Errors for all illegal forms, none for legal.
@@ -358,21 +358,21 @@
 
 (with-test (:name :locked-package/legal-forms)
   (dolist (form *legal-forms*)
-    (with-error-info ("locked legal form: ~S~%" form)
+    (with-error-info ("locked legal form: ~s~%" form)
       (eval form))))
 
 (with-test (:name :locked-package/illegal-runtime-forms)
   (dolist (form (remove 'declaim (append *illegal-runtime-forms*
                                          *illegal-double-forms*)
                         :key #'first))
-    (with-error-info ("locked illegal runtime form: ~S~%" form)
+    (with-error-info ("locked illegal runtime form: ~s~%" form)
       (let ((fun (checked-compile `(lambda () ,form))))
         (assert-error (funcall fun) sb-ext:package-lock-violation))
       (assert-error (eval form) sb-ext:package-lock-violation))))
 
 (with-test (:name :locked-package/illegal-lexical-forms)
   (loop :for (nil . form) :in *illegal-lexical-forms-alist* :do
-     (with-error-info ("compile locked illegal lexical form: ~S~%" form)
+     (with-error-info ("compile locked illegal lexical form: ~s~%" form)
        (let ((fun (checked-compile `(lambda () ,form)
                                    :allow-failure t
                                    :allow-warnings 'simple-warning)))
@@ -390,7 +390,7 @@
 
 (with-test (:name (sb-ext:without-package-locks :locked-package :illegal-runtime-forms))
   (dolist (form (remove 'declaim *illegal-runtime-forms* :key #'first))
-    (with-error-info ("without-package-locks illegal runtime form: ~S~%" form)
+    (with-error-info ("without-package-locks illegal runtime form: ~s~%" form)
       (funcall (checked-compile `(lambda () (without-package-locks ,form)))))))
 
 (with-test (:name (sb-ext:without-package-locks :locked-package :illegal-lexical-forms))
@@ -404,7 +404,7 @@
 
 (dolist (pair *illegal-lexical-forms-alist*)
   (destructuring-bind (sym . form) pair
-    (with-error-info ("disable-package-locks on illegal form: ~S~%"
+    (with-error-info ("disable-package-locks on illegal form: ~s~%"
                       form)
       (funcall (checked-compile `(lambda ()
                                    (declare (disable-package-locks ,sym))
@@ -419,7 +419,7 @@
 
 (with-test (:name :illegal-runtime-forms)
  (dolist (form *illegal-runtime-forms*)
-   (with-error-info ("one error per form ~S~%" form)
+   (with-error-info ("one error per form ~s~%" form)
      (let ((errorp nil))
        (handler-bind ((package-lock-violation (lambda (e)
                                                 (when errorp
@@ -431,7 +431,7 @@
 
 (with-test (:name :illegal-double-forms)
   (dolist (form *illegal-double-forms*)
-    (with-error-info ("two errors per form: ~S~%" form)
+    (with-error-info ("two errors per form: ~s~%" form)
       (let ((error-count 0))
         ;; check that we don't get multiple errors from a single form
         (handler-bind ((package-lock-violation (lambda (x)
@@ -440,7 +440,7 @@
                                                  (continue x))))
           (eval form)
           (unless (= 2 error-count)
-            (error "expected 2 errors per form, got ~A for ~A"
+            (error "expected 2 errors per form, got ~a for ~a"
                    error-count form)))))))
 
 ;;; COMPILE-FILE when unlocked, LOAD locked -- *illegal-runtime-forms* only
@@ -451,7 +451,7 @@
          (fasl (compile-file-pathname tmp)))
     (dolist (form *illegal-runtime-forms*)
       (unwind-protect
-           (with-simple-restart (next "~S failed, continue with next test" form)
+           (with-simple-restart (next "~s failed, continue with next test" form)
              (reset-test nil)
              (with-open-file (f tmp :direction :output)
                (prin1 form f))
@@ -604,11 +604,11 @@
 
 (with-test (:name :assert-symbol-home-package-unlocked)
   (assert-error (sb-impl::assert-symbol-home-package-unlocked
-                 'cl:cons "trying to foo ~S")
+                 'cl:cons "trying to foo ~s")
                 symbol-package-locked-error)
   (assert-error
    (sb-impl::assert-symbol-home-package-unlocked
-    'cl:cons "trying to ~*~S ~2:*~A~* as a ~S"
+    'cl:cons "trying to ~*~s ~2:*~a~* as a ~s"
     :foo :bar)
    symbol-package-locked-error))
 
@@ -682,10 +682,10 @@
    (('(test:*special*) nil) (condition 'symbol-package-locked-error))))
 
 (with-test (:name :reader-package)
-  (lock-package (make-package "SOMEPACKAGE"))
+  (lock-package (make-package "somepackage"))
   (let ((form (read-from-string "somepackage::(cl:defvar myvar 3)")))
-    (assert (eq (symbol-package (second form)) (find-package "SOMEPACKAGE"))))
+    (assert (eq (symbol-package (second form)) (find-package "somepackage"))))
   ;; I don't see why deleting a package can't be done if locked. Locking should concern
   ;; the contents of the package, not what packages are in my system. Anyway, different problem.
-  (unlock-package "SOMEPACKAGE")
-  (delete-package "SOMEPACKAGE"))
+  (unlock-package "somepackage")
+  (delete-package "somepackage"))

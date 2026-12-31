@@ -697,7 +697,7 @@
                                     ,@(and size `(size)))))
        ,@(ecase (car buffering)
            (:none `((flush-output-buffer ,stream-var)))
-           (:line `((when (eql |INTERNAL-CH| #\Newline)
+           (:line `((when (eql internal-ch #\Newline)
                       (flush-output-buffer ,stream-var))))
            (:full)))))
 
@@ -719,7 +719,7 @@
                (setf (buffer-tail obuf) (+ tail ,size))))
        ,@(ecase (car buffering)
           (:none `((flush-output-buffer ,stream-var)))
-          (:line `((when (eql |INTERNAL-CH| #\Newline)
+          (:line `((when (eql internal-ch #\Newline)
                      (flush-output-buffer ,stream-var))))
           (:full)))))
 
@@ -732,12 +732,12 @@
            (let ((function
                   (intern (format nil name-fmt (string (car buffering))))))
              (list
-                  `(defun ,function (stream |INTERNAL-CH|)
+                  `(defun ,function (stream internal-ch)
                      (declare (optimize (sb-c:verify-arg-count 0)))
                      (output-wrapper/variable-width (stream ,size ,buffering ,restart)
                        ,@body)
                      ;; return char so WRITE-CHAR can tail-call the stream's output method
-                     |INTERNAL-CH|)
+                     internal-ch)
                   ;; FIXME: technically illegal use of quoted constant, as we keep NCONCing
                   ;; onto the tail of a literal
                   `(setf *output-routines*
@@ -1609,8 +1609,8 @@
                             (symbolicate "COUNT-ONE-CHAR/" suffix))))
          (n-buffer (gensym "BUFFER")))
     `(progn
-       (defun ,size-function (|INTERNAL-CH|)
-         (declare (ignorable |INTERNAL-CH|)
+       (defun ,size-function (internal-ch)
+         (declare (ignorable internal-ch)
                   (optimize (sb-c:verify-arg-count 0)))
          (and ,char-encodable-p ,out-size-expr))
        ,@(unless write-n-bytes-fun
@@ -1640,12 +1640,12 @@
                                 `(progn))
                           (do* ()
                                ((or (= start end) (>= tail len)))
-                            (let* ((|INTERNAL-CH| (aref string start))
-                                   (bits (char-code |INTERNAL-CH|))
+                            (let* ((internal-ch (aref string start))
+                                   (bits (char-code internal-ch))
                                    ,@(when handle-size
                                        `((size ,out-size-expr))))
                               (declare (ignorable bits))
-                              (when (char= |INTERNAL-CH| #\Newline)
+                              (when (char= internal-ch #\Newline)
                                 (setf last-newline start))
                               ,out-expr
                               ,@(when handle-size
@@ -1676,11 +1676,11 @@
                                             (:none character)
                                             (:line character)
                                             (:full character))
-         (if (eql |INTERNAL-CH| #\Newline)
+         (if (eql internal-ch #\Newline)
              (setf (fd-stream-output-column stream) 0)
              (setf (fd-stream-output-column stream)
                    (+ (truly-the unsigned-byte (fd-stream-output-column stream)) 1)))
-         (let ((bits (char-code |INTERNAL-CH|))
+         (let ((bits (char-code internal-ch))
                (sap (buffer-sap obuf)))
            ,out-expr))
        ,@(unless fd-stream-read-n-characters
@@ -1840,7 +1840,7 @@
                (locally
                    (declare (optimize (speed 3) (safety 0)))
                  (let* ((stream ,name)
-                        (size 0) (head 0) (tail (1- array-dimension-limit)) (byte 0) (|INTERNAL-CH| nil)
+                        (size 0) (head 0) (tail (1- array-dimension-limit)) (byte 0) (internal-ch nil)
                         (decode-break-reason nil)
                         (length (dotimes (count (1- array-dimension-limit) count)
                                   (setf decode-break-reason
@@ -1849,13 +1849,13 @@
                                                 size ,(if (consp in-size-expr)
                                                           (cadr in-size-expr)
                                                           in-size-expr)
-                                                |INTERNAL-CH| ,in-expr)
+                                                internal-ch ,in-expr)
                                           (incf head size)
                                           nil))
                                   (when decode-break-reason
                                     (c-string-decoding-error
                                      ,name sap head decode-break-reason))
-                                  (when (zerop (char-code |INTERNAL-CH|))
+                                  (when (zerop (char-code internal-ch))
                                     (return count))))
                         (string (case element-type
                                   (base-char
@@ -1867,7 +1867,7 @@
                    (declare (ignorable stream byte tail)
                             (type index head length tail) ;; size
                             (type (unsigned-byte 8) byte)
-                            (type (or null character) |INTERNAL-CH|)
+                            (type (or null character) internal-ch)
                             (type string string))
                    (setf head 0)
                    (dotimes (index length string)
@@ -1877,13 +1877,13 @@
                                    size ,(if (consp in-size-expr)
                                              (cadr in-size-expr)
                                              in-size-expr)
-                                   |INTERNAL-CH| ,in-expr)
+                                   internal-ch ,in-expr)
                              (incf head size)
                              nil))
                      (when decode-break-reason
                        (c-string-decoding-error
                         ,name sap head decode-break-reason))
-                     (setf (aref string index) |INTERNAL-CH|)))))))
+                     (setf (aref string index) internal-ch)))))))
        ,@(unless custom-output-c-string-function
            `((defun ,output-c-string-function (string)
                (declare (type simple-string string))
@@ -1895,14 +1895,14 @@
                           (declare (optimize (speed 3) (safety 0)))
                         (block output-nothing
                           (let* ((length (length string))
-                                 (null-size (let* ((|INTERNAL-CH| (code-char 0))
-                                                   (bits (char-code |INTERNAL-CH|)))
-                                              (declare (ignorable |INTERNAL-CH| bits))
+                                 (null-size (let* ((internal-ch (code-char 0))
+                                                   (bits (char-code internal-ch)))
+                                              (declare (ignorable internal-ch bits))
                                               (the index ,out-size-expr)))
                                  (buffer-length
                                    (+ (loop for i of-type index below length
-                                            for |INTERNAL-CH| of-type character = (aref string i)
-                                            for bits = (char-code |INTERNAL-CH|)
+                                            for internal-ch of-type character = (aref string i)
+                                            for bits = (char-code internal-ch)
                                             sum (the index ,out-size-expr) of-type index)
                                       null-size))
                                  (tail 0)
@@ -1916,8 +1916,8 @@
                               (let ((sap (vector-sap ,n-buffer)))
                                 (declare (system-area-pointer sap))
                                 (loop for i of-type index below length
-                                      for |INTERNAL-CH| of-type character = (aref string i)
-                                      for bits = (char-code |INTERNAL-CH|)
+                                      for internal-ch of-type character = (aref string i)
+                                      for bits = (char-code internal-ch)
                                       ,@(when handle-size
                                           `(for size of-type index = ,out-size-expr))
                                       do (prog1
@@ -1925,10 +1925,10 @@
                                            ,@(when handle-size
                                                `((incf tail size)))))
                                 (let* ((bits 0)
-                                       (|INTERNAL-CH| (code-char bits))
+                                       (internal-ch (code-char bits))
                                        ,@(when handle-size
                                            `((size null-size))))
-                                  (declare (ignorable bits |INTERNAL-CH|
+                                  (declare (ignorable bits internal-ch
                                                       ,@(when handle-size
                                                           `(size))))
                                   ,out-expr)))
@@ -3021,10 +3021,10 @@
              (:file-length
               ;; there are at least 2 ways to do this: stat() or lseek() a few times
               (let* ((fd (stdio-file-fd stdio-file))
-                     (cur (sb-unix:unix-lseek fd 0 sb-unix:L_INCR)) ; SEEK-CUR
-                     (end (sb-unix:unix-lseek fd 0 sb-unix:L_XTND))) ; SEEK-END
+                     (cur (sb-unix:unix-lseek fd 0 sb-unix:l_incr)) ; SEEK-CUR
+                     (end (sb-unix:unix-lseek fd 0 sb-unix:l_xtnd))) ; SEEK-END
                 ;; go back to where it was
-                (sb-unix:unix-lseek fd cur sb-unix:L_SET)
+                (sb-unix:unix-lseek fd cur sb-unix:l_set)
                 end))
              (:close
               (finish-fd-stream-output stream)

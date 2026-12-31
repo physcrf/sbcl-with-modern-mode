@@ -37,29 +37,29 @@
   (inst b :le default-r3-and-on)
   (inst cmp nvals (fixnumize 4))
   (loadw r3 vals 3)
-  (inst b :le DONE)
+  (inst b :le done)
 
   ;; Copy the remaining args over the outbound stack frame.
   (inst add src vals (* 4 n-word-bytes))
   (inst add dst cfp-tn (* 4 n-word-bytes))
   (inst sub count nvals (fixnumize 4))
 
-  LOOP
+  loop
   (inst subs count count (fixnumize 1))
   (inst ldr temp (@ src n-word-bytes :post-index))
   (inst str temp (@ dst n-word-bytes :post-index))
-  (inst b :ge LOOP)
-  (inst b DONE)
+  (inst b :ge loop)
+  (inst b done)
 
-  DEFAULT-R0-AND-ON
+  default-r0-and-on
   (move r0 null-tn)
   (move r1 null-tn)
-  DEFAULT-R2-AND-ON
+  default-r2-and-on
   (move r2 null-tn)
-  DEFAULT-R3-AND-ON
+  default-r3-and-on
   (move r3 null-tn)
 
-  DONE
+  done
 
   ;; Deallocate the unused stack space.
   (move ocfp-tn cfp-tn)
@@ -99,71 +99,71 @@
     (assemble ()
       (move ocfp-tn cfp-tn)
       (loadw-pair cfp-tn ocfp-save-offset lr lra-save-offset cfp-tn)
-      (%test-lowtag list ndescr ZERO-VALUES-ERROR t list-pointer-lowtag)
+      (%test-lowtag list ndescr zero-values-error t list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst b :eq ZERO-VALUES)
+      (inst b :eq zero-values)
 
       (loadw r0 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst b :ne CONTINUE)
+      (inst b :ne continue)
 
-      ONE-VALUE
+      one-value
       (move csp-tn ocfp-tn)
       (lisp-return lr :single-value)
-      CONTINUE
-      (check ONE-VALUE)
+      continue
+      (check one-value)
 
       (inst mov count (fixnumize 2))
       (loadw r1 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst b :eq TWO-VALUES)
-      (check TWO-VALUES)
+      (inst b :eq two-values)
+      (check two-values)
 
       (inst mov count (fixnumize 3))
       (loadw r2 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst b :eq THREE-VALUES)
-      (check THREE-VALUES)
+      (inst b :eq three-values)
+      (check three-values)
 
       (inst mov count (fixnumize 4))
       (loadw r3 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst b :eq FOUR-VALUES)
-      (check FOUR-VALUES)
+      (inst b :eq four-values)
+      (check four-values)
 
       (inst add csp-tn ocfp-tn (* n-word-bytes 4))
 
-      LOOP
+      loop
       (inst add count count (fixnumize 1))
       (loadw temp list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst str temp (@ csp-tn n-word-bytes :post-index))
-      (check DONE)
+      (check done)
       (inst cmp list null-tn)
-      (inst b :ne LOOP)
+      (inst b :ne loop)
 
-      DONE
+      done
       (lisp-return lr :multiple-values)
 
-      ZERO-VALUES-ERROR
+      zero-values-error
       (cerror-call nil 'bogus-arg-to-values-list-error list)
-      ZERO-VALUES
+      zero-values
       (inst mov count 0)
       (inst mov r0 null-tn)
       (inst mov r1 null-tn)
 
-      TWO-VALUES
+      two-values
       (inst mov r2 null-tn)
       (inst mov r3 null-tn)
 
-      THREE-VALUES
+      three-values
       (inst mov r3 null-tn)
 
-      FOUR-VALUES
+      four-values
       (inst add csp-tn ocfp-tn (lsl count (- word-shift n-fixnum-tag-bits)))
       (lisp-return lr :multiple-values))))
 
@@ -173,10 +173,10 @@
   `(progn
      (inst cmp ,count (fixnumize multiple-values-limit))
      (inst b :hs (assemble (:elsewhere)
-                   TOO-MANY-VALUES ; could make this continuable (for no good reason)
+                   too-many-values ; could make this continuable (for no good reason)
                    (error-call nil 'too-many-return-values-error
                     (make-random-tn (sc-or-lose 'any-reg) (tn-offset ,count)))
-                   (progn TOO-MANY-VALUES)))
+                   (progn too-many-values)))
      (inst strb ,count (thread-mv-count))))
 
 #+sb-assembling ;; We don't want a vop for this one.
@@ -203,14 +203,14 @@
 
   ;; Pick off the cases where everything fits in register args.
   (inst cmp nvals (fixnumize 1))
-  (inst b :eq ONE-VALUE)
-  (inst b :lt ZERO-VALUES)
+  (inst b :eq one-value)
+  (inst b :lt zero-values)
   (inst cmp nvals (fixnumize 2))
-  (inst b :eq TWO-VALUES)
+  (inst b :eq two-values)
   (inst cmp nvals (fixnumize 3))
-  (inst b :eq THREE-VALUES)
+  (inst b :eq three-values)
   (inst cmp nvals (fixnumize 4))
-  (inst b :eq FOUR-VALUES)
+  (inst b :eq four-values)
 
   ;; Values > 4:
   (check-and-save-mv-count nvals)
@@ -224,17 +224,17 @@
   (inst add dst thread-tn (add-sub-immediate (* thread-mv-return-values-slot n-word-bytes)))
   (inst sub count nvals (fixnumize 4))
 
-  LOOP
+  loop
   (inst subs count count (fixnumize 1))
   (inst ldr temp (@ src n-word-bytes :post-index))
   (inst str temp (@ dst n-word-bytes :post-index))
-  (inst b :gt LOOP)
+  (inst b :gt loop)
 
   (move csp-tn cfp-tn)
   (lisp-return lra :multiple-values t)
 
   ;; Handle the register arg cases.
-  ZERO-VALUES
+  zero-values
   (move r0 null-tn)
   (move r1 null-tn)
   (move r2 null-tn)
@@ -242,26 +242,26 @@
   (move csp-tn cfp-tn)
   (lisp-return lra :multiple-values t)
 
-  ONE-VALUE
+  one-value
   (loadw r0 vals 0)
   (move csp-tn cfp-tn)
   (lisp-return lra :single-value t)
 
-  TWO-VALUES
+  two-values
   (inst ldp r0 r1 (@ vals))
   (move r2 null-tn)
   (move r3 null-tn)
   (move csp-tn cfp-tn)
   (lisp-return lra :multiple-values t)
 
-  THREE-VALUES
+  three-values
   (inst ldp r0 r1 (@ vals))
   (loadw r2 vals 2)
   (move r3 null-tn)
   (move csp-tn cfp-tn)
   (lisp-return lra :multiple-values t)
 
-  FOUR-VALUES
+  four-values
   (inst ldp r0 r1 (@ vals))
   (loadw r2 vals 2)
   (loadw r3 vals 3)
@@ -299,85 +299,85 @@
     (assemble ()
       (move ocfp-tn cfp-tn)
       (loadw-pair cfp-tn ocfp-save-offset lr lra-save-offset cfp-tn)
-      (%test-lowtag list ndescr ZERO-VALUES-ERROR t list-pointer-lowtag)
+      (%test-lowtag list ndescr zero-values-error t list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst b :eq ZERO-VALUES)
+      (inst b :eq zero-values)
 
       (loadw r0 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst b :ne CONTINUE)
+      (inst b :ne continue)
 
-      ONE-VALUE
+      one-value
       (move csp-tn ocfp-tn)
       (lisp-return lr :single-value)
-      CONTINUE
-      (check ONE-VALUE)
+      continue
+      (check one-value)
 
       (inst mov count (fixnumize 2))
       (loadw r1 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst b :eq TWO-VALUES)
-      (check TWO-VALUES)
+      (inst b :eq two-values)
+      (check two-values)
 
       (inst mov count (fixnumize 3))
       (loadw r2 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst b :eq THREE-VALUES)
-      (check THREE-VALUES)
+      (inst b :eq three-values)
+      (check three-values)
 
       (inst mov count (fixnumize 4))
       (loadw r3 list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst cmp list null-tn)
-      (inst b :eq FOUR-VALUES)
-      (check FOUR-VALUES)
+      (inst b :eq four-values)
+      (check four-values)
 
       ;; Values > 4:
       ;; Store values 5, 6, ... onto the stack starting at ocfp-tn.
       (move csp-tn ocfp-tn)
-      LOOP
+      loop
       (inst add count count (fixnumize 1))
       (loadw temp list cons-car-slot list-pointer-lowtag)
       (loadw list list cons-cdr-slot list-pointer-lowtag)
       (inst str temp (@ csp-tn n-word-bytes :post-index))
-      (check DONE)
+      (check done)
       (inst cmp list null-tn)
-      (inst b :ne LOOP)
+      (inst b :ne loop)
 
-      DONE
+      done
       (check-and-save-mv-count count)
 
       ;; Copy remaining values from stack into thread-mv-return-values
       (inst add list thread-tn (add-sub-immediate (* thread-mv-return-values-slot n-word-bytes)))
       (inst sub ndescr count (fixnumize 4)) ; number of extra values in TLS
       (move src ocfp-tn)
-      COPY
+      copy
       (inst subs ndescr ndescr (fixnumize 1))
       (inst ldr temp (@ src n-word-bytes :post-index))
       (inst str temp (@ list n-word-bytes :post-index))
-      (inst b :gt COPY)
+      (inst b :gt copy)
 
       (move csp-tn ocfp-tn)
       (lisp-return lr :multiple-values)
 
-      ZERO-VALUES-ERROR
+      zero-values-error
       (cerror-call nil 'bogus-arg-to-values-list-error list)
-      ZERO-VALUES
+      zero-values
       (inst mov count 0)
       (inst mov r0 null-tn)
       (inst mov r1 null-tn)
 
-      TWO-VALUES
+      two-values
       (inst mov r2 null-tn)
       (inst mov r3 null-tn)
 
-      THREE-VALUES
+      three-values
       (inst mov r3 null-tn)
 
-      FOUR-VALUES
+      four-values
       (move csp-tn ocfp-tn)
       (lisp-return lr :multiple-values))))
 ) ; end #+tls-based-mv-return
@@ -407,20 +407,20 @@
     ;; Figure out how many arguments we really need to shift.
     (inst subs count nargs (* register-arg-count n-word-bytes))
     ;; If there aren't any stack args then we're done.
-    (inst b :le DONE)
+    (inst b :le done)
 
     ;; Find where our shifted arguments need to go.
     (inst add dest cfp-tn nargs)
 
     (inst neg count count)
-    LOOP
+    loop
     ;; Copy one arg.
     (inst ldr temp (@ csp-tn count))
     (inst str temp (@ dest count))
     (inst adds count count n-word-bytes)
-    (inst b :ne LOOP)
+    (inst b :ne loop)
 
-    DONE
+    done
     (inst asr nargs nargs (- word-shift n-fixnum-tag-bits))))
 
 #+sb-assembling
@@ -489,7 +489,7 @@
     ((:temp fun (any-reg descriptor-reg) lexenv-offset)
      (:temp temp (any-reg descriptor-reg) nl1-offset))
   (inst str lr-tn (@ cfp-tn 8))
-  TAIL-CALL-SYMBOL
+  tail-call-symbol
   (inst and temp fun lowtag-mask)
   (inst cmp temp other-pointer-lowtag)
   (inst b :ne not-callable)
@@ -504,13 +504,13 @@
   (loadw lr-tn fun fdefn-raw-addr-slot other-pointer-lowtag)
   (inst add lr-tn lr-tn 4)
   (inst br lr-tn)
-  NOT-CALLABLE
+  not-callable
   (inst cmp fun null-tn) ;; NIL doesn't have SYMBOL-WIDETAG
   (inst b :eq (make-fixup 'undefined-tramp :assembly-routine 1))
   (cerror-call nil 'sb-kernel::object-not-callable-error fun)
   (inst and temp fun lowtag-mask)
   (inst cmp temp fun-pointer-lowtag)
-  (inst b :ne TAIL-CALL-SYMBOL)
+  (inst b :ne tail-call-symbol)
   (loadw lr-tn fun closure-fun-slot fun-pointer-lowtag)
   (inst add lr-tn lr-tn 4)
   (inst br lr-tn))
@@ -530,16 +530,16 @@
 
   (load-tl-symbol-value catch *current-catch-block*)
 
-  LOOP
+  loop
 
   (inst cbz catch (generate-error-code nil 'unseen-throw-tag-error target))
 
   (loadw-pair tmp-tn catch-block-previous-catch-slot tag catch-block-tag-slot catch)
   (inst cmp tag target)
-  (inst b :eq DONE)
+  (inst b :eq done)
   (inst mov catch tmp-tn)
-  (inst b LOOP)
-  DONE
+  (inst b loop)
+  done
   (move target catch) ;; TARGET coincides with UNWIND's BLOCK argument
   (inst b (make-fixup 'unwind :assembly-routine)))
 
@@ -561,14 +561,14 @@
      #+sb-assembling
      (:temp nfp any-reg nfp-offset))
   (inst cbz block (generate-error-code nil 'invalid-unwind-error))
-  AGAIN
+  again
   (load-tl-symbol-value cur-uwp *current-unwind-protect-block*)
   (loadw ocfp block unwind-block-uwp-slot)
   (inst cmp cur-uwp ocfp)
-  (inst b :eq DO-EXIT)
+  (inst b :eq do-exit)
 
   (inst stp block start (@ csp-tn 32 :post-index))
-  (inst adr next-uwp RET) ;; Avoids saving the link register on uwp entry
+  (inst adr next-uwp ret) ;; Avoids saving the link register on uwp entry
   (inst stp count next-uwp (@ csp-tn -16))
 
   ;; Need to perform unbinding before unlinking the UWP so that if
@@ -593,12 +593,12 @@
   ;; Since THROW is called with BLR for better backtraces use BLR here
   ;; too, the branch predictor doesn't like unpaired BLR+RET.
   (inst blr lr)
-  RET
+  ret
   (inst ldr count (@ csp-tn -16))
   (inst ldp block start (@ csp-tn -32 :pre-index))
-  (inst b AGAIN)
+  (inst b again)
 
-  DO-EXIT
+  do-exit
   (loadw where block unwind-block-bsp-slot)
   (unbind-to-here where symbol value tmp-tn)
   (loadw-pair cfp-tn unwind-block-cfp-slot lr unwind-block-entry-pc-slot block)

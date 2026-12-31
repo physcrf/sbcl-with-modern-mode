@@ -41,12 +41,12 @@
   (:results (result :scs (descriptor-reg) :from :load))
   (:generator 5
     (inst addi lip object (- (* offset n-word-bytes) lowtag))
-    LOOP
+    loop
     (inst lr result lip :aq)
-    (inst bne result old EXIT)
+    (inst bne result old exit)
     (inst sc temp new lip :aq :rl)
-    (inst bne temp zero-tn LOOP)
-    EXIT))
+    (inst bne temp zero-tn loop)
+    exit))
 
 ;;;; Symbol hacking VOPs:
 (define-vop (%compare-and-swap-symbol-value)
@@ -66,21 +66,21 @@
       (inst add lip thread-base-tn temp)
       ;; Thread-local area, no synchronization needed.
       (loadw result lip)
-      (inst bne result old DONT-STORE-TLS)
+      (inst bne result old dont-store-tls)
       (storew new lip)
-      DONT-STORE-TLS
+      dont-store-tls
       (inst xori temp result no-tls-value-marker)
-      (inst bne temp zero-tn CHECK-UNBOUND))
+      (inst bne temp zero-tn check-unbound))
 
     (inst addi lip symbol (- (* symbol-value-slot n-word-bytes)
                              other-pointer-lowtag))
-    LOOP
+    loop
     (inst lr result lip :aq)
-    (inst bne result old CHECK-UNBOUND)
+    (inst bne result old check-unbound)
     (inst sc temp new lip :aq :rl)
-    (inst bne temp zero-tn LOOP)
+    (inst bne temp zero-tn loop)
 
-    CHECK-UNBOUND
+    check-unbound
     (inst xori temp result unbound-marker-widetag)
     (inst beq temp zero-tn (generate-error-code vop 'unbound-symbol-error symbol))))
 
@@ -97,12 +97,12 @@
     (inst add lip thread-base-tn tls-slot)
     (loadw temp lip)
     (inst xori temp temp no-tls-value-marker)
-    (inst bne temp zero-tn TLS-VALUE)
+    (inst bne temp zero-tn tls-value)
     (storew value symbol symbol-value-slot other-pointer-lowtag)
-    (inst j DONE)
-    TLS-VALUE
+    (inst j done)
+    tls-value
     (storew value lip)
-    DONE))
+    done))
 
 #-sb-thread
 (define-vop (set cell-set)
@@ -128,9 +128,9 @@
     (inst add lip thread-base-tn value)
     (loadw value lip)
     (inst xori temp value no-tls-value-marker)
-    (inst bne temp zero-tn CHECK-UNBOUND)
+    (inst bne temp zero-tn check-unbound)
     (loadw value object symbol-value-slot other-pointer-lowtag)
-    CHECK-UNBOUND
+    check-unbound
     (when check-boundp
       (let ((err-lab (generate-error-code vop 'unbound-symbol-error object)))
         (inst xori temp value unbound-marker-widetag)
@@ -160,9 +160,9 @@
     (inst add lip thread-base-tn value)
     (loadw value lip)
     (inst xori temp value no-tls-value-marker)
-    (inst bne temp zero-tn CHECK-UNBOUND)
+    (inst bne temp zero-tn check-unbound)
     (loadw value object symbol-value-slot other-pointer-lowtag)
-    CHECK-UNBOUND
+    check-unbound
     (inst xori temp value unbound-marker-widetag)
     (if not-p
         (inst beq temp zero-tn target)
@@ -255,7 +255,7 @@
     (move lip function)
     (inst beq type zero-tn simple-fun)
     (inst li lip (make-fixup 'closure-tramp :assembly-routine))
-    SIMPLE-FUN
+    simple-fun
     (storew lip fdefn fdefn-raw-addr-slot other-pointer-lowtag)
     (storew function fdefn fdefn-fun-slot other-pointer-lowtag)))
 
@@ -286,10 +286,10 @@
   (:temporary (:sc any-reg :offset lip-offset) lip)
   (:generator 5
      (load-tls-index tls-index symbol)
-     (inst bne tls-index zero-tn TLS-VALID)
+     (inst bne tls-index zero-tn tls-valid)
      (move alloc-tls-symbol symbol)
      (inst jal lip (make-fixup 'alloc-tls-index :assembly-routine))
-     TLS-VALID
+     tls-valid
      (inst add lip thread-base-tn tls-index)
      (loadw value-temp lip)
      (storew value lip)
@@ -348,9 +348,9 @@
   (declare (ignorable lip))
   (assemble ()
     (load-binding-stack-pointer bsp)
-    (inst beq where bsp DONE)
+    (inst beq where bsp done)
 
-    LOOP
+    loop
     (loadw symbol bsp (- binding-symbol-slot binding-size))
     (inst beq symbol zero-tn skip)
     (loadw value bsp (- binding-value-slot binding-size))
@@ -362,12 +362,12 @@
       (storew value lip))
     (storew zero-tn bsp (- binding-symbol-slot binding-size))
 
-    SKIP
+    skip
     (storew zero-tn bsp (- binding-value-slot binding-size))
     (inst subi bsp bsp (* binding-size n-word-bytes))
     (inst bne where bsp loop)
 
-    DONE
+    done
     (store-binding-stack-pointer bsp)))
 
 (define-vop (unbind-to-here)

@@ -152,7 +152,7 @@
     (inst sradi y x n-fixnum-tag-bits)
     (inst beq done)
     (loadw y x bignum-digits-offset other-pointer-lowtag)
-    DONE))
+    done))
 (define-move-vop move-to-word/integer :move
   (descriptor-reg) (signed-reg unsigned-reg))
 
@@ -190,7 +190,7 @@
     (inst bns done) ; branch if no summary overflow
     (with-fixed-allocation (y pa-flag temp bignum-widetag (1+ bignum-digits-offset))
       (storew x y bignum-digits-offset other-pointer-lowtag))
-    DONE))
+    done))
 (define-move-vop move-from-signed :move
   (signed-reg) (descriptor-reg))
 
@@ -213,7 +213,7 @@
                       (3 '((inst addo x arg arg) (inst addo x x x) (inst addo. y x x))))
                   (inst bns done) ; branch if no summary overflow
                   (load-constant vop (emit-constant (1+ most-positive-fixnum)) y)
-                  DONE))))
+                  done))))
   (define-move-from-fixnum+1))
 
 (macrolet ((define-move-from-fixnum-1 ()
@@ -226,7 +226,7 @@
                       (3 '((inst addo x arg arg) (inst addo x x x) (inst addo. y x x))))
                   (inst bns done) ; branch if no summary overflow
                   (load-constant vop (emit-constant (1- most-negative-fixnum)) y)
-                  DONE))))
+                  done))))
   (define-move-from-fixnum-1))
 
 ;;; Check for fixnum, and possibly allocate one or two word bignum
@@ -252,7 +252,7 @@
       (inst addi temp temp (logior (ash 1 n-widetag-bits) bignum-widetag))
       (storew temp y 0 other-pointer-lowtag)
       (storew x y bignum-digits-offset other-pointer-lowtag))
-    DONE))
+    done))
 (define-move-vop move-from-unsigned :move
   (unsigned-reg) (descriptor-reg))
 

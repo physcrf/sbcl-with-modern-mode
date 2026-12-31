@@ -125,10 +125,10 @@
   (:generator 38
     (load-type type function (- fun-pointer-lowtag))
     (inst cmp type simple-fun-widetag)
-    (inst b :eq SIMPLE)
+    (inst b :eq simple)
     (inst move lip function)
     (inst li lip (make-fixup 'closure-tramp :assembly-routine))
-    SIMPLE
+    simple
     (storew function fdefn fdefn-fun-slot other-pointer-lowtag)
     (storew lip fdefn fdefn-raw-addr-slot other-pointer-lowtag)))
 

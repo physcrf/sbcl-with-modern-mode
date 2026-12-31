@@ -63,7 +63,7 @@
                   (*print-pretty* nil))
               (sb-c:dis code s)))))
     (loop for line in (test-util:split-string disassembly #\newline)
-          when (and (search expect line)
+          when (and (test-util:search-ci expect line)
                     (not (search "; Origin" line)))
           collect line)))
 

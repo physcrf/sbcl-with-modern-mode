@@ -180,7 +180,7 @@
 
 (with-test (:name (:hash equalp pathname))
   (let* ((map (make-hash-table :test 'equalp))
-         (key  #P"some/path/"))
+         (key  #p"some/path/"))
     (setf (gethash key map) "my-value")
     (format (make-broadcast-stream) "Printing: ~A~%" key)
     (assert (remhash key map))
@@ -448,7 +448,7 @@
              (dotimes (i 20)
                (let* ((a (+ #+64-bit #x7003000000
                             ;; Used to be sb-vm:dynamic-space-start but it varies too much
-                            #-64-bit #xD7C83000
+                            #-64-bit #xd7c83000
                             (* i 32768)))
                       (hash (funcall hasher a)))
                  ;; (format t "~4d ~x ~v,'0b~%" i a sb-vm:n-word-bits hash)

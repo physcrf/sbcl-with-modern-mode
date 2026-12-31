@@ -130,8 +130,8 @@
   (test
    'function 'deprecated-function.two-replacements :early
    (lambda (name) `((,name)))
-   :replacements '("DEPRECATED-FUNCTION.TWO-REPLACEMENTS.REPLACEMENT1"
-                   "DEPRECATED-FUNCTION.TWO-REPLACEMENTS.REPLACEMENT2")))
+   :replacements '("deprecated-function.two-replacements.replacement1"
+                   "deprecated-function.two-replacements.replacement2")))
 
 (sb-int:define-deprecated-function :early "1.2.10"
     deprecated-function.three-replacements
@@ -145,9 +145,9 @@
   (test
    'function 'deprecated-function.three-replacements :early
    (lambda (name) `((,name)))
-   :replacements '("DEPRECATED-FUNCTION.THREE-REPLACEMENTS.REPLACEMENT1"
-                   "DEPRECATED-FUNCTION.THREE-REPLACEMENTS.REPLACEMENT2"
-                   "DEPRECATED-FUNCTION.THREE-REPLACEMENTS.REPLACEMENT3")))
+   :replacements '("deprecated-function.three-replacements.replacement1"
+                   "deprecated-function.three-replacements.replacement2"
+                   "deprecated-function.three-replacements.replacement3")))
 
 (with-test (:name :deftype-tricky-constant)
   (assert-signal (eval '(deftype cows () (if nil 'foo 'sb-thread::spinlock)))

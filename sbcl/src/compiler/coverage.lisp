@@ -112,7 +112,7 @@
   (let ((2comp (component-info (node-component node))))
     (unless (car (ir2-block-covered-paths-ref block))
       (vop mark-covered node block
-           (vector-push-extend (ir2-block-covered-paths-ref blocK)
+           (vector-push-extend (ir2-block-covered-paths-ref block)
                                (ir2-component-coverage-map 2comp))))
     ;; Duplicate form paths could sneak in, but repetition is meaningless
     (pushnew (lvar-value path) (car (ir2-block-covered-paths-ref block)) :test 'equal)

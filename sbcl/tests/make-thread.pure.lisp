@@ -1,6 +1,6 @@
 #+cheneygc (invoke-restart 'run-tests::skip-file)
 
-(shadow "ASSERT-ERROR") ; conflict between SB-KERNEL:ASSERT-ERROR, ASSERTOID:ASSERT-ERROR
+(shadow "assert-error") ; conflict between SB-KERNEL:ASSERT-ERROR, ASSERTOID:ASSERT-ERROR
 (use-package "SB-KERNEL")
 (use-package "SB-THREAD")
 (import 'sb-sys::(int-sap sap-int sap+ vector-sap without-gcing))

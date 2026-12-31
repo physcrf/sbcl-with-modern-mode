@@ -44,46 +44,46 @@
  (:type dev-t "dev_t")
 
  ;; signals
- (:integer SIGHUP "SIGHUP" "terminal line hangup." t)
- (:integer SIGINT "SIGINT" "interrupt program." t)
- (:integer SIGQUIT "SIGQUIT" "quit program." t)
- (:integer SIGILL "SIGILL" "illegal instruction." t)
- (:integer SIGTRAP "SIGTRAP" "trace trap." t)
- (:integer SIGABRT "SIGABRT" "abort program (formerly SIGIOT)." t)
- (:integer SIGEMT "SIGEMT" "emulate instruction executed." t)
- (:integer SIGFPE "SIGFPE" "floating-point exception." t)
- (:integer SIGKILL "SIGKILL" "kill program." t)
- (:integer SIGBUS "SIGBUS" "bus error." t)
- (:integer SIGSEGV "SIGSEGV" "segmentation violation." t)
- (:integer SIGSYS "SIGSYS" "non-existent system call invoked." t)
- (:integer SIGPIPE "SIGPIPE" "write on a pipe with no reader." t)
- (:integer SIGALRM "SIGALRM" "real-time timer expired." t)
- (:integer SIGTERM "SIGTERM" "software termination signal." t)
- (:integer SIGURG "SIGURG" "urgent condition present on socket." t)
- (:integer SIGSTOP "SIGSTOP" "stop (cannot be caught or ignored)." t)
- (:integer SIGTSTP "SIGTSTP" "stop signal generated from keyboard." t)
- (:integer SIGCONT "SIGCONT" "continue after stop." t)
- (:integer SIGCHLD "SIGCHLD" "child status has changed." t)
- (:integer SIGTTIN "SIGTTIN"
+ (:integer sighup "SIGHUP" "terminal line hangup." t)
+ (:integer sigint "SIGINT" "interrupt program." t)
+ (:integer sigquit "SIGQUIT" "quit program." t)
+ (:integer sigill "SIGILL" "illegal instruction." t)
+ (:integer sigtrap "SIGTRAP" "trace trap." t)
+ (:integer sigabrt "SIGABRT" "abort program (formerly SIGIOT)." t)
+ (:integer sigemt "SIGEMT" "emulate instruction executed." t)
+ (:integer sigfpe "SIGFPE" "floating-point exception." t)
+ (:integer sigkill "SIGKILL" "kill program." t)
+ (:integer sigbus "SIGBUS" "bus error." t)
+ (:integer sigsegv "SIGSEGV" "segmentation violation." t)
+ (:integer sigsys "SIGSYS" "non-existent system call invoked." t)
+ (:integer sigpipe "SIGPIPE" "write on a pipe with no reader." t)
+ (:integer sigalrm "SIGALRM" "real-time timer expired." t)
+ (:integer sigterm "SIGTERM" "software termination signal." t)
+ (:integer sigurg "SIGURG" "urgent condition present on socket." t)
+ (:integer sigstop "SIGSTOP" "stop (cannot be caught or ignored)." t)
+ (:integer sigtstp "SIGTSTP" "stop signal generated from keyboard." t)
+ (:integer sigcont "SIGCONT" "continue after stop." t)
+ (:integer sigchld "SIGCHLD" "child status has changed." t)
+ (:integer sigttin "SIGTTIN"
            "background read attempted from control terminal." t)
- (:integer SIGTTOU "SIGTTOU"
+ (:integer sigttou "SIGTTOU"
            "background write attempted to control terminal." t)
- #-haiku (:integer SIGIO "SIGIO"
+ #-haiku (:integer sigio "SIGIO"
            "I/O is possible on a descriptor (see fcntl(2))." t)
- (:integer SIGXCPU "SIGXCPU"
+ (:integer sigxcpu "SIGXCPU"
            "cpu time limit exceeded (see setrlimit(2))." t)
- (:integer SIGXFSZ "SIGXFSZ"
+ (:integer sigxfsz "SIGXFSZ"
            "file size limit exceeded (see setrlimit(2))." t)
- (:integer SIGVTALRM "SIGVTALRM"
+ (:integer sigvtalrm "SIGVTALRM"
            "virtual time alarm (see setitimer(2))." t)
- (:integer SIGPROF "SIGPROF"
+ (:integer sigprof "SIGPROF"
            "profiling timer alarm (see setitimer(2))." t)
- (:integer SIGWINCH "SIGWINCH" "Window size change." t)
- (:integer SIGPWR "SIGPWR" "Power failure." t)
- (:integer SIGUSR1 "SIGUSR1" "User defined signal 1." t)
- (:integer SIGUSR2 "SIGUSR2" "User defined signal 2." t)
- (:integer SIGRTMIN "SIGRTMIN" "Smallest real-time signal number." t)
- (:integer SIGRTMAX "SIGRTMAX" "Largest real-time signal number." t)
+ (:integer sigwinch "SIGWINCH" "Window size change." t)
+ (:integer sigpwr "SIGPWR" "Power failure." t)
+ (:integer sigusr1 "SIGUSR1" "User defined signal 1." t)
+ (:integer sigusr2 "SIGUSR2" "User defined signal 2." t)
+ (:integer sigrtmin "SIGRTMIN" "Smallest real-time signal number." t)
+ (:integer sigrtmax "SIGRTMAX" "Largest real-time signal number." t)
 
  ;; error numbers
  (:errno eperm "EPERM" nil t)

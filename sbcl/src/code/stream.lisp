@@ -902,7 +902,7 @@
         (:element-type '(unsigned-byte 8))
         ;; FIXME: All simple-streams are actually bivalent. We historically have
         ;; returned UNSIGNED-BYTE based on element-type. But this is wrong!
-        (:element-mode 'UNSIGNED-BYTE)
+        (:element-mode 'unsigned-byte)
         ;; This call returns an instance of the format structure defined
         ;; by the SB-SIMPLE-STREAMS package, not the SB-IMPL:: structure.
         ;; This also needs to be fixed.

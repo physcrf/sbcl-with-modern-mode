@@ -203,7 +203,7 @@
                                   :unknown-return))
       (flet ((check-nargs ()
                (assemble ()
-                 (let* ((*location-context* (list* (make-restart-location SKIP)
+                 (let* ((*location-context* (list* (make-restart-location skip)
                                                    name
                                                    (type-specifier type)))
                         (err-lab (generate-error-code vop 'invalid-arg-count-error))
@@ -230,7 +230,7 @@
                                   ((plusp min)
                                    (inst cmp nargs-tn (load-immediate min))
                                    (inst b :lo err-lab)))))))
-                 SKIP)))
+                 skip)))
         ;; Pick off the single-value case first.
         (assemble ()
           ;; Default register values for single-value return case.
@@ -291,7 +291,7 @@
                        (unless trust
                          (check-nargs)))
                       (t
-                       (inst b :ne DONE)))
+                       (inst b :ne done)))
                 (map-stack-values
                  (cond ((< i min-values)
                         (let ((slot (+ thread-mv-return-values-slot (- i register-arg-count))))
@@ -319,13 +319,13 @@
                             (inst b (if reuse-cmp :le :lt)
                                   (if (and stack-targets-p
                                            (<= i stack-targets-p))
-                                      NONE
-                                      DONE))
+                                      none
+                                      done))
                             (loadw dst thread-tn (+ thread-mv-return-values-slot (- i register-arg-count)))
-                            NONE
+                            none
                             (when (sc-is tn control-stack)
                               (store-stack-tn tn dst))))))))))
-          DONE))))
+          done))))
   (values))
 
 #-tls-based-mv-return
@@ -354,7 +354,7 @@
                                   :unknown-return))
       (flet ((check-nargs ()
                (assemble ()
-                 (let* ((*location-context* (list* (make-restart-location SKIP)
+                 (let* ((*location-context* (list* (make-restart-location skip)
                                                    name
                                                    (type-specifier type)))
                         (err-lab (generate-error-code vop 'invalid-arg-count-error))
@@ -381,7 +381,7 @@
                                   ((plusp min)
                                    (inst cmp nargs-tn (load-immediate min))
                                    (inst b :lo err-lab)))))))
-                 SKIP)))
+                 skip)))
         ;; Pick off the single-value case first.
         (assemble ()
           ;; Default register values for single-value return case.
@@ -452,7 +452,7 @@
                        (unless trust
                          (check-nargs)))
                       (t
-                       (inst b :ne DONE)))
+                       (inst b :ne done)))
                 (map-stack-values
                  (cond ((eq (tn-kind tn) :unused)
                         (incf decrement (fixnumize 1)))
@@ -510,14 +510,14 @@
                               (setf dst tn))
                             (when stack-targets-p
                               (move dst null-tn))
-                            (inst b :lt NONE)
+                            (inst b :lt none)
                             (loadw dst ocfp-tn i)
-                            NONE
+                            none
                             (when (sc-is tn control-stack)
                               (store-stack-tn tn dst))))))))
               ;; Deallocate the callee stack frame.
               (move csp-tn ocfp-tn)))
-          DONE))))
+          done))))
   (values))
 
 ;;;; Unknown values receiving:
@@ -552,14 +552,14 @@
             (inst mov count (fixnumize 1)))
           (inst str (first *register-arg-tns*) (@ csp-tn n-word-bytes :post-index)))
         (assemble ()
-          (inst b :eq MULTIPLE)
+          (inst b :eq multiple)
           (unless unused-start-p
             (move start csp-tn))
           (inst str (first *register-arg-tns*) (@ csp-tn n-word-bytes :post-index))
           (unless unused-count-p
             (inst mov count (fixnumize 1)))
-          (inst b DONE)
-          MULTIPLE
+          (inst b done)
+          multiple
           #.(assert (evenp register-arg-count))
           (do ((arg *register-arg-tns* (cddr arg))
                (i 0 (+ i 2)))
@@ -570,7 +570,7 @@
             (move start args))
           (unless unused-count-p
             (move count nargs))
-          DONE)))
+          done)))
   #+tls-based-mv-return
   (let ((unused-count-p (eq (tn-kind count) :unused))
         (unused-start-p (eq (tn-kind start) :unused))
@@ -710,7 +710,7 @@
               (t
                (inst subs count nargs-tn (fixnumize fixed))
                (inst csel csp-tn result csp-tn :le)
-               (inst b :le DONE)
+               (inst b :le done)
                (inst add dest result (lsl count (- word-shift n-fixnum-tag-bits)))
                ;; Don't leave the arguments unprotected when moving below the stack pointer
                (when (>= delta 0)
@@ -732,27 +732,27 @@
         ;; because DEST points to the space AFTER the value being
         ;; moved.
 
-        LOOP
+        loop
         (cond ((zerop delta)) ;; nothing to move
               ((plusp delta)   ;; copy backward
                (inst cmp dest result)
-               (inst b :le DO-REGS)
+               (inst b :le do-regs)
                (inst ldr temp (@ dest (load-store-offset
                                        (- (* (1+ delta) n-word-bytes)))))
                (inst str temp (@ dest (- n-word-bytes) :pre-index))
-               (inst b LOOP))
+               (inst b loop))
               (t ;; copy forward
                (assemble ()
                  (inst cmp dest result)
-                 (inst b :le INNER-LOOP-DONE)
+                 (inst b :le inner-loop-done)
                  (inst ldr temp (@ result (load-store-offset
                                            (- (* delta n-word-bytes)))))
                  (inst str temp (@ result n-word-bytes :post-index))
-                 (inst b LOOP)
-                 INNER-LOOP-DONE
+                 (inst b loop)
+                 inner-loop-done
                  (inst mov csp-tn dest))))
 
-        DO-REGS
+        do-regs
         (when (< fixed register-arg-count)
           ;; Now we have to deposit any more args that showed up in registers.
           (loop with i = fixed
@@ -769,7 +769,7 @@
                        (storew (nth i *register-arg-tns*) cfp-tn offset)
                        (incf i)))
                 while (< i register-arg-count)))
-        DONE
+        done
 
         ;; Now that we're done with the &MORE args, we can set up the
         ;; number stack frame.
@@ -851,7 +851,7 @@
     (move count count-arg)
     ;; Check to see if there are any arguments.
     (move result null-tn)
-    (inst cbz count DONE)
+    (inst cbz count done)
 
     (pseudo-atomic (lr :sync nil :elide-if (node-stack-allocate-p node))
       (assemble ()
@@ -871,30 +871,30 @@
                         (inst mov tmp-tn context)
                         (invoke-asm-routine (if (system-tlab-p 0 node) 'sys-listify-&rest 'listify-&rest) lr)
                         (inst mov result tmp-tn)
-                        (inst b ALLOC-DONE))))
+                        (inst b alloc-done))))
         (move result dst)
 
-        (inst b ENTER)
+        (inst b enter)
 
         ;; Compute the next cons and store it in the current one.
-        LOOP
+        loop
         (inst add dst dst (* 2 n-word-bytes))
         (storew dst dst -1 list-pointer-lowtag)
 
         ;; Grab one value.
-        ENTER
+        enter
         (inst ldr temp (@ context n-word-bytes :post-index))
 
         ;; Dec count, and if != zero, go back for more.
         (inst subs count count (fixnumize 1))
         ;; Store the value into the car of the current cons.
         (storew temp dst 0 list-pointer-lowtag)
-        (inst b :gt LOOP)
+        (inst b :gt loop)
 
         ;; NIL out the last cons.
         (storew null-tn dst 1 list-pointer-lowtag)
-        ALLOC-DONE))
-    DONE))
+        alloc-done))
+    done))
 
 ;;; Return the location and size of the more arg glob created by
 ;;; Copy-More-Arg.  Supplied is the total number of arguments supplied
@@ -928,10 +928,10 @@
   (:temporary (:sc unsigned-reg :offset nl0-offset) temp)
   (:save-p :compute-only)
   (:generator 3
-    RESTART
+    restart
     (let* ((*location-context* (and max
                                     (policy node (> debug 1))
-                                    (cons (make-restart-location RESTART) max)))
+                                    (cons (make-restart-location restart) max)))
            (err-lab
              (generate-error-code vop 'invalid-arg-count-error)))
       (labels ((load-immediate (x)
@@ -1305,7 +1305,7 @@
                       ;; DEBUG-TRAP.
                       (note-this-location vop :internal-error)
                       (inst brk single-step-around-trap)
-                      STEP-DONE-LABEL))))
+                      step-done-label))))
            (declare (ignorable #'insert-step-instrumenting))
            ,@(case named
                ((t)
@@ -1343,14 +1343,14 @@
                `((assemble ()
                    (move nargs-pass direct-arg-count)
                    (inst subs tmp-tn nargs-pass (fixnumize register-arg-count))
-                   (inst b :le DONE-COPY)
+                   (inst b :le done-copy)
                    (inst add mv-slot thread-tn (* thread-mv-return-values-slot n-word-bytes))
-                   LOOP
+                   loop
                    (inst ldr move-temp (@ mv-slot 8 :post-index))
                    (inst str move-temp (@ csp-tn 8 :post-index))
                    (inst subs tmp-tn tmp-tn (fixnumize 1))
-                   (inst b :gt LOOP)
-                   DONE-COPY
+                   (inst b :gt loop)
+                   done-copy
                    (unless (zerop n-fixed)
                      (inst add nargs-pass nargs-pass (fixnumize n-fixed))))))
            (loop
@@ -1829,14 +1829,14 @@
 
     ;; Check for the single case.
     (inst cmp nvals-arg (fixnumize 1))
-    (inst b :ne NOT-SINGLE)
+    (inst b :ne not-single)
 
     ;; Return with one value.
     (inst ldr r0 (@ vals-arg))
     (move csp-tn cfp-tn)
     (lisp-return lr :single-value t)
 
-    NOT-SINGLE
+    not-single
     (move vals vals-arg)
     (move nvals nvals-arg)
     (invoke-asm-routine 'return-multiple tmp-tn :tail t)))
@@ -1850,11 +1850,11 @@
     (load-symbol-value tmp-tn sb-impl::*stepping*)
     #+sb-thread
     (loadw tmp-tn thread-tn thread-stepping-slot)
-    (inst cbz tmp-tn DONE)
+    (inst cbz tmp-tn done)
     ;; CONTEXT-PC will be pointing here when the interrupt is handled,
     ;; not after the BREAK.
     (note-this-location vop :internal-error)
     ;; A best-guess effort at a debug trap suitable for a
     ;; single-step-before-trap.
     (inst brk single-step-before-trap)
-    DONE))
+    done))

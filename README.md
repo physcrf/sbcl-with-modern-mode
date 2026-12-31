@@ -6,8 +6,9 @@ The build produced by this repository will be named `sbcl+`.
 
 Developed with [DeepSeek](https://www.deepseek.com/).
 
-Status: under development. Build and run procedures are not yet stable and are
-intentionally not documented in this README.
+Status: under development. Gate 1 (native modern construction and stage-2
+self-hosting) and Gate 2 (release hardening on x86-64 Linux) are complete;
+build and run procedures are still evolving.
 
 ## Modern semantics
 
@@ -20,10 +21,95 @@ This implementation follows these definitions:
   `(find-symbol "CAR" "CL")` => `NIL, NIL`;
   `(find-symbol "car" "CL")` => `CAR, :EXTERNAL`.
   `(eq (read-from-string "foo") (read-from-string "Foo"))` => `NIL`.
-- The image has the `:modern` feature; `*print-case*` defaults to `:downcase`,
-  so symbols are printed and formatted in lowercase.
-- Package names are also lowercase. The old ANSI uppercase names are kept as
-  aliases so compatibility code that refers to standard packages still works.
+- The image has the `:modern` feature; `*print-case*` defaults to `:downcase`.
+  With the default `:preserve` readtable case the printer outputs the stored
+  lowercase symbol names (per CLHS, `:print-case` does not apply when the
+  readtable case is `:preserve`).
+- Package names are also lowercase. Legacy ANSI uppercase designators still
+  resolve through compatibility fallbacks (`FIND-PACKAGE` and `DEFPACKAGE`
+  normalization). Converted modern images may additionally retain uppercase
+  aliases; native modern images contain only lowercase package names and
+  nicknames.
+
+## Native modern build (Gate 1)
+
+Gate 1 produces a native modern SBCL whose target symbols and packages are
+lowercase from creation, without a final rename. The local bootstrap chain is:
+
+- `stage0/` — converted modern bootstrap host.
+- `stage1/` — native modern image built by `stage0/`.
+- `stage2/` — native modern image built by `stage1/` (self-host).
+
+These prefixes are local build artifacts and are ignored by git. Build
+stage-1 from the pinned stage-0 host:
+
+```sh
+cd sbcl
+SBCL_MODERN_NATIVE=true sh make.sh --with-modern-native \
+  --xc-host="$PWD/../tools/native-host.sh"
+```
+
+Copy the resulting `src/runtime/sbcl`, `output/sbcl.core`, and
+`obj/sbcl-home/contrib` into `stage1/` and provide a `run.sh` that sets
+`SBCL_HOME` and invokes that runtime/core. Build stage-2 from the pinned
+stage-1 prefix:
+
+```sh
+cd sbcl
+SBCL_NATIVE_HOST="$PWD/../stage1" SBCL_MODERN_NATIVE=true \
+sh make.sh --with-modern-native --xc-host="$PWD/../tools/native-host.sh"
+```
+
+Run the native image checks with:
+
+```sh
+./stage1/run.sh --noinform --no-sysinit --no-userinit \
+  --non-interactive --load tools/native-modern-verify.lisp
+./stage1/run.sh --noinform --no-sysinit --no-userinit \
+  --non-interactive --load tools/modern-mode-smoke-test.lisp
+```
+
+`tools/native-modern-verify.lisp` checks the feature split, reader/printer
+defaults, all-interned-symbol and package casing, symbol hash consistency
+with the target's case-sensitive hash, NIL handling, legacy package fallback,
+and quasiquote behavior. Full clean stage-1 and stage-2 builds (including all
+21 contribs), ANSI and converted-modern regression builds, and the smoke,
+ASDF/UIOP, contrib, and save/restart tests are recorded in
+[docs/native-modern-mode-task.md](docs/native-modern-mode-task.md).
+
+## Gate 2 verification (x86-64 Linux)
+
+The full SBCL test suite passes against the pinned stage-2 image:
+
+```sh
+cd sbcl/tests
+sh run-tests.sh --no-color
+```
+
+The final run reported 0 `Failure`, 0 `Unhandled Error`, and 0 invalid shell
+test exit statuses; the remaining entries are the upstream known expected
+failures and skipped tests. See
+[gate2-tests-final.log](gate2-tests-final.log) and
+[docs/native-modern-mode-task.md](docs/native-modern-mode-task.md) §5.1 for
+the complete results.
+
+Gate 2 also modernized tests and source tokens to lowercase (scripts in
+[tools/](tools/)), fixed symbol-name strings in the reader/printer, build
+scripts, and debugger command matching, and updated the shell tests. Symbol
+lookup in the native image is allocation-free for existing symbols
+(benchmarks in [gate2-benchmark-native.log](gate2-benchmark-native.log) and
+[gate2-benchmark-converted.log](gate2-benchmark-converted.log)); legacy
+uppercase package designators still use the deliberate `FIND-PACKAGE` fallback.
+Additional save/thread coverage and a 512 MiB large-heap smoke test are
+recorded in [gate2-stress.log](gate2-stress.log). Non-x86-64 backends were not
+validated on this machine.
+
+The retained ANSI and converted-modern build paths were also rebuilt from the
+current source in isolated copies; logs are
+[build-ansi-gate2.log](build-ansi-gate2.log),
+[gate2-ansi-check.log](gate2-ansi-check.log),
+[build-modern-gate2.log](build-modern-gate2.log), and
+[gate2-modern-check.log](gate2-modern-check.log).
 
 ## Verified so far
 
@@ -39,6 +125,12 @@ This implementation follows these definitions:
   lowercase symbol names, and user-defined functions are preserved.
 
 ## Implementation overview
+
+Two construction paths are supported. The converted path
+(`--with-modern`, described below) builds in ANSI mode and calls
+`modernize-image` before saving. The native path (`--with-modern-native`,
+described above) creates lowercase target symbols from the start and skips
+the final rename.
 
 - Build-time `:modern` feature
   (`src/cold/base-target-features.lisp-expr`). The host phase still bootstraps
@@ -110,3 +202,20 @@ affiliated with the SBCL maintainers.
   — task plan for a native modern-mode SBCL
 - [tools/modern-mode-smoke-test.lisp](/home/crf/Projects/sbcl+/tools/modern-mode-smoke-test.lisp)
   — smoke test script
+- [tools/native-modern-verify.lisp](tools/native-modern-verify.lisp)
+  — native modern image assertions
+- [tools/native-host.sh](tools/native-host.sh)
+  — cross-compilation host wrapper for stage-0/stage-1
+- [tools/modernize-lisp-case.py](tools/modernize-lisp-case.py)
+  — lowercase ANSI-style symbol tokens in Lisp source
+- [tools/modernize-escaped-symbols.py](tools/modernize-escaped-symbols.py)
+  — rewrite legacy uppercase escaped symbol names
+- [tools/modernize-shell-tests.py](tools/modernize-shell-tests.py)
+  — modernize Lisp snippets embedded in shell tests
+- [tools/symbol-lookup-benchmark.lisp](tools/symbol-lookup-benchmark.lisp)
+  — native vs converted symbol-lookup benchmark
+- [gate2-tests-final.log](gate2-tests-final.log)
+  — full test-suite result on pinned stage-2
+- [gate2-benchmark-native.log](gate2-benchmark-native.log) and
+  [gate2-benchmark-converted.log](gate2-benchmark-converted.log)
+  — symbol-lookup benchmarks

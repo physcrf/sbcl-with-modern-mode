@@ -19,7 +19,7 @@
       (move ptr object)
       (move count zero-tn)
 
-      LOOP
+      loop
 
       (inst beq ptr null-tn done)
       (inst and temp ptr lowtag-mask)
@@ -31,8 +31,8 @@
       (inst b loop)
       (inst addu count count (fixnumize 1))
 
-      NOT-LIST
+      not-list
       (cerror-call vop 'object-not-list-error ptr)
 
-      DONE
+      done
       (move result count)))

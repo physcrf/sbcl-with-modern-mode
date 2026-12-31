@@ -21,7 +21,7 @@
   (dotimes (i (- simple-fun-insts-offset 2))
     (inst word nil-value))
 
-  UNDEFINED-TRAMP
+  undefined-tramp
   ;; Point reg_CODE to the header and tag it as function, since
   ;; the debugger regards a function pointer in reg_CODE which
   ;; doesn't point to a code object as undefined function.
@@ -45,7 +45,7 @@
   (dotimes (i (- simple-fun-insts-offset 2))
     (inst word nil-value))
 
-  CLOSURE-TRAMP
+  closure-tramp
   (loadw lexenv-tn fdefn-tn fdefn-fun-slot other-pointer-lowtag)
   (loadw code-tn lexenv-tn closure-fun-slot fun-pointer-lowtag)
   (inst addu lip-tn code-tn (- (* simple-fun-insts-offset n-word-bytes) fun-pointer-lowtag))

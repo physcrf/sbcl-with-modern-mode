@@ -17,10 +17,10 @@
     #("AL" "AH" "CL" "CH" "DL" "DH" "BL" "BH")
   #'equalp)
 (defconstant-eqx +word-register-names+
-    #("AX" NIL "CX" NIL "DX" NIL "BX" NIL "SP" NIL "BP" NIL "SI" NIL "DI" NIL)
+    #("AX" nil "CX" nil "DX" nil "BX" nil "SP" nil "BP" nil "SI" nil "DI" nil)
   #'equalp)
 (defconstant-eqx +dword-register-names+
-    #("EAX" NIL "ECX" NIL "EDX" NIL "EBX" NIL "ESP" NIL "EBP" NIL "ESI" NIL "EDI" NIL)
+    #("EAX" nil "ECX" nil "EDX" nil "EBX" nil "ESP" nil "EBP" nil "ESI" nil "EDI" nil)
   #'equalp)
 
 (macrolet ((defreg (name offset size)
@@ -347,9 +347,9 @@
        (when (or (eql value 0l0) (eql value 1l0)
                  (eql value pi)
                  (eql value (log 10l0 2l0))
-                 (eql value (log 2.718281828459045235360287471352662L0 2l0))
+                 (eql value (log 2.718281828459045235360287471352662l0 2l0))
                  (eql value (log 2l0 10l0))
-                 (eql value (log 2l0 2.718281828459045235360287471352662L0)))
+                 (eql value (log 2l0 2.718281828459045235360287471352662l0)))
          fp-constant-sc-number))
     (structure-object
      (when (eq value sb-lockless:+tail+)

@@ -25,15 +25,15 @@
     (inst mr dest last-nipped-ptr)
     (inst mr src last-preserved-ptr)
     (inst cmpld csp-tn src)
-    (inst ble DONE)
-    LOOP
+    (inst ble done)
+    loop
     (loadw temp src)
     (inst addi dest dest n-word-bytes)
     (inst addi src src n-word-bytes)
     (storew temp dest -1)
     (inst cmpld csp-tn src)
-    (inst bgt LOOP)
-    DONE
+    (inst bgt loop)
+    done
     (inst mr csp-tn dest)
     (inst sub src src dest)
     (loop for moved = moved-ptrs then (tn-ref-across moved)
@@ -97,7 +97,7 @@
     (move list arg)
     (move start csp-tn)
 
-    LOOP
+    loop
     (inst cmpd list null-tn)
     (loadw temp list cons-car-slot list-pointer-lowtag)
     (inst beq done)
@@ -107,7 +107,7 @@
     (test-type list ndescr loop nil (list-pointer-lowtag))
     (cerror-call vop 'bogus-arg-to-values-list-error list)
 
-    DONE
+    done
     (inst sub count csp-tn start)
     (inst sradi count count (- word-shift n-fixnum-tag-bits))))
 
@@ -136,10 +136,10 @@
                           temp-reg-tn))))
       (inst add csp-tn csp-tn delta)
       (inst mr i delta))
-    LOOP
+    loop
     (inst cmpwi i n-word-bytes)
     (inst subi i i n-word-bytes)
     (inst ldx temp src i)
     (inst stdx temp dst i)
     (inst bne loop)
-    DONE))
+    done))

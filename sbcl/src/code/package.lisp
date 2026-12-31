@@ -199,4 +199,4 @@ body. Body can begin with declarations."
 
 #+sb-xc-host
 (defun package-id (name)
-  (position (sb-xc:package-name name) *preassigned-package-ids* :test #'string=))
+  (position (sb-xc:package-name name) *preassigned-package-ids* :test #'string-equal))

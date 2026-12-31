@@ -1,9 +1,14 @@
 (defun load-sbcl-file (file &optional (exit t))
   (labels ((exit-sbcl (code)
-             #+sbcl #.(if (eq :external
-                              (nth-value 1 (find-symbol "EXIT" :sb-ext)))
-                          `(,(find-symbol "EXIT" :sb-ext) :code code)
-                          `(,(find-symbol "QUIT" :sb-ext) :unix-status code))
+             #+sbcl #.(labels ((external (name)
+                                  (multiple-value-bind (symbol access)
+                                      (find-symbol name "SB-EXT")
+                                    (and (eq access :external) symbol))))
+                         (let ((exit (or (external "exit") (external "EXIT")))
+                               (quit (or (external "quit") (external "QUIT"))))
+                           (if exit
+                               `(,exit :code code)
+                               `(,quit :unix-status code))))
              #+ccl (ccl:quit code)
              #+abcl (ext:quit :status code)
              #+cmucl (unix:unix-exit code)

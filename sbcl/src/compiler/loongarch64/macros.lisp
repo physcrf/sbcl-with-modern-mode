@@ -62,7 +62,7 @@
            ;; from what it should be, the set of values below the frame-pointer omits many
            ;; words. Maybe it's OK because the Lisp stack grows upward so we only care that
            ;; the stack is bounded by the stack-pointer and not the frame-pointer?
-           (do ((max-short-imm #x7F0)
+           (do ((max-short-imm #x7f0)
                 (adjusted-imm imm)
                 (n-adjustments 0))
                ((typep adjusted-imm 'short-immediate)
@@ -545,23 +545,23 @@ and
        (inst cpucfg t1 t2)
        (inst li t2 #x20000000)
        (inst and temp t1 t2)
-       (inst beq temp zero-tn LOOPF)
-       LOOP
+       (inst beq temp zero-tn loopf)
+       loop
         (inst llacq.d result lip)
-        (inst bne result old-value EXIT)
+        (inst bne result old-value exit)
         (inst move temp new-value)
         (inst screl.d temp lip)
-        (inst beq temp zero-tn LOOP)
-        (inst j EXIT)
-       LOOPF
+        (inst beq temp zero-tn loop)
+        (inst j exit)
+       loopf
         (inst dbar #x14)
         (inst ll.d result lip 0)
-        (inst bne result old-value EXIT)
+        (inst bne result old-value exit)
         (inst move temp new-value)
         (inst sc.d temp lip 0)
-        (inst beq temp zero-tn LOOPF)
+        (inst beq temp zero-tn loopf)
         (inst dbar #x12)
-      EXIT)))
+      exit)))
 
 (defmacro define-atomic-frobber (name op type offset lowtag scs eltype &optional translate)
   `(define-vop (,name)

@@ -297,10 +297,10 @@
                 #+permgen
                 (progn
                   (inst cmp :byte (object-slot-ea object 0 other-pointer-lowtag) fdefn-widetag)
-                  (inst jmp :e SKIP)
+                  (inst jmp :e skip)
                   (inst push object)
                   (invoke-asm-routine 'call 'gc-remember-symbol vop))
-                SKIP
+                skip
                 (emit-gengc-barrier object nil temp))))
 (define-vop (set-fname-linkage-index)
   (:args (object :scs (descriptor-reg))
@@ -350,10 +350,10 @@
   (:generator 10
     (loadw value object fdefn-fun-slot other-pointer-lowtag)
     (inst test :dword value value)
-    (let* ((*location-context* (make-restart-location RETRY value))
+    (let* ((*location-context* (make-restart-location retry value))
            (err-lab (generate-error-code vop 'undefined-fun-error object)))
       (inst jmp :e err-lab))
-    RETRY))
+    retry))
 
 
 (defun unbind-to-here (where symbol value bsp
@@ -361,9 +361,9 @@
   (assemble ()
     (load-binding-stack-pointer bsp)
     (inst cmp where bsp)
-    (inst jmp :e DONE)
+    (inst jmp :e done)
     (inst xorps zero zero)
-    LOOP
+    loop
     (inst sub bsp (* binding-size n-word-bytes))
     ;; on sb-thread symbol is actually a tls-index, and it fits into
     ;; 32-bits.
@@ -389,7 +389,7 @@
     (progn
       (loadw symbol bsp binding-symbol-slot)
       (inst test symbol symbol))
-    (inst jmp :z SKIP)
+    (inst jmp :z skip)
     #-sb-thread (progn (emit-gengc-barrier symbol nil value) ; VALUE is the card-mark temp
                        (loadw value bsp binding-value-slot)
                        (storew value symbol symbol-value-slot other-pointer-lowtag))
@@ -399,22 +399,22 @@
       (inst mov (thread-tls-ea symbol) value)
       #+tls-load-indirect (progn
       ;; Storing NO-TLS-VALUE sets the indirection cell to point at the symbol.
-      (inst cmp value NO-TLS-VALUE-MARKER)
-      (inst jmp :ne SKIP)
+      (inst cmp value no-tls-value-marker)
+      (inst jmp :ne skip)
       (inst mov value (static-symbol-value-ea '*tls-symbol-map*))
       (inst shr :dword symbol 1) ; symbol-map is half the size of TLS
       ;; Load the symbol. The -4 is because this conceptually should
       ;; have rounded down to an even address before dividing by 2.
       (inst mov value (ea -4 value symbol))
       (inst mov (ea -8 thread-tn symbol 2) value)))
-    SKIP
+    skip
     (inst movaps (ea bsp) zero)
 
     (inst cmp where bsp)
-    (inst jmp :ne LOOP)
+    (inst jmp :ne loop)
     (store-binding-stack-pointer bsp)
 
-    DONE))
+    done))
 
 (define-vop (unbind-to-here)
   (:args (where :scs (descriptor-reg any-reg)))

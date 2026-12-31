@@ -357,7 +357,7 @@
 ;;; Make sure that a deadline handler is not invoked twice in a row in
 ;;; CONDITION-WAIT. See LP #512914 for a detailed explanation.
 ;;;
-(with-test (:name (condition-wait :deadlines :LP-512914))
+(with-test (:name (condition-wait :deadlines :lp-512914))
   (let ((n 2)                      ; was empirically enough to trigger the bug
         (mutex (make-mutex))
         (waitq (make-waitqueue))

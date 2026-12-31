@@ -435,7 +435,7 @@
                       :type sb-posix:f-wrlck
                       :whence sb-posix:seek-set
                       :start 0 :len 10))
-            (pathname (merge-pathnames #P"fcntl.flock.1" *test-directory*))
+            (pathname (merge-pathnames #p"fcntl.flock.1" *test-directory*))
             kid-status)
         (catch 'test
           (with-open-file (f pathname :direction :output)
@@ -470,7 +470,7 @@
                       :type sb-posix:f-wrlck
                       :whence sb-posix:seek-set
                       :start 0 :len 10))
-            (pathname (merge-pathnames #P"fcntl.flock.2" *test-directory*))
+            (pathname (merge-pathnames #p"fcntl.flock.2" *test-directory*))
             kid-status)
         (catch 'test
           (with-open-file (f pathname :direction :output)

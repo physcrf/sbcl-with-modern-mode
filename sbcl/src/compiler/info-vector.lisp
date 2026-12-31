@@ -648,7 +648,7 @@ This is interpreted as
 (defmacro with-globaldb-name ((key1 key2 &optional (allow-atom t))
                               name &key simple hairy)
   (with-unique-names (rest)
-    `(let ((,key1 ,name) (,key2 +NO-AUXILIARY-KEY+))
+    `(let ((,key1 ,name) (,key2 +no-auxiliary-key+))
        (if (or ,@(if allow-atom `((symbolp ,key1)))
                (if (listp ,key1)
                    (let ((,rest (cdr ,key1)))

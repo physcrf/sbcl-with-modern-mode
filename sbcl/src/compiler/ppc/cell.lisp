@@ -42,13 +42,13 @@
   (:generator 5
     (inst sync)
     (inst li temp (- (* offset n-word-bytes) lowtag))
-    LOOP
+    loop
     (inst lwarx result temp object)
     (inst cmpw result old)
-    (inst bne EXIT)
+    (inst bne exit)
     (inst stwcx. new temp object)
-    (inst bne LOOP)
-    EXIT
+    (inst bne loop)
+    exit
     (inst isync)))
 
 
@@ -70,23 +70,23 @@
       ;; Thread-local area, no synchronization needed.
       (inst lwzx result thread-base-tn temp)
       (inst cmpw result old)
-      (inst bne DONT-STORE-TLS)
+      (inst bne dont-store-tls)
       (inst stwx new thread-base-tn temp)
-      DONT-STORE-TLS
+      dont-store-tls
 
       (inst cmpwi result no-tls-value-marker)
-      (inst bne CHECK-UNBOUND))
+      (inst bne check-unbound))
 
     (inst li temp (- (* symbol-value-slot n-word-bytes)
                      other-pointer-lowtag))
-    LOOP
+    loop
     (inst lwarx result symbol temp)
     (inst cmpw result old)
-    (inst bne CHECK-UNBOUND)
+    (inst bne check-unbound)
     (inst stwcx. new symbol temp)
-    (inst bne LOOP)
+    (inst bne loop)
 
-    CHECK-UNBOUND
+    check-unbound
     (inst isync)
     (inst cmpwi result unbound-marker-widetag)
     (inst beq (generate-error-code vop 'unbound-symbol-error symbol))))
@@ -144,12 +144,12 @@
       (loadw tls-slot symbol symbol-tls-index-slot other-pointer-lowtag)
       (inst lwzx temp thread-base-tn tls-slot)
       (inst cmpwi temp no-tls-value-marker)
-      (inst beq GLOBAL-VALUE)
+      (inst beq global-value)
       (inst stwx value thread-base-tn tls-slot)
-      (inst b DONE)
-      GLOBAL-VALUE
+      (inst b done)
+      global-value
       (storew value symbol symbol-value-slot other-pointer-lowtag)
-      DONE))
+      done))
 
   ;; With Symbol-Value, we check that the value isn't the trap object.
   (define-vop (symbol-value)
@@ -162,9 +162,9 @@
       (loadw value object symbol-tls-index-slot other-pointer-lowtag)
       (inst lwzx value thread-base-tn value)
       (inst cmpwi value no-tls-value-marker)
-      (inst bne CHECK-UNBOUND)
+      (inst bne check-unbound)
       (loadw value object symbol-value-slot other-pointer-lowtag)
-      CHECK-UNBOUND
+      check-unbound
       (inst cmpwi value unbound-marker-widetag)
       (inst beq (generate-error-code vop 'unbound-symbol-error object))))
 
@@ -180,9 +180,9 @@
       (loadw value object symbol-tls-index-slot other-pointer-lowtag)
       (inst lwzx value thread-base-tn value)
       (inst cmpwi value no-tls-value-marker)
-      (inst bne DONE)
+      (inst bne done)
       (loadw value object symbol-value-slot other-pointer-lowtag)
-      DONE)))
+      done)))
 
 ;;; On unithreaded builds these are just copies of the global versions.
 #-sb-thread
@@ -206,9 +206,9 @@
     (loadw value object symbol-tls-index-slot other-pointer-lowtag)
     (inst lwzx value thread-base-tn value)
     (inst cmpwi value no-tls-value-marker)
-    (inst bne CHECK-UNBOUND)
+    (inst bne check-unbound)
     (loadw value object symbol-value-slot other-pointer-lowtag)
-    CHECK-UNBOUND
+    check-unbound
     (inst cmpwi value unbound-marker-widetag)
     (inst b? (if not-p :eq :ne) target))
   #-sb-thread
@@ -243,9 +243,9 @@
       ;;(inst mr lip function)
       (inst addi lip function
             (- (ash simple-fun-insts-offset word-shift) fun-pointer-lowtag))
-      (inst beq SIMPLE)
+      (inst beq simple)
       (load-asm-rtn-addr lip 'closure-tramp)
-      SIMPLE
+      simple
       (storew lip fdefn fdefn-raw-addr-slot other-pointer-lowtag)
       (storew function fdefn fdefn-fun-slot other-pointer-lowtag)))
 
@@ -517,11 +517,11 @@
     ;; the original slot value, atomically, and include a memory
     ;; barrier.
     (inst sync)
-    LOOP
+    loop
     (inst lwarx result offset object)
     (inst add sum result diff)
     (inst stwcx. sum offset object)
-    (inst bne LOOP)
+    (inst bne loop)
     (inst isync)))
 
 (define-vop ()

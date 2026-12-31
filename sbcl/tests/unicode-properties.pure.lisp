@@ -41,11 +41,15 @@ is replaced with replacement."
                  (if (< cp 256)
                      (code-char cp)
                      (return-from test-line t)))
-           (gc (intern (string-upcase %gc) "KEYWORD"))
-           (bidi (intern (string-upcase %bidi) "KEYWORD"))
+           (gc (intern #+modern (string-downcase %gc)
+                       #-modern (string-upcase %gc)
+                       "KEYWORD"))
+           (bidi (intern #+modern (string-downcase %bidi)
+                         #-modern (string-upcase %bidi)
+                         "KEYWORD"))
            ;; See `normalize-character-name` in ucd.lisp for a discussion
            ;; of U+1F5CF (PAGE) and the attendant standards-compliance issues2
-           (name (unless (or (position #\< %name) (= cp #x1F5CF))
+           (name (unless (or (position #\< %name) (= cp #x1f5cf))
                    (substitute #\_ #\Space %name)))
            (old-name (unless (string= %old-name "")
                        (substitute #\_ #\Space %old-name)))
@@ -130,8 +134,10 @@ is replaced with replacement."
     (let* ((codepoints (codepoint-or-range %codepoints))
            (property (remove #\Space value))
            (expected (intern
-                      (string-upcase
-                       (subseq property 0 (position #\# property)))
+                      #+modern (string-downcase
+                                (subseq property 0 (position #\# property)))
+                      #-modern (string-upcase
+                                (subseq property 0 (position #\# property)))
                       "KEYWORD")))
       (declare (special *tested*))
       (loop for i in codepoints
@@ -161,10 +167,10 @@ is replaced with replacement."
   (with-open-file (s "data/DerivedBidiClass.txt" :external-format :utf-8)
     (let ((missing-prefix "# @missing: ")
           (bidi-class-table
-           '(("Left_To_Right" . :L)
-             ("Right_To_Left" . :R)
-             ("Arabic_Letter" . :AL)
-             ("European_Terminator" . :ET)))
+           '(("Left_To_Right" . :l)
+             ("Right_To_Left" . :r)
+             ("Arabic_Letter" . :al)
+             ("European_Terminator" . :et)))
           (*tested* (make-array #x110000 :initial-element 0 :element-type 'bit))
           missing)
       (declare (special *tested*))
@@ -190,9 +196,9 @@ is replaced with replacement."
         ;; pushed in reverse order; test (:BIDI-CLASS :MISSING)
         ;; depends on this order.
         (let ((last (car (last missing))))
-          (assert (equal last '((0 . #x10FFFF) . :L)))))
+          (assert (equal last '((0 . #x10ffff) . :l)))))
       (with-test (:name (:bidi-class :missing))
-        (loop for code from 0 to (min (1- char-code-limit) #x10FFFF)
+        (loop for code from 0 to (min (1- char-code-limit) #x10ffff)
               for char = (code-char code)
               if (= (aref *tested* code) 0)
               do (test-unallocated-bidi-class code (bidi-class char) missing))))))
@@ -276,7 +282,14 @@ is replaced with replacement."
            (destructuring-bind (%codepoints value) (split-string line #\;)
                  (let* ((codepoints (codepoint-or-range %codepoints))
                         (property
-                         (intern (string-upcase
+                         (intern #+modern
+                                 (string-downcase
+                                  (substitute
+                                   #\- #\_
+                                   (subseq (remove #\Space value) 0
+                                           (position #\# (remove #\Space value)))))
+                                 #-modern
+                                 (string-upcase
                                   (substitute
                                    #\- #\_
                                    (subseq (remove #\Space value) 0

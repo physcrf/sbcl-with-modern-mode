@@ -28,6 +28,22 @@
 
 (in-package "SB-FASL")
 
+;;; In a native modern build the target packages have lowercase names, while
+;;; genesis historically spells the canonical packages in ANSI uppercase.
+;;; Translate the fixed package names used for lookups and for the cold
+;;; package data.
+(defun target-package-name (name)
+  (if (member :modern-native sb-xc:*features*)
+      (string-downcase name)
+      name))
+
+;;; Similarly, the two static symbols have hardcoded ANSI spellings in
+;;; genesis, but their target names are lowercase in a native build.
+(defun target-symbol-name (name)
+  (if (member :modern-native sb-xc:*features*)
+      (string-downcase name)
+      name))
+
 ;;; Some build systems frown upon excessive use (or any use) of "-I" options
 ;;; on the C compiler invocation. So depending on the current working directory
 ;;; when generating headers and when building, the pathname where we produce
@@ -1632,20 +1648,22 @@ core and return a descriptor to it."
 (defvar *package-graph*)
 
 (defun package-name-id (name)
-  (position name sb-impl::*preassigned-package-ids* :test #'string=))
+  ;; The preassigned table is built from ANSI uppercase spellings in
+  ;; package.lisp; target names may be lowercase.
+  (position name sb-impl::*preassigned-package-ids* :test #'string-equal))
 
 ;; These fixed IDs have no use in lisp code, but we need known values
 ;; for C to find packages easily
-(defvar +package-id-user+   (package-name-id "COMMON-LISP-USER"))
-(defvar +package-id-kernel+ (package-name-id "SB-KERNEL"))
-(defvar +package-id-sys+    (package-name-id "SB-SYS"))
+(defvar +package-id-user+   (package-name-id (target-package-name "COMMON-LISP-USER")))
+(defvar +package-id-kernel+ (package-name-id (target-package-name "SB-KERNEL")))
+(defvar +package-id-sys+    (package-name-id (target-package-name "SB-SYS")))
 (defvar *package-id-count* sb-impl::+last-stable-package-id+) ; pre-incremented on use
 
 (defun package-id-generator (name)
   (cond ((package-name-id name))
         (t (incf *package-id-count*))))
-(assert (= +package-id-lisp+ (package-name-id "COMMON-LISP")))
-(assert (= sb-impl::+package-id-keyword+ (package-name-id "KEYWORD")))
+(assert (= +package-id-lisp+ (package-name-id (target-package-name "COMMON-LISP"))))
+(assert (= sb-impl::+package-id-keyword+ (package-name-id (target-package-name "KEYWORD"))))
 
 ;;; Initialize the cold package named by NAME. The information is
 ;;; usually derived from the host package of the same name, except
@@ -1653,27 +1671,28 @@ core and return a descriptor to it."
 ;;; information, as for COMMON-LISP, KEYWORD, and COMMON-LISP-USER.
 (defun initialize-cold-package (cold-package name)
   (multiple-value-bind (nicknames docstring id shadow use-list)
-      (cond ((string= name "COMMON-LISP")
-             (values '("CL")
+      (cond ((string= name (target-package-name "COMMON-LISP"))
+             (values (list (target-package-name "CL"))
                      "public: home of symbols defined by the ANSI language specification"
                      +package-id-lisp+
                      '()
                      '()))
-            ((string= name "KEYWORD")
+            ((string= name (target-package-name "KEYWORD"))
              (values '()
                      "public: home of keywords"
                      sb-impl::+package-id-keyword+
                      '()
                      '()))
-            ((string= name "COMMON-LISP-USER")
-             (values '("CL-USER")
+            ((string= name (target-package-name "COMMON-LISP-USER"))
+             (values (list (target-package-name "CL-USER"))
                      "public: the default package for user code and data"
                      +package-id-user+
                      '()
                      ;; ANSI encourages us to put extension packages in
                      ;; the USE list of COMMON-LISP-USER.
-                     '("COMMON-LISP" "SB-ALIEN" "SB-DEBUG"
-                       "SB-EXT" "SB-GRAY" "SB-PROFILE")))
+                     (mapcar #'target-package-name
+                             '("COMMON-LISP" "SB-ALIEN" "SB-DEBUG"
+                               "SB-EXT" "SB-GRAY" "SB-PROFILE"))))
             (t
              (let ((package (find-package name)))
                (values (package-nicknames package)
@@ -1683,8 +1702,8 @@ core and return a descriptor to it."
                        ;; SB-COREFILE is not actually part of
                        ;; the use list for SB-FASL. It's
                        ;; just needed for Genesis.
-                       (if (string= name "SB-FASL")
-                           (remove (find-package "SB-COREFILE")
+                       (if (string= name (target-package-name "SB-FASL"))
+                           (remove (find-package (target-package-name "SB-COREFILE"))
                                    (package-use-list package))
                            (package-use-list package))))))
     (let ((strings (mapcar #'string-literal-to-core (cons name nicknames))))
@@ -1803,7 +1822,9 @@ core and return a descriptor to it."
   (cond ((eq package *cl-package*)
          (setq symbol (find-symbol name (canonical-home-package name))))
         ((not (or (eq package *keyword-package*)
-                  (= (mismatch (cl:package-name package) "SB-") 3)))
+                  (= (mismatch (cl:package-name package) "SB-"
+                               :test #'char-equal)
+                     3)))
          (bug "~S in bad package for target: ~A" symbol package)))
 
   (or (get symbol 'cold-intern-info)
@@ -1904,7 +1925,7 @@ core and return a descriptor to it."
     ;; Those points aside, gencgc correctly calls scav_symbol() on NIL.
 
     (when core-file-name
-      (let ((name (string-literal-to-core "NIL")))
+      (let ((name (string-literal-to-core (target-symbol-name "NIL"))))
         (write-wordindexed/raw des 0 0)
         ;; The header-word for NIL "as a symbol" contains a widetag.
         (write-wordindexed/raw des 1 sb-vm:symbol-widetag)
@@ -1913,7 +1934,8 @@ core and return a descriptor to it."
         (write-wordindexed nil-val 1 nil-val)
         ;; Assign HASH if and only if NIL's hash is address-insensitive
         #-64-bit ; 64-bit depends on address
-        (write-wordindexed/raw des (+ 1 sb-vm:symbol-hash-slot) (symhash-bits "NIL" des))
+        (write-wordindexed/raw des (+ 1 sb-vm:symbol-hash-slot)
+                               (symhash-bits (target-symbol-name "NIL") des))
         (write-wordindexed des (+ 1 sb-vm:symbol-info-slot) initial-info)
         (set-symbol-pkgid des +package-id-lisp+ 1)
         (write-wordindexed des (+ 1 sb-vm:symbol-name-slot) name)))
@@ -1926,9 +1948,12 @@ core and return a descriptor to it."
   (declare (ignorable tls-init))
   (when core-file-name
     ;; NIL did not have its package assigned, nor did T if #+x86-64. Do that now.
-    #+x86-64 (record-accessibility :external (cold-find-package-info "COMMON-LISP")
+    #+x86-64 (record-accessibility :external
+                                   (cold-find-package-info
+                                    (target-package-name "COMMON-LISP"))
                                    *t-descriptor*)
-    (record-accessibility :external (cold-find-package-info "COMMON-LISP")
+    (record-accessibility :external (cold-find-package-info
+                                     (target-package-name "COMMON-LISP"))
                           *nil-descriptor*))
   ;; Make **PRIMITIVE-OBJECT-LAYOUTS** if it's in static space
   #+x86-64 (allocate-vector sb-vm:simple-vector-widetag 256 256 *static*)
@@ -2084,9 +2109,10 @@ core and return a descriptor to it."
   ;; and not cold-init, I think we should use an ordinary DEFPACKAGE for
   ;; the added-on bits. What I've done is somewhat of a fragile kludge.
   (let (syms)
-    (with-package-iterator (iter '("SB-PCL" "SB-MOP" "SB-GRAY" "SB-SEQUENCE"
-                                   "SB-PROFILE" "SB-EXT" "SB-VM"
-                                   "SB-C" "SB-FASL" "SB-DEBUG")
+    (with-package-iterator (iter (mapcar #'target-package-name
+                                         '("SB-PCL" "SB-MOP" "SB-GRAY" "SB-SEQUENCE"
+                                           "SB-PROFILE" "SB-EXT" "SB-VM"
+                                           "SB-C" "SB-FASL" "SB-DEBUG"))
                                  :external)
       (loop
          (multiple-value-bind (foundp sym accessibility package) (iter)
@@ -2113,7 +2139,9 @@ core and return a descriptor to it."
      (mapcar
       (lambda (pkgcons)
         (destructuring-bind (pkg-name . pkg-info) pkgcons
-          (unless (member pkg-name '("COMMON-LISP" "COMMON-LISP-USER" "KEYWORD")
+          (unless (member pkg-name (mapcar #'target-package-name
+                                           '("COMMON-LISP" "COMMON-LISP-USER"
+                                             "KEYWORD"))
                           :test 'string=)
             (let ((host-pkg (find-package pkg-name))
                   syms)
@@ -2138,7 +2166,9 @@ core and return a descriptor to it."
   ;; assign *PACKAGE* since it supposed to be always-bound
   ;; and various things assume that it is. e.g. FIND-PACKAGE has an
   ;; (IF (BOUNDP '*PACKAGE*)) test which the compiler elides.
-  (cold-set '*package* (cdr (cold-find-package-info "COMMON-LISP-USER")))
+  (cold-set '*package*
+            (cdr (cold-find-package-info
+                  (target-package-name "COMMON-LISP-USER"))))
 
   #+linkage-space ; element 0 is 0, not a descriptor, so don't write it
   (cold-set 'sb-vm::*!initial-linkage-table*
@@ -2575,10 +2605,13 @@ Legal values for OFFSET are -4, -8, -12, ..."
 ;;; get right for symbols whose identity matters (floating-point type specifiers),
 ;;; or else the interned ctype objects get all messed up.
 (defun canonical-home-package (string)
-  (if (eq (cl:symbol-package (find-symbol string "XC-STRICT-CL"))
-          (find-package "SB-XC"))
-      "SB-XC"
-      "COMMON-LISP"))
+  (let ((xc-strict (target-package-name "XC-STRICT-CL"))
+        (sb-xc (target-package-name "SB-XC"))
+        (common-lisp (target-package-name "COMMON-LISP")))
+    (if (eq (cl:symbol-package (find-symbol string xc-strict))
+            (find-package sb-xc))
+        sb-xc
+        common-lisp)))
 
 ;;; Load a symbol SIZE characters long from FASL-INPUT, and
 ;;; intern that symbol in PACKAGE.
@@ -3045,7 +3078,7 @@ Legal values for OFFSET are -4, -8, -12, ..."
                       ;; Alter the address only if the call/jmp operand is of
                       ;; rel32 form, not [ea] form. The byte preceding the operand
                       ;; determines which instruction flavor we're looking at.
-                      '(#xE8 #xE9)))
+                      '(#xe8 #xe9)))
          (push (list kind offset name) *asm-deferred-fixups*))
         (t
          (sb-vm:fixup-code-object
@@ -3119,7 +3152,7 @@ Legal values for OFFSET are -4, -8, -12, ..."
 
 (defun tailwise-equal (string tail)
   (and (>= (length string) (length tail))
-       (string= string tail :start1 (- (length string) (length tail)))))
+       (string-equal string tail :start1 (- (length string) (length tail)))))
 
 (defun write-boilerplate (*standard-output*)
   (format t "/*~%")
@@ -3143,7 +3176,9 @@ Legal values for OFFSET are -4, -8, -12, ..."
                                     string))))
 
 (defun c-symbol-name (symbol &optional strip)
-  (c-name (symbol-name symbol) strip))
+  ;; C identifiers are conventionally uppercase.  In a native modern build
+  ;; the target symbol names are lowercase, so upcase them here.
+  (c-name (string-upcase (symbol-name symbol)) strip))
 
 (defun write-makefile-features (*standard-output*)
   ;; propagating SB-XC:*FEATURES* into the Makefiles
@@ -3197,14 +3232,15 @@ Legal values for OFFSET are -4, -8, -12, ..."
              (push (list string priority (symbol-value symbol) suffix)
                    constants)))
       ;; writing entire families of named constants
-      (dolist (package-name '("SB-VM"
-                              ;; We also propagate magic numbers
-                              ;; related to file format,
-                              ;; which live here instead of SB-VM.
-                              "SB-FASL"
-                              ;; Home package of some constants which aren't
-                              ;; in the target Lisp but are propagated to C.
-                              "SB-COREFILE"))
+      (dolist (package-name (mapcar #'target-package-name
+                                    '("SB-VM"
+                                      ;; We also propagate magic numbers
+                                      ;; related to file format,
+                                      ;; which live here instead of SB-VM.
+                                      "SB-FASL"
+                                      ;; Home package of some constants which aren't
+                                      ;; in the target Lisp but are propagated to C.
+                                      "SB-COREFILE")))
         (do-external-symbols (symbol (find-package package-name))
           (when (cl:constantp symbol)
             (let ((name (symbol-name symbol)))
@@ -3225,7 +3261,7 @@ Legal values for OFFSET are -4, -8, -12, ..."
                 (maybe-record "-SC-NUMBER" "sc_" 5))
               ;; Newer naming convention
               (labels ((record-translated (priority large)
-                         (record (c-name name) priority symbol
+                         (record (c-name (string-upcase name)) priority symbol
                                  (if large +c-literal-64bit+ "")))
                        (maybe-record (suffixes priority &key large)
                          (when (some (lambda (suffix) (tailwise-equal name suffix))
@@ -3247,7 +3283,7 @@ Legal values for OFFSET are -4, -8, -12, ..."
           (let ((name (symbol-name symbol))
                 (prefix "PACKED-DEBUG-FUN-"))
             (when (> (length name) (length prefix))
-              (when (string= prefix name :end2 (length prefix))
+              (when (string-equal prefix name :end2 (length prefix))
                 (let ((value (symbol-value symbol)))
                   (when (integerp value)
                     (record (c-symbol-name symbol) 4/5 symbol ""))))))))
@@ -3467,7 +3503,9 @@ Legal values for OFFSET are -4, -8, -12, ..."
 
 (defun write-cast-operator (operator-name c-type-name lowtag stream)
   (format stream "static inline struct ~A* ~A(lispobj obj) {
-  return (struct ~A*)(obj - ~D);~%}~%" c-type-name operator-name c-type-name lowtag))
+  return (struct ~A*)(obj - ~D);~%}~%"
+          c-type-name (string-upcase (string operator-name))
+          c-type-name lowtag))
 
 (defun write-genesis-thread-h-requisites ()
   (write-structure-type (layout-info (find-layout 'sb-thread::thread))
@@ -3633,7 +3671,8 @@ static inline struct code* fun_code_header(struct simple_fun* fun) {
        (when (eq name 'sb-vm::thread)
          (dovector (x sb-vm::+thread-header-slot-names+)
            (let ((s (package-symbolicate "SB-VM" "THREAD-" x "-SLOT")))
-             (format t "#define ~a ~d~%" (c-name (string s)) (symbol-value s))))
+             (format t "#define ~a ~d~%"
+                     (c-name (string-upcase (string s))) (symbol-value s))))
          (terpri))))
     (case name
       ('symbol
@@ -3740,7 +3779,11 @@ static inline int hashtable_weakness(struct hash_table* ht) { return ht->uw_flag
     (format stream "INITIALIZE_TLS(~A, ~A);~%"
             (c-symbol-name (if (listp binding) (car binding) binding) "*")
             (let ((val (if (listp binding) (second binding))))
-              (if (eq val 't) "LISP_T" val)))))
+              (if (eq val 't)
+                  "LISP_T"
+                  (if (symbolp val)
+                      (string-upcase (string val))
+                      (format nil "~D" val)))))))
 
 (defun write-static-symbols (stream)
   (aver *static*)
@@ -4176,16 +4219,20 @@ INDEX   LINK-ADDR       FNAME    FUNCTION  NAME
           (aref nil-slots 3) (descriptor-bits nil-des) ; cdr
           (aref nil-slots 4) 0 ; function
           (aref nil-slots 5) (descriptor-bits (cold-cons nil-des nil-des)) ; globaldb info
-          (aref nil-slots 6) (descriptor-bits (string-literal-to-core "NIL"))
+          (aref nil-slots 6) (descriptor-bits
+                              (string-literal-to-core
+                               (target-symbol-name "NIL")))
           ;; I had some difficulty getting 'struct static_trailer_constants' to begin
           ;; at this word because math is hard. Just zero the slot.
           (aref nil-slots 7) 0) ; available for use
     (setf (aref t-slots 0) (logior (ash +package-id-lisp+ 8) sb-vm:symbol-widetag)
-          (aref t-slots sb-vm:symbol-hash-slot) (symhash-bits "T" t-des)
+          (aref t-slots sb-vm:symbol-hash-slot)
+          (symhash-bits (target-symbol-name "T") t-des)
           (aref t-slots sb-vm:symbol-value-slot) (descriptor-bits t-des)
           (aref t-slots sb-vm:symbol-fdefn-slot) 0
           (aref t-slots sb-vm:symbol-info-slot) (descriptor-bits *t-symbol-info*)
-          (aref t-slots sb-vm:symbol-name-slot) (descriptor-bits (string-literal-to-core "T")))
+          (aref t-slots sb-vm:symbol-name-slot)
+          (descriptor-bits (string-literal-to-core (target-symbol-name "T"))))
     (let ((words (make-array (+ 2 ; core entry preamble
                                 2 ; vector header
                                 asm-jump-vect-nelems

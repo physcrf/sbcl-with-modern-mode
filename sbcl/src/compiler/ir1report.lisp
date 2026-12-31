@@ -220,10 +220,10 @@
                       (listp (cdr form)))
              (let ((name (symbol-name head)))
                (when (and (>= (length name) 3)
-                          (string= name "DEF" :end1 3)
+                          (string-equal name "DEF" :end1 3)
                           ;; A common name that clearly isn't a definition
                           (not (and (>= (length name) 7)
-                                    (string= name "DEFAULT" :end1 7))))
+                                    (string-equal name "DEFAULT" :end1 7))))
                  (context (source-form-context form))))))
          (when (null current)
            (return))

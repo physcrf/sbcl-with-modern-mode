@@ -1156,10 +1156,10 @@
 (defknown (%make-list sb-impl::%sys-make-list) ((integer 0 #.make-list-limit) t) list
   (movable flushable no-verify-arg-count))
 
-(defknown sb-impl::|BACKQ-LIST| (&rest t) list (movable flushable))
-(defknown sb-impl::|BACKQ-LIST*| (t &rest t) t (movable flushable))
-(defknown sb-impl::|BACKQ-APPEND| (&rest t) t (movable flushable))
-(defknown sb-impl::|BACKQ-VECTOR| (&rest t) simple-vector (movable flushable))
+(defknown sb-impl::backq-list (&rest t) list (movable flushable))
+(defknown sb-impl::backq-list* (t &rest t) t (movable flushable))
+(defknown sb-impl::backq-append (&rest t) t (movable flushable))
+(defknown sb-impl::backq-vector (&rest t) simple-vector (movable flushable))
 
 ;;; All but last must be of type LIST, but there seems to be no way to
 ;;; express that in this syntax, append-call-type-deriver does that.

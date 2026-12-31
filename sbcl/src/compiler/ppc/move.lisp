@@ -153,7 +153,7 @@
 
     (inst beq done)
     (loadw y x bignum-digits-offset other-pointer-lowtag)
-    DONE))
+    done))
 (define-move-vop move-to-word/integer :move
   (descriptor-reg) (signed-reg unsigned-reg))
 
@@ -189,7 +189,7 @@
 
     (with-fixed-allocation (y pa-flag temp bignum-widetag (1+ bignum-digits-offset))
       (storew x y bignum-digits-offset other-pointer-lowtag))
-    DONE))
+    done))
 (define-move-vop move-from-signed :move
   (signed-reg) (descriptor-reg))
 
@@ -207,7 +207,7 @@
     (inst bns done)
     (load-constant vop (emit-constant (1+ most-positive-fixnum))
                    y)
-    DONE))
+    done))
 
 (define-vop (move-from-fixnum-1 move-from-fixnum+1)
   (:generator 4
@@ -219,7 +219,7 @@
     (inst bns done)
     (load-constant vop (emit-constant (1- most-negative-fixnum))
                    y)
-    DONE))
+    done))
 
 ;;; Check for fixnum, and possibly allocate one or two word bignum
 ;;; result.  Use a worst-case cost to make sure people know they may

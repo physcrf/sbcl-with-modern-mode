@@ -31,15 +31,15 @@
     (move src last-preserved-ptr)
     (move dest last-nipped-ptr)
     (inst cmp csp-tn src)
-    (inst b :le DONE)
-    LOOP
+    (inst b :le done)
+    loop
     (loadw temp src)
     (inst add dest dest n-word-bytes)
     (inst add src src n-word-bytes)
     (storew temp dest -1)
     (inst cmp csp-tn src)
-    (inst b :gt LOOP)
-    DONE
+    (inst b :gt loop)
+    done
     (move csp-tn dest)
     (inst sub src src dest)
     (loop for moved = moved-ptrs then (tn-ref-across moved)
@@ -130,20 +130,20 @@
                (not (csubtypep (tn-ref-type arg-ref) (specifier-type 'list))))
       (inst b type-check))
 
-    LOOP
+    loop
     (inst cmp list null-tn)
     (loadw temp list cons-car-slot list-pointer-lowtag)
-    (inst b :eq DONE)
+    (inst b :eq done)
     (loadw list list cons-cdr-slot list-pointer-lowtag)
     (inst str temp (@ csp-tn n-word-bytes :post-index))
-    TYPE-CHECK
+    type-check
     (cond ((policy node (> safety 0))
-           (test-type list ndescr LOOP nil (list-pointer-lowtag))
+           (test-type list ndescr loop nil (list-pointer-lowtag))
            (cerror-call vop 'bogus-arg-to-values-list-error list))
           (t
-           (inst b LOOP)))
+           (inst b loop)))
 
-    DONE
+    done
     (unless (eq (tn-kind count) :unused)
       (inst sub count csp-tn start)
       (inst asr count count (- word-shift n-fixnum-tag-bits)))))
@@ -174,19 +174,19 @@
     (when (and (policy node (> safety 0))
                (not (csubtypep (tn-ref-type arg-ref) (specifier-type 'list))))
       (inst b type-check))
-    LOOP
+    loop
     (inst cmp list null-tn)
     (loadw temp list cons-car-slot list-pointer-lowtag)
-    (inst b :eq DONE)
+    (inst b :eq done)
     (loadw list list cons-cdr-slot list-pointer-lowtag)
     (inst str temp (@ end (- n-word-bytes) :post-index))
-    TYPE-CHECK
+    type-check
     (cond ((policy node (> safety 0))
-           (test-type list ndescr LOOP nil (list-pointer-lowtag))
+           (test-type list ndescr loop nil (list-pointer-lowtag))
            (error-call vop 'bogus-arg-to-values-list-error list))
           (t
-           (inst b LOOP)))
-    DONE))
+           (inst b loop)))
+    done))
 
 ;;; Copy the more arg block to the top of the stack so we can use them
 ;;; as function arguments.
@@ -208,14 +208,14 @@
     (move start csp-tn)
     ;; Shift and check for zero in one go
     (inst adds i zr-tn (lsl count (- word-shift n-fixnum-tag-bits)))
-    (inst b :eq DONE)
+    (inst b :eq done)
     (inst add csp-tn csp-tn i)
-    LOOP
+    loop
     (inst subs i i n-word-bytes)
     (inst ldr temp (@ context i))
     (inst str temp (@ start i))
-    (inst b :ne LOOP)
-    DONE))
+    (inst b :ne loop)
+    done))
 
 (define-vop (%more-arg-values-skip)
   (:args (context :scs (descriptor-reg any-reg) :target src)
@@ -242,10 +242,10 @@
       (setf start tmp-tn))
     (move start csp-tn)
 
-    (inst b :le DONE)
-    LOOP
+    (inst b :le done)
+    loop
     (inst ldr temp (@ src 8 :post-index))
     (inst str temp (@ csp-tn 8 :post-index))
     (inst subs i i (fixnumize 1))
-    (inst b :ne LOOP)
-    DONE))
+    (inst b :ne loop)
+    done))

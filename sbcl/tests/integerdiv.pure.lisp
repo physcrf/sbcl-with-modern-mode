@@ -151,16 +151,16 @@
         do (format t "divisor=~d~%" divisor)
             (try-fastrem divisor 18)))
 
-(declaim (ftype function remN))
+(declaim (ftype function remn))
 (with-test (:name :test-rem-transform :skipped-on (:not :64-bit)) ; incomplete support for 32-bit
   (dolist (dividend-bits '(24 58))
     ;; a divisor of 1235 needs too many intermediate bits for dividend-bits=58
     (dolist (divisor `(3 7 133 ,(if (= dividend-bits 24) 1235 149)))
-      (compile 'remN `(lambda (x)
+      (compile 'remn `(lambda (x)
                         (declare (optimize speed))
                         (rem (the (unsigned-byte ,dividend-bits) x) ,divisor)))
       ;; should not use DIV or IDIV instructions
-      (assert (not (search "DIV" (with-output-to-string (s) (disassemble 'remN :stream s)))))
+      (assert (not (search "DIV" (with-output-to-string (s) (disassemble 'remn :stream s)))))
       (dotimes (i 10000)
         (declare (notinline floor))
         (assert (= (remn i) (nth-value 1 (floor i divisor)))))

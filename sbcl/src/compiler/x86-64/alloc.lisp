@@ -129,7 +129,7 @@
                (inst shr :dword temp (1+ word-shift))
                ;; now see if the computed index is in range
                (inst cmp size (* n-bins-small 16))
-               (inst jmp :le OK)
+               (inst jmp :le ok)
                ;; oversized. Compute the log2 of the size
                (inst bsr :dword temp size)
                ;; array of counts ... | array of sizes ...
@@ -141,7 +141,7 @@
                ;; not sure why this is "2" and not "1" in the fudge factor!!
                ;; (but the assertions come out right)
                (inst add :dword temp (+ (- minlog2) n-bins-small 2))
-               OK
+               ok
                ;; size = "1 cons" goes in vector element 0 and so on
                ;; therefore add -1 word to the displacement
                (inst inc :qword
@@ -196,7 +196,7 @@
       (inst nop)
       ;; Emit "TEST AL, imm" where the immediate value
       ;; encodes the the data buffer base reg and size reg numbers.
-      (inst byte #xA8) ; "TEST AL,imm"
+      (inst byte #xa8) ; "TEST AL,imm"
       (cond ((integerp size)
              (inst byte (tn-offset data)))
             (t
@@ -246,8 +246,8 @@
                 (if (eql type +cons-primtype+) 'list-alloc-tramp 'alloc-tramp))
             node)
            (inst pop alloc-tn)))
-    (let* ((NOT-INLINE (gen-label))
-           (DONE (gen-label))
+    (let* ((not-inline (gen-label))
+           (done (gen-label))
            (free-pointer (thread-slot-ea
                           (if systemp
                               (if (eql type +cons-primtype+)
@@ -271,16 +271,16 @@
              ;; alloc-tn <- old free ptr and temp <- new free ptr
              (inst xadd temp alloc-tn)
              (inst cmp temp end-addr)
-             (inst jmp :a NOT-INLINE)
+             (inst jmp :a not-inline)
              (inst mov free-pointer temp)
-             (emit-label DONE)
+             (emit-label done)
              (when (/= lowtag 0) (inst or :byte alloc-tn lowtag))
              (assemble (:elsewhere)
-               (emit-label NOT-INLINE)
+               (emit-label not-inline)
                (inst sub temp alloc-tn) ; new-free-ptr - old-free-ptr = size
                (cond (overflow (funcall overflow))
                      (t (fallback temp)
-                        (inst jmp DONE)))))
+                        (inst jmp done)))))
             (t
              ;; fixed-size allocation whose size fits in an imm32 can be done
              ;; with only one register, the ALLOC-TN. If it doesn't fit in imm32,
@@ -290,33 +290,33 @@
                     (when (tn-p size) (aver (not (location= size temp))))
                     (inst lea temp (if scale (ea alloc-tn size scale) (ea size alloc-tn)))
                     (inst cmp temp end-addr)
-                    (inst jmp :a NOT-INLINE)
+                    (inst jmp :a not-inline)
                     (inst mov free-pointer temp)
-                    (emit-label DONE)
+                    (emit-label done)
                     (when (/= lowtag 0) (inst or :byte alloc-tn lowtag)))
                    (t
                     (inst add alloc-tn size)
                     (inst cmp alloc-tn end-addr)
-                    (inst jmp :a NOT-INLINE)
+                    (inst jmp :a not-inline)
                     (inst mov free-pointer alloc-tn)
                     (cond ((tn-p size)
                            (inst sub alloc-tn size)
-                           (emit-label DONE)
+                           (emit-label done)
                            (when (/= lowtag 0) (inst or :byte alloc-tn lowtag)))
                           (t
                            ;; SUB can compute the result and tagify it.
                            ;; The fallback also has to tagify.
                            (let ((bias (+ (- size) lowtag)))
                              (if (= bias -1) (inst dec alloc-tn) (inst add alloc-tn bias)))
-                           (emit-label DONE)))))
+                           (emit-label done)))))
              (assemble (:elsewhere)
-               (emit-label NOT-INLINE)
+               (emit-label not-inline)
                (cond (overflow (funcall overflow))
                      (t
                       (fallback size)
                       (when (and (/= lowtag 0) (not temp) (not (tn-p size)))
                         (inst or :byte alloc-tn lowtag))
-                      (inst jmp DONE))))))))
+                      (inst jmp done))))))))
   t)
 
 ;;; Allocate an other-pointer object of fixed NWORDS with a single-word
@@ -740,7 +740,7 @@
         (when (sc-is type unsigned-reg)
           (inst cmp :byte type simple-vector-widetag)
           (inst push 0)
-          (inst jmp :e NO-SHADOW-BITS))
+          (inst jmp :e no-shadow-bits))
         ;; It would be possible to do this and the array proper
         ;; in a single pseudo-atomic section, but I don't care to do that.
         (let ((nbytes (calc-shadow-bits-size result)))
@@ -753,7 +753,7 @@
             (inst or :byte result other-pointer-lowtag)))
         (store-originating-pc result)
         (inst push result)) ; save the pointer to the shadow bits
-      NO-SHADOW-BITS
+      no-shadow-bits
       ;; The LET generates instructions that needn't be pseudoatomic
       ;; so don't move it inside.
       ;; There are 3 possibilities for correctness of INSTRUMENT-ALLOC:
@@ -932,7 +932,7 @@
         (stack-allocation size list-pointer-lowtag result)
         (compute-end)
         (inst mov next result)
-        (emit-label LOOP)
+        (emit-label loop)
         (inst mov tail next)
         (inst add next (* 2 n-word-bytes))
         (storew element tail cons-car-slot list-pointer-lowtag)
@@ -975,9 +975,9 @@
          (if scale (inst lea limit (ea result length 8)) (compute-end))
          (inst mov next result)
          (inst jmp entry)
-         LOOP
+         loop
          (storew next tail cons-cdr-slot list-pointer-lowtag)
-         ENTRY
+         entry
          (inst mov tail next)
          (inst add next (* 2 n-word-bytes))
          (storew element tail cons-car-slot list-pointer-lowtag)
@@ -985,7 +985,7 @@
          (inst jmp :ne loop)
          ;; still pseudo-atomic
          (storew null-tn tail cons-cdr-slot list-pointer-lowtag)
-         ALLOC-DONE))
+         alloc-done))
       done))) ; label needed by calc-size-in-bytes
 
 (define-allocator (make-fdefn)
@@ -1237,7 +1237,7 @@
     (allocating ()
       (inst mov :dword rax (ea 4 rax)) ; rax := fixedobj_page_hint[1] (sizeclass=SYMBOL)
       (inst test :dword rax rax)
-      (inst jmp :z FAIL)             ; fail if hint page is 0
+      (inst jmp :z fail)             ; fail if hint page is 0
       (inst lea rbx (ea rbx rax 8)) ; rbx := &fixedobj_pages[hint].free_index
       ;; compute fixedobj_page_address(hint) into RAX
       (inst mov rcx (rip-relative-ea (make-fixup "FIXEDOBJ_SPACE_START" :foreign-dataref)))
@@ -1247,24 +1247,24 @@
       (inst mov :dword rcx (ea rbx)) ; rcx := fixedobj_pages[hint].free_index
       ;; fail if allocation would overrun the page
       (inst cmp :dword rcx (- immobile-card-bytes (* symbol-size n-word-bytes)))
-      (inst jmp :a FAIL)
+      (inst jmp :a fail)
       ;; compute address of the allegedly free memory block into RESULT
       (inst lea result (ea rcx rax))    ; free_index + page_base
       ;; read the potential symbol header
       (inst mov rax (ea result))
       (inst test :dword rax 1)
-      (inst jmp :nz FAIL)         ; not a fixnum implies already taken
+      (inst jmp :nz fail)         ; not a fixnum implies already taken
       ;; try to claim this word of memory
       (inst mov header (compute-object-header (1- symbol-size) symbol-widetag))
       (inst cmpxchg :lock (ea result) header)
-      (inst jmp :ne FAIL)               ; already taken
+      (inst jmp :ne fail)               ; already taken
       ;; compute new free_index = spacing + old header + free_index
       (inst lea :dword rax (ea (* symbol-size n-word-bytes) rax rcx))
       (inst mov :dword (ea rbx) rax)    ; store new free_index
       ;; set the low bit of the 'gens' field
       (inst or :lock :byte (ea 7 rbx) 1) ; 7+rbx = &fixedobj_pages[i].attr.parts.gens_
       (inst or :byte result other-pointer-lowtag) ; make_lispobj()
-      (inst jmp OUT)
-      FAIL
+      (inst jmp out)
+      fail
       (inst mov result null-tn)
-      OUT)))
+      out)))

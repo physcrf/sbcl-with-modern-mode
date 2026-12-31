@@ -61,17 +61,17 @@
       (scan instruction-set)
       (nreverse result))))
 
-(defun register-vectorizer (X-record X.Y-record)
-  (assert (scalar-function-record-p X-record))
-  (assert (simd-function-record-p X.Y-record))
+(defun register-vectorizer (x-record x.y-record)
+  (assert (scalar-function-record-p x-record))
+  (assert (simd-function-record-p x.y-record))
   (with-accessors ((vectorizer-table instruction-set-vectorizer-table))
-      (function-record-instruction-set X.Y-record)
-    (pushnew X.Y-record (gethash X-record vectorizer-table '()))))
+      (function-record-instruction-set x.y-record)
+    (pushnew x.y-record (gethash x-record vectorizer-table '()))))
 
-(defun instruction-set-vectorizers (instruction-set X-record)
+(defun instruction-set-vectorizers (instruction-set x-record)
   (loop for instruction-set in (included-instruction-sets instruction-set)
         append
-        (gethash X-record (instruction-set-vectorizer-table instruction-set) '())))
+        (gethash x-record (instruction-set-vectorizer-table instruction-set) '())))
 
 ;;; A hash table, mapping from instruction set names or packages to
 ;;; instruction sets.

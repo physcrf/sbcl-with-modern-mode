@@ -113,6 +113,8 @@
     "Turn the current ANSI image into a modern-mode image.
      Must be called after all of the system has been built, but before
      SAVE-LISP-AND-DIE."
+    #+modern-native
+    (error "MODERNIZE-IMAGE must not be called in a native modern build")
     (check-modernizable-image)
     ;; From now on FIND-SYMBOL/INTERN hash names case-insensitively, while
     ;; still comparing the names exactly.  Do this before renaming so that

@@ -269,8 +269,8 @@
       (test 'rassoc nil  tricky  '(:test #'eq)          '(c . nil)))))
 
 (defun cdr-assoc-in-const-list (x)
-  (cdr (assoc x '((:a . #\A) (:b . #\B) (:c . #\C) nil (nil . foo)
-                  (:z . #\Z) (:y . #\Y) (:x . #\X) (:z . "dup")))))
+  (cdr (assoc x '((:a . #\a) (:b . #\b) (:c . #\c) nil (nil . foo)
+                  (:z . #\z) (:y . #\y) (:x . #\x) (:z . "dup")))))
 (compile 'cdr-assoc-in-const-list)
 
 (with-test (:name :cdr-assoc-hash-based)

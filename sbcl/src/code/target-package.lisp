@@ -1025,7 +1025,7 @@ Experimental: interface subject to change."
     (with-single-package-locked-error
         (:package package "adding ~A as a local nickname for ~A"
                   nick actual))
-    (when (member nick '("CL" "COMMON-LISP" "KEYWORD") :test #'string=)
+    (when (member nick '("CL" "COMMON-LISP" "KEYWORD") :test #'string-equal)
       (signal-package-cerror
        actual
        "Continue, use it as local nickname anyways."
@@ -1447,6 +1447,12 @@ Experimental: interface subject to change."
                             (values name end)
                             (values (subseq name start end)
                                     (- end start)))))
+                #+modern-native
+                (when (and *fold-symbol-case* (stringp name))
+                  (let ((lower (string-downcase name)))
+                    (unless (eq lower name)
+                      (setq name lower
+                            length (length lower)))))
                 (,function name length ,package-lookup ,@more-args))))
 
   (defun intern (name &optional (package (sane-package)))
@@ -2299,11 +2305,11 @@ PACKAGE."
   ;; never mind that we permit it. You'll probably want to declare INTERN
   ;; and FIND-SYMBOL as notinline.
   (let* ((string (string (lvar-value package)))
-         (std-pkg (cond ((string= string "KEYWORD") "KEYWORD")
-                        ((or (string= string "COMMON-LISP") (string= string "CL"))
+         (std-pkg (cond ((string-equal string "KEYWORD") "KEYWORD")
+                        ((or (string-equal string "COMMON-LISP") (string-equal string "CL"))
                          "CL")
-                        ((or (string= string "COMMON-LISP-USER")
-                             (string= string "CL-USER"))
+                        ((or (string-equal string "COMMON-LISP-USER")
+                             (string-equal string "CL-USER"))
                          "CL-USER"))))
     ;; the 2nd value return value of T means that this form's value is the
     ;; package, otherwise this form is an argument to the finding function.

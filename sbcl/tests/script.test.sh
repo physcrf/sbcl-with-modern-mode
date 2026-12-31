@@ -105,7 +105,7 @@ cat > $tmpscript <<EOF
 EOF
 run_sbcl --script $tmpscript --eval foo \
   < /dev/null > $tmpout
-if [ "`grep -c :SCRIPT-OK $tmpout`" != 1 ] ; then
+if [ "`grep -c :script-ok $tmpout`" != 1 ] ; then
    echo "failed --script test using PRINT"
    exit $EXIT_LOSE
 fi

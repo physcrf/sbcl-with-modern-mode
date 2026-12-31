@@ -64,10 +64,10 @@
     (let ((pa #+immobile-space (symbol-set-barrier-p symbol (vop-nth-arg 2 vop))))
       (pseudo-atomic (:elide-if (not pa))
         (inst cmp :qword (ea cell) no-tls-value-marker)
-        (inst jmp :ne CAS)
+        (inst jmp :ne cas)
         (emit-symbol-write-barrier vop symbol cell (vop-nth-arg 2 vop))
         (emit-lea-symbol-value-slot cell symbol)
-        CAS
+        cas
         (if (sc-is old immediate) (move-immediate rax (immediate-tn-repr old)) (move rax old))
         (inst cmpxchg :lock (ea cell) new))
       (unless (or (and (sc-is symbol immediate) (sb-c::always-boundp (tn-value symbol) node))
@@ -166,7 +166,7 @@
         (inst cmp :byte value unbound-marker-widetag)
         (let* ((immediatep (sc-is symbol immediate))
                (staticp (and immediatep (static-symbol-p known-symbol)))
-               (*location-context* (make-restart-location RETRY value)))
+               (*location-context* (make-restart-location retry value)))
           ;; IMMEDIATE sc symbols are not in a register (they are accessed
           ;; via absolute address), nor are they present in the code header.
           ;; So emit a MOV just before the INT opcode for such symbols,
@@ -180,7 +180,7 @@
                         (if (or (not symbol-reg) (and immediatep (not staticp)))
                             symbol
                             symbol-reg))))
-        RETRY))))
+        retry))))
 ) ; end macrolet
 
 (define-vop (symbol-value)
@@ -265,10 +265,10 @@
       (if (sc-is symbol immediate)
           (inst cmov :dword :e temp (symbol-slot-ea (tn-value symbol) symbol-value-slot))
           (assemble ()
-           (inst jmp :ne THREAD-LOCAL)
+           (inst jmp :ne thread-local)
            (inst mov temp symbol)
            (inst mov :dword temp (object-slot-ea temp symbol-value-slot other-pointer-lowtag))
-           THREAD-LOCAL))
+           thread-local))
       (inst cmp :byte temp unbound-marker-widetag)))))
 
 ;;; As implemented for x86-64, SET performs at most one conditional branch and no
@@ -321,20 +321,20 @@
                                        (tls-index-of symbol)))
              (inst add cell thread-tn))))
     (inst cmp :qword (ea cell) no-tls-value-marker)
-    (inst jmp :ne STORE) ; is thread-local
+    (inst jmp :ne store) ; is thread-local
     (let ((pa #+immobile-space (symbol-set-barrier-p symbol (vop-nth-arg 1 vop))))
       (cond (pa ; do barrier + store within P-A, then jump out
              (pseudo-atomic ()
                (emit-symbol-write-barrier vop symbol val-temp (vop-nth-arg 1 vop))
                (emit-lea-symbol-value-slot cell symbol)
                (emit-store (ea cell) value val-temp))
-             (inst jmp DONE))
+             (inst jmp done))
             (t
              (emit-symbol-write-barrier vop symbol val-temp (vop-nth-arg 1 vop))
              (emit-lea-symbol-value-slot cell symbol))))
-    STORE
+    store
     (emit-store (ea cell) value val-temp)
-    DONE))
+    done))
 
 ;;;; binding and unbinding
 
@@ -356,10 +356,10 @@
     (inst add bsp (* binding-size n-word-bytes))
     (store-binding-stack-pointer bsp)
     (inst test :dword tls-index tls-index)
-    (inst jmp :ne TLS-INDEX-VALID)
+    (inst jmp :ne tls-index-valid)
     (inst mov tls-index symbol)
     (invoke-asm-routine 'call 'alloc-tls-index vop)
-    TLS-INDEX-VALID
+    tls-index-valid
     (inst mov tmp (thread-tls-ea tls-index))
     (storew tmp bsp (- binding-value-slot binding-size))
     (storew tls-index bsp (- binding-symbol-slot binding-size))
@@ -431,9 +431,9 @@
            ;; in x86-64-codegen.
            (inst cmp index-temp (make-fixup '*package* :symbol-tls-index))
            (inst lea index-temp (ea -1 index-temp thread-tn))
-           (inst jmp :l NO-INDIRECT-CELL)
+           (inst jmp :l no-indirect-cell)
            (inst mov (ea -7 index-temp) index-temp)
-           NO-INDIRECT-CELL))
+           no-indirect-cell))
         ((symbol-always-has-tls-value-p symbol node)
          ;; if always-tls-value, then either there is no reason to affect
          ;; the indirection word, or there is no indirection word.
@@ -474,8 +474,8 @@
     (inst mov :dword index (load-time-tls-offset symbol))
     (binding-stack-push node symbol index bsp val)
     (unless (symbol-always-has-tls-value-p symbol node)
-      (inst cmp val NO-TLS-VALUE-MARKER)
-      (inst jmp :ne DONE)
+      (inst cmp val no-tls-value-marker)
+      (inst jmp :ne done)
       ;; load symbol-global-value
       (cond ((immediate-constant-sc symbol)
              (inst mov val (symbol-slot-ea symbol symbol-value-slot)))
@@ -483,7 +483,7 @@
              (inst mov val (emit-constant symbol))
              (inst mov val (symbol-value-slot-ea val))))
       (inst mov :qword (ea 1 index) val))
-    DONE))
+    done))
 
 (define-vop (dynbind) ; bind a symbol in a PROGV form
   (:args (val :scs (any-reg descriptor-reg))
@@ -495,10 +495,10 @@
   (:generator 10
     (inst mov :dword tls-index (tls-index-of symbol))
     (inst test :dword tls-index tls-index)
-    (inst jmp :ne TLS-INDEX-VALID)
+    (inst jmp :ne tls-index-valid)
     (inst mov tls-index symbol)
     (invoke-asm-routine 'call 'alloc-tls-index vop)
-    TLS-INDEX-VALID
+    tls-index-valid
     (binding-stack-push node nil tls-index bsp tmp val)))
 ) ; end #+tls-load-indirect
 
@@ -539,8 +539,8 @@
         #+tls-load-indirect
         (unless (symbol-always-has-tls-value-p symbol nil)
           (assemble ()
-            (inst cmp temp NO-TLS-VALUE-MARKER)
-            (inst jmp :ne SKIP)
+            (inst cmp temp no-tls-value-marker)
+            (inst jmp :ne skip)
             ;; Write the symbol into the indirection cell
             (let ((const (emit-constant symbol))
                   (cell (thread-tls-ea (load-time-tls-offset symbol -8))))
@@ -549,7 +549,7 @@
                     (t
                      (move temp const)
                      (inst mov cell temp))))
-            SKIP))
+            skip))
 
         ;; Zero out the stack.
         (inst movaps (ea bsp) zero)))

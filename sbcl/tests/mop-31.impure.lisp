@@ -14,16 +14,16 @@
 (defclass metaclass (sb-mop:standard-class) ())
 
 (defmethod sb-mop:validate-superclass ((class metaclass) (superclass t))
-  NIL)
+  nil)
 
 (defmethod sb-mop:validate-superclass ((class standard-class) (superclass metaclass))
-  T)
+  t)
 
 (defmethod sb-mop:validate-superclass ((class metaclass) (superclass standard-class))
-  T)
+  t)
 
 (defmethod sb-mop:validate-superclass ((class metaclass) (superclass metaclass))
-  T)
+  t)
 
 (defmethod sb-mop:direct-slot-definition-class ((class metaclass) &rest initargs)
   (declare (ignore initargs))

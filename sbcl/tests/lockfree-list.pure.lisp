@@ -393,7 +393,7 @@
       (logical-delete (sb-lockless::lfl-find*/t lflist cdr "CAT"))
       ;; "CAT" is flagged for deletion in the printed representation
       (assert (string= (princ-to-string lflist)
-                       "#<LINKED-LIST {ANT BAT *CAT DOG EGG FAN}>"))
+                       "#<linked-list {ANT BAT *CAT DOG EGG FAN}>"))
       (let ((node (sb-lockless::lfl-find*/t lflist cdr key-to-find)))
         (cond ((string= key-to-find "CAT")
                (assert (not node))) ; didn't find CAT
@@ -402,7 +402,7 @@
                (assert (string= (sb-lockless::node-key node) "DOG")))))
       ;; either operation finished the deletion of "CAT"
       (assert (string= (princ-to-string lflist)
-                       "#<LINKED-LIST {ANT BAT DOG EGG FAN}>")))))
+                       "#<linked-list {ANT BAT DOG EGG FAN}>")))))
 
 (defun traced-string< (a b)
   (format t "~&STRING< ~S ~S~%" a b) (force-output)

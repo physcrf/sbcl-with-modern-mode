@@ -29,15 +29,15 @@
     (move src last-preserved-ptr)
     (move dest last-nipped-ptr)
     (inst cmp csp-tn src)
-    (inst b :le DONE)
-    LOOP
+    (inst b :le done)
+    loop
     (loadw temp src)
     (inst add dest dest n-word-bytes)
     (inst add src src n-word-bytes)
     (storew temp dest -1)
     (inst cmp csp-tn src)
-    (inst b :gt LOOP)
-    DONE
+    (inst b :gt loop)
+    done
     (move csp-tn dest)
     (inst sub src src dest)
     (loop for moved = moved-ptrs then (tn-ref-across moved)
@@ -96,17 +96,17 @@
     (move list arg)
     (move start csp-tn)
 
-    LOOP
+    loop
     (inst cmp list null-tn)
     (loadw temp list cons-car-slot list-pointer-lowtag)
-    (inst b :eq DONE)
+    (inst b :eq done)
     (loadw list list cons-cdr-slot list-pointer-lowtag)
     (inst add csp-tn csp-tn n-word-bytes)
     (storew temp csp-tn -1)
-    (test-type list ndescr LOOP nil (list-pointer-lowtag))
+    (test-type list ndescr loop nil (list-pointer-lowtag))
     (cerror-call vop 'bogus-arg-to-values-list-error list)
 
-    DONE
+    done
     (inst sub count csp-tn start)))
 
 
@@ -124,13 +124,13 @@
   (:generator 20
     (inst adds count num 0)
     (move start csp-tn)
-    (inst b :eq DONE)
+    (inst b :eq done)
     (inst add csp-tn csp-tn count)
     (inst mov i count)
-    LOOP
+    loop
     (inst cmp i 4)
     (inst sub i i 4)
     (inst ldr temp (@ context i))
     (inst str temp (@ start i))
-    (inst b :ne LOOP)
-    DONE))
+    (inst b :ne loop)
+    done))

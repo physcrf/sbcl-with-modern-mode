@@ -187,14 +187,14 @@
   :printer #'print-kreg/mem)
 
 (define-instruction-format (vex2 16)
-                           (vex :field (byte 8 0) :value #xC5)
+                           (vex :field (byte 8 0) :value #xc5)
                            (r :field (byte 1 (+ 8 7)) :type 'vex-r)
                            (vvvv :field (byte 4 (+ 8 3)) :type 'ymm-vvvv-reg)
                            (l  :field (byte 1 (+ 8 2)) :type 'vex-l)
                            (pp :field (byte 2 (+ 8 0))))
 
 (define-instruction-format (vex3 24)
-                           (vex :field (byte 8 0) :value #xC4)
+                           (vex :field (byte 8 0) :value #xc4)
                            (r :field (byte 1 (+ 8 7)) :type 'vex-r)
                            (x :field (byte 1 (+ 8 6)) :type 'vex-x)
                            (b :field (byte 1 (+ 8 5)) :type 'vex-b)
@@ -438,42 +438,42 @@
     (ecase pp
       ((nil) 0)
       (#x66 #b01)
-      (#xF3 #b10)
-      (#xF2 #b11)))
+      (#xf3 #b10)
+      (#xf2 #b11)))
 
   (defun vex-encode-m-mmmm (m-mmmm)
     (ecase m-mmmm
-      (#x0F #b00001)
-      (#x0F38 #b00010)
-      (#x0F3A #b00011)))
+      (#x0f #b00001)
+      (#x0f38 #b00010)
+      (#x0f3a #b00011)))
 
   (defun evex-encode-mm (m-mmmm)
     (ecase m-mmmm
-      (#x0F   #b001)
-      (#x0F38 #b010)
-      (#x0F3A #b011)
+      (#x0f   #b001)
+      (#x0f38 #b010)
+      (#x0f3a #b011)
       ((:map5 5) #b101)
       ((:map6 6) #b110))))
 
 (defun emit-two-byte-vex (segment r vvvv l pp)
   (emit-bytes segment
-              #xC5
+              #xc5
               (logior (ash (logxor 1 r) 7)
                       (ash (logxor vvvv #b1111)
                            3)
-                      (ash L 2)
+                      (ash l 2)
                       (vex-encode-pp pp))))
 
 (defun emit-three-byte-vex (segment r x b m-mmmm w vvvv l pp)
   (emit-bytes segment
-              #xC4
+              #xc4
               (logior (ash (logxor 1 r) 7)
                       (ash (logxor 1 x) 6)
                       (ash (logxor 1 b) 5)
                       (vex-encode-m-mmmm m-mmmm))
               (logior (ash w 7)
                       (ash (logxor vvvv #b1111) 3)
-                      (ash L 2)
+                      (ash l 2)
                       (vex-encode-pp pp))))
 
 (defun determine-vex-flags (thing reg l)
@@ -527,7 +527,7 @@
                     (reg-id-num (reg-id vvvv))
                     0)))
       (if (and (= 0 x w b)
-               (= opcode-prefix #x0F))
+               (= opcode-prefix #x0f))
           (emit-two-byte-vex segment r vvvv l prefix)
           (emit-three-byte-vex segment r x b opcode-prefix
                                w vvvv l prefix)))))
@@ -622,7 +622,7 @@ EVEX uses independent bit3 (R/B) and bit4 (R'/X) for 32-register encoding."
 (defun emit-avx512-inst (segment thing reg prefix opcode
                          &key (remaining-bytes 0)
                               ll
-                              (opcode-prefix #x0F)
+                              (opcode-prefix #x0f)
                               (w 0)
                               vvvv
                               (aaa 0)
@@ -651,7 +651,7 @@ produces silently wrong addresses."
 (defun emit-avx2-inst (segment thing reg prefix opcode
                        &key (remaining-bytes 0)
                             l
-                            (opcode-prefix #x0F)
+                            (opcode-prefix #x0f)
                             (w 0)
                             evex-w
                             vvvv
@@ -694,7 +694,7 @@ produces silently wrong addresses."
 (defun emit-avx512-inst-imm (segment thing reg imm prefix opcode /i
                              &key ll
                                   (w 0)
-                                  (opcode-prefix #x0F)
+                                  (opcode-prefix #x0f)
                                   (aaa 0) (z 0) (evex-b 0))
   "Emit EVEX-encoded instruction with /i field and immediate byte.
 THING is the destination (NDD, encoded in vvvv).
@@ -717,7 +717,7 @@ REG is the source (encoded in ModR/M.r/m).
                            &key l
                                 (w 0)
                                 evex-w
-                                (opcode-prefix #x0F))
+                                (opcode-prefix #x0f))
   (aver (<= 0 /i 7))
   (flet ((evex-reg-p (r)
            (and (register-p r)
@@ -743,7 +743,7 @@ REG is the source (encoded in ModR/M.r/m).
   ;; compressed displacement
   (defun avx512-inst-printer-list (inst-format-stem prefix opcode
                                  &key more-fields printer
-                                      (opcode-prefix #x0F)
+                                      (opcode-prefix #x0f)
                                       reg-mem-size
                                       xmmreg-mem-size
                                       w
@@ -794,7 +794,7 @@ REG is the source (encoded in ModR/M.r/m).
 
   (defun avx2-inst-printer-list (inst-format-stem prefix opcode
                                  &key more-fields printer
-                                      (opcode-prefix #x0F)
+                                      (opcode-prefix #x0f)
                                       reg-mem-size
                                       xmmreg-mem-size
                                       w
@@ -822,7 +822,7 @@ REG is the source (encoded in ModR/M.r/m).
                                                       (:sized 'sized-reg/mem))))))
                     ,@more-fields))
           (inst-formats (if (or (eql w 1)
-                                (/= opcode-prefix #x0F))
+                                (/= opcode-prefix #x0f))
                             (list (symbolicate "VEX3-" inst-format-stem))
                             (list (symbolicate "VEX2-" inst-format-stem)
                                   (symbolicate "VEX3-" inst-format-stem)))))
@@ -843,8 +843,8 @@ REG is the source (encoded in ModR/M.r/m).
        ;; sign/zero extension ranges (#x20-#x25, #x30-#x35) and the FMA
        ;; range (#x96-#xBF) which are safe. Map 0F3A is skipped entirely.
        (when (or evex
-                 (= opcode-prefix #x0F)
-                 (and (= opcode-prefix #x0F38)
+                 (= opcode-prefix #x0f)
+                 (and (= opcode-prefix #x0f38)
                       (or (<= #x20 opcode #x25)
                           (<= #x30 opcode #x35)
                           (<= #x96 opcode #xbf))))
@@ -892,7 +892,7 @@ REG is the source (encoded in ModR/M.r/m).
   (def vpsrld #x72 #xd2 2)
   (def vpsrlq #x73 #xd3 2 1)) ; evex-w=1 for EVEX qword
 
-(macrolet ((def (name prefix opcode &optional (opcode-prefix #x0F) (evex-w 0))
+(macrolet ((def (name prefix opcode &optional (opcode-prefix #x0f) (evex-w 0))
              `(define-instruction ,name (segment dst src src2)
                 ,@(avx2-inst-printer-list 'ymm-ymm/mem prefix opcode :nds t
                                           :opcode-prefix opcode-prefix)
@@ -902,17 +902,17 @@ REG is the source (encoded in ModR/M.r/m).
                                  :evex-w ,evex-w
                                  :vvvv src)))))
   ;; logical
-  (def vandpd    #x66 #x54 #x0F 1) ; evex-w=1 for double-precision
+  (def vandpd    #x66 #x54 #x0f 1) ; evex-w=1 for double-precision
   (def vandps    nil  #x54)
-  (def vandnpd   #x66 #x55 #x0F 1)
+  (def vandnpd   #x66 #x55 #x0f 1)
   (def vandnps   nil  #x55)
-  (def vorpd     #x66 #x56 #x0F 1)
+  (def vorpd     #x66 #x56 #x0f 1)
   (def vorps     nil  #x56)
   (def vpand     #x66 #xdb)
   (def vpandn    #x66 #xdf)
   (def vpor      #x66 #xeb)
   (def vpxor     #x66 #xef)
-  (def vxorpd    #x66 #x57 #x0F 1)
+  (def vxorpd    #x66 #x57 #x0f 1)
   (def vxorps    nil  #x57)
   ;; comparison
   (def vcomisd   #x66 #x2f)
@@ -927,11 +927,11 @@ REG is the source (encoded in ModR/M.r/m).
   (def vpcmpgtw  #x66 #x65)
   (def vpcmpgtd  #x66 #x66)
   ;; max/min
-  (def vmaxpd    #x66 #x5f #x0F 1)
+  (def vmaxpd    #x66 #x5f #x0f 1)
   (def vmaxps    nil  #x5f)
   (def vmaxsd    #xf2 #x5f)
   (def vmaxss    #xf3 #x5f)
-  (def vminpd    #x66 #x5d #x0F 1)
+  (def vminpd    #x66 #x5d #x0f 1)
   (def vminps    nil  #x5d)
   (def vminsd    #xf2 #x5d)
   (def vminss    #xf3 #x5d)
@@ -941,13 +941,13 @@ REG is the source (encoded in ModR/M.r/m).
   (def vpminsw   #x66 #xea)
   (def vpminub   #x66 #xda)
   ;; arithmetic
-  (def vaddpd    #x66 #x58 #x0F 1)
+  (def vaddpd    #x66 #x58 #x0f 1)
   (def vaddps    nil  #x58)
   (def vaddsd    #xf2 #x58)
   (def vaddss    #xf3 #x58)
   (def vaddsubpd #x66 #xd0)
   (def vaddsubps #xf2 #xd0)
-  (def vdivpd    #x66 #x5e #x0F 1)
+  (def vdivpd    #x66 #x5e #x0f 1)
   (def vdivps    nil  #x5e)
   (def vdivsd    #xf2 #x5e)
   (def vdivss    #xf3 #x5e)
@@ -955,24 +955,24 @@ REG is the source (encoded in ModR/M.r/m).
   (def vhaddps   #xf2 #x7c)
   (def vhsubpd   #x66 #x7d)
   (def vhsubps   #xf2 #x7d)
-  (def vmulpd    #x66 #x59 #x0F 1)
+  (def vmulpd    #x66 #x59 #x0f 1)
   (def vmulps    nil  #x59)
   (def vmulsd    #xf2 #x59)
   (def vmulss    #xf3 #x59)
 
-  (def vsubpd    #x66 #x5c #x0F 1)
+  (def vsubpd    #x66 #x5c #x0f 1)
   (def vsubps    nil  #x5c)
   (def vsubsd    #xf2 #x5c)
   (def vsubss    #xf3 #x5c)
-  (def vunpckhpd #x66 #x15 #x0F 1)
+  (def vunpckhpd #x66 #x15 #x0f 1)
   (def vunpckhps nil  #x15)
-  (def vunpcklpd #x66 #x14 #x0F 1)
+  (def vunpcklpd #x66 #x14 #x0f 1)
   (def vunpcklps nil  #x14)
   ;; integer arithmetic
   (def vpaddb    #x66 #xfc)
   (def vpaddw    #x66 #xfd)
   (def vpaddd    #x66 #xfe)
-  (def vpaddq    #x66 #xd4 #x0F 1)  ; evex-w=1 for EVEX qword
+  (def vpaddq    #x66 #xd4 #x0f 1)  ; evex-w=1 for EVEX qword
   (def vpaddsb   #x66 #xec)
   (def vpaddsw   #x66 #xed)
   (def vpaddusb  #x66 #xdc)
@@ -983,13 +983,13 @@ REG is the source (encoded in ModR/M.r/m).
   (def vpmulhuw  #x66 #xe4)
   (def vpmulhw   #x66 #xe5)
   (def vpmullw   #x66 #xd5)
-  (def vpmuludq  #x66 #xf4 #x0F 1)  ; evex-w=1 for EVEX qword
+  (def vpmuludq  #x66 #xf4 #x0f 1)  ; evex-w=1 for EVEX qword
   (def vpsadbw   #x66 #xf6)
 
   (def vpsubb    #x66 #xf8)
   (def vpsubw    #x66 #xf9)
   (def vpsubd    #x66 #xfa)
-  (def vpsubq    #x66 #xfb #x0F 1)  ; evex-w=1 for EVEX qword
+  (def vpsubq    #x66 #xfb #x0f 1)  ; evex-w=1 for EVEX qword
   (def vpsubsb   #x66 #xe8)
   (def vpsubsw   #x66 #xe9)
   (def vpsubusb  #x66 #xd8)
@@ -1044,7 +1044,7 @@ REG is the source (encoded in ModR/M.r/m).
   (def vaesdeclast #x66 #xdf #x0f38))
 
 ;;; Two arg instructions
-(macrolet ((def (name prefix opcode &optional (opcode-prefix #x0F) l (evex-w 0))
+(macrolet ((def (name prefix opcode &optional (opcode-prefix #x0f) l (evex-w 0))
              `(define-instruction ,name (segment dst src)
                 ,@(avx2-inst-printer-list 'ymm-ymm/mem prefix opcode
                                           :opcode-prefix opcode-prefix
@@ -1067,20 +1067,20 @@ REG is the source (encoded in ModR/M.r/m).
   (def vrcpss    #xf3 #x53)
   (def vrsqrtps  nil  #x52)
   (def vrsqrtss  #xf3 #x52)
-  (def vsqrtpd   #x66 #x51 #x0F nil 1) ; evex-w=1 for double-precision
+  (def vsqrtpd   #x66 #x51 #x0f nil 1) ; evex-w=1 for double-precision
   (def vsqrtps   nil  #x51)
   (def vsqrtsd   #xf2 #x51)
   (def vsqrtss   #xf3 #x51)
   ;; conversion
   (def vcvtdq2pd #xf3 #xe6)
   (def vcvtdq2ps nil  #x5b)
-  (def vcvtpd2dq #xf2 #xe6 #x0F :from-thing)
-  (def vcvtpd2ps #x66 #x5a #x0F :from-thing)
+  (def vcvtpd2dq #xf2 #xe6 #x0f :from-thing)
+  (def vcvtpd2ps #x66 #x5a #x0f :from-thing)
   (def vcvtps2dq #x66 #x5b)
   (def vcvtps2pd nil  #x5a)
   (def vcvtsd2ss #xf2 #x5a)
   (def vcvtss2sd #xf3 #x5a)
-  (def vcvttpd2dq #x66 #xe6 #x0F :from-thing)
+  (def vcvttpd2dq #x66 #xe6 #x0f :from-thing)
   (def vcvttps2dq #xf3 #x5b)
 
   (def vptest #x66 #x17 #x0f38)
@@ -1178,7 +1178,7 @@ REG is the source (encoded in ModR/M.r/m).
                         append
                         (avx512-inst-printer-list
                          'ymm-ymm/mem-imm prefix opcode
-                         :opcode-prefix #x0F
+                         :opcode-prefix #x0f
                          :w evex-w
                          :more-fields `((reg nil :type 'opmask-reg)
                                         (imm nil :type 'avx-condition-code)
@@ -1216,7 +1216,7 @@ REG is the source (encoded in ModR/M.r/m).
                                                   ((ymm-register-p src1) 32)
                                                   (t 16)))))
                           (emit-avx512-inst segment src2-arg dst-reg ,prefix ,opcode
-                                            :opcode-prefix #x0F
+                                            :opcode-prefix #x0f
                                             :vvvv src1
                                             :w ,evex-w
                                             :aaa mask-num
@@ -1247,15 +1247,15 @@ REG is the source (encoded in ModR/M.r/m).
                                  :w 0
                                  :is4 mask)))))
 
-  (def vpblendvb #x66 #x4C)
-  (def vblendvps #x66 #x4A)
-  (def vblendvpd #x66 #x4B))
+  (def vpblendvb #x66 #x4c)
+  (def vblendvps #x66 #x4a)
+  (def vblendvpd #x66 #x4b))
 
 (macrolet ((def (name prefix opcode-from opcode-to
                                  &key force-to-mem
                                       reg-reg-name
                                       l
-                                      (opcode-prefix #x0F)
+                                      (opcode-prefix #x0f)
                                       (evex-w 0)
                                       nds)
              `(progn
@@ -1323,7 +1323,7 @@ REG is the source (encoded in ModR/M.r/m).
 
   ;; streaming
   (def vmovntdq #x66 nil #xe7 :force-to-mem t)
-  (def vmovntdqa #x66 #x2a nil :force-to-mem t :opcode-prefix #x0F38)
+  (def vmovntdqa #x66 #x2a nil :force-to-mem t :opcode-prefix #x0f38)
   (def vmovntpd #x66 nil #x2b :force-to-mem t :evex-w 1)
   (def vmovntps nil  nil #x2b :force-to-mem t)
 
@@ -1728,8 +1728,8 @@ REG is the source (encoded in ModR/M.r/m).
                                         :opcode-prefix #x0f38
                                         :vvvv src
                                         :w 0)))))))
-  (def vpermilps #x0C #x04)
-  (def vpermilpd #x0D #x05))
+  (def vpermilps #x0c #x04)
+  (def vpermilpd #x0d #x05))
 
 (macrolet ((def (name prefix op to-mem-op)
              `(define-instruction ,name (segment dst src src2)
@@ -1948,8 +1948,8 @@ REG is the source (encoded in ModR/M.r/m).
   (:emitter
    (aver (not (register-p dst)))
    (emit-prefixes segment dst nil :do-not-set)
-   (emit-byte segment #x0F)
-   (emit-byte segment #xAE)
+   (emit-byte segment #x0f)
+   (emit-byte segment #xae)
    (emit-ea segment dst 4)))
 
 (define-instruction xrstor (segment dst)
@@ -1957,8 +1957,8 @@ REG is the source (encoded in ModR/M.r/m).
   (:emitter
    (aver (not (register-p dst)))
    (emit-prefixes segment dst nil :do-not-set)
-   (emit-byte segment #x0F)
-   (emit-byte segment #xAE)
+   (emit-byte segment #x0f)
+   (emit-byte segment #xae)
    (emit-ea segment dst 5)))
 
 (define-instruction-format (vex3-vex-gpr (+ 24 16) :include vex3
@@ -1971,11 +1971,11 @@ REG is the source (encoded in ModR/M.r/m).
 
 (define-instruction mulx (segment &prefix prefix hi lo src)
   (:emitter
-   (emit-avx2-inst segment src hi #xF2 #xF6 :opcode-prefix #x0f38 :vvvv lo
+   (emit-avx2-inst segment src hi #xf2 #xf6 :opcode-prefix #x0f38 :vvvv lo
                                             :w (ecase (pick-operand-size prefix lo src)
                                                  (:qword 1)
                                                  (:dword 0))))
-  . #.(avx2-inst-printer-list 'vex-gpr #xF2 #xF6
+  . #.(avx2-inst-printer-list 'vex-gpr #xf2 #xf6
                               :nds t
                               :opcode-prefix #x0f38))
 
@@ -2017,11 +2017,11 @@ REG is the source (encoded in ModR/M.r/m).
                                  :w (ecase (pick-operand-size prefix dst src)
                                       (:qword 1)
                                       (:dword 0)))))))
-  (def shrx #xF2 #xF7 count)
-  (def shlx #x66 #xF7 count)
-  (def sarx #xF3 #xF7 count)
-  (def bzhi nil #xF5 position)
-  (def bextr nil #xF7 control))
+  (def shrx #xf2 #xf7 count)
+  (def shlx #x66 #xf7 count)
+  (def sarx #xf3 #xf7 count)
+  (def bzhi nil #xf5 position)
+  (def bextr nil #xf7 control))
 
 ;;; PEXT/PDEP r64a, r64b, r/m64
 ;;;   dst = reg field, src = vvvv, mask = r/m
@@ -2040,15 +2040,15 @@ REG is the source (encoded in ModR/M.r/m).
                                  :w (ecase (pick-operand-size prefix dst src)
                                       (:qword 1)
                                       (:dword 0)))))))
-  (def pext #xF3 #xF5 mask)
-  (def pdep #xF2 #xF5 mask)
-  (def andn nil #xF2))
+  (def pext #xf3 #xf5 mask)
+  (def pdep #xf2 #xf5 mask)
+  (def andn nil #xf2))
 
 ;;; RORX r64a, r/m64, imm8
 ;;;   dst = reg field, src = r/m, count = imm8, no vvvv
 (define-instruction rorx (segment &prefix prefix dst src imm)
   (:emitter
-   (emit-avx2-inst segment src dst #xF2 #xF0
+   (emit-avx2-inst segment src dst #xf2 #xf0
                    :opcode-prefix #x0f3a
                    :l 0
                    :w (ecase (pick-operand-size prefix dst src)
@@ -2056,17 +2056,17 @@ REG is the source (encoded in ModR/M.r/m).
                         (:dword 0))
                    :remaining-bytes 1)
    (emit-byte segment imm))
-  . #.(avx2-inst-printer-list 'vex-gpr #xF2 #xF0
+  . #.(avx2-inst-printer-list 'vex-gpr #xf2 #xf0
                               :opcode-prefix #x0f3a
                               :printer '(:name :tab reg ", " reg/mem)))
 (macrolet ((def (name reg)
              `(define-instruction ,name (segment &prefix prefix dst src)
-                ,@(avx2-inst-printer-list 'vex-gpr nil #xF3
+                ,@(avx2-inst-printer-list 'vex-gpr nil #xf3
                                           :opcode-prefix #x0f38
                                           :more-fields `((reg ,reg))
                                           :printer '(:name :tab vvvv ", " reg/mem))
                 (:emitter
-                 (emit-avx2-inst segment src ,reg nil #xF3
+                 (emit-avx2-inst segment src ,reg nil #xf3
                                  :opcode-prefix #x0f38
                                  :vvvv dst
                                  :l 0

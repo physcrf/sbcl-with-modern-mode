@@ -33,7 +33,7 @@
                   (define-modify-macro "hi" :operator 'wat)))
     (multiple-value-bind (exp err) (ignore-errors (macroexpand-1 form))
       (assert (and (not exp)
-                   (search "is not"
+                   (test-util:search-ci "is not"
                            (write-to-string err :escape nil)))))))
 
 ;; Regression from R/O space change
@@ -61,8 +61,8 @@
   (let ((string
          (with-output-to-string (*standard-output*)
            (apropos "*print-"))))
-    (assert (search "=" string))
-    (assert (search "PPRINT-DISPATCH" string))))
+    (assert (test-util:search-ci "=" string))
+    (assert (test-util:search-ci "PPRINT-DISPATCH" string))))
 
 ;;; TYPEP, SUBTYPEP, UPGRADED-ARRAY-ELEMENT-TYPE and
 ;;; UPGRADED-COMPLEX-PART-TYPE should be able to deal with NIL as an
@@ -147,7 +147,7 @@
   ;; Quote the lambdas, because WITH-TEST produces a hairy lexical environment
   ;; which make an interpreted lambda uncompilable.
   (disassemble '(lambda (x)
-                 (= #C(2.0f0 3.0f0)
+                 (= #c(2.0f0 3.0f0)
                     (the (complex single-float) x)))
                :stream (make-broadcast-stream))
   (disassemble '(lambda (x y)
@@ -166,7 +166,7 @@
 ;; The labeler for LEA would choke on an illegal encoding
 ;; instead of showing what it illegally encodes, such as LEA RAX, RSP
 (with-test (:name (disassemble :x86-lea :illegal-op))
-  (let ((a (coerce '(#x48 #x8D #xC4) '(array (unsigned-byte 8) (3)))))
+  (let ((a (coerce '(#x48 #x8d #xc4) '(array (unsigned-byte 8) (3)))))
     (sb-sys:with-pinned-objects (a)
       (sb-disassem::disassemble-memory (sb-sys:sap-int (sb-sys:vector-sap a)) 3
                                        :stream (make-broadcast-stream)))))
@@ -210,7 +210,7 @@
       (time (progn)))
     (let ((str (get-output-stream-string s)))
       (assert (and (>= (count #\newline str) 4)
-                   (search "bytes consed" str))))))
+                   (test-util:search-ci "bytes consed" str))))))
 
 (with-test (:name :split-seconds-for-sleep)
   (assert (< (nth-value 1 (sb-impl::split-seconds-for-sleep 7.2993028420866d7))

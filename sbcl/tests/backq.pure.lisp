@@ -13,7 +13,7 @@
 
 (with-test (:name :backq-smoke-test)
   (assert (equalp (macroexpand '`#(() a #(#() nil x) #()))
-                  ''#(NIL A #(#() NIL X) #()))))
+                  ''#(nil a #(#() nil x) #()))))
 
 (defparameter *qq* '(*rr* *ss*))
 (defparameter *rr* '(3 5))
@@ -37,21 +37,21 @@
               (pprint (read-from-string expression))))
 
 (defparameter *backquote-tests*
-  '(("``(,,*QQ*)" . (24))
-    ("``(,@,*QQ*)" . 24)
-    ("``(,,@*QQ*)" . ((3 5) (4 6)))
-    ("``(FOO ,,*P*)" . (foo (a b c)))
-    ("``(FOO ,,@*Q*)" . (foo (a b c) (sqrt 9)))
-    ("``(FOO ,',*R*)" . (foo (append *x* *y*)))
-    ("``(FOO ,',@*S*)" . (foo (append *x* *y*)))
-    ("``(FOO ,@,*P*)" . (foo a b c))
-    ("``(FOO ,@',*R*)" . (foo append *x* *y*))
+  '(("``(,,*qq*)" . (24))
+    ("``(,@,*qq*)" . 24)
+    ("``(,,@*qq*)" . ((3 5) (4 6)))
+    ("``(foo ,,*p*)" . (foo (a b c)))
+    ("``(foo ,,@*q*)" . (foo (a b c) (sqrt 9)))
+    ("``(foo ,',*r*)" . (foo (append *x* *y*)))
+    ("``(foo ,',@*s*)" . (foo (append *x* *y*)))
+    ("``(foo ,@,*p*)" . (foo a b c))
+    ("``(foo ,@',*r*)" . (foo append *x* *y*))
     ;; The following expression produces different result under LW.
-    ("``(FOO . ,,@*Q*)" . (foo a b c sqrt 9))
+    ("``(foo . ,,@*q*)" . (foo a b c sqrt 9))
     ;; These three did not work.
-    ("``(FOO ,@',@*S*)" . (foo append *x* *y*))
-    ("``(FOO ,@,@*Q*)" . (foo a b c sqrt 9))
-    ("``(,@,@*QQ*)" . (3 5 4 6))))
+    ("``(foo ,@',@*s*)" . (foo append *x* *y*))
+    ("``(foo ,@,@*q*)" . (foo a b c sqrt 9))
+    ("``(,@,@*qq*)" . (3 5 4 6))))
 
 (mapc (lambda (test)
         (test-double-backquote (car test) (cdr test)))
@@ -81,14 +81,14 @@
     (let ((plet/fast 'val1)
           (expr '```(,',',plet/fast ,',kernel ,@body)))
       (declare (special plet/fast))
-      (expect "```(,',',PLET/FAST ,',KERNEL ,@BODY)" expr)
-      (expect "``(,','VAL1 ,',KERNEL ,@BODY)" (eval expr))
+      (expect "```(,',',plet/fast ,',kernel ,@body)" expr)
+      (expect "``(,','val1 ,',kernel ,@body)" (eval expr))
       (let ((kernel 'val2))
         (declare (special kernel))
-        (expect "`(,'VAL1 ,'VAL2 ,@BODY)" (eval (eval expr)))
+        (expect "`(,'val1 ,'val2 ,@body)" (eval (eval expr)))
         (let ((body '((fn) (otherfn))))
           (declare (special body))
-          (expect "(VAL1 VAL2 (FN) (OTHERFN))" (eval (eval (eval expr)))))))))
+          (expect "(val1 val2 (fn) (otherfn))" (eval (eval (eval expr)))))))))
 
 (defmacro broken-macro (more-bindings)
   `(macrolet ((with-bindings (&body body)
@@ -106,34 +106,34 @@
                              expect))))
 
     ;; this example's expansion is correct but only by accident
-    (expect "(MACROLET ((WITH-BINDINGS (&BODY BODY)
-             `(LET ((THING1 :SOMETHING) ,'(VAR VAL))
-                ,@BODY)))
-  (WITH-BINDINGS (THING)))" '(broken-macro ((var val))))
+    (expect "(macrolet ((with-bindings (&body body)
+             `(let ((thing1 :something) ,'(var val))
+                ,@body)))
+  (with-bindings (thing)))" '(broken-macro ((var val))))
 
     ;; this example should correctly print QUOTE with no operand
-    (expect "(MACROLET ((WITH-BINDINGS (&BODY BODY)
-             `(LET ((THING1 :SOMETHING) ,(QUOTE))
-                ,@BODY)))
-  (WITH-BINDINGS (THING)))" '(broken-macro nil))
+    (expect "(macrolet ((with-bindings (&body body)
+             `(let ((thing1 :something) ,(quote))
+                ,@body)))
+  (with-bindings (thing)))" '(broken-macro nil))
 
     ;; ... or two operands
-    (expect "(MACROLET ((WITH-BINDINGS (&BODY BODY)
-             `(LET ((THING1 :SOMETHING) ,(QUOTE (VAR :SOME-FORM) (VAR2 2)))
-                ,@BODY)))
-  (WITH-BINDINGS (THING)))" '(broken-macro ((var :some-form) (var2 2))))
+    (expect "(macrolet ((with-bindings (&body body)
+             `(let ((thing1 :something) ,(quote (var :some-form) (var2 2)))
+                ,@body)))
+  (with-bindings (thing)))" '(broken-macro ((var :some-form) (var2 2))))
 
     ;; ... or an attempt to bind the symbol NIL
-    (expect "(MACROLET ((WITH-BINDINGS (&BODY BODY)
-             `(LET ((THING1 :SOMETHING) ,'NIL)
-                ,@BODY)))
-  (WITH-BINDINGS (THING)))" '(broken-macro (nil)))
+    (expect "(macrolet ((with-bindings (&body body)
+             `(let ((thing1 :something) ,'nil)
+                ,@body)))
+  (with-bindings (thing)))" '(broken-macro (nil)))
 
     ;; ... or even a meaningless dotted-list QUOTE form
-    (expect "(MACROLET ((WITH-BINDINGS (&BODY BODY)
-             `(LET ((THING1 :SOMETHING) ,(QUOTE . FROB))
-                ,@BODY)))
-  (WITH-BINDINGS (THING)))" '(broken-macro frob))))
+    (expect "(macrolet ((with-bindings (&body body)
+             `(let ((thing1 :something) ,(quote . frob))
+                ,@body)))
+  (with-bindings (thing)))" '(broken-macro frob))))
 
 (with-test (:name :preserving-inner-backquotes)
   (flet  ((expect (expect val)
@@ -141,18 +141,18 @@
 
     ;; Continuing with *BACKQUOTE-TESTS*, instead of checking for the value
     ;; after twice evaluating, check for expected printed form after one eval.
-    (expect "`(,(*RR* *SS*))" ``(,,*QQ*))
-    (expect "`(,@(*RR* *SS*))" ``(,@,*QQ*))
-    (expect "`(,*RR* ,*SS*)" ``(,,@*QQ*))
+    (expect "`(,(*rr* *ss*))" ``(,,*qq*))
+    (expect "`(,@(*rr* *ss*))" ``(,@,*qq*))
+    (expect "`(,*rr* ,*ss*)" ``(,,@*qq*))
 
     ;; Three tests inspired by tests from CLISP, but our expected answers are,
     ;; I think, better because inner backquotes are preserved.
-    (expect "(FOO `(BAR ,@'((BAZ 'A A) (BAZ 'B B) (BAZ 'C C) (BAZ 'D D))))"
+    (expect "(foo `(bar ,@'((baz 'a a) (baz 'b b) (baz 'c c) (baz 'd d))))"
             (let ((list '(a b c d)))
               `(foo `(bar ,@',(mapcar (lambda (sym) `(baz ',sym ,sym))
                                       list)))))
 
-    (expect "```,,,X" ````,,,,'x)
+    (expect "```,,,x" ````,,,,'x)
 
     ;; In this one the leftmost backquote's comma is the second from the left.
     ;; That subform is "`,3" which is just 3. The inner quasiquote remains.
@@ -162,19 +162,19 @@
   (assert (string= (write-to-string
                     (let ((c 'cee) (d 'dee) (g 'gee) (h 'hooray))
                       `(`(a ,b ,',c ,,d) . `(e ,f ,',g ,,h))))
-                   "(`(A ,B ,'CEE ,DEE) . `(E ,F ,'GEE ,HOORAY))"))
+                   "(`(a ,b ,'cee ,dee) . `(e ,f ,'gee ,hooray))"))
   (assert (string= (write-to-string
                     (let ((c 'cee) (d 'dee) (g 'gee) (h 'hooray))
                       `(foo `(a ,b ,',c ,,d) . `(e ,f ,',g ,,h))))
-                   "(FOO `(A ,B ,'CEE ,DEE) . `(E ,F ,'GEE ,HOORAY))")))
+                   "(foo `(a ,b ,'cee ,dee) . `(e ,f ,'gee ,hooray))")))
 
 (with-test (:name :backquote-permissible-circularity)
   (flet  ((expect (expect val)
             (assert (string= (write-to-string val) expect))))
     (let ((*print-circle* t))
       ;; this should be agnostic of the circular form after the comma
-      (expect "`(FOO BAR ,(HI '#1=(BAR FOO #1# . #1#)))"
-              '`(FOO BAR ,(HI '#1=(BAR FOO #1# . #1#)))))))
+      (expect "`(foo bar ,(hi '#1=(bar foo #1# . #1#)))"
+              '`(foo bar ,(hi '#1=(bar foo #1# . #1#)))))))
 
 (with-test (:name :read-backq-missing-expression)
   (assert (string= (handler-case (read-from-string "`(foo ,@)")
@@ -206,7 +206,7 @@
                  '(append (list 1 2 3) '(4))))
   (assert (equal (funcall (compiler-macro-function 'sb-int:quasiquote)
                           '`(,@(list 1 2 3) 4) nil)
-                 '(sb-impl::|Append| (list 1 2 3) '(4)))))
+                 '(sb-impl::backq-append (list 1 2 3) '(4)))))
 
 (import 'sb-int:quasiquote)
 
@@ -215,8 +215,8 @@
   (flet  ((expect (expect val)
             (assert (string= (write-to-string val) expect))))
     ;; There is one quasiquote and one comma
-    (expect "`(QUASIQUOTE QUASIQUOTE CADR ,FOO)"
+    (expect "`(quasiquote quasiquote cadr ,foo)"
             '`(quasiquote quasiquote cadr ,foo))
     ;; There are three quasiquotes
-    (expect "```(CADR ,FOO)"
+    (expect "```(cadr ,foo)"
             '`(quasiquote (quasiquote (cadr ,foo))))))

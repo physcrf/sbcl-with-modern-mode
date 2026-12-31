@@ -27,7 +27,7 @@
       (move ptr object)
       (inst eor count count count)
 
-      LOOP
+      loop
 
       (inst cmp ptr null-tn)
       (inst b :eq done)
@@ -38,9 +38,9 @@
       (inst add count count (fixnumize 1))
       (test-type ptr temp loop nil (list-pointer-lowtag))
 
-      NOT-LIST
+      not-list
 
       (error-call vop 'object-not-list-error ptr)
 
-      DONE
+      done
       (move result count)))

@@ -174,7 +174,7 @@
   "Generate-Error-Code Error-code Value*
   Emit code for an error with the specified Error-Code and context Values."
   (assemble (:elsewhere)
-    START
+    start
     (when preamble-emitter
       (funcall preamble-emitter))
     (emit-error-break vop
@@ -225,7 +225,7 @@
     #-sb-safepoint
     (assemble ()
       (inst xor (pa-bits-ea) (nonzero-bits))
-      (inst jmp :z OUT)
+      (inst jmp :z out)
       ;; if PAI was set, interrupts were disabled at the same time
       ;; using the process signal mask.
       #+partial-sw-int-avoidance (inst call (ea (make-fixup 'synchronous-trap :assembly-routine)))
@@ -233,7 +233,7 @@
       ;; *NOT* ud2-breakpoints means *do* use UD2 for pseudo-atomic, as a special case.
       #-ud2-breakpoints (inst ud2)
       #+ud2-breakpoints (inst break pending-interrupt-trap))
-      OUT)))
+      out)))
 
 (defmacro define-allocator (name &body body &aux (g (cdr (assoc :generator body))))
   `(define-vop ,name

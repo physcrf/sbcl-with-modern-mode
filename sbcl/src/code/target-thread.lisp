@@ -2035,9 +2035,9 @@ session."
                       ;; If the original mask (at thread creation time) was provided,
                       ;; then restore exactly that mask.
                       (with-pinned-objects (mask)
-                        (sb-unix::pthread-sigmask sb-unix::SIG_SETMASK mask nil))
+                        (sb-unix::pthread-sigmask sb-unix::sig_setmask mask nil))
                       ;; Otherwise just do the usual thing
-                      (sb-unix::pthread-sigmask sb-unix::SIG_UNBLOCK
+                      (sb-unix::pthread-sigmask sb-unix::sig_unblock
                                                 (foreign-symbol-sap "thread_start_sigset" t)
                                                 nil)))))
     ;; notinline keeps array off the call stack by getting it out of the curent frame
@@ -2182,7 +2182,7 @@ terminates the thread."
       ;; Block deferrables to ensure that the new thread is unaffected by signals
       ;; before the various interrupt-related special vars are set up.
       ;; Preserve the current mask into SAVED-SIGMASK and CHILD-SIGMASK.
-      (sb-unix::pthread-sigmask sb-unix::SIG_BLOCK
+      (sb-unix::pthread-sigmask sb-unix::sig_block
                                 (foreign-symbol-sap "thread_start_sigset" t)
                                 saved-sigmask)
       (replace child-sigmask saved-sigmask)
@@ -2198,7 +2198,7 @@ terminates the thread."
           ;; The right answer may be that introspect needs to utilize some kind
           ;; of stop-the-thread API that it shares in common with stop-the-world.
           (alien-funcall sigaddset (vector-sap child-sigmask) sb-unix:sigalrm))))
-    (binding* ((thread-sap (allocate-thread-memory) :EXIT-IF-NULL)
+    (binding* ((thread-sap (allocate-thread-memory) :exit-if-null)
                ;; CELL becomes the first element in the list of *STARTING-THREADS*
                ;; I think it has to get allocated outside of the called thread.
                (cell (locally (declare (sb-c::tlab :system))
@@ -2256,7 +2256,7 @@ terminates the thread."
         (delete-from-all-threads (sap-int thread-sap))
         (free-thread-struct thread-sap)))
     (with-pinned-objects (saved-sigmask)
-      (sb-unix::pthread-sigmask sb-unix::SIG_SETMASK saved-sigmask nil))
+      (sb-unix::pthread-sigmask sb-unix::sig_setmask saved-sigmask nil))
     (if created thread (error "Could not create new OS thread."))))
 
 (defun join-thread (thread &key (default nil defaultp) timeout)

@@ -133,7 +133,7 @@
                                   (declare (optimize speed))
                                   (funcall ,form)))
              (declare (ignore fun failure-p warnings style-warnings))
-             (assert (search (format nil "~A is not known to be" what)
+             (assert (test-util:search-ci (format nil "~A is not known to be" what)
                              (princ-to-string (first notes)))))))
 
     (try '(eval `(work-with ,x)) "callable expression")
@@ -289,7 +289,7 @@
     (declare (ignore fun))
     (assert failure-p)
     (assert (= (length warnings) 1))
-    (search "Derived type of EVENP is"
+    (test-util:search-ci "Derived type of EVENP is"
             (princ-to-string (first warnings)))))
 
 (with-test (:name (:type-conflict string :union-type))
@@ -665,7 +665,7 @@
           (let ((string
                  (with-output-to-string (*error-output*)
                    (compile nil '(sb-int:named-lambda bob () (otherfun) 3)))))
-            (assert (search "in: SB-INT:NAMED-LAMBDA BOB" string)))))
+            (assert (test-util:search-ci "in: SB-INT:NAMED-LAMBDA BOB" string)))))
     (run)
     ;; Unrepeatability is confusing:
     ;; The first compiler invocation used to leave *last-format-string*
@@ -1030,10 +1030,10 @@
                                 (= x 10d0)))))
     (assert (equal (sb-kernel:%simple-fun-type fun)
                    '(function ((complex rational)) (values null &optional))))
-    (assert (not (funcall fun #C(10 10))))
+    (assert (not (funcall fun #c(10 10))))
     (assert (equal (sb-kernel:%simple-fun-type fun2)
                    '(function ((complex rational)) (values null &optional))))
-    (assert (not (funcall fun2 #C(10 10))))))
+    (assert (not (funcall fun2 #c(10 10))))))
 
 (with-test (:name (:numeric float rational :contagion))
   (flet ((check (operator type argument)
@@ -1481,7 +1481,7 @@
   (checked-compile-and-assert
       ()
       '(lambda (x) (funcall (the compiled-function #'aref) x))
-    ((#0A123) 123)))
+    ((#0a123) 123)))
 
 (with-test (:name :nth-&rest-overflow)
   (checked-compile-and-assert
@@ -1528,7 +1528,7 @@
    `(lambda (p)
       (declare (type (member #c(0.5d0 4.0d0) #c(0 -1)) p))
       (/ (the (satisfies eval) p)))
-   ((#c(0 -1)) #C(0 1))))
+   ((#c(0 -1)) #c(0 1))))
 
 (with-test (:name :assert-lvar-type-intersection)
   (checked-compile-and-assert
@@ -2460,7 +2460,7 @@
   (checked-compile-and-assert
    ()
    '(lambda (x)
-     (position (1- (expt x 64)) '((#xFFFFFFFFFFFFFFFF)) :key #'car))
+     (position (1- (expt x 64)) '((#xffffffffffffffff)) :key #'car))
    ((2) 0)
    ((1) nil)))
 
@@ -2588,7 +2588,7 @@
    ()
    '(lambda (n)
      (typep (signum n) 'complex))
-   ((#C(1 2)) t)
+   ((#c(1 2)) t)
    ((1d0) nil)
    ((10) nil)))
 
@@ -2763,8 +2763,8 @@
          (declare (type (or sb-vm:word sb-vm:signed-word) a))
          (declare (type (and fixnum unsigned-byte) b))
          (lognand (max 0 a) b))
-    (((expt 2 (1- sb-vm:n-word-bits)) #xFFFFFF) -1)
-    (((1- (expt 2 (1- sb-vm:n-word-bits))) #xFFFFFF) -16777216)))
+    (((expt 2 (1- sb-vm:n-word-bits)) #xffffff) -1)
+    (((1- (expt 2 (1- sb-vm:n-word-bits))) #xffffff) -16777216)))
 
 #+#.(cl:if (cl:gethash 'sb-c:jump-table sb-c::*backend-template-names*)
            '(:and)
@@ -2799,7 +2799,7 @@
       `(lambda (p1)
          (declare ((complex (integer -1 -1)) p1))
          (= -1 p1))
-    ((#C(-1 -1)) nil)))
+    ((#c(-1 -1)) nil)))
 
 (with-test (:name :cmov-move-hoisting)
   (checked-compile-and-assert
@@ -3135,7 +3135,7 @@
   (flet ((try (expr &aux (warned 0))
            (handler-bind ((style-warning
                            (lambda (c)
-                            (if (search "assigned but never read" (princ-to-string c))
+                            (if (test-util:search-ci "assigned but never read" (princ-to-string c))
                                 (incf warned)
                                 (error "That's unexpected")))))
              (multiple-value-bind (fun warn error)
@@ -3491,8 +3491,8 @@
                               913097464
                               5)))
            39)))))
-    '(VALUES (OR (INTEGER 22 22) (INTEGER 337 337))
-      (OR (INTEGER -38 -38) (INTEGER -18 -18)) &OPTIONAL))))
+    '(values (or (integer 22 22) (integer 337 337))
+      (or (integer -38 -38) (integer -18 -18)) &optional))))
 
 (with-test (:name :boundp-ir2-optimizer)
   (checked-compile-and-assert
@@ -3631,7 +3631,7 @@
                                     t))
              (format stream "~&foo ~S" string))))
     (cond
-      ((eq my-result :ERROR)
+      ((eq my-result :error)
        (cond
          ((ignore-errors (typep condition result))
           (safe-format t "~&bar ~S" result))
@@ -4046,14 +4046,14 @@
 (with-test (:name :values-list-type-check
             :skipped-on (not (or :x86-64 :arm64)))
   (assert (find-if (lambda (line)
-                     (search "BOGUS-ARG-TO-VALUES-LIST-ERROR" line :test #'equal))
+                     (test-util:search-ci "BOGUS-ARG-TO-VALUES-LIST-ERROR" line))
                    (ctu:disassembly-lines
                     (checked-compile
                      `(lambda (l)
                         (let (*)
                           (values-list l)))))))
   (assert (not (find-if (lambda (line)
-                          (search "BOGUS-ARG-TO-VALUES-LIST-ERROR" line :test #'equal))
+                          (test-util:search-ci "BOGUS-ARG-TO-VALUES-LIST-ERROR" line))
                         (ctu:disassembly-lines
                          (checked-compile
                           `(lambda (l)

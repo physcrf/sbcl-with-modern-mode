@@ -231,7 +231,9 @@
 (defun sb-xc:package-name (package)
   (if (or (eq package #.(find-package "SB-XC"))
           (eq package #.(find-package "XC-STRICT-CL")))
-      "COMMON-LISP"
+      (if #+modern *modernized* #-modern nil
+          "common-lisp"
+          "COMMON-LISP")
       (cl:package-name package)))
 
 ;; Nonstandard accessor for when you know you have a valid package in hand.

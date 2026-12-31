@@ -261,11 +261,11 @@
          ;; replacement here.
          #\?
          (block size
-           (mb-char-len (or (,ucs-to-mb (char-code |INTERNAL-CH|))
+           (mb-char-len (or (,ucs-to-mb (char-code internal-ch))
                             (return-from size 0))))
          (let ((mb (,ucs-to-mb bits)))
            (if (null mb)
-               (external-format-encoding-error stream |INTERNAL-CH|)
+               (external-format-encoding-error stream internal-ch)
                (ecase size
                  (1 (setf (sap-ref-8 sap tail) mb))
                  (2 (setf (sap-ref-8 sap tail) (ldb (byte 8 8) mb)
@@ -293,4 +293,4 @@
                (code-char ucs)))
          ,(make-od-name format '>string-aref)
          ,string->mb
-         :char-encodable-p (,ucs-to-mb (char-code |INTERNAL-CH|))))))
+         :char-encodable-p (,ucs-to-mb (char-code internal-ch))))))

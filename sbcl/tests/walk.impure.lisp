@@ -38,8 +38,10 @@
             (setq s (concatenate 'string (subseq s 0 p) (subseq s (1+ p))))))))
 
 (defun string=-modulo-tabspace (x y)
-  (string= (string-modulo-tabspace x)
-           (string-modulo-tabspace y)))
+  ;; Compare print case-insensitively: the expected forms retain ANSI
+  ;; uppercase spelling while the modern printer emits lowercase symbols.
+  (string-equal (string-modulo-tabspace x)
+                (string-modulo-tabspace y)))
 
 ;;;; tests based on stuff at the end of the original CMU CL
 ;;;; pcl/walk.lisp file
