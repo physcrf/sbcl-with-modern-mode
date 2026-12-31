@@ -1,0 +1,18 @@
+readtable=:preserve print-case=:downcase modern=(:modern
+                                                 :package-local-nicknames
+                                                 :sb-ldb :sb-package-locks
+                                                 :sb-thread :sb-unicode :sbcl
+                                                 :unix)
+warning: redefining zpb-ttf::location in DEFGENERIC
+warning: redefining defpackage-plus-1::defpackage+-dispatch in DEFGENERIC
+warning: redefining log4cl-impl:appender-added in DEFGENERIC
+warning: redefining log4cl-impl:appender-removed in DEFGENERIC
+warning: redefining log4cl-impl::property-alist in DEFGENERIC
+loaded 55/55 systems
+SMOKE-OK cffi strlen
+SMOKE-OK cl-json roundtrip
+SMOKE-OK cl-autowrap/cl-plus-c packages
+ <INFO> [23:44:58] cl-user verify.lisp (top level form) - sbcl+ port smoke
+SMOKE-OK log4cl logging
+SMOKE-OK cl+ssl initialization
+failures: 0

@@ -1,0 +1,38 @@
+warning: redefining defpackage-plus-1::defpackage+-dispatch in DEFGENERIC
+; compiling file "/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/package.lisp" (written 16 DEC 2026 12:03:07 AM):
+
+; wrote /home/crf/Projects/sbcl+/ports/cache/common-lisp/sbcl-2.6.10-linux-x64/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/package-tmpGHU3ALSV.fasl
+; compilation finished in 0:00:00.002
+; compiling file "/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/library.lisp" (written 16 DEC 2026 12:02:01 AM):
+
+; wrote /home/crf/Projects/sbcl+/ports/cache/common-lisp/sbcl-2.6.10-linux-x64/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/library-tmpAAURSO1.fasl
+; compilation finished in 0:00:00.000
+; compiling file "/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/autowrap.lisp" (written 16 DEC 2026 12:02:01 AM):
+
+; wrote /home/crf/Projects/sbcl+/ports/cache/common-lisp/sbcl-2.6.10-linux-x64/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/autowrap-tmp5GEXGEG5.fasl
+; compilation finished in 0:00:03.656
+; compiling file "/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/sdl3.lisp" (written 16 DEC 2026 12:17:49 AM):
+
+; wrote /home/crf/Projects/sbcl+/ports/cache/common-lisp/sbcl-2.6.10-linux-x64/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/sdl3-tmpAR3FSGEY.fasl
+; compilation finished in 0:00:00.008
+; compiling file "/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/rect.lisp" (written 16 DEC 2026 12:03:07 AM):
+
+; wrote /home/crf/Projects/sbcl+/ports/cache/common-lisp/sbcl-2.6.10-linux-x64/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/rect-tmpJAIDFZTC.fasl
+; compilation finished in 0:00:00.004
+; compiling file "/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/surface.lisp" (written 16 DEC 2026 12:03:07 AM):
+
+; wrote /home/crf/Projects/sbcl+/ports/cache/common-lisp/sbcl-2.6.10-linux-x64/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/surface-tmp8V3J6PE9.fasl
+; compilation finished in 0:00:00.003
+; compiling file "/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/video.lisp" (written 16 DEC 2026 12:03:07 AM):
+
+; wrote /home/crf/Projects/sbcl+/ports/cache/common-lisp/sbcl-2.6.10-linux-x64/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/video-tmp9V47YWQF.fasl
+; compilation finished in 0:00:00.001
+; compiling file "/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/events.lisp" (written 16 DEC 2026 12:03:07 AM):
+
+; wrote /home/crf/Projects/sbcl+/ports/cache/common-lisp/sbcl-2.6.10-linux-x64/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/events-tmp9BN22RMA.fasl
+; compilation finished in 0:00:00.014
+; compiling file "/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/keyboard.lisp" (written 16 DEC 2026 07:55:39 AM):
+
+; wrote /home/crf/Projects/sbcl+/ports/cache/common-lisp/sbcl-2.6.10-linux-x64/home/crf/.quicklisp/local-projects/eikonal.clim/sdl3/src/keyboard-tmp1CXFJSK9.fasl
+; compilation finished in 0:00:00.008
+SDL3-FFI-LOADED
