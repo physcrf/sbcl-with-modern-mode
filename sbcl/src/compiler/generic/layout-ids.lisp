@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 ;;; These are the most commonly occurring structure-object subtypes sorted in
 ;;; in descending dynamic frequency of occurrence of the typep test of the type.

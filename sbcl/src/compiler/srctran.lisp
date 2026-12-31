@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; We turn IDENTITY into PROG1 so that it is obvious that it just
 ;;; returns the first value of its argument. Ditto for VALUES with one
@@ -86,9 +86,9 @@
                         (leaf (leaf-source-name name))))))
         (do ((i (- (length string) 2) (1- i))
              (res (cadr form)
-                  `(,(ecase (char-upcase (char string i))
-                       (#\A 'car)
-                       (#\D 'cdr))
+                  `(,(ecase (char string i)
+                       (#\a 'car)
+                       (#\d 'cdr))
                     ,res)))
             ((zerop i) res)))))
 
@@ -102,15 +102,15 @@
       ;; Iterate over BUF = all names CxR where x = an I-element
       ;; string of #\A or #\D characters.
       (let ((buf (make-string (+ 2 i))))
-        (setf (aref buf 0) #\C
-              (aref buf (1+ i)) #\R)
+        (setf (aref buf 0) #\c
+              (aref buf (1+ i)) #\r)
         (dotimes (j (ash 2 i))
           (declare (type index j))
           (dotimes (k i)
             (declare (type index k))
             (setf (aref buf (1+ k))
-                  (if (logbitp k j) #\A #\D)))
-          (unless (member buf '("CADR" "CADDR" "CADDDR")
+                  (if (logbitp k j) #\a #\d)))
+          (unless (member buf '("cadr" "caddr" "cadddr")
                           :test #'equal)
             (setf (info :function :source-transform (intern buf))
                   #'source-transform-cxr)))))
@@ -2367,11 +2367,11 @@
   (delay-ir1-transform node :ir1-phases)
   `(lognot y))
 
-(when-vop-existsp (:translate #.(package-symbolicate "SB-VM" "--MOD" sb-vm:n-word-bits))
-  (deftransform #.(package-symbolicate "SB-VM" "--MOD" sb-vm:n-word-bits)
+(when-vop-existsp (:translate #.(package-symbolicate :sb-vm "--mod" sb-vm:n-word-bits))
+  (deftransform #.(package-symbolicate :sb-vm "--mod" sb-vm:n-word-bits)
     ((x y) ((eql #.most-positive-word) integer) * :important nil :node node)
     (delay-ir1-transform node :ir1-phases)
-    `(#.(package-symbolicate "SB-VM" "LOGNOT-MOD" sb-vm:n-word-bits) y)))
+    `(#.(package-symbolicate :sb-vm "lognot-mod" sb-vm:n-word-bits) y)))
 (when-vop-existsp (:translate sb-vm::--modfx)
   (deftransform sb-vm::--modfx
       ((x y) ((eql -1) integer) * :important nil :node node)
@@ -2800,8 +2800,8 @@
 ;;; Define optimizers for FLOOR and CEILING.
 (macrolet
     ((def (name q-name r-name)
-       (let ((q-aux (symbolicate q-name "-AUX"))
-             (r-aux (symbolicate r-name "-AUX")))
+       (let ((q-aux (symbolicate q-name "-aux"))
+             (r-aux (symbolicate r-name "-aux")))
          `(progn
             ;; Compute type of quotient (first) result.
             (defun ,q-aux (number-type divisor-type &optional same float)
@@ -2825,7 +2825,7 @@
                                                     (integer-type-p divisor-type)))))
                        (flet ((make-quot (div)
                                 (let ((quot (if float
-                                                (,(symbolicate "F" q-name) div number-interval divisor-interval)
+                                                (,(symbolicate "f" q-name) div number-interval divisor-interval)
                                                 (,q-name div))))
                                   (make-numeric-type (or float 'integer)
                                                      (interval-low quot)
@@ -10079,7 +10079,7 @@
 
 (when-vop-existsp (:translate check-range<=)
   (macrolet ((def (name ld hd)
-               (let ((check-name (symbolicate "CHECK-" name) ))
+               (let ((check-name (symbolicate "check-" name) ))
                  `(progn
                     (deftransform ,check-name ((l x h) (t sb-vm:signed-word t) * :important nil)
                       `(,',name l x h))

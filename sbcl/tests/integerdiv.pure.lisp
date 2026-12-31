@@ -160,7 +160,7 @@
                         (declare (optimize speed))
                         (rem (the (unsigned-byte ,dividend-bits) x) ,divisor)))
       ;; should not use DIV or IDIV instructions
-      (assert (not (search "DIV" (with-output-to-string (s) (disassemble 'remn :stream s)))))
+      (assert (not (search "div" (with-output-to-string (s) (disassemble 'remn :stream s)))))
       (dotimes (i 10000)
         (declare (notinline floor))
         (assert (= (remn i) (nth-value 1 (floor i divisor)))))

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defun macro-function (symbol &optional env)
   "If SYMBOL names a macro in ENV, returns the expansion function,

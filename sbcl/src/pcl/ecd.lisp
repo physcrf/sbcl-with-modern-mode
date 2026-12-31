@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 
 ;;; This is the early definition of LOAD-DEFCLASS. It just collects up

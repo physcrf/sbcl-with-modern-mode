@@ -1,4 +1,4 @@
-(in-package "SB-ROTATE-BYTE")
+(in-package "sb-rotate-byte")
 
 ;;; Ensure we don't bug out with an identity rotation.
 (assert (= (rotate-byte 0 (byte 32 0) 3) 3))

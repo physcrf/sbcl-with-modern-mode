@@ -13,7 +13,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; SAVE-LISP-AND-DIE itself
 
@@ -410,7 +410,7 @@ sufficiently motivated to do lengthy fixes."
         - nil + nil ++ nil +++ nil
         /// nil // nil / nil))
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defun coalesce-debug-info ()
   ;; Discard the uncompacted fun map cache.
@@ -477,7 +477,7 @@ sufficiently motivated to do lengthy fixes."
                (sb-lockless::finish-incomplete-deletions obj))))))
        :all))))
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; Return the caller -> callee graph as an array grouped by caller.
 ;;; i.e. each element is (CALLING-CODE-COMPONENT . CODE-COMPONENT*)).
@@ -600,9 +600,9 @@ sufficiently motivated to do lengthy fixes."
                                (load-time-value
                                 (cons sb-assem::*backend-instruction-set-package*
                                       (mapcar 'find-package
-                                              '("SB-C" "SB-VM" "SB-FASL"
-                                                "SB-ASSEM" "SB-DISASSEM"
-                                                "SB-REGALLOC")))
+                                              '("sb-c" "sb-vm" "sb-fasl"
+                                                "sb-assem" "sb-disassem"
+                                                "sb-regalloc")))
                                 t))
                        compiler-stuff
                        other-stuff))

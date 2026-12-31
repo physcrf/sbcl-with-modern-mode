@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (define-condition cross-type-warning (warning)
   ((call :initarg :call :reader cross-type-warning-call)
@@ -30,7 +30,7 @@
 ;;; Defined here so that CROSS-TYPEP can use it.
 ;;; The target variant of this is in src/code/package.
 (defmacro system-package-p (package)
-  `(eql (mismatch "SB-" (cl:package-name ,package) :test #'char-equal) 3))
+  `(eql (mismatch "sb-" (cl:package-name ,package)) 3))
 
 ;;; This is like TYPEP, except that it asks whether OBJ (a host object acting
 ;;; as a proxy for some logically equivalent object in the target sytem)

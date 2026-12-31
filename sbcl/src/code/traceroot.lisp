@@ -7,12 +7,12 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; Not loaded until warm build. exports.lisp only affects symbols
 ;;; that are visible to genesis.
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (export '(sb-ext::search-roots) "SB-EXT"))
+  (export '(sb-ext::search-roots) :sb-ext))
 
 ;;; Convert each path to (TARGET . NODES)
 ;;; where the first node in NODES is one of:

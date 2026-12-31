@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; Forward declarations
 
@@ -229,11 +229,9 @@
 ;;; The XC-STRICT-CL and SB-XC packages are called COMMON-LISP in the
 ;;; target image.
 (defun sb-xc:package-name (package)
-  (if (or (eq package #.(find-package "SB-XC"))
-          (eq package #.(find-package "XC-STRICT-CL")))
-      (if #+modern *modernized* #-modern nil
-          "common-lisp"
-          "COMMON-LISP")
+  (if (or (eq package #.(find-package :sb-xc))
+          (eq package #.(find-package :xc-strict-cl)))
+      "common-lisp"
       (cl:package-name package)))
 
 ;; Nonstandard accessor for when you know you have a valid package in hand.
@@ -251,11 +249,11 @@
   (let ((p (cl:symbol-package symbol))
         (name (string symbol)))
     (if (and p
-             (let ((xc-strict-symbol (find-symbol name #.(find-package "XC-STRICT-CL"))))
+             (let ((xc-strict-symbol (find-symbol name #.(find-package :xc-strict-cl))))
                (and xc-strict-symbol
                     (or (eq xc-strict-symbol symbol)
-                        (eq symbol (find-symbol name #.(find-package "SB-XC")))
-                        (eq symbol (find-symbol name #.(find-package "COMMON-LISP")))))))
+                        (eq symbol (find-symbol name #.(find-package :sb-xc)))
+                        (eq symbol (find-symbol name #.(find-package :common-lisp)))))))
         *cl-package*
         p)))
 
@@ -271,7 +269,7 @@
 (defun unreachable ()
   (bug "Unreachable reached"))
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (define-symbol-macro *gc-epoch* 0)
 (deftype weak-vector () nil)
@@ -361,7 +359,7 @@
 
 ;;;; Variables which have meaning only to the cross-compiler, defined here
 ;;;; in lieu of #+sb-xc-host elsewere which messes up toplevel form numbers.
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defun allocate-weak-vector (n) (make-array (the integer n)))
 
@@ -451,7 +449,7 @@
 (defun check-range<= (l x h)
   (and (typep x 'sb-xc:fixnum)
        (<= l x h)))
-(defvar *unbound-marker* (make-symbol "UNBOUND-MARKER"))
+(defvar *unbound-marker* (make-symbol "unbound-marker"))
 
 (defun make-unbound-marker ()
   *unbound-marker*)

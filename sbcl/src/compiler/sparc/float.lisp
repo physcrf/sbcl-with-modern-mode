@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; float move functions
 
@@ -1508,11 +1508,11 @@
 ;; Negate a complex
 (macrolet
     ((frob (float-type fneg cost)
-       (let* ((vop-name (symbolicate "%NEGATE/COMPLEX-" float-type))
-              (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-              (complex-reg (symbolicate "COMPLEX-" float-type "-REG"))
-              (real-tn (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-              (imag-tn (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+       (let* ((vop-name (symbolicate "%negate/complex-" float-type))
+              (c-type (symbolicate "complex-" float-type "-float"))
+              (complex-reg (symbolicate "complex-" float-type "-reg"))
+              (real-tn (symbolicate "complex-" float-type "-reg-real-tn"))
+              (imag-tn (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(define-vop (,vop-name)
             (:args (x :scs (,complex-reg)))
             (:arg-types ,c-type)
@@ -1533,11 +1533,11 @@
 ;; Add and subtract for two complex arguments
 (macrolet
     ((frob (op inst float-type cost)
-       (let* ((vop-name (symbolicate (symbol-name op) "/COMPLEX-" float-type "-FLOAT"))
-              (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-              (complex-reg (symbolicate "COMPLEX-" float-type "-REG"))
-              (real-part (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-              (imag-part (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+       (let* ((vop-name (symbolicate (symbol-name op) "/complex-" float-type "-float"))
+              (c-type (symbolicate "complex-" float-type "-float"))
+              (complex-reg (symbolicate "complex-" float-type "-reg"))
+              (real-part (symbolicate "complex-" float-type "-reg-real-tn"))
+              (imag-part (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(define-vop (,vop-name)
            (:args (x :scs (,complex-reg)) (y :scs (,complex-reg)))
            (:results (r :scs (,complex-reg)))
@@ -1563,15 +1563,15 @@
 
 (macrolet
     ((frob (size op fop fmov cost)
-       (let ((vop-name (symbolicate "COMPLEX-" size "-FLOAT-"
+       (let ((vop-name (symbolicate "complex-" size "-float-"
                                     op
-                                    "-" size "-FLOAT"))
-             (complex-reg (symbolicate "COMPLEX-" size "-REG"))
-             (real-reg (symbolicate size "-REG"))
-             (c-type (symbolicate "COMPLEX-" size "-FLOAT"))
-             (r-type (symbolicate size "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" size "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" size "-REG-IMAG-TN")))
+                                    "-" size "-float"))
+             (complex-reg (symbolicate "complex-" size "-reg"))
+             (real-reg (symbolicate size "-reg"))
+             (c-type (symbolicate "complex-" size "-float"))
+             (r-type (symbolicate size "-float"))
+             (real-part (symbolicate "complex-" size "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" size "-reg-imag-tn")))
          `(define-vop (,vop-name)
               (:args (x :scs (,complex-reg))
                      (y :scs (,real-reg)))
@@ -1598,13 +1598,13 @@
 (macrolet
     ((frob (size fop fmov cost)
        (let ((vop-name
-              (symbolicate size "-FLOAT-+-COMPLEX-" size "-FLOAT"))
-             (complex-reg (symbolicate "COMPLEX-" size "-REG"))
-             (real-reg (symbolicate size "-REG"))
-             (c-type (symbolicate "COMPLEX-" size "-FLOAT"))
-             (r-type (symbolicate size "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" size "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" size "-REG-IMAG-TN")))
+              (symbolicate size "-float-+-complex-" size "-float"))
+             (complex-reg (symbolicate "complex-" size "-reg"))
+             (real-reg (symbolicate size "-reg"))
+             (c-type (symbolicate "complex-" size "-float"))
+             (r-type (symbolicate size "-float"))
+             (real-part (symbolicate "complex-" size "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" size "-reg-imag-tn")))
          `(define-vop (,vop-name)
               (:args (y :scs (,real-reg))
                      (x :scs (,complex-reg)))
@@ -1628,13 +1628,13 @@
 
 (macrolet
     ((frob (size fop fneg cost)
-       (let ((vop-name (symbolicate size "-FLOAT---COMPLEX-" size "-FLOAT"))
-             (complex-reg (symbolicate "COMPLEX-" size "-REG"))
-             (real-reg (symbolicate size "-REG"))
-             (c-type (symbolicate "COMPLEX-" size "-FLOAT"))
-             (r-type (symbolicate size "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" size "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" size "-REG-IMAG-TN")))
+       (let ((vop-name (symbolicate size "-float---complex-" size "-float"))
+             (complex-reg (symbolicate "complex-" size "-reg"))
+             (real-reg (symbolicate size "-reg"))
+             (c-type (symbolicate "complex-" size "-float"))
+             (r-type (symbolicate size "-float"))
+             (real-part (symbolicate "complex-" size "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" size "-reg-imag-tn")))
          `(define-vop (single-float---complex-single-float)
               (:args (x :scs (,real-reg)) (y :scs (,complex-reg)))
             (:results (r :scs (,complex-reg)))
@@ -1659,12 +1659,12 @@
 #+nil
 (macrolet
     ((frob (size fmul fadd fsub cost)
-       (let ((vop-name (symbolicate "*/COMPLEX-" size "-FLOAT"))
-             (complex-reg (symbolicate "COMPLEX-" size "-REG"))
-             (real-reg (symbolicate size "-REG"))
-             (c-type (symbolicate "COMPLEX-" size "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" size "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" size "-REG-IMAG-TN")))
+       (let ((vop-name (symbolicate "*/complex-" size "-float"))
+             (complex-reg (symbolicate "complex-" size "-reg"))
+             (real-reg (symbolicate size "-reg"))
+             (c-type (symbolicate "complex-" size "-float"))
+             (real-part (symbolicate "complex-" size "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" size "-reg-imag-tn")))
          `(define-vop (,vop-name)
             (:args (x :scs (,complex-reg))
                    (y :scs (,complex-reg)))
@@ -1695,12 +1695,12 @@
 
 (macrolet
     ((frob (size fmul fadd fsub cost)
-       (let ((vop-name (symbolicate "*/COMPLEX-" size "-FLOAT"))
-             (complex-reg (symbolicate "COMPLEX-" size "-REG"))
-             (real-reg (symbolicate size "-REG"))
-             (c-type (symbolicate "COMPLEX-" size "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" size "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" size "-REG-IMAG-TN")))
+       (let ((vop-name (symbolicate "*/complex-" size "-float"))
+             (complex-reg (symbolicate "complex-" size "-reg"))
+             (real-reg (symbolicate size "-reg"))
+             (c-type (symbolicate "complex-" size "-float"))
+             (real-part (symbolicate "complex-" size "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" size "-reg-imag-tn")))
          `(define-vop (,vop-name)
             (:args (x :scs (,complex-reg))
                    (y :scs (,complex-reg)))
@@ -1746,21 +1746,21 @@
 ;; handled by a deftransform to convert it to the complex*float case.
 (macrolet
     ((frob (float-type fmul mov cost)
-       (let* ((vop-name (symbolicate "COMPLEX-"
+       (let* ((vop-name (symbolicate "complex-"
                                      float-type
-                                     "-FLOAT-*-"
+                                     "-float-*-"
                                      float-type
-                                     "-FLOAT"))
+                                     "-float"))
               (vop-name-r (symbolicate float-type
-                                       "-FLOAT-*-COMPLEX-"
+                                       "-float-*-complex-"
                                        float-type
-                                       "-FLOAT"))
-              (complex-sc-type (symbolicate "COMPLEX-" float-type "-REG"))
-              (real-sc-type (symbolicate float-type "-REG"))
-              (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-              (r-type (symbolicate float-type "-FLOAT"))
-              (real-part (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-              (imag-part (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+                                       "-float"))
+              (complex-sc-type (symbolicate "complex-" float-type "-reg"))
+              (real-sc-type (symbolicate float-type "-reg"))
+              (c-type (symbolicate "complex-" float-type "-float"))
+              (r-type (symbolicate float-type "-float"))
+              (real-part (symbolicate "complex-" float-type "-reg-real-tn"))
+              (imag-part (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(progn
            ;; Complex * float
            (define-vop (,vop-name)
@@ -1850,12 +1850,12 @@
 #+nil
 (macrolet
     ((frob (float-type fcmp fadd fsub fmul fdiv fabs fmov cost)
-       (let ((vop-name (symbolicate "//COMPLEX-" float-type "-FLOAT"))
-             (complex-reg (symbolicate "COMPLEX-" float-type "-REG"))
-             (real-reg (symbolicate float-type "-REG"))
-             (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+       (let ((vop-name (symbolicate "//complex-" float-type "-float"))
+             (complex-reg (symbolicate "complex-" float-type "-reg"))
+             (real-reg (symbolicate float-type "-reg"))
+             (c-type (symbolicate "complex-" float-type "-float"))
+             (real-part (symbolicate "complex-" float-type "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(define-vop (,vop-name)
             (:args (x :scs (,complex-reg))
                    (y :scs (,complex-reg)))
@@ -1924,12 +1924,12 @@
 
 (macrolet
     ((frob (float-type fcmp fadd fsub fmul fdiv fabs cost)
-       (let ((vop-name (symbolicate "//COMPLEX-" float-type "-FLOAT"))
-             (complex-reg (symbolicate "COMPLEX-" float-type "-REG"))
-             (real-reg (symbolicate float-type "-REG"))
-             (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+       (let ((vop-name (symbolicate "//complex-" float-type "-float"))
+             (complex-reg (symbolicate "complex-" float-type "-reg"))
+             (real-reg (symbolicate float-type "-reg"))
+             (c-type (symbolicate "complex-" float-type "-float"))
+             (real-part (symbolicate "complex-" float-type "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(define-vop (,vop-name)
             (:args (x :scs (,complex-reg))
                    (y :scs (,complex-reg)))
@@ -1995,13 +1995,13 @@
 ;; Divide a complex by a real
 (macrolet
     ((frob (float-type fdiv cost)
-       (let* ((vop-name (symbolicate "COMPLEX-" float-type "-FLOAT-/-" float-type "-FLOAT"))
-              (complex-sc-type (symbolicate "COMPLEX-" float-type "-REG"))
-              (real-sc-type (symbolicate float-type "-REG"))
-              (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-              (r-type (symbolicate float-type "-FLOAT"))
-              (real-part (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-              (imag-part (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+       (let* ((vop-name (symbolicate "complex-" float-type "-float-/-" float-type "-float"))
+              (complex-sc-type (symbolicate "complex-" float-type "-reg"))
+              (real-sc-type (symbolicate float-type "-reg"))
+              (c-type (symbolicate "complex-" float-type "-float"))
+              (r-type (symbolicate float-type "-float"))
+              (real-part (symbolicate "complex-" float-type "-reg-real-tn"))
+              (imag-part (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(define-vop (,vop-name)
            (:args (x :scs (,complex-sc-type)) (y :scs (,real-sc-type)))
            (:results (r :scs (,complex-sc-type)))
@@ -2024,13 +2024,13 @@
 
 (macrolet
     ((frob (float-type fcmp fadd fmul fdiv fneg fabs cost)
-       (let ((vop-name (symbolicate float-type "-FLOAT-/-COMPLEX-" float-type "-FLOAT"))
-             (complex-reg (symbolicate "COMPLEX-" float-type "-REG"))
-             (real-reg (symbolicate float-type "-REG"))
-             (r-type (symbolicate float-type "-FLOAT"))
-             (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-             (real-tn (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-             (imag-tn (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+       (let ((vop-name (symbolicate float-type "-float-/-complex-" float-type "-float"))
+             (complex-reg (symbolicate "complex-" float-type "-reg"))
+             (real-reg (symbolicate float-type "-reg"))
+             (r-type (symbolicate float-type "-float"))
+             (c-type (symbolicate "complex-" float-type "-float"))
+             (real-tn (symbolicate "complex-" float-type "-reg-real-tn"))
+             (imag-tn (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(define-vop (,vop-name)
             (:args (x :scs (,real-reg))
                    (y :scs (,complex-reg)))
@@ -2086,11 +2086,11 @@
 
 (macrolet
     ((frob (float-type fneg fmov cost)
-       (let ((vop-name (symbolicate "CONJUGATE/COMPLEX-" float-type "-FLOAT"))
-             (complex-reg (symbolicate "COMPLEX-" float-type "-REG"))
-             (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+       (let ((vop-name (symbolicate "conjugate/complex-" float-type "-float"))
+             (complex-reg (symbolicate "complex-" float-type "-reg"))
+             (c-type (symbolicate "complex-" float-type "-float"))
+             (real-part (symbolicate "complex-" float-type "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(define-vop (,vop-name)
             (:args (x :scs (,complex-reg)))
             (:results (r :scs (,complex-reg)))
@@ -2135,17 +2135,17 @@
 (macrolet
     ((frob (trans-1 trans-2 float-type fcmp fsub)
        (let ((vop-name
-              (symbolicate "COMPLEX-" float-type "-FLOAT-"
-                           float-type "-FLOAT-COMPARE"))
+              (symbolicate "complex-" float-type "-float-"
+                           float-type "-float-compare"))
              (vop-name-r
-              (symbolicate float-type "-FLOAT-COMPLEX-"
-                           float-type "-FLOAT-COMPARE"))
-             (complex-reg (symbolicate "COMPLEX-" float-type "-REG"))
-             (real-reg (symbolicate float-type "-REG"))
-             (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-             (r-type (symbolicate float-type "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+              (symbolicate float-type "-float-complex-"
+                           float-type "-float-compare"))
+             (complex-reg (symbolicate "complex-" float-type "-reg"))
+             (real-reg (symbolicate float-type "-reg"))
+             (c-type (symbolicate "complex-" float-type "-float"))
+             (r-type (symbolicate float-type "-float"))
+             (real-part (symbolicate "complex-" float-type "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(progn
             ;; (= float complex)
             (define-vop (,vop-name)
@@ -2208,11 +2208,11 @@
 (macrolet
     ((frob (float-type fcmp)
        (let ((vop-name
-              (symbolicate "COMPLEX-" float-type "-FLOAT-COMPARE"))
-             (complex-reg (symbolicate "COMPLEX-" float-type "-REG"))
-             (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+              (symbolicate "complex-" float-type "-float-compare"))
+             (complex-reg (symbolicate "complex-" float-type "-reg"))
+             (c-type (symbolicate "complex-" float-type "-float"))
+             (real-part (symbolicate "complex-" float-type "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(define-vop (,vop-name)
             (:args (x :scs (,complex-reg))
                    (y :scs (,complex-reg)))
@@ -2243,11 +2243,11 @@
 (macrolet
     ((frob (float-type fcmp)
        (let ((vop-name
-              (symbolicate "V9-COMPLEX-" float-type "-FLOAT-COMPARE"))
-             (complex-reg (symbolicate "COMPLEX-" float-type "-REG"))
-             (c-type (symbolicate "COMPLEX-" float-type "-FLOAT"))
-             (real-part (symbolicate "COMPLEX-" float-type "-REG-REAL-TN"))
-             (imag-part (symbolicate "COMPLEX-" float-type "-REG-IMAG-TN")))
+              (symbolicate "v9-complex-" float-type "-float-compare"))
+             (complex-reg (symbolicate "complex-" float-type "-reg"))
+             (c-type (symbolicate "complex-" float-type "-float"))
+             (real-part (symbolicate "complex-" float-type "-reg-real-tn"))
+             (imag-part (symbolicate "complex-" float-type "-reg-imag-tn")))
          `(define-vop (,vop-name)
             (:args (x :scs (,complex-reg))
                    (y :scs (,complex-reg)))
@@ -2414,7 +2414,7 @@
 ) ; PROGN
 
 #+nil
-(in-package "SB-C")
+(in-package :sb-c)
 ;;; FIXME
 #+nil
 (progn

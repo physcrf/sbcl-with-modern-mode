@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-THREAD")
+(in-package :sb-thread)
 
 ;;; If no memory barrier vops exist, then the %{mumble}-BARRIER function is an inline
 ;;; function that does nothing. If the vops exist, then the same function

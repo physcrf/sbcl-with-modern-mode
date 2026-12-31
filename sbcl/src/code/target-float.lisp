@@ -13,7 +13,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 ;;; This algorithm for RATIONALIZE, due to Bruno Haible, is included
 ;;; with permission.

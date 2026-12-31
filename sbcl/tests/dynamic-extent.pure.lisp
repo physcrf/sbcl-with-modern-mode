@@ -36,8 +36,8 @@
   )
 
 (defmacro defun-with-dx (name arglist &body body)
-  (let ((debug-name (sb-int:symbolicate name "-HIGH-DEBUG"))
-        (default-name (sb-int:symbolicate name "-DEFAULT")))
+  (let ((debug-name (sb-int:symbolicate name "-high-debug"))
+        (default-name (sb-int:symbolicate name "-default")))
     `(progn
        (defun ,debug-name ,arglist
          (declare (optimize debug))
@@ -930,7 +930,7 @@
   (assert (eql n (funcall fun nil))))
 
 (macrolet ((def (n f1 f2 f3)
-             (let ((name (sb-int:package-symbolicate "DX-FLET-TEST." n)))
+             (let ((name (sb-int:package-symbolicate "dx-flet-test." n)))
                `(progn
                   (defun-with-dx ,name (s)
                     (flet ((f (x)

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 (defstruct (logical-host
              (:copier nil)
@@ -387,7 +387,7 @@
   (hashset-rehash *pn-dir-table* nil)
   (hashset-rehash *pn-table* nil))
 
-(defun show-pn-cache (&aux (*print-pretty* nil) (*package* (find-package "CL-USER")))
+(defun show-pn-cache (&aux (*print-pretty* nil) (*package* (find-package :cl-user)))
   (dolist (symbol '(*pn-dir-table* *pn-table*))
     (let* ((hashset (symbol-value symbol))
            (v (hss-cells (hashset-storage hashset)))

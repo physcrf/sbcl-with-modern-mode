@@ -35,7 +35,7 @@
 (g)
 (assert (not (sb-vm:c-find-heap->arena)))
 
-(use-package "SB-VM")
+(use-package "sb-vm")
 
 (defun allocate-some-live-and-dead (arena)
   (with-arena (arena)

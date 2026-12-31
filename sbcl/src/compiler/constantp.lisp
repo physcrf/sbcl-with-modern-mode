@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defvar *special-constant-variables* nil)
 
@@ -115,7 +115,7 @@
 (defparameter *!special-form-constantp-defs* (make-array 20 :fill-pointer 0)))
 
 (defmacro !defconstantp (operator lambda-list &key test eval)
-  (let ((args (make-symbol "ARGS")))
+  (let ((args (make-symbol "args")))
     (flet
         ;; FIXME: DESTRUCTURING-BIND should have the option to expand this way.
         ;; It would be useful for DEFINE-SOURCE-TRANSFORM as well.

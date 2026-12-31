@@ -18,7 +18,7 @@
 ;;;; correct code with new fast code that I haven't yet discovered to
 ;;;; be wrong.
 
-(in-package "SB-C")
+(in-package "sb-c")
 
 (declaim (optimize (speed 1) (space 2)))
 
@@ -174,8 +174,8 @@
     (let (result)
       (do-all-symbols (s)
         (when (if (= pass 0)
-                  (eq (symbol-package s) (find-package "CL"))
-                  (neq (symbol-package s) (find-package "CL")))
+                  (eq (symbol-package s) (find-package "cl"))
+                  (neq (symbol-package s) (find-package "cl")))
           (let ((type (info :function :type s)))
             (when (and s
                        (not (eq type (find-classoid 'function)))

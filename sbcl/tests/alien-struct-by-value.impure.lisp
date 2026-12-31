@@ -129,7 +129,7 @@
 (with-test (:name :struct-by-value-large-align-8-args)
   (macrolet
       ((def-large-align-8-get (i)
-         (let ((lisp-name (sb-int:symbolicate "LARGE-ALIGN-8-GET-M" i)))
+         (let ((lisp-name (sb-int:symbolicate "large-align-8-get-m" i)))
            `(define-alien-routine ,lisp-name (integer 64) (m (struct large-align-8)))))
        (defs-large-align-8-get ()
          "Test functions for each member"

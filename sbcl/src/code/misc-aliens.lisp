@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; Declare each of the free space pointers (except dynamic) as an alien var
 ;;; with darwin-jit, READ-ONLY-SPACE-START is a constant from genesis

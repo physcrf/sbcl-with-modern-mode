@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; ANSI specifies that:
 ;;;  (1) MAKE-PACKAGE and DEFPACKAGE use the same default package-use-list
@@ -351,37 +351,29 @@ SB-MANUAL:@PACKAGE-LOCAL-NICKNAMES."
                                  but have common elements ~%   ~S"
                                 (car x) (car y) z))))
 
-(flet ((normalize-name (string)
-         ;; Legacy ANSI-style sources use uppercase designators while modern
-         ;; names are lowercase.  Normalize only all-uppercase designators;
-         ;; mixed-case and already-lowercase names retain their spelling.
-         #+modern
-         (if (and *modernized*
-                  (string= string (string-upcase string)))
-             (string-downcase string)
-             string)
-         #-modern string)
-       (designator-to-string (designator type format-control)
-         (possibly-base-stringize
-          (typecase designator
-            (string designator)
-            (symbol (symbol-name designator))
-            (character (string designator))
-            (t (error 'simple-type-error
-                      :datum designator
-                      :expected-type type
-                      :format-control format-control
-                      :format-arguments (list designator)))))))
+(flet ((designator-to-string (designator type format-control)
+         ;; Copy the name so that a package name is never the same string
+         ;; object as a keyword name or a code constant.  The hide-packages
+         ;; test relies on package names not being referenced from elsewhere.
+         (copy-seq
+          (possibly-base-stringize
+           (typecase designator
+             (string designator)
+             (symbol (symbol-name designator))
+             (character (string designator))
+             (t (error 'simple-type-error
+                       :datum designator
+                       :expected-type type
+                       :format-control format-control
+                       :format-arguments (list designator))))))))
   (defun stringify-string-designator (string-designator)
-    (normalize-name
-     (designator-to-string string-designator 'string-designator
-                           "~S does not designate a string")))
+    (designator-to-string string-designator 'string-designator
+                          "~S does not designate a string"))
   (defun stringify-package-designator (package-designator)
     (if (packagep package-designator)
         (package-name package-designator) ; already simple, and base-string when possible
-        (normalize-name
-         (designator-to-string package-designator 'package-designator
-                               "~S does not designate a package")))))
+        (designator-to-string package-designator 'package-designator
+                              "~S does not designate a package"))))
 
 (defun stringify-string-designators (string-designators)
   (mapcar #'stringify-string-designator string-designators))
@@ -863,5 +855,5 @@ error otherwise.")
               (package-name pkg))))
   (format t "~8d~%" tot-ncells)))
 
-(let ((package (find-package "SB-SEQUENCE")))
-  (rename-package package package (list "SEQUENCE")))
+(let ((package #.(find-package :sb-sequence)))
+  (rename-package package package (list :sequence)))

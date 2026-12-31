@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defvar *block-compile-default* nil
   "The default value for the :BLOCK-COMPILE argument to COMPILE-FILE.")

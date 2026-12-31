@@ -25,7 +25,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (declaim (list **standard-method-classes**))
 (define-load-time-global **standard-method-classes** nil)
@@ -130,7 +130,7 @@
     ((with-initial-classes-and-wrappers ((&rest classes) &body body)
        `(let* ((*create-classes-from-internal-structure-definitions-p* nil)
                ,@(mapcar (lambda (class)
-                           `(,(symbolicate class "-WRAPPER")
+                           `(,(symbolicate class "-wrapper")
                               ,(if (eq class 'standard-generic-function)
                                    '*sgf-wrapper*
                                    `(!boot-make-wrapper (!early-class-size ',class)
@@ -142,7 +142,7 @@
                                           'funcallable-standard-class-wrapper
                                           'standard-class-wrapper))))
                          classes))
-          ,@(mapcan (lambda (class &aux (wr (symbolicate class "-WRAPPER")))
+          ,@(mapcan (lambda (class &aux (wr (symbolicate class "-wrapper")))
                       `((setf (wrapper-class ,wr) ,class
                               (find-class ',class) ,class)))
                     classes)
@@ -360,7 +360,7 @@
 ;;; (ALLOCATE-INSTANCE (FIND-CLASS 'HASH-TABLE)).
 ;;; Anyway, see below in !BOOTSTRAP-INITIALIZE-CLASS where we refer to
 ;;; the name of this seemingly useless constructor function.
-(defun |STRUCTURE-OBJECT CLASS CONSTRUCTOR| ()
+(defun |structure-object class constructor| ()
   (sb-kernel:%make-structure-instance
    #.(sb-kernel:find-defstruct-description 'structure-object)
    nil))
@@ -437,7 +437,7 @@
     (case metaclass-name
       (structure-class
        (aver (not proto-p))
-       (let ((constructor-sym '|STRUCTURE-OBJECT CLASS CONSTRUCTOR|))
+       (let ((constructor-sym '|structure-object class constructor|))
          (set-slot 'defstruct-form
                    `(defstruct (structure-object (:constructor
                                                   ,constructor-sym)

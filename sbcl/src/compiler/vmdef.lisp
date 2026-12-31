@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; Return the template having the specified name, or die trying.
 (defun template-or-lose (x)
@@ -240,7 +240,7 @@
                        (memq primitive-type (cdr arg-type))))))
 
 (defmacro sb-vm::defregset (name &rest regs)
-  (let ((form `(list ,@(mapcar (lambda (name) (symbolicate name "-OFFSET"))
+  (let ((form `(list ,@(mapcar (lambda (name) (symbolicate name "-offset"))
                                regs)))
         (string (string name)))
     ;; regsets are constant lists, but both the host and cross-compiler will style-warn

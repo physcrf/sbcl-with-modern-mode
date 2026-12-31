@@ -817,7 +817,7 @@
     (with-open-file (output output-name :direction :output
                             :if-exists :supersede
                             :if-does-not-exist :create)
-      (let ((*package* (find-package "SB-KERNEL"))
+      (let ((*package* (find-package "sb-kernel"))
             (*print-pretty* nil))
         (loop (let ((type (read input nil input)))
                 (when (eq type input) (return))
@@ -873,7 +873,7 @@
 ;; WARNING: (INTEGER 63) was 18 is 22
 (defun compare-to-golden-typep-data (pathname &optional print)
   (with-open-file (input pathname)
-    (let ((*package* (find-package "SB-KERNEL")))
+    (let ((*package* (find-package "sb-kernel")))
       (loop (let ((line (read-line input nil input)))
               (when (eq line input) (return))
               (with-input-from-string (stream line :start 2)

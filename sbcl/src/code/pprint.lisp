@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-PRETTY")
+(in-package :sb-pretty)
 
 ;;; Ancestral types
 (defstruct (queued-op (:constructor nil) (:copier nil))
@@ -218,7 +218,7 @@
 ;;;; the pending operation queue
 
 (defmacro enqueue (stream type &rest args)
-  (let ((constructor (symbolicate "MAKE-" type)))
+  (let ((constructor (symbolicate "make-" type)))
     (once-only ((stream stream)
                 (entry `(,constructor :posn
                                       (index-posn
@@ -1544,7 +1544,7 @@ line break."
        (collect ((defuns) (constructors))
          (flet ((entry (specifier print &optional test)
                   (unless test ; define a global function
-                    (setq test (symbolicate print "-P"))
+                    (setq test (symbolicate print "-p"))
                     (defuns `(defun ,test (x) (typep x ',specifier))))
                   (constructors ; Assign the lowest possible priority
                    `(make-pprint-dispatch-entry

@@ -14,9 +14,9 @@
 ;;;; might have to be exported "again".  On the whole, the benefit
 ;;;; outweights the drawback, imho.
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (export 'sb-kernel::profile-deinit "SB-KERNEL"))
+  (export 'sb-kernel::profile-deinit :sb-kernel))
 
-(in-package "SB-PROFILE")
+(in-package :sb-profile)
 
 
 ;;;; COUNTER object

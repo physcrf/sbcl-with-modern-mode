@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; internal type predicates
 
@@ -594,22 +594,22 @@
 ;;; FIXME: there's some ugly duplication between the (INTERN (FORMAT ...))
 ;;; magic here and the same magic in src/code/bit-bash.lisp.  I don't know
 ;;; of any good way to clean it up, but it's definitely violating OAOO.
-(macrolet ((define-known-copiers (&aux (pkg (find-package "SB-KERNEL")))
+(macrolet ((define-known-copiers (&aux (pkg (find-package :sb-kernel)))
             `(progn
               ,@(loop for i = 1 then (* i 2)
-                      collect `(defknown ,(intern (format nil "UB~D-BASH-COPY" i) pkg)
+                      collect `(defknown ,(intern (format nil "ub~d-bash-copy" i) pkg)
                                 ((simple-unboxed-array (*)) index (simple-unboxed-array (*)) index index)
                                 (values)
                                 ())
-                      collect `(defknown ,(intern (format nil "SYSTEM-AREA-UB~D-COPY" i) pkg)
+                      collect `(defknown ,(intern (format nil "system-area-ub~d-copy" i) pkg)
                                 (system-area-pointer index system-area-pointer index index)
                                 (values)
                                 ())
-                      collect `(defknown ,(intern (format nil "COPY-UB~D-TO-SYSTEM-AREA" i) pkg)
+                      collect `(defknown ,(intern (format nil "copy-ub~d-to-system-area" i) pkg)
                                 ((simple-unboxed-array (*)) index system-area-pointer index index)
                                 (values)
                                 ())
-                      collect `(defknown ,(intern (format nil "COPY-UB~D-FROM-SYSTEM-AREA" i) pkg)
+                      collect `(defknown ,(intern (format nil "copy-ub~d-from-system-area" i) pkg)
                                 (system-area-pointer index (simple-unboxed-array (*)) index index)
                                 (values)
                                 ())

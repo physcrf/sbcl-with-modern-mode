@@ -1,4 +1,4 @@
-(use-package "SB-THREAD")
+(use-package "sb-thread")
 
 ;;; Terminating a thread that's waiting for the terminal.
 

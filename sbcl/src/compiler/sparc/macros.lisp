@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; Instruction-like macros.
 
@@ -33,16 +33,16 @@
 (macrolet
     ((frob (slot)
        (let ((loader (intern (concatenate 'simple-string
-                                          "LOAD-SYMBOL-"
+                                          "load-symbol-"
                                           (string slot))))
              (storer (intern (concatenate 'simple-string
-                                          "STORE-SYMBOL-"
+                                          "store-symbol-"
                                           (string slot))))
              (offset (intern (concatenate 'simple-string
-                                          "SYMBOL-"
+                                          "symbol-"
                                           (string slot)
-                                          "-SLOT")
-                             (find-package "SB-VM"))))
+                                          "-slot")
+                             (find-package :sb-vm))))
          `(progn
             (defmacro ,loader (reg symbol)
               `(inst ld ,reg null-tn

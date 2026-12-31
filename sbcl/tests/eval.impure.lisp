@@ -168,7 +168,7 @@
 ;;; when given a NIL key.  This is kind of a compiler test really, but
 ;;; this'll do as a resting place.
 (handler-case
-    (eval '(make-package "FOO" nil nil))
+    (eval '(make-package "foo" nil nil))
   (error () :ok)
   (:no-error (c) (error "MAKE-PACKAGE succeeded: ~S" c)))
 

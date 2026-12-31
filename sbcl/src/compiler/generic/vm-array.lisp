@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defstruct (specialized-array-element-type-properties
             (:conc-name saetp-)
@@ -23,7 +23,7 @@
               primitive-type-name
               &key (n-pad-elements 0) complex-typecode fixnum-p
               &aux (typecode
-                    (symbol-value (symbolicate primitive-type-name "-WIDETAG")))))
+                    (symbol-value (symbolicate primitive-type-name "-widetag")))))
             (:copier nil))
   ;; the element specifier, e.g. BASE-CHAR or (UNSIGNED-BYTE 4)
   ;; TYPE-SPECIFIER is too general - this doesn't allow CLASS/CLASSOID.
@@ -162,11 +162,11 @@
         for specifier = (saetp-specifier saetp)
         unless (saetp-complex-typecode saetp)
         collect (list (if (atom specifier)
-                          (intern (format nil "VECTOR-~A-P" specifier))
+                          (intern (format nil "vector-~a-p" specifier))
                           ;; at the moment, all specialized array
                           ;; specifiers are either atoms or
                           ;; two-element lists.
-                          (intern (format nil "VECTOR-~A-~A-P" (car specifier) (cadr specifier))))
+                          (intern (format nil "vector-~a-~a-p" (car specifier) (cadr specifier))))
                       specifier))
   #-sb-xc-host
   '#.*vector-without-complex-typecode-infos*)
@@ -255,7 +255,7 @@
       t
       nil))
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defun find-saetp (element-type)
   (find element-type sb-vm:*specialized-array-element-type-properties*

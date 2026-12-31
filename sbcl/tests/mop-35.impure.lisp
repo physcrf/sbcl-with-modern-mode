@@ -30,7 +30,7 @@
 
 (macrolet ((test (stype)
              (let ((sname (intern (concatenate 'string "%" (symbol-name stype))))
-                   (fsname (intern (concatenate 'string "%F" (symbol-name stype)))))
+                   (fsname (intern (concatenate 'string "%f" (symbol-name stype)))))
                `(progn
                   (defclass ,sname (,stype standard-object)
                     ())
@@ -70,8 +70,8 @@
   (assert-callable %fsequence))
 
 (macrolet ((test (stype)
-             (let ((sname (intern (concatenate 'string "%SEQ" (symbol-name stype))))
-                   (fsname (intern (concatenate 'string "%FSEQ" (symbol-name stype)))))
+             (let ((sname (intern (concatenate 'string "%seq" (symbol-name stype))))
+                   (fsname (intern (concatenate 'string "%fseq" (symbol-name stype)))))
                `(progn
                   (defclass ,sname (,stype sequence standard-object)
                     ())

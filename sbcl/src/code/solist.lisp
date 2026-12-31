@@ -24,7 +24,7 @@
 ;;;  * exact remembered sets for GC in immobile space
 ;;;
 
-(in-package "SB-LOCKLESS")
+(in-package :sb-lockless)
 
 (defmethod print-object ((self split-ordered-list) stream)
   (print-unreadable-object (self stream :type t :identity t)

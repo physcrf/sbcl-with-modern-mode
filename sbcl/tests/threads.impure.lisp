@@ -15,8 +15,8 @@
 ;;;; STRUCTURAL TESTS
 
 (shadowing-import 'assertoid:assert-error)
-(use-package "SB-THREAD")
-(use-package "SB-SYS")
+(use-package "sb-thread")
+(use-package "sb-sys")
 
 (setf sb-unix::*on-dangerous-wait* :error)
 

@@ -1,6 +1,6 @@
 #-sb-thread (invoke-restart 'run-tests::skip-file)
 
-(use-package "SB-THREAD")
+(use-package "sb-thread")
 
 (defun alloc-stuff () (copy-list '(1 2 3 4 5)))
 

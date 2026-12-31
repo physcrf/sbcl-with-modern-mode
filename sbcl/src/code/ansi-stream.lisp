@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; HOW THE ANSI-STREAM STRUCTURE IS USED
 ;;;
@@ -233,7 +233,7 @@
   SB-EXT:*SUPPRESS-PRINT-ERRORS*          NIL
   SB-EXT:*PRINT-VECTOR-LENGTH*            NIL
 "
-  (let ((name (make-symbol "THUNK")))
+  (let ((name (make-symbol "thunk")))
     `(dx-flet ((,name () ,@body))
        (%with-standard-io-syntax #',name))))
 

@@ -1,6 +1,6 @@
 #-sb-thread (invoke-restart 'run-tests::skip-file)
 
-(use-package "SB-THREAD")
+(use-package "sb-thread")
 
 ;;; This test takes at least 6 seconds because each thread wants to
 ;;; grab and hold the mutex for a total of 3 seconds.

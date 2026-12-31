@@ -9,7 +9,7 @@
 
 (defpackage :sb-introspect-test
   (:import-from #:test-util #:deftest #:with-test)
-  (:use "SB-INTROSPECT" "CL"))
+  (:use "sb-introspect" "cl"))
 
 (in-package :sb-introspect-test)
 
@@ -848,6 +848,6 @@
   (assert (null (sb-introspect:find-definition-sources-by-name 'print :junk))))
 
 (with-test (:name (:find-definition-sources-by-name :package))
-  (assert (sb-introspect:find-definition-sources-by-name "CL" :package))
+  (assert (sb-introspect:find-definition-sources-by-name "cl" :package))
   (assert (sb-introspect:find-definition-sources-by-name :cl :package))
   (assert (null (sb-introspect:find-definition-sources-by-name #\a :package))))

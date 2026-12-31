@@ -52,11 +52,11 @@
   (let* ((name "ZOT")
          (s (make-symbol name))
          (info '((bork 42))))
-    (import s "CL-USER")
+    (import s "cl-user")
     (set s 'hi)
     (setf (symbol-plist s) (car info) info (sb-kernel:symbol-%info s))
     ;; ASSUMPTION: slot ordering
-    (walk-slots-test s `(hi ,info ,name ,(find-package "CL-USER")))))
+    (walk-slots-test s `(hi ,info ,name ,(find-package "cl-user")))))
 
 (test-util:with-test (:name :walk-slots-closure)
   (let ((c (funcall (compile nil '(lambda (a b c)

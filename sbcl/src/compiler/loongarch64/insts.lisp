@@ -9,7 +9,7 @@
 ;;;; public domain. The software is in the public domain and is
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
-(in-package "SB-LOONGARCH64-ASM")
+(in-package :sb-loongarch64-asm)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (import '(;; SBs, SCs, and TNs

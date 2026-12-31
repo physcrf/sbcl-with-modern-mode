@@ -13,7 +13,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 (declaim (maybe-inline get3 %put getf remprop %putf get-properties keywordp))
 
@@ -97,12 +97,9 @@ distinct from the global value. Can also be SETF."
             (declare (optimize (safety 0)))
             (string-dispatch (simple-base-string (simple-array character (*)))
                              string
-              ;; Native modern images name NIL "nil", while a converted
-              ;; modern image reaches this branch via case folding.  Match
-              ;; both cases so NIL's name hash agrees with SYMBOL-NAME-HASH.
-              (and (char-equal (schar string 0) #\N)
-                   (char-equal (schar string 1) #\I)
-                   (char-equal (schar string 2) #\L)))))
+              (and (char= (schar string 0) #\n)
+                   (char= (schar string 1) #\i)
+                   (char= (schar string 2) #\l)))))
      #.(symbol-hash 'nil)) ; utilize the host's function
     (t
      ;; Flip the bits so that a symbol hashes differently from its print name,

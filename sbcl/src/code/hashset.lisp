@@ -13,7 +13,7 @@
 ;;;; See also https://dspace.mit.edu/bitstream/handle/1721.1/130693/1251799942-MIT.pdf
 ;;;; which has a concurrent implementation
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 (export '(make-hashset hashset-remove hashset-statistics))
 

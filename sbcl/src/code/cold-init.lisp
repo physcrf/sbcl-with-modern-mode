@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; putting ourselves out of our misery when things become too much to bear
 
@@ -111,7 +111,7 @@
   (let ((list (with-open-file (stream "output/sxhash-calls.lisp-expr"
                                       :if-does-not-exist nil)
                 (when stream
-                  (let ((*package* (find-package "SB-KERNEL"))) (read stream))))))
+                  (let ((*package* (find-package :sb-kernel))) (read stream))))))
     (dolist (item list)
       (destructuring-bind (object hash) item
         (let ((calc (sxhash object)))
@@ -125,12 +125,6 @@
   "Give the world a shove and hope it spins."
 
   (/show0 "entering !COLD-INIT")
-  ;; Bind these before any early init function can consult them:
-  ;; HASH-LAYOUT-NAME calls MODERNIZED-NAME while computing built-in layout
-  ;; hashes, before the ordinary top-level DEFVARs have run.  A converted
-  ;; build is not modern yet; a native build is modern from the start.
-  #+modern (setf *modernized* #+modern-native t #-modern-native nil)
-  #+modern-native (setf *fold-symbol-case* t)
   #+sb-show (setq */show* t)
   (setq sb-vm::*immobile-codeblob-tree* nil
         sb-vm::*dynspace-codeblob-tree* nil)
@@ -211,10 +205,7 @@
   ;; It's not unreasonable to call PARSE-INTEGER in cold-init, which demands that
   ;; WHITESPACE[1]P work properly, so it needs *STANDARD-READTABLE* established.
   (let ((*readtable* (make-readtable)))
-    ;; Native modern builds read the target-2 bootstrap forms and the
-    ;; ANSI-spelled target sources with the downcase reader; the final
-    ;; image switches the standard readtable to :PRESERVE before saving.
-    #+modern-native (setf (%readtable-case *readtable*) :downcase)
+    #+modern (setf (%readtable-case *readtable*) :preserve)
     (show-and-call !reader-cold-init)
     ;; *STANDARD-READTABLE* is assigned last to avoid an error about altering it.
     (setf *standard-readtable* *readtable*))
@@ -328,7 +319,7 @@
   ;; can do hairy things like invoking the compiler as part of their
   ;; initialization.
   (let ((*readtable* (make-readtable)))
-    #+modern-native (setf (%readtable-case *readtable*) :downcase)
+    #+modern (setf (%readtable-case *readtable*) :preserve)
     (show-and-call !reader-cold-init)
     (show-and-call !sharpm-cold-init)
     (show-and-call !backq-cold-init)
@@ -477,9 +468,7 @@ process to continue normally."
   (gc-reinit)
   (finalizers-reinit)
   (foreign-reinit)
-  #+modern
-  (when (and (boundp '*modernized*) (symbol-value '*modernized*))
-    (setf *print-case* :downcase))
+  #+modern (setf *print-case* :downcase)
   #+win32 (reinit-internal-real-time)
   ;; If the debugger was disabled in the saved core, we need to
   ;; re-disable ldb again.
@@ -536,33 +525,31 @@ process to continue normally."
     (%cold-print x 0))
   (values))
 
-#+modern-native
-(progn
-  (defun initialize-native-modern-image ()
-    "Prepare a native modern image for the target-2 warm load.
-     The image already has lowercase names; only the reader, printer and
-     the *MODERNIZED* flag still need to be put into their modern states."
-    (setf *modernized* t
-          *print-case* :downcase)
-    (setf *fold-symbol-case* t)
-    (setf (%readtable-case *standard-readtable*) :downcase)
-    (unless (eq *readtable* *standard-readtable*)
-      (setf (%readtable-case *readtable*) :downcase))
-    t)
-
-  (defun finalize-native-modern-image ()
-    "Set the final reader/printer defaults after the target-2 warm load.
-     No symbol or package renaming happens in a native build."
-    (setf *modernized* t
-          *print-case* :downcase)
-    (setf *fold-symbol-case* nil)
-    (setf (%readtable-case *standard-readtable*) :preserve)
-    (unless (eq *readtable* *standard-readtable*)
-      (setf (%readtable-case *readtable*) :preserve))
-    t))
+#+modern
+(defun finalize-modern-image ()
+  "Perform the final steps before saving a modern image.
+   No symbol or package renaming happens."
+  (setf *print-case* :downcase)
+  ;; Drop package-name keywords interned while reading source (for example
+  ;; :sb-c from IN-PACKAGE forms).
+  (sb-ext:without-package-locks
+    (dolist (package (list-all-packages))
+      (let ((name (package-name package)))
+        (when name
+          (multiple-value-bind (symbol status)
+              (find-symbol name :keyword)
+            (when (and symbol
+                       (eq status :external)
+                       (not (member symbol *features*))
+                       (not (string= name "keyword")))
+              (unintern symbol :keyword)))))))
+  (setf (%readtable-case *standard-readtable*) :preserve)
+  (unless (eq *readtable* *standard-readtable*)
+    (setf (%readtable-case *readtable*) :preserve))
+  t)
 
 (push
-  '("SB-INT"
+  '("sb-int"
     defenum defun-cached with-globaldb-name def!type def!struct
     .
     #+sb-show ()

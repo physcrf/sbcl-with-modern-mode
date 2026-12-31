@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "COMMON-LISP-USER")
+(in-package :common-lisp-user)
 
 ;;;; general warm init compilation policy
 
@@ -48,9 +48,7 @@ sb-kernel::
 
 (locally
     (declare (notinline find-symbol)) ; don't ask
-  (let ((s (find-symbol #+modern (sb-impl::modernized-name "*/SHOW*")
-                        #-modern "*/SHOW*"
-                        "SB-INT")))
+  (let ((s (find-symbol "*/show*" "sb-int")))
   ;; If you made it this far, chances are that you no longer wish to see
   ;; whatever it is that show would have shown. Comment this out if you need.
     (when s (set s nil))))
@@ -82,9 +80,9 @@ sb-kernel::
 
 ;;; Assert that genesis preserved shadowing symbols.
 (let ((p sb-assem::*backend-instruction-set-package*))
-  (unless (eq p (find-package "SB-VM"))
-    (dolist (expect '("SEGMENT" "MAKE-SEGMENT"))
-      (assert (find expect (package-shadowing-symbols p) :test 'string-equal)))))
+  (unless (eq p (find-package :sb-vm))
+    (dolist (expect '("segment" "make-segment"))
+      (assert (find expect (package-shadowing-symbols p) :test #'string=)))))
 
 ;;; Verify that compile-time floating-point math matches load-time.
 (defvar *compile-files-p*)

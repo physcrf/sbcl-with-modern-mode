@@ -32,7 +32,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 (defmethod print-object ((x meta-info) stream)
   (print-unreadable-object (x stream)
@@ -146,7 +146,7 @@
               `(named-lambda "check-type" (x) (the ,type-spec x)))
          ,validate-function ,default))))))
 ;; It's an external symbol of SB-INT so wouldn't be removed automatically
-(push '("SB-INT" define-info-type) *!removable-symbols*)
+(push '("sb-int" define-info-type) *!removable-symbols*)
 
 
 ;;; INFO is the standard way to access the database. It's settable.
@@ -433,7 +433,7 @@
 ;;; the macro-expansion for symbol-macros
 (define-info-type (:variable :macro-expansion) :type-spec t)
 
-(in-package "SB-ALIEN")
+(in-package :sb-alien)
 ;;; Information describing a heap-allocated alien.
 (defstruct (heap-alien-info (:copier nil))
   ;; The type of this alien.
@@ -444,7 +444,7 @@
   (datap (missing-arg) :type boolean))
 (!set-load-form-method heap-alien-info (:xc :target))
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 (define-info-type (:variable :alien-info)
   :type-spec (or null sb-alien-internals:heap-alien-info))
 

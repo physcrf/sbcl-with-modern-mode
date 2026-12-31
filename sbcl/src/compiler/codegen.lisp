@@ -12,12 +12,12 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; utilities used during code generation
 
 (defstruct (assembly ; result of calling the assembler
-             (:conc-name "ASM-")
+             (:conc-name "asm-")
              (:constructor make-assembly
                            (segment bytes text-length fun-table elsewhere-label
                                     fixup-notes eh-locs alloc-sites))

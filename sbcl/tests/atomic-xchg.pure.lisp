@@ -1,4 +1,4 @@
-(unless (vop-existsp "SB-KERNEL:%RAW-INSTANCE-CAS/SIGNED-WORD")
+(unless (vop-existsp "sb-kernel:%raw-instance-cas/signed-word")
   (invoke-restart 'run-tests::skip-file))
 
 (defstruct s (f 0 :type fixnum) (w 0 :type word) (sw 0 :type signed-word))

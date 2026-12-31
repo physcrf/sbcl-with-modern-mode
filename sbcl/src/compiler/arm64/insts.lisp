@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-ARM64-ASM")
+(in-package :sb-arm64-asm)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   ;; Imports from this package into SB-VM
@@ -22,7 +22,7 @@
             ldr-str-offset-encodable ldr-str-8-offset-encodable
             ldr-str-16-offset-encodable ldr-str-32-offset-encodable
             ldp-stp-offset-p
-            extend lsl lsr asr ror @ encode-fp-immediate) "SB-VM")
+            extend lsl lsr asr ror @ encode-fp-immediate) :sb-vm)
   ;; Imports from SB-VM into this package
   #+sb-simd-pack
   (import '(sb-vm::neon-reg
@@ -426,7 +426,7 @@
                                    `(logior ,@pieces)
                                    (car pieces)))
                   forms)))
-        `(defun ,(symbolicate "EMIT-" name) (segment ,@(arg-names))
+        `(defun ,(symbolicate "emit-" name) (segment ,@(arg-names))
            (declare (type sb-assem:segment segment) ,@(arg-types))
            ,@(ecase *backend-byte-order*
                (:little-endian (nreverse forms))

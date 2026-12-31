@@ -1,4 +1,4 @@
- (use-package "SB-THREAD")
+ (use-package "sb-thread")
 
 (with-test (:name :semaphore-multiple-waiters :skipped-on (or (not :sb-thread) :gc-stress))
   (let ((semaphore (make-semaphore :name "test sem")))

@@ -43,10 +43,10 @@ is replaced with replacement."
                      (return-from test-line t)))
            (gc (intern #+modern (string-downcase %gc)
                        #-modern (string-upcase %gc)
-                       "KEYWORD"))
+                       "keyword"))
            (bidi (intern #+modern (string-downcase %bidi)
                          #-modern (string-upcase %bidi)
-                         "KEYWORD"))
+                         "keyword"))
            ;; See `normalize-character-name` in ucd.lisp for a discussion
            ;; of U+1F5CF (PAGE) and the attendant standards-compliance issues2
            (name (unless (or (position #\< %name) (= cp #x1f5cf))
@@ -138,7 +138,7 @@ is replaced with replacement."
                                 (subseq property 0 (position #\# property)))
                       #-modern (string-upcase
                                 (subseq property 0 (position #\# property)))
-                      "KEYWORD")))
+                      "keyword")))
       (declare (special *tested*))
       (loop for i in codepoints
             do (setf (aref *tested* i) 1)
@@ -294,7 +294,7 @@ is replaced with replacement."
                                    #\- #\_
                                    (subseq (remove #\Space value) 0
                                            (position #\# (remove #\Space value)))))
-                          "KEYWORD")))
+                          "keyword")))
                    (loop for i in codepoints do
                         (unless (proplist-p (code-char i) property)
                           (error "Character ~S should be ~S, but isn't."

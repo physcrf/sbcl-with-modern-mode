@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-THREAD")
+(in-package :sb-thread)
 
 ;;; An AVL tree of threads keyed by 'struct thread'. NIL is the empty tree.
 (sb-ext:define-load-time-global *all-threads* ())
@@ -231,7 +231,7 @@ in future versions."
                   (:include thread (%name "callback"))
                   (:constructor !make-foreign-thread
                       (primitive-thread #+unix os-thread os-tid startup-info))
-                  (:conc-name "THREAD-"))
+                  (:conc-name "thread-"))
   "Type of native threads which are attached to the runtime as Lisp threads
 temporarily.")
 

@@ -739,5 +739,4 @@
   "src/code/repack-xref"
   #+cheneygc "src/code/purify"
   "src/code/module"
-  #+modern "src/code/modern"
   "src/code/save"))

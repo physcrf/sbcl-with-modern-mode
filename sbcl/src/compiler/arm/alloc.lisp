@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (define-vop (list)
   (:args (things :more t :scs (any-reg descriptor-reg null control-stack)))

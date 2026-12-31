@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; moves and coercions
 
@@ -262,7 +262,7 @@ https://llvm.org/doxygen/MemorySanitizer_8cpp.html
                                  `(,size ,(if (eq ref-insn 'movzx) :dword :qword)))))
                `(progn
                   ,@(when (implements-cas-sap-ref ref-name)
-                      `((define-vop (,(symbolicate "CAS-" ref-name))
+                      `((define-vop (,(symbolicate "cas-" ref-name))
                           (:translate (cas ,ref-name))
                           (:args (oldval :scs ,value-scs :target rax)
                                  (newval :scs ,(remove 'immediate value-scs))
@@ -344,7 +344,7 @@ https://llvm.org/doxygen/MemorySanitizer_8cpp.html
 ;;;; SAP-REF-SINGLE and SAP-REF-DOUBLE
 
 (macrolet ((def-system-ref-and-set (ref-fun res-sc res-type insn cas
-                                            &aux (set-fun (symbolicate "%SET-" ref-fun)))
+                                            &aux (set-fun (symbolicate "%set-" ref-fun)))
              `(progn
                 (define-vop (,ref-fun)
                   (:translate ,ref-fun)
@@ -361,7 +361,7 @@ https://llvm.org/doxygen/MemorySanitizer_8cpp.html
                          (offset :scs (signed-reg immediate)))
                   (:arg-types ,res-type system-area-pointer signed-num)
                   (:generator 1 (inst ,insn (sap+offset-to-ea sap offset nil) value)))
-                (define-vop (,(symbolicate "CAS-" ref-fun))
+                (define-vop (,(symbolicate "cas-" ref-fun))
                   (:translate (cas ,ref-fun))
                   ;; old and new could directly accept descriptor-reg
                   ;; but I doubt that CAS on floats sees enough usage to care.

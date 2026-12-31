@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;; The MOVE-ARG vop is going to store args on the stack for
 ;; call-out. These tn's will be used for that. move-arg is normally
@@ -672,10 +672,8 @@ Floats are passed in integer registers."
              for offset = (symbol-value
                            (intern (concatenate 'string
                                                 (symbol-name gpr)
-                                                #+modern
-                                                (sb-impl::modernized-name "-OFFSET")
-                                                #-modern "-OFFSET")
-                                   "SB-VM"))
+                                                "-offset")
+                                   :sb-vm))
              collect `(:temporary
                        (:sc any-reg :offset ,offset :from :eval :to :result)
                        ,(car (push gpr vars))))

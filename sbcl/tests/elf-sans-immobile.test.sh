@@ -70,9 +70,9 @@ ${exefile} --noprint n<<EOF
 (assert (equal (macroexpand-1 '(do-all-symbols (s) (print :hi)))
                :bork-bork-bork))
 (defun asm-string () (with-output-to-string (ss) (disassemble 'y-or-n-p :stream ss)))
-(assert (search "#'QUERY-READ-CHAR" (asm-string)))
+(assert (search "#'query-read-char" (asm-string)))
 (defun query-read-char () #\y) ; will undo static linkage
-(assert (search "; QUERY-READ-CHAR" (asm-string)))
+(assert (search "; query-read-char" (asm-string)))
 (if (let ((*query-io* (make-broadcast-stream))) (y-or-n-p)) (exit :code 42))
 EOF
 status=$?

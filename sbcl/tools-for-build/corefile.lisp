@@ -1,6 +1,6 @@
 ;;; This is needed by genesis and SB-EDITCORE
-(defpackage "SB-COREFILE"
-  (:use "CL")
+(defpackage :sb-corefile
+  (:use :cl)
   (:export #:core-magic
            #:runtime-options-magic
            #:build-id-core-entry-type-code
@@ -23,7 +23,7 @@
            #:thread-struct-core-space-id
            #:deflated-core-space-id-flag))
 
-(in-package "SB-COREFILE")
+(in-package :sb-corefile)
 
 ;;; This constant is computed as
 ;;;  (logior (ash (char-code #\S) 24)

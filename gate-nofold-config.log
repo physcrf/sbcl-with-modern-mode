@@ -1,0 +1,8 @@
+=== --with-modern ===
+--with-modern (converted build) has been removed; use --with-modern-native.
+Enter "make-config.sh --help" for list of valid options.
+EXIT=1
+=== no --with-modern-native ===
+sbcl+ only supports the native modern build.
+Invoke make.sh with --with-modern-native and a modern host.
+EXIT=1

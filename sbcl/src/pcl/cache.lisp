@@ -28,7 +28,7 @@
 ;;;; released by Xerox Corporation", as at that time the whole cache
 ;;;; implementation was essentially redone from scratch.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;;;; Public API:
 ;;;;
@@ -231,13 +231,13 @@
            (hash-vars (loop for i from 0 below num-keys
                             collect (if (< i (length premade-hash-vars))
                                         (aref premade-hash-vars i)
-                                        (make-symbol (format nil "H~D" i)))))
+                                        (make-symbol (format nil "h~d" i)))))
            (pointer
             ;; We don't need POINTER if the cache has 1 key and no value,
             ;; or if FOLD-INDEX-ADDRESSING is supported, in which case adding
             ;; a constant to the base index for each cell-ref yields better code.
             #-(or x86 x86-64)
-            (when (or (> num-keys 1) value-var) (make-symbol "PTR")))
+            (when (or (> num-keys 1) value-var) (make-symbol "ptr")))
            (line-size (power-of-two-ceiling (+ num-keys (if value-var 1 0)))))
       ;; Why not use PROG* ? are we expressly trying to avoid a new block?
       `(let* (,@(mapcar (lambda (x y) `(,x (layout-clos-hash ,y))) hash-vars layout-vars)

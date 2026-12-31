@@ -221,7 +221,7 @@
     (with-test-program source nil
       (load-and-assert partial source source))))
 
-(when (find-symbol "%LOAD-TRUENAME" "SB-FASL") (push :no-test-load-truename *features*))
+(when (find-symbol "%load-truename" "sb-fasl") (push :no-test-load-truename *features*))
 
 ;; Test loading a source file whose name lacks a type when supplying a
 ;; partial pathname.

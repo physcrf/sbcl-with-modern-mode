@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; unary operations.
 
@@ -719,10 +719,10 @@
      ,@(mapcar (lambda (suffix cost signed)
                  (unless (and (member suffix '(/fixnum -c/fixnum))
                               (eq tran 'eql))
-                   `(define-vop (,(intern (format nil "~:@(IF-~A~A~)"
+                   `(define-vop (,(intern (format nil "~:@(if-~a~a~)"
                                                   tran suffix))
                                  ,(intern
-                                   (format nil "~:@(CONDITIONAL~A~)"
+                                   (format nil "~:@(conditional~a~)"
                                            suffix)))
                      (:translate ,tran)
                      (:generator ,cost
@@ -1088,7 +1088,7 @@
   (:generator 1
     (inst sll result digit count)))
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (deftransform * ((x y)
                  ((unsigned-byte 32) (constant-arg (unsigned-byte 32)))

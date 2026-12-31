@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-THREAD")
+(in-package :sb-thread)
 
 ;;; symbols to protect from tree-shaker, for some tests
 (export '(%thread-local-references
@@ -1797,7 +1797,7 @@ session."
 ;;;; The beef
 #+sb-thread
 (macrolet ((thread-ref (sap slot)
-             `(sap-ref-sap ,sap (ash ,(package-symbolicate "SB-VM" "THREAD-" slot "-SLOT")
+             `(sap-ref-sap ,sap (ash ,(package-symbolicate :sb-vm "thread-" slot "-slot")
                                      sb-vm:word-shift))))
 ;;; Return T if the thread was created
 (defun os-thread-create (thread thread-sap)

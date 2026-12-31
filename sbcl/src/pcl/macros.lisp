@@ -24,7 +24,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (define-load-time-global *optimize-speed*
   '(optimize (speed 3) (safety 0) (sb-ext:inhibit-warnings 3) (debug 0)))
@@ -91,7 +91,7 @@
            (constantp errorp)
            (member **boot-state** '(braid complete)))
       (let ((errorp (not (null (constant-form-value errorp))))
-            (cell (make-symbol "CLASSOID-CELL")))
+            (cell (make-symbol "classoid-cell")))
         `(let ((,cell ,(find-classoid-cell symbol :create t)))
            (or (classoid-cell-pcl-class ,cell)
                ,(if errorp

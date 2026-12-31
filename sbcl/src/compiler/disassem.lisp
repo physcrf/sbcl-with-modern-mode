@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-DISASSEM")
+(in-package :sb-disassem)
 
 ;;; types and defaults
 
@@ -456,7 +456,7 @@
   (labels ((tempvars (n)
              (if (plusp n)
                  (cons (package-symbolicate
-                        #.(find-package "SB-DISASSEM") ".T" (incf *!temp-var-counter*))
+                        #.(find-package :sb-disassem) ".t" (incf *!temp-var-counter*))
                        (tempvars (1- n))))))
     (let* ((arg-cell (assq arg funstate))
            (rendering-temps (cdr (assq rendering (cdr arg-cell))))

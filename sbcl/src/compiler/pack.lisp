@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-REGALLOC")
+(in-package :sb-regalloc)
 
 ;;; for debugging: some parameters controlling which optimizations we
 ;;; attempt

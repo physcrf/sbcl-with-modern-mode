@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-DEBUG")
+(in-package :sb-debug)
 
 ;;; used to communicate to debug-loop that we are at a step breakpoint
 (define-condition step*-condition (step-condition) ())
@@ -97,66 +97,66 @@ SB-DEBUG:*FLUSH-DEBUG-ERRORS* controls whether errors at the debug prompt
   to debugger.
 
 Getting in and out of the debugger:
-  TOPLEVEL, TOP  exits debugger and returns to top level REPL
-  RESTART        invokes restart numbered as shown (prompt if not given).
-  ERROR          prints the error condition and restart cases.
+  toplevel, top  exits debugger and returns to top level REPL
+  restart        invokes restart numbered as shown (prompt if not given).
+  error          prints the error condition and restart cases.
 
   The number of any restart, or its name, or a unique abbreviation for its
-   name, is a valid command, and is the same as using RESTART to invoke
+   name, is a valid command, and is the same as using restart to invoke
    that restart.
 
 Changing frames:
-  UP     up frame         DOWN     down frame
-  BOTTOM bottom frame     FRAME n  frame n (n=0 for top frame)
+  up     up frame         down     down frame
+  bottom bottom frame     frame n  frame n (n=0 for top frame)
 
 Inspecting frames:
-  BACKTRACE [n]  shows n frames going down the stack.
-  LIST-LOCALS, L lists locals in current frame.
-  PRINT, P       displays function call for current frame.
-  SOURCE [n]     displays frame's source form with n levels of enclosing forms.
+  backtrace [n]  shows n frames going down the stack.
+  list-locals, l lists locals in current frame.
+  print, p       displays function call for current frame.
+  source [n]     displays frame's source form with n levels of enclosing forms.
 
 Stepping:
-  START Selects the CONTINUE restart if one exists and starts
+  start Selects the CONTINUE restart if one exists and starts
         single-stepping. Single stepping affects only code compiled with
         under high DEBUG optimization quality. See User Manual for details.
-  STEP  Steps into the current form.
-  NEXT  Steps over the current form.
-  OUT   Stops stepping temporarily, but resumes it when the topmost frame that
+  step  Steps into the current form.
+  next  Steps over the current form.
+  out   Stops stepping temporarily, but resumes it when the topmost frame that
         was stepped into returns.
-  STOP  Stops single-stepping.
+  stop  Stops single-stepping.
 
 Breakpoints and steps:
-  LIST-LOCATIONS [{function | :C}]   List the locations for breakpoints.
-                                     Specify :C for the current frame.
-    Abbreviation: LL
-  LIST-BREAKPOINTS                   List the active breakpoints.
-    Abbreviations: LB, LBP
-  DELETE-BREAKPOINT [n]              Remove breakpoint n or all breakpoints.
-    Abbreviations: DEL, DBP
-  BREAKPOINT {n | :end | :start} [:break form] [:function function]
+  list-locations [{function | :c}]   List the locations for breakpoints.
+                                     Specify :c for the current frame.
+    Abbreviation: ll
+  list-breakpoints                   List the active breakpoints.
+    Abbreviations: lb, lbp
+  delete-breakpoint [n]              Remove breakpoint n or all breakpoints.
+    Abbreviations: del, dbp
+  breakpoint {n | :end | :start} [:break form] [:function function]
              [{:print form}*] [:condition form]
                                      Set a breakpoint.
-    Abbreviations: BR, BP
-  STEP* [n]                          Step to the next location or step n times.
+    Abbreviations: br, bp
+  step* [n]                          Step to the next location or step n times.
 
 Function and macro commands:
- (SB-DEBUG:ARG n)
+ (sb-debug:arg n)
     Return the n'th argument in the current frame.
- (SB-DEBUG:VAR string-or-symbol [id])
+ (sb-debug:var string-or-symbol [id])
     Returns the value of the specified variable in the current frame.
 
 Other commands:
-  RETURN expr
+  return expr
     Return the values resulting from evaluation of expr from the
     current frame, if this frame was compiled with a sufficiently high
     DEBUG optimization quality.
 
-  RESTART-FRAME
+  restart-frame
     Restart execution of the current frame, if this frame is for a
     global function which was compiled with a sufficiently high
     DEBUG optimization quality.
 
-  SLURP
+  slurp
     Discard all pending input on *STANDARD-INPUT*. (This can be
     useful when the debugger was invoked to handle an error in
     deeply nested input syntax, and now the reader is confused.)")
@@ -164,11 +164,11 @@ Other commands:
 ;;;; breakpoint state
 
 (defvar *only-block-start-locations* nil
-  "When true, the LIST-LOCATIONS command only displays block start locations.
+  "When true, the list-locations command only displays block start locations.
    Otherwise, all locations are displayed.")
 
 (defvar *print-location-kind* nil
-  "When true, list the code location type in the LIST-LOCATIONS command.")
+  "When true, list the code location type in the list-locations command.")
 
 ;;; a list of the types of code-locations that should not be stepped
 ;;; to and should not be listed when listing breakpoints
@@ -472,7 +472,7 @@ Other commands:
                 the following error:~%  ~A" c))))
   (with-debug-io-syntax ()
     (format *debug-io* "~2&Stepping the form~%  ~S~%" form)
-    (format *debug-io* "~&using the debugger.  Type HELP for help.~2%"))
+    (format *debug-io* "~&using the debugger.  Type help for help.~2%"))
   (let* ((debug-function (sb-di:fun-debug-fun function))
          (bp (sb-di:make-breakpoint #'main-hook-fun debug-function
                                     :kind :fun-start)))
@@ -1362,8 +1362,8 @@ the current thread are replaced with dummy objects which can safely escape."
                       (unless (typep condition 'step-condition)
                         (when *debug-beginner-help-p*
                           (format *debug-io*
-                                  "~%~@<Type HELP for debugger help, or ~
-                               (SB-EXT:EXIT) to exit from SBCL.~:@>~2%"))
+                                  "~%~@<Type help for debugger help, or ~
+                               (sb-ext:exit) to exit from SBCL.~:@>~2%"))
                         (show-restarts *debug-restarts* *debug-io*))
                       (internal-debug))
                  (when background-p
@@ -1844,7 +1844,7 @@ forms that explicitly control this kind of evaluation.")
 ;;; Interface to *DEBUG-COMMANDS*. No required arguments in args are
 ;;; permitted.
 (defmacro !def-debug-command (name args &rest body)
-  (let ((fun-name (symbolicate name "-DEBUG-COMMAND")))
+  (let ((fun-name (symbolicate name "-debug-command")))
     `(progn
        (setf *debug-commands*
              (remove ,name *debug-commands* :key #'car :test #'string=))
@@ -1888,9 +1888,9 @@ forms that explicitly control this kind of evaluation.")
                             (fixnum str-len))
                    (cond ((< str-len len))
                         ((= str-len len)
-                          (when (string-equal name str :end1 len :end2 len)
+                          (when (string= name str :end1 len :end2 len)
                             (return-from debug-command-p (cdr ele))))
-                         ((string-equal name str :end1 len :end2 len)
+                         ((string= name str :end1 len :end2 len)
                           (push ele res))))))
           (mapc #'match-command *debug-commands*)
           (mapc #'match-command other-commands))
@@ -1928,7 +1928,7 @@ forms that explicitly control this kind of evaluation.")
 
 ;;;; frame-changing commands
 
-(!def-debug-command "UP" ()
+(!def-debug-command "up" ()
   (let ((next (sb-di:frame-up *current-frame*)))
     (cond (next
            (setf *current-frame* next)
@@ -1936,7 +1936,7 @@ forms that explicitly control this kind of evaluation.")
           (t
            (format *debug-io* "~&Top of stack.")))))
 
-(!def-debug-command "DOWN" ()
+(!def-debug-command "down" ()
   (let ((next (sb-di:frame-down *current-frame*)))
     (cond (next
            (setf *current-frame* next)
@@ -1944,18 +1944,18 @@ forms that explicitly control this kind of evaluation.")
           (t
            (format *debug-io* "~&Bottom of stack.")))))
 
-(!def-debug-command-alias "D" "DOWN")
+(!def-debug-command-alias "d" "down")
 
-(!def-debug-command "BOTTOM" ()
+(!def-debug-command "bottom" ()
   (do ((prev *current-frame* lead)
        (lead (sb-di:frame-down *current-frame*) (sb-di:frame-down lead)))
       ((null lead)
        (setf *current-frame* prev)
        (print-frame-call prev *debug-io*))))
 
-(!def-debug-command-alias "B" "BOTTOM")
+(!def-debug-command-alias "b" "bottom")
 
-(!def-debug-command "FRAME" (&optional
+(!def-debug-command "frame" (&optional
                              (n (read-prompting-maybe "frame number: ")))
   (setf *current-frame*
         (multiple-value-bind (next-frame-fun limit-string)
@@ -1975,17 +1975,17 @@ forms that explicitly control this kind of evaluation.")
                      (return frame)))))))
   (print-frame-call *current-frame* *debug-io*))
 
-(!def-debug-command-alias "F" "FRAME")
+(!def-debug-command-alias "f" "frame")
 
 ;;;; commands for entering and leaving the debugger
 
-(!def-debug-command "TOPLEVEL" ()
+(!def-debug-command "toplevel" ()
   (throw 'toplevel-catcher nil))
 
 ;;; make T safe
-(!def-debug-command-alias "TOP" "TOPLEVEL")
+(!def-debug-command-alias "top" "toplevel")
 
-(!def-debug-command "RESTART" ()
+(!def-debug-command "restart" ()
   (/show0 "doing RESTART debug-command")
   (let ((num (read-if-available :prompt)))
     (when (eq num :prompt)
@@ -2012,24 +2012,24 @@ forms that explicitly control this kind of evaluation.")
 
 ;;;; information commands
 
-(!def-debug-command "HELP" ()
+(!def-debug-command "help" ()
   (write-string *debug-help-string*))
 
-(!def-debug-command-alias "?" "HELP")
+(!def-debug-command-alias "?" "help")
 
-(!def-debug-command "ERROR" ()
+(!def-debug-command "error" ()
   (format *debug-io* "~A~%" *debug-condition*)
   (show-restarts *debug-restarts* *debug-io*))
 
-(!def-debug-command "BACKTRACE" ()
+(!def-debug-command "backtrace" ()
  (print-backtrace :count (read-if-available most-positive-fixnum)))
 
-(!def-debug-command "PRINT" ()
+(!def-debug-command "print" ()
   (print-frame-call *current-frame* *debug-io*))
 
-(!def-debug-command-alias "P" "PRINT")
+(!def-debug-command-alias "p" "print")
 
-(!def-debug-command "LIST-LOCALS" ()
+(!def-debug-command "list-locals" ()
   (let ((d-fun (sb-di:frame-debug-fun *current-frame*)))
     #+sb-fasteval
     (when (typep (sb-di:debug-fun-name d-fun nil)
@@ -2081,9 +2081,9 @@ forms that explicitly control this kind of evaluation.")
         (write-line "There is no variable information available."
                     *debug-io*))))
 
-(!def-debug-command-alias "L" "LIST-LOCALS")
+(!def-debug-command-alias "l" "list-locals")
 
-(!def-debug-command "SOURCE" ()
+(!def-debug-command "source" ()
   (print (code-location-source-form (sb-di:frame-code-location *current-frame*)
                                     (read-if-available 0))
          *debug-io*))
@@ -2108,7 +2108,7 @@ forms that explicitly control this kind of evaluation.")
 ;;; breakpoint and step commands
 
 ;;; Step to the next code-location.
-(!def-debug-command "STEP*" ()
+(!def-debug-command "step*" ()
   (setf *number-of-steps* (read-if-available 1))
   (set-step-breakpoint *current-frame*)
   (continue *debug-condition*)
@@ -2118,7 +2118,7 @@ forms that explicitly control this kind of evaluation.")
 ;;; where the CONTINUE restart will transfer control. Set
 ;;; *POSSIBLE-BREAKPOINTS* to the code-locations which can then be
 ;;; used by sbreakpoint. Takes a function as an optional argument.
-(!def-debug-command "LIST-LOCATIONS" ()
+(!def-debug-command "list-locations" ()
   (let ((df (read-if-available *default-breakpoint-debug-fun*)))
     (cond ((consp df)
            (setf df (sb-di:fun-debug-fun (eval df)))
@@ -2181,11 +2181,11 @@ forms that explicitly control this kind of evaluation.")
                             :fun-end)
       (format *debug-io* "~&::FUN-END *Active* "))))
 
-(!def-debug-command-alias "LL" "LIST-LOCATIONS")
+(!def-debug-command-alias "ll" "list-locations")
 
 ;;; Set breakpoint at the given number.
-(!def-debug-command "BREAKPOINT" ()
-  (let ((index (read-prompting-maybe "location number, :START, or :END: "))
+(!def-debug-command "breakpoint" ()
+  (let ((index (read-prompting-maybe "location number, :start, or :end: "))
         (break t)
         (condition t)
         (print nil)
@@ -2281,20 +2281,20 @@ forms that explicitly control this kind of evaluation.")
       (print-breakpoint-info (first *breakpoints*))
       (format *debug-io* "~&added"))))
 
-(!def-debug-command-alias "BP" "BREAKPOINT")
+(!def-debug-command-alias "bp" "breakpoint")
 
 ;;; List all breakpoints which are set.
-(!def-debug-command "LIST-BREAKPOINTS" ()
+(!def-debug-command "list-breakpoints" ()
   (setf *breakpoints*
         (sort *breakpoints* #'< :key #'breakpoint-info-breakpoint-number))
   (dolist (info *breakpoints*)
     (print-breakpoint-info info)))
 
-(!def-debug-command-alias "LB" "LIST-BREAKPOINTS")
-(!def-debug-command-alias "LBP" "LIST-BREAKPOINTS")
+(!def-debug-command-alias "lb" "list-breakpoints")
+(!def-debug-command-alias "lbp" "list-breakpoints")
 
 ;;; Remove breakpoint N, or remove all breakpoints if no N given.
-(!def-debug-command "DELETE-BREAKPOINT" ()
+(!def-debug-command "delete-breakpoint" ()
   (let* ((index (read-if-available nil))
          (bp-info
           (find index *breakpoints* :key #'breakpoint-info-breakpoint-number)))
@@ -2309,11 +2309,11 @@ forms that explicitly control this kind of evaluation.")
            (setf *breakpoints* nil)
            (format *debug-io* "all breakpoints deleted~%")))))
 
-(!def-debug-command-alias "DBP" "DELETE-BREAKPOINT")
+(!def-debug-command-alias "dbp" "delete-breakpoint")
 
 
 ;;; start single-stepping
-(!def-debug-command "START" ()
+(!def-debug-command "start" ()
   (if (typep *debug-condition* 'step-condition)
       (format *debug-io* "~&Already single-stepping.~%")
       (let ((restart (find-restart 'continue *debug-condition*)))
@@ -2329,27 +2329,27 @@ forms that explicitly control this kind of evaluation.")
          (let ((restart (find-restart ',restart-name *debug-condition*)))
            (aver restart)
            (invoke-restart restart))
-         (format *debug-io* "~&Not currently single-stepping. (Use START to activate the single-stepper)~%"))))
+         (format *debug-io* "~&Not currently single-stepping. (Use start to activate the single-stepper)~%"))))
 
-(!def-step-command "STEP" step-into)
-(!def-step-command "NEXT" step-next)
-(!def-step-command "STOP" step-continue)
+(!def-step-command "step" step-into)
+(!def-step-command "next" step-next)
+(!def-step-command "stop" step-continue)
 
-(!def-debug-command-alias "S" "STEP")
-(!def-debug-command-alias "N" "NEXT")
+(!def-debug-command-alias "s" "step")
+(!def-debug-command-alias "n" "next")
 
-(!def-debug-command "OUT" ()
+(!def-debug-command "out" ()
   (if (typep *debug-condition* 'step-condition)
       (if sb-impl::*step-out*
           (let ((restart (find-restart 'step-out *debug-condition*)))
             (aver restart)
             (invoke-restart restart))
-          (format *debug-io* "~&OUT can only be used step out of frames that were originally stepped into with STEP.~%"))
-      (format *debug-io* "~&Not currently single-stepping. (Use START to activate the single-stepper)~%")))
+          (format *debug-io* "~&out can only be used to step out of frames that were originally stepped into with step.~%"))
+      (format *debug-io* "~&Not currently single-stepping. (Use start to activate the single-stepper)~%")))
 
 ;;; miscellaneous commands
 
-(!def-debug-command "DESCRIBE" ()
+(!def-debug-command "describe" ()
   (let* ((curloc (sb-di:frame-code-location *current-frame*))
          (debug-fun (sb-di:code-location-debug-fun curloc))
          (function (sb-di:debug-fun-fun debug-fun)))
@@ -2357,7 +2357,7 @@ forms that explicitly control this kind of evaluation.")
         (describe function)
         (format *debug-io* "can't figure out the function for this frame"))))
 
-(!def-debug-command "SLURP" ()
+(!def-debug-command "slurp" ()
   (loop while (read-char-no-hang *standard-input*)))
 
 ;;; RETURN-FROM-FRAME and RESTART-FRAME
@@ -2440,7 +2440,7 @@ forms that explicitly control this kind of evaluation.")
                               return uwp-block)))
     enclosing-uwp))
 
-(!def-debug-command "RETURN" (&optional
+(!def-debug-command "return" (&optional
                               (return (read-prompting-maybe
                                        "return: ")))
    (if (frame-has-debug-tag-p *current-frame*)
@@ -2455,7 +2455,7 @@ forms that explicitly control this kind of evaluation.")
                  ~2I~_(hint: try increasing the DEBUG optimization quality ~
                  and recompiling)~:@>")))
 
-(!def-debug-command "RESTART-FRAME" ()
+(!def-debug-command "restart-frame" ()
   (if (frame-has-debug-tag-p *current-frame*)
       (multiple-value-bind (fname args) (frame-call *current-frame*)
         (multiple-value-bind (fun arglist ok)

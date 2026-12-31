@@ -1,10 +1,10 @@
 ;;;; Tests of SLOT-VALUE
 
 (load "compiler-test-util.lisp")
-(defpackage "SLOT-VALUE-TEST"
-  (:use "CL" "SB-MOP" "ASSERTOID" "TEST-UTIL"))
+(defpackage "slot-value-test"
+  (:use "cl" "sb-mop" "assertoid" "test-util"))
 
-(in-package "SLOT-VALUE-TEST")
+(in-package "slot-value-test")
 
 (defclass a-class ()
   ((x :initform 123)))

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; Return the number of bytes needed for the current non-descriptor
 ;;; stack frame.  Non-descriptor stack frames must be multiples of 16

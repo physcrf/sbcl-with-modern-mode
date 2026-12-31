@@ -26,21 +26,24 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-FASL")
+(in-package :sb-fasl)
 
 ;;; In a native modern build the target packages have lowercase names, while
 ;;; genesis historically spells the canonical packages in ANSI uppercase.
 ;;; Translate the fixed package names used for lookups and for the cold
 ;;; package data.
 (defun target-package-name (name)
-  (if (member :modern-native sb-xc:*features*)
+  ;; Host feature :modern is present in native builds and in finished
+  ;; modern images (including when genesis runs in genheaders tests).
+  ;; An ANSI bootstrap host lacks it and has uppercase target packages.
+  (if (member :modern *features*)
       (string-downcase name)
       name))
 
 ;;; Similarly, the two static symbols have hardcoded ANSI spellings in
 ;;; genesis, but their target names are lowercase in a native build.
 (defun target-symbol-name (name)
-  (if (member :modern-native sb-xc:*features*)
+  (if (member :modern *features*)
       (string-downcase name)
       name))
 
@@ -63,7 +66,7 @@
       "lispobj.h"))
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (use-package "SB-COREFILE"))
+  (use-package :sb-corefile))
 
 (defun round-up (number size)
   "Round NUMBER up to be an integral multiple of SIZE."
@@ -203,7 +206,7 @@
 ;;; BVREF-32 and friends. These are like SAP-REF-n, except that
 ;;; instead of a SAP we use a BIGVEC.
 (macrolet ((make-bvref-n (n)
-            (let ((name (intern (format nil "BVREF-~A" n)))
+            (let ((name (intern (format nil "bvref-~a" n)))
                   (le-octet-indices
                    (loop with n-octets = (/ n 8)
                          for i from 0 below n-octets
@@ -1650,7 +1653,7 @@ core and return a descriptor to it."
 (defun package-name-id (name)
   ;; The preassigned table is built from ANSI uppercase spellings in
   ;; package.lisp; target names may be lowercase.
-  (position name sb-impl::*preassigned-package-ids* :test #'string-equal))
+  (position name sb-impl::*preassigned-package-ids* :test #'string=))
 
 ;; These fixed IDs have no use in lisp code, but we need known values
 ;; for C to find packages easily
@@ -1703,7 +1706,7 @@ core and return a descriptor to it."
                        ;; the use list for SB-FASL. It's
                        ;; just needed for Genesis.
                        (if (string= name (target-package-name "SB-FASL"))
-                           (remove (find-package (target-package-name "SB-COREFILE"))
+                           (remove (find-package (target-package-name "sb-corefile"))
                                    (package-use-list package))
                            (package-use-list package))))))
     (let ((strings (mapcar #'string-literal-to-core (cons name nicknames))))
@@ -1822,9 +1825,7 @@ core and return a descriptor to it."
   (cond ((eq package *cl-package*)
          (setq symbol (find-symbol name (canonical-home-package name))))
         ((not (or (eq package *keyword-package*)
-                  (= (mismatch (cl:package-name package) "SB-"
-                               :test #'char-equal)
-                     3)))
+                  (= (mismatch (cl:package-name package) "sb-") 3)))
          (bug "~S in bad package for target: ~A" symbol package)))
 
   (or (get symbol 'cold-intern-info)
@@ -2228,7 +2229,7 @@ core and return a descriptor to it."
          (if (symbolp des)
              ;; This parallels the logic at the start of COLD-INTERN
              ;; which re-homes symbols in SB-XC to COMMON-LISP.
-             (if (eq (cl:symbol-package des) (find-package "SB-XC"))
+             (if (eq (cl:symbol-package des) (find-package :sb-xc))
                  (intern (symbol-name des) (canonical-home-package (string des)))
                  des)
              (ecase (descriptor-lowtag des)
@@ -2497,7 +2498,7 @@ Legal values for OFFSET are -4, -8, -12, ..."
          (argc (aref (car **fop-signatures**)
                      (or code
                          (error "~S is not a defined FOP." name))))
-         (fname (symbolicate "COLD-" name)))
+         (fname (symbolicate "cold-" name)))
     (aver (= (length arglist) argc))
     `(progn
        (defun ,fname (.fasl-input. ,@arglist)
@@ -3152,7 +3153,7 @@ Legal values for OFFSET are -4, -8, -12, ..."
 
 (defun tailwise-equal (string tail)
   (and (>= (length string) (length tail))
-       (string-equal string tail :start1 (- (length string) (length tail)))))
+       (string= string tail :start1 (- (length string) (length tail)))))
 
 (defun write-boilerplate (*standard-output*)
   (format t "/*~%")
@@ -3256,9 +3257,9 @@ Legal values for OFFSET are -4, -8, -12, ..."
                                               (subseq name 0
                                                       (- (length name) (length tail)))
                                               priority))))
-                (maybe-record "-FLAG" "flag_" 2)
-                (maybe-record "-TRAP" "trap_" 3)
-                (maybe-record "-SC-NUMBER" "sc_" 5))
+                (maybe-record "-flag" "flag_" 2)
+                (maybe-record "-trap" "trap_" 3)
+                (maybe-record "-sc-number" "sc_" 5))
               ;; Newer naming convention
               (labels ((record-translated (priority large)
                          (record (c-name (string-upcase name)) priority symbol
@@ -3267,23 +3268,23 @@ Legal values for OFFSET are -4, -8, -12, ..."
                          (when (some (lambda (suffix) (tailwise-equal name suffix))
                                      suffixes)
                            (record-translated priority large))))
-                (maybe-record '("-LOWTAG"  "-ALIGN") 0)
-                (maybe-record '("-WIDETAG" "-SHIFT") 1)
-                (maybe-record '("SHAREABLE+" "SHAREABLE-NONSTD+") 4)
-                (maybe-record '("-SIZE" "-INTERRUPTS") 6)
-                (maybe-record '("-START" "-END" "-PAGE-BYTES"
-                                                     "-CARD-BYTES" "-GRANULARITY")
+                (maybe-record '("-lowtag"  "-align") 0)
+                (maybe-record '("-widetag" "-shift") 1)
+                (maybe-record '("shareable+" "shareable-nonstd+") 4)
+                (maybe-record '("-size" "-interrupts") 6)
+                (maybe-record '("-start" "-end" "-page-bytes"
+                                                     "-card-bytes" "-granularity")
                                                    7 :large t)
-                (maybe-record '("-CORE-ENTRY-TYPE-CODE") 8)
-                (maybe-record '("-CORE-SPACE-ID") 9)
-                (maybe-record '("-CORE-SPACE-ID-FLAG") 9)
-                (maybe-record '("-GENERATION+") 10))))))
-      (do-symbols (symbol (find-package "SB-C"))
+                (maybe-record '("-core-entry-type-code") 8)
+                (maybe-record '("-core-space-id") 9)
+                (maybe-record '("-core-space-id-flag") 9)
+                (maybe-record '("-generation+") 10))))))
+      (do-symbols (symbol (find-package :sb-c))
         (when (cl:constantp symbol)
           (let ((name (symbol-name symbol))
-                (prefix "PACKED-DEBUG-FUN-"))
+                (prefix "packed-debug-fun-"))
             (when (> (length name) (length prefix))
-              (when (string-equal prefix name :end2 (length prefix))
+              (when (string= prefix name :end2 (length prefix))
                 (let ((value (symbol-value symbol)))
                   (when (integerp value)
                     (record (c-symbol-name symbol) 4/5 symbol ""))))))))
@@ -3449,7 +3450,7 @@ Legal values for OFFSET are -4, -8, -12, ..."
            (substitute #\Space #\-
                        (subseq name 0 (- (length name) (length strip))))))
        (list-sorted-tags (tail)
-         (loop for symbol being the external-symbols of "SB-VM"
+         (loop for symbol being the external-symbols of (target-package-name "SB-VM")
                when (and (cl:constantp symbol)
                          (tailwise-equal (string symbol) tail))
                collect symbol into tags
@@ -3462,7 +3463,7 @@ Legal values for OFFSET are -4, -8, -12, ..."
            (dotimes (i limit)
              (let ((known (eql i (ash (or (symbol-value (first tags)) -1) ash-count))))
                (if known
-                   (if (string= kind "-WIDETAG")
+                   (if (string= kind "-widetag")
                        (format out "    ~S" (sb-vm::widetag-string-name (pop tags)))
                        (format out "    \"~A\"" (pretty-name (pop tags) kind)))
                    (format out "    \"unknown [~D]\"" i)))
@@ -3471,10 +3472,10 @@ Legal values for OFFSET are -4, -8, -12, ..."
              (terpri out)))
          (write-line "};" out)))
     (format out "#include <stddef.h>~%") ; for NULL
-    (write-tags "static " "-LOWTAG" sb-vm:lowtag-limit 0)
+    (write-tags "static " "-lowtag" sb-vm:lowtag-limit 0)
     ;; this -2 shift depends on every OTHER-IMMEDIATE-?-LOWTAG
     ;; ending with the same 2 bits. (#b10)
-    (write-tags "" "-WIDETAG" (ash (1+ sb-vm:widetag-mask) -2) -2))
+    (write-tags "" "-widetag" (ash (1+ sb-vm:widetag-mask) -2) -2))
   (dolist (name '(symbol ratio complex sb-vm::code simple-fun
                   closure funcallable-instance
                   weak-pointer fdefn sb-vm::value-cell))
@@ -3620,7 +3621,7 @@ do {                                                                \\
                (let ((tlabs (map 'list
                                  (lambda (x) (c-name (string-downcase (second x))))
                                  (remove-if-not (lambda (x)
-                                                  (tailwise-equal (string (second x)) "-TLAB"))
+                                                  (tailwise-equal (string (second x)) "-tlab"))
                                                 slots))))
                  (format t "~{ gc_init_region(&x->~A)~^,\\~%~}~2%" tlabs))
                (when (find 'sb-vm::pseudo-atomic-bits slots :key #'sb-vm:slot-name)
@@ -3670,7 +3671,7 @@ static inline struct code* fun_code_header(struct simple_fun* fun) {
       (:language-agnostic
        (when (eq name 'sb-vm::thread)
          (dovector (x sb-vm::+thread-header-slot-names+)
-           (let ((s (package-symbolicate "SB-VM" "THREAD-" x "-SLOT")))
+           (let ((s (package-symbolicate :sb-vm "thread-" x "-slot")))
              (format t "#define ~a ~d~%"
                      (c-name (string-upcase (string s))) (symbol-value s))))
          (terpri))))
@@ -4470,7 +4471,7 @@ INDEX   LINK-ADDR       FNAME    FUNCTION  NAME
       ;; Initialize the *COLD-SYMBOLS* system with the information
       ;; from XC-STRICT-CL.
       (let (symbols)
-        (do-external-symbols (symbol (find-package "XC-STRICT-CL"))
+        (do-external-symbols (symbol (find-package :xc-strict-cl))
           (push symbol symbols))
         (setf symbols (sort symbols #'string<))
         (dolist (symbol symbols)

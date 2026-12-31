@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (define-condition specialized-lambda-list-error
     (reference-condition simple-program-error)

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 (define-vop (fixnum-unop)
@@ -100,30 +100,30 @@
 
 (defmacro define-binop (translate cost untagged-cost r-op &optional i-op c-type fc-type)
   `(progn
-     (define-vop (,(symbolicate translate "/FIXNUM=>FIXNUM")
+     (define-vop (,(symbolicate translate "/fixnum=>fixnum")
                   fixnum-binop)
        (:translate ,translate)
        (:generator ,(1+ cost)
          (inst ,r-op r x y)))
-     (define-vop (,(symbolicate translate "/SIGNED=>SIGNED")
+     (define-vop (,(symbolicate translate "/signed=>signed")
                   signed-binop)
        (:translate ,translate)
        (:generator ,(1+ untagged-cost)
          (inst ,r-op r x y)))
-     (define-vop (,(symbolicate translate "/UNSIGNED=>UNSIGNED")
+     (define-vop (,(symbolicate translate "/unsigned=>unsigned")
                   unsigned-binop)
        (:translate ,translate)
        (:generator ,(1+ untagged-cost)
          (inst ,r-op r x y)))
      ,@(when i-op
-         `((define-vop (,(symbolicate translate "-C/FIXNUM=>FIXNUM")
+         `((define-vop (,(symbolicate translate "-c/fixnum=>fixnum")
                         fixnum-binop-c)
              (:translate ,translate)
              ,@(when fc-type
                  `((:arg-types tagged-num (:constant ,fc-type))))
              (:generator ,cost
                (inst ,i-op r x (fixnumize y))))
-           (define-vop (,(symbolicate translate "-C/SIGNED=>SIGNED")
+           (define-vop (,(symbolicate translate "-c/signed=>signed")
                         signed-binop-c)
              (:translate ,translate)
              ,@(when c-type
@@ -131,7 +131,7 @@
              (:generator ,untagged-cost
                (inst ,i-op r x y)))
            (define-vop (,(symbolicate translate
-                                      "-C/UNSIGNED=>UNSIGNED")
+                                      "-c/unsigned=>unsigned")
                         unsigned-binop-c)
              (:translate ,translate)
              ,@(when c-type
@@ -495,10 +495,10 @@
      ,@(mapcar (lambda (suffix)
                  (unless (and (eq suffix '/fixnum)
                               (eq translate 'eql))
-                   `(define-vop (,(intern (format nil "~:@(IF-~A~A~)"
+                   `(define-vop (,(intern (format nil "~:@(if-~a~a~)"
                                                   translate suffix))
                                  ,(intern
-                                   (format nil "~:@(CONDITIONAL~A~)"
+                                   (format nil "~:@(conditional~a~)"
                                            suffix)))
                       (:translate ,translate)
                       (:variant ,op))))
@@ -568,17 +568,17 @@
      (:translate ,function)))
 
 (macrolet ((def (name -c-p)
-             (let ((funmod   (symbolicate name "-MODXLEN"))
-                   (funfx   (symbolicate name "-MODFX"))
-                   (vopu    (symbolicate name "/UNSIGNED=>UNSIGNED"))
-                   (vopcu   (symbolicate name "-C/UNSIGNED=>UNSIGNED"))
-                   (vopf    (symbolicate name "/FIXNUM=>FIXNUM"))
-                   (vopcf   (symbolicate name "-C/FIXNUM=>FIXNUM"))
-                   (vopmodu  (symbolicate name "-MODXLEN/WORD=>UNSIGNED"))
-                   (vopmodf  (symbolicate name "-MODXLEN/FIXNUM=>FIXNUM"))
-                   (vopmodcu (symbolicate name "-MODXLEN-C/WORD=>UNSIGNED"))
-                   (vopfxf  (symbolicate name "-MODFX/FIXNUM=>FIXNUM"))
-                   (vopfxcf (symbolicate name "-MODFX-C/FIXNUM=>FIXNUM")))
+             (let ((funmod   (symbolicate name "-modxlen"))
+                   (funfx   (symbolicate name "-modfx"))
+                   (vopu    (symbolicate name "/unsigned=>unsigned"))
+                   (vopcu   (symbolicate name "-c/unsigned=>unsigned"))
+                   (vopf    (symbolicate name "/fixnum=>fixnum"))
+                   (vopcf   (symbolicate name "-c/fixnum=>fixnum"))
+                   (vopmodu  (symbolicate name "-modxlen/word=>unsigned"))
+                   (vopmodf  (symbolicate name "-modxlen/fixnum=>fixnum"))
+                   (vopmodcu (symbolicate name "-modxlen-c/word=>unsigned"))
+                   (vopfxf  (symbolicate name "-modfx/fixnum=>fixnum"))
+                   (vopfxcf (symbolicate name "-modfx-c/fixnum=>fixnum")))
                `(progn
                   (define-modular-fun ,funmod (x y) ,name :untagged nil ,n-word-bits)
                   (define-modular-fun ,funfx (x y) ,name :tagged t

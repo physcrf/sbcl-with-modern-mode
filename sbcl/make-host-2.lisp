@@ -1,7 +1,7 @@
 ;;; Set up the cross-compiler.
 (setf *print-level* 5 *print-length* 5)
 (load "src/cold/shared.lisp")
-(in-package "SB-COLD")
+(in-package :sb-cold)
 
 ;;; FIXME: these prefixes look like non-pathnamy ways of defining a
 ;;; relative pathname.  Investigate whether they can be made relative

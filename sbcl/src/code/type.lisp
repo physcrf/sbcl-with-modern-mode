@@ -13,7 +13,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (!begin-collecting-cold-init-forms)
 
@@ -229,7 +229,7 @@
 ;;;
 ;;; WHEN controls when the forms are executed.
 (defmacro !define-superclasses (type-class-name specs progn-oid)
-  (let ((defun-name (symbolicate type-class-name "-COMPLEX-SUBTYPEP-ARG1")))
+  (let ((defun-name (symbolicate type-class-name "-complex-subtypep-arg1")))
     `(progn
        (defun ,defun-name (type1 type2)
          (has-superclasses-complex-subtypep-arg1

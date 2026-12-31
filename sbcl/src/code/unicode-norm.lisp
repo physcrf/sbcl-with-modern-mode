@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-UNICODE")
+(in-package :sb-unicode)
 
 (declaim (ftype function canonically-compose decompose-string))
 

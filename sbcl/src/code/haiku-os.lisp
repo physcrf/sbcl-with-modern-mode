@@ -1,6 +1,6 @@
 ;;;; OS interface functions for SBCL under Linux
 
-(in-package "SB-SYS")
+(in-package :sb-sys)
 
 (defun software-type ()
   "Return a string describing the supporting software."

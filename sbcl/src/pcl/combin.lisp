@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (defun get-method-function (method &optional method-alist wrappers)
   (let ((fn (cadr (assoc method method-alist))))
@@ -251,7 +251,7 @@
       ;; However, and this is important part: though the function name -GENSYM suggests
       ;; that it creates _uninterned_ symbols, that's actually not so. They are _interned_
       ;; symbols, so I think there is a real bug potentially.
-      (let ((new (pcl-symbolicate "EFFECTIVE-METHOD-GENSYM-"
+      (let ((new (pcl-symbolicate "effective-method-gensym-"
                                     (length *global-effective-method-gensyms*))))
         (setq *global-effective-method-gensyms*
               (append *global-effective-method-gensyms* (list new)))

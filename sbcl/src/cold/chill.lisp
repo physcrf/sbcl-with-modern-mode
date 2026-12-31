@@ -15,14 +15,14 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(defpackage "SB-COLD"
-  (:use "CL")
+(defpackage :sb-cold
+  (:use :cl)
   (:export
-   "BACKEND-SUBFEATURES"
-   "FIND-BOOTSTRAP-FILE"
-   "PRESERVING-HOST-FUNCTION"
-   "STEM-SOURCE-PATH"))
-(in-package "SB-COLD")
+   :backend-subfeatures
+   :find-bootstrap-file
+   :preserving-host-function
+   :stem-source-path))
+(in-package :sb-cold)
 
 (setq *features* (cons :sb-xc (union *features* sb-impl:+internal-features+)))
 
@@ -40,9 +40,9 @@
       (:ppc :ppc64)
       (t keyword))))
 
-(sb-ext:unlock-package "CL")
-(rename-package "COMMON-LISP" "COMMON-LISP"
-                (cons "SB-XC" (package-nicknames "CL")))
+(sb-ext:unlock-package :cl)
+(rename-package :common-lisp :common-lisp
+                (cons :sb-xc (package-nicknames :cl)))
 ;; Unlock all other SB- packages
 (dolist (package (list-all-packages))
   (let ((name (package-name package)))
@@ -50,10 +50,21 @@
       (sb-ext:unlock-package package))))
 
 (handler-bind ((sb-int:package-at-variance #'muffle-warning))
-  (load (merge-pathnames "exports.lisp" *load-pathname*)))
+  ;; exports.lisp spells package CL as "CL" so that the bootstrap loader can
+  ;; substitute XC-STRICT-CL.  In a final modern image map that spelling to
+  ;; the actual lowercase package instead.
+  (let ((*readtable* (copy-readtable)))
+    (let ((fun (get-macro-character #\" *readtable*)))
+      (set-macro-character #\"
+                           (lambda (stream char)
+                             (let ((string (funcall fun stream char)))
+                               (if (string= string "CL")
+                                   (if (member :modern *features*) "cl" "XC-STRICT-CL")
+                                   string)))))
+    (load (merge-pathnames "exports.lisp" *load-pathname*))))
 
-(rename-package "SB-SEQUENCE" "SB-SEQUENCE"
-                (cons "SEQUENCE" (package-nicknames "SB-SEQUENCE")))
+(rename-package :sb-sequence :sb-sequence
+                (cons :sequence (package-nicknames :sb-sequence)))
 
 (unless (fboundp 'sb-int:!cold-init-forms)
   (defmacro sb-int:!cold-init-forms (&rest forms) `(progn ,@forms)))

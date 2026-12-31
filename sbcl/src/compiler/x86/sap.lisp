@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; moves and coercions
 
@@ -167,10 +167,10 @@
                                     type
                                     size
                                     &optional signed)
-             (let ((temp-sc (symbolicate size "-REG")))
+             (let ((temp-sc (symbolicate size "-reg")))
                `(progn
                   ,@(when (implements-cas-sap-ref ref-name)
-                      `((define-vop (,(symbolicate "CAS-" ref-name))
+                      `((define-vop (,(symbolicate "cas-" ref-name))
                           (:translate (cas ,ref-name))
                           (:args (oldval :scs (,sc) :target eax)
                                  (newval :scs (,sc))

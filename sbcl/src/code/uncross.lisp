@@ -14,7 +14,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-INT")
+(in-package :sb-int)
 
 ;;; In the target system's compiler, uncrossing is just identity.
 #-sb-xc-host
@@ -50,7 +50,7 @@
                     ;; if for example, we altered (EQ (TYPE-OF x) 'SHORT-FLOAT)
                     ;; to compare against CL:SHORT-FLOAT.
                     (if (eq (sb-xc:symbol-package form) *cl-package*)
-                        (find-symbol (symbol-name form) #.(find-package "XC-STRICT-CL"))
+                        (find-symbol (symbol-name form) #.(find-package :xc-strict-cl))
                         form))
                    ((consp form)
                     (recons form (rcr (car form)) (rcr (cdr form))))
@@ -62,5 +62,5 @@
 (defun cross (symbol)
   (or (if (symbolp symbol)
           (and (eq (sb-xc:symbol-package symbol) *cl-package*)
-               (find-symbol (symbol-name symbol) #.(find-package "SB-XC"))))
+               (find-symbol (symbol-name symbol) #.(find-package :sb-xc))))
       symbol))

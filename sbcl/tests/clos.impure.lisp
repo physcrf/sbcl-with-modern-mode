@@ -12,9 +12,9 @@
 ;;;; more information.
 
 (load "compiler-test-util.lisp")
-(defpackage "CLOS-IMPURE"
-  (:use "CL" "SB-EXT" "ASSERTOID" "TEST-UTIL" "COMPILER-TEST-UTIL"))
-(in-package "CLOS-IMPURE")
+(defpackage "clos-impure"
+  (:use "cl" "sb-ext" "assertoid" "test-util" "compiler-test-util"))
+(in-package "clos-impure")
 
 ;;; It should be possible to do DEFGENERIC and DEFMETHOD referring to
 ;;; structure types defined earlier in the file.
@@ -1627,7 +1627,7 @@
 
 (load "package-ctor-bug.lisp")
 (assert (= (package-ctor-bug:test) 3))
-(delete-package "PACKAGE-CTOR-BUG")
+(delete-package "package-ctor-bug")
 (load "package-ctor-bug.lisp")
 (assert (= (package-ctor-bug:test) 3))
 

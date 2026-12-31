@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-UNICODE")
+(in-package :sb-unicode)
 
 (export
  '(general-category bidi-class combining-class decimal-value digit-value
@@ -59,7 +59,7 @@
         (setf *phash-cache-file-contents* ht)
         (with-open-file (stream *phash-cache-file-pathname* :if-does-not-exist nil)
           (when stream
-            (let ((*package* (find-package "SB-C")))
+            (let ((*package* #.(find-package :sb-c)))
               (loop (acond ((let ((*read-base* 16)) (read stream nil))
                             (setf (gethash it ht) (read stream)))
                            (t
@@ -81,7 +81,7 @@
                                   :direction :output
                                   :if-does-not-exist nil :if-exists :append)
             (let ((*print-readably* t) ; cause array to get its specialization written
-                  (*package* (find-package "SB-C")) ; suppresses SB-C: prefixes
+                  (*package* #.(find-package :sb-c)) ; suppresses SB-C: prefixes
                   (*print-pretty* t) (*print-right-margin* 200)
                   (*print-lines* nil) (*print-length* nil))
               (when stream
@@ -608,7 +608,7 @@ with underscores replaced by dashes."
     (read-lisp-expr-file "tools-for-build/more-ucd-consts"))
   (defun read-ucd-constant (symbol)
     (map 'vector
-         (lambda (x) (keywordicate (substitute #\- #\_ (string-upcase x))))
+         (lambda (x) (keywordicate (substitute #\- #\_ (string-downcase x))))
          (or (cadr (assoc symbol *slurped-random-constants*))
              (error "Missing entry in more-ucd-consts for ~S" symbol)))))
 
@@ -871,10 +871,10 @@ disappears when accents are placed on top of it. and NIL otherwise"
                                (sb-ext:posix-getenv "LANG"))
          #-(or win32 unix) nil))
     (when raw-locale
-      (let ((lang-code (string-upcase
+      (let ((lang-code (string-downcase
                         (subseq raw-locale 0 (position #\_ raw-locale)))))
         (when lang-code
-          (intern lang-code "KEYWORD"))))))
+          (intern lang-code :keyword))))))
 
 
 (defun uppercase (string &key locale)

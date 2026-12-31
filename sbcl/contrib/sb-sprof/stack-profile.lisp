@@ -1,4 +1,4 @@
-(in-package "SB-THREAD")
+(in-package "sb-thread")
 
 ;;; Stack profiler
 

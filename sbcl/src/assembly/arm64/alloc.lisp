@@ -1,4 +1,4 @@
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 #+sb-thread
 (define-assembly-routine (alloc-tls-index

@@ -23,7 +23,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-UNIX")
+(in-package :sb-unix)
 
 (/show0 "unix.lisp 21")
 
@@ -1181,5 +1181,5 @@ the UNIX epoch (January 1st 1970.)"
    (extern-alien "sb_dirent_name" (function c-string system-area-pointer))
    ent))
 
-(push '("SB-UNIX" unix-opendir unix-readdir unix-closedir unix-dirent-name)
+(push '("sb-unix" unix-opendir unix-readdir unix-closedir unix-dirent-name)
       *!removable-symbols*)

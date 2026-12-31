@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; miscellaneous non-primitive predicates
 
@@ -149,7 +149,7 @@
                   ,@(map 'list
                          (lambda (saetp)
                            `(def-type-predicate-wrapper
-                                ,(symbolicate (sb-vm:saetp-primitive-type-name saetp) "-P")))
+                                ,(symbolicate (sb-vm:saetp-primitive-type-name saetp) "-p")))
                          sb-vm:*specialized-array-element-type-properties*))))
     (saetp-defs))
   ;; Other array types

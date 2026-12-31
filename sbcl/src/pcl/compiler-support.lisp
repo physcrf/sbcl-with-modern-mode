@@ -29,7 +29,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; very low-level representation of instances with meta-class
 ;;;; STANDARD-CLASS

@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-RISCV-ASM")
+(in-package :sb-riscv-asm)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   ;; Imports from SB-VM into this package
@@ -712,8 +712,8 @@
                                         (ash rl 0))
                                 rs2 rs1 ,funct3 rd #b0101111)))))
            (define-riscva-instruction (name funct5)
-             (let ((w-name (symbolicate name ".W"))
-                   (d-name (symbolicate name ".D")))
+             (let ((w-name (symbolicate name ".w"))
+                   (d-name (symbolicate name ".d")))
                `(progn
                   (%define-riscva-instruction ,w-name ,funct5 #b010)
                   (%define-riscva-instruction ,d-name ,funct5 #b011)

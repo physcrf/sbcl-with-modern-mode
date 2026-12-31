@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;;; Initial methods are methods available to use immediately on system startup.
 ;;; They have the following constraints:

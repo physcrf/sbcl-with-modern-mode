@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; MAYBE-INLINE, FREEZE-TYPE, and block compilation declarations can be safely ignored
 ;;; (possibly at some cost in efficiency).
@@ -60,7 +60,7 @@
 ;;; imaginary parts for complex numbers.
 (defstruct (target-num (:constructor nil)))
 (defstruct (float (:include target-num)
-                  (:conc-name "FLONUM-")
+                  (:conc-name "flonum-")
                   (:constructor nil)
                   (:predicate floatp))
   ;; the bits are canonical as regards hash-consing
@@ -242,7 +242,7 @@
                 (declaim (inline ,name))
                 (defun ,name (number &optional (divisor 1))
                   (if (and (rationalp number) (rationalp divisor))
-                      (,(intern (string name) "CL") number divisor)
+                      (,(intern (string name) :cl) number divisor)
                       (,float-fun number divisor))))))
   (define floor xfloat-floor)
   (define ceiling xfloat-ceiling)
@@ -254,7 +254,7 @@
                 (declaim (inline ,name))
                 (defun ,name (number divisor)
                   (if (and (rationalp number) (rationalp divisor))
-                      (,(intern (string name) "CL") number divisor)
+                      (,(intern (string name) :cl) number divisor)
                       (,float-fun number divisor))))))
   (define mod xfloat-mod)
   (define rem xfloat-rem))
@@ -264,7 +264,7 @@
                 (declaim (inline ,name))
                 (defun ,name (x)
                   (if (rationalp x)
-                      (,(intern (string name) "CL") x)
+                      (,(intern (string name) :cl) x)
                       (,float-fun x))))))
   (define abs xfloat-abs)
   (define signum xfloat-signum))

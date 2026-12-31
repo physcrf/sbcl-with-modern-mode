@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-FORMAT")
+(in-package :sb-format)
 
 ;;;; TOKENIZE-CONTROL-STRING
 
@@ -457,8 +457,8 @@
         ,*default-format-error-control-string*
         ,(or offset *default-format-error-offset*))
       (let ((symbol
-             (symbolicate! #.(find-package "SB-FORMAT")
-                           "FORMAT-ARG" (incf *format-gensym-counter*))))
+             (symbolicate! #.(find-package :sb-format)
+                           "format-arg" (incf *format-gensym-counter*))))
         (push (cons symbol (or offset *default-format-error-offset*))
               *simple-args*)
         symbol)))
@@ -500,8 +500,8 @@
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defun directive-handler-name (char suffix)
-    (package-symbolicate "SB-FORMAT"
-                         (if (char= char #\Newline) "NL" (string char))
+    (package-symbolicate :sb-format
+                         (if (char= char #\Newline) "nl" (string char))
                          suffix)))
 
 (defmacro def-complex-format-directive (char lambda-list &body body)
@@ -517,7 +517,7 @@
          ,@(if lambda-list
                `((let ,(mapcar (lambda (var)
                                  `(,var
-                                   (,(symbolicate "DIRECTIVE-" var) ,directive)))
+                                   (,(symbolicate "directive-" var) ,directive)))
                                (butlast lambda-list))
                    ,@body))
                `((declare (ignore ,directive ,directives))
@@ -1358,11 +1358,7 @@
   (let* ((slash (or (position #\/ string :start start :end (1- end)
                               :from-end t)
                     (format-error "Malformed ~~/ directive")))
-         (name (let ((raw (subseq string (1+ slash) (1- end))))
-                 #+modern
-                 (if sb-impl::*modernized* raw (nstring-upcase raw))
-                 #-modern
-                 (nstring-upcase raw)))
+         (name (subseq string (1+ slash) (1- end)))
          (first-colon (position #\: name))
          (second-colon (if first-colon (position #\: name :start (1+ first-colon))))
          (symbol
@@ -1373,7 +1369,7 @@
                 (t name)))
          (package
             (if (not first-colon)
-                #.(find-package "COMMON-LISP-USER")
+                #.(find-package :common-lisp-user)
                 (let ((package-name (subseq name 0 first-colon)))
                   (or (find-package package-name)
                       ;; FIXME: should be PACKAGE-ERROR? Could we just
@@ -1432,7 +1428,7 @@
     (values (nreverse symbols)
             (possibly-base-stringize new-string))))
 
-(push '("SB-FORMAT" tokens) *!removable-symbols*)
+(push '("sb-format" tokens) *!removable-symbols*)
 (sb-xc:defmacro tokens (string)
   (declare (string string))
   (multiple-value-bind (symbols new-string) (extract-user-fun-directives string)

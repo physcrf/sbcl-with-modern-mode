@@ -9,13 +9,13 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun generate-call-sequence (name style vop options)
   (declare (ignore options))
   (ecase style
     ((:raw :none)
-     (let ((jump (make-symbol "JUMP")))
+     (let ((jump (make-symbol "jump")))
        (values
         `((inst addi ,jump null-tn (make-fixup ',name :assembly-routine))
 
@@ -23,10 +23,10 @@
           (inst blrl))
         `((:temporary (:sc any-reg) ,jump)))))
     (:full-call
-     (let ((temp (make-symbol "TEMP"))
-           (jump (make-symbol "JUMP"))
-           (nfp-save (make-symbol "NFP-SAVE"))
-           (lra (make-symbol "LRA")))
+     (let ((temp (make-symbol "temp"))
+           (jump (make-symbol "jump"))
+           (nfp-save (make-symbol "nfp-save"))
+           (lra (make-symbol "lra")))
        (values
         `((let ((lra-label (gen-label))
                 (cur-nfp (current-nfp-tn ,vop)))

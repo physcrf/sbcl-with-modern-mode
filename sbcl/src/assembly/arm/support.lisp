@@ -9,13 +9,13 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun generate-call-sequence (name style vop options)
   (declare (ignore options))
   (ecase style
     ((:none :raw)
-     (let ((fixup-address (make-symbol "FIXUP-ADDRESS")))
+     (let ((fixup-address (make-symbol "fixup-address")))
        (values
         `((let ((,fixup-address (gen-label)))
             ,@(if (eq style :none)

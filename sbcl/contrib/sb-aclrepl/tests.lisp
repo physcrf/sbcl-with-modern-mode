@@ -122,7 +122,7 @@
               (if (not (zerop skip)) (format nil ".S~D" skip) ""))))
 
   (defun elements-tests-name (id ext print skip)
-    (intern (format nil "ELEM.~A.~A" (basename id print skip) ext))))
+    (intern (format nil "elem.~a.~a" (basename id print skip) ext))))
 
 (defmacro def-elements-tests (object count components labels
                           &optional (print nil) (skip 0))
@@ -230,7 +230,7 @@
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defun label-test-name (name pos &optional print (skip 0))
-    (intern (format nil "LABEL.~A.~D" (basename name print skip) pos))))
+    (intern (format nil "label.~a.~d" (basename name print skip) pos))))
 
 (defmacro def-label-test (object pos label &optional print (skip 0))
   `(deftest ,(label-test-name object pos print skip)
@@ -286,7 +286,7 @@
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defun display-test-name (name print skip)
-    (intern (format nil "DISPLAY.~A" (basename name print skip)))))
+    (intern (format nil "display.~a" (basename name print skip)))))
 
 (defmacro def-display-test (object string &optional print (skip 0))
   `(deftest ,(display-test-name object print skip)

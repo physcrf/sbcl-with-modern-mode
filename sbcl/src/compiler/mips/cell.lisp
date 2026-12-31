@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Data object ref/set stuff.
 
@@ -334,7 +334,7 @@
 (macrolet ((def (suffix sc primtype)
              `(progn
                 (define-vop ()
-                  (:translate ,(symbolicate "%RAW-INSTANCE-REF/" suffix))
+                  (:translate ,(symbolicate "%raw-instance-ref/" suffix))
                   (:args (object :scs (descriptor-reg))
                          (index :scs (any-reg)))
                   (:arg-types * positive-fixnum)
@@ -346,7 +346,7 @@
                     (loadw value lip instance-slots-offset instance-pointer-lowtag)))
 
                 (define-vop ()
-                  (:translate ,(symbolicate "%RAW-INSTANCE-SET/" suffix))
+                  (:translate ,(symbolicate "%raw-instance-set/" suffix))
                   (:args (object :scs (descriptor-reg))
                          (index :scs (any-reg))
                          (value :scs (,sc)))

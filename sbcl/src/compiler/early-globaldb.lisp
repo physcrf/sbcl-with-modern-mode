@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; Similar to FUNCTION, but the result type is "exactly" specified:
 ;;; if it is an object type, then the function returns exactly one
@@ -223,7 +223,7 @@
   (def (setf info) (new-value category kind name)
     (let* ((tin (meta-info-number meta-info)) ; info-type id number
            (type-spec (meta-info-type-spec meta-info))
-           (new (make-symbol "NEW"))
+           (new (make-symbol "new"))
            (check
             (when (meta-info-validate-function meta-info)
               ;; is (or ... null), but non-null at macroexpansion time

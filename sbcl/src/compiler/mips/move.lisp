@@ -1,4 +1,4 @@
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 (define-move-fun (load-immediate 1) (vop x y)

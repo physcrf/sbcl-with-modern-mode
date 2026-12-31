@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-UNIX")
+(in-package :sb-unix)
 
 ;;;; macros for dynamically enabling and disabling signal handling
 

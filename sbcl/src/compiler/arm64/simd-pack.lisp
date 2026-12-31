@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 #+sb-xc-host
 (progn ; the host compiler will complain about absence of these
@@ -106,7 +106,7 @@
 
 
 (macrolet ((define-move-from-neon (type tag &rest scs)
-             (let ((name (symbolicate "MOVE-FROM-NEON/" type)))
+             (let ((name (symbolicate "move-from-neon/" type)))
                `(progn
                   (define-vop (,name)
                     (:args (x :scs ,scs))

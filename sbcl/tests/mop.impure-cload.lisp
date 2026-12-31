@@ -15,10 +15,10 @@
 ;;;; However, this seems a good a way as any of ensuring that we have
 ;;;; no regressions.
 
-(defpackage "MOP-TEST"
-  (:use "CL" "SB-MOP"))
+(defpackage "mop-test"
+  (:use "cl" "sb-mop"))
 
-(in-package "MOP-TEST")
+(in-package "mop-test")
 
 ;;; A distilled test case from cmucl-imp for Kevin Rosenberg's
 ;;; hyperobject.  Fix from Gerd Moellmann.

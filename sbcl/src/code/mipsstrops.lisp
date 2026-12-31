@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; Compare the substrings specified by STRING1 and STRING2 and return
 ;;; two values, the last index and the difference between the last characters

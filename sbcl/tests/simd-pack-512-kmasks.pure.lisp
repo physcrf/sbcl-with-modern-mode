@@ -113,7 +113,7 @@
     (assert-error (sb-ext:%make-simd-pack-512-mask (ash 1 64)) type-error)
     (assert-error (sb-ext:%make-simd-pack-512-mask -1) type-error)))
 
-(cl:in-package "SB-VM")
+(cl:in-package "sb-vm")
 
 (sb-c::defknown sb-vm::%mask-identity
     (sb-ext:simd-pack-512-mask)
@@ -256,8 +256,8 @@
     (assert (= (funcall fun) #x123456789abcdef0))
     ;; if constant folding works, the compiled body should not need
     ;; to allocate a mask object or move values through K registers.
-    (assert (not (search "ALLOC" text)))
-    (assert (not (search "KMOVQ" text)))))
+    (assert (not (search "alloc" text)))
+    (assert (not (search "kmovq" text)))))
 
 (with-test (:name :kandq-disassembly)
   (let* ((fun (compile nil
@@ -268,7 +268,7 @@
        (sb-vm::%make-mask-from-unsigned y)))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (search "KANDQ" text))
+    (assert (search "kandq" text))
     (assert (not (search "BYTE #XC4" text)))))
 
 (with-test (:name :kshiftrq-disassembly)
@@ -280,16 +280,16 @@
        1))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (search "KSHIFTRQ" text))
+    (assert (search "kshiftrq" text))
     (assert (not (search "BYTE #XC4" text)))))
 
 (with-test (:name :location-print-name)
-  (let* ((vm (find-package "SB-VM"))
-         (c (find-package "SB-C"))
-         (location-print-name (and vm (find-symbol "LOCATION-PRINT-NAME" vm)))
-         (mask-reg-name (and vm (find-symbol "MASK-REG" vm)))
-         (sc-or-lose (and c (find-symbol "SC-OR-LOSE" c)))
-         (make-random-tn (and c (find-symbol "MAKE-RANDOM-TN" c)))
+  (let* ((vm (find-package "sb-vm"))
+         (c (find-package "sb-c"))
+         (location-print-name (and vm (find-symbol "location-print-name" vm)))
+         (mask-reg-name (and vm (find-symbol "mask-reg" vm)))
+         (sc-or-lose (and c (find-symbol "sc-or-lose" c)))
+         (make-random-tn (and c (find-symbol "make-random-tn" c)))
          (sc (and sc-or-lose mask-reg-name
                   (funcall sc-or-lose mask-reg-name)))
          (tn (and make-random-tn sc
@@ -300,11 +300,11 @@
         (assert (string= name "K1"))))))
 
 (with-test (:name :mask-reg-sc-locations)
-  (let* ((vm (find-package "SB-VM"))
-         (c (find-package "SB-C"))
-         (mask-reg-name (and vm (find-symbol "MASK-REG" vm)))
-         (sc-or-lose (and c (find-symbol "SC-OR-LOSE" c)))
-         (sc-locations (and c (find-symbol "SC-LOCATIONS" c)))
+  (let* ((vm (find-package "sb-vm"))
+         (c (find-package "sb-c"))
+         (mask-reg-name (and vm (find-symbol "mask-reg" vm)))
+         (sc-or-lose (and c (find-symbol "sc-or-lose" c)))
+         (sc-locations (and c (find-symbol "sc-locations" c)))
          (sc (and sc-or-lose mask-reg-name
                   (funcall sc-or-lose mask-reg-name)))
          (locs (and sc-locations sc
@@ -325,11 +325,11 @@
                (sb-kernel:%simd-pack-512-mask-value read-back)))))
 
 (with-test (:name :mask-reg-sc-locations)
-  (let* ((vm (find-package "SB-VM"))
-         (c (find-package "SB-C"))
-         (mask-reg-name (and vm (find-symbol "MASK-REG" vm)))
-         (sc-or-lose (and c (find-symbol "SC-OR-LOSE" c)))
-         (sc-locations (and c (find-symbol "SC-LOCATIONS" c)))
+  (let* ((vm (find-package "sb-vm"))
+         (c (find-package "sb-c"))
+         (mask-reg-name (and vm (find-symbol "mask-reg" vm)))
+         (sc-or-lose (and c (find-symbol "sc-or-lose" c)))
+         (sc-locations (and c (find-symbol "sc-locations" c)))
          (sc (and sc-or-lose mask-reg-name
                   (funcall sc-or-lose mask-reg-name)))
          (locs (and sc-locations sc
@@ -343,7 +343,7 @@
 ;; check if there is a collision, just to be on the safe side.
 ;; It checks acutally all cpu feature bits, but I guess it is OK.
 (with-test (:name :cpu-feature-bit-no-collisions)
-  (let* ((vm (find-package "SB-VM"))
+  (let* ((vm (find-package "sb-vm"))
          (seen (make-hash-table))
          (collisions nil))
     (do-symbols (sym vm)
@@ -369,7 +369,7 @@
                            (sb-vm::%make-mask-from-unsigned x))))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (search "KMOVQ" text))
+    (assert (search "kmovq" text))
     ;; Ensure we are not seeing raw VEX bytes instead of decoded KMOVQ.
     (assert (not (search "BYTE #XC4" text)))))
 
@@ -382,6 +382,6 @@
                            (sb-vm::%mask-to-unsigned tmp)))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (search "KMOVQ" text))
+    (assert (search "kmovq" text))
     (assert (search "[RBP" text))   ; memory store/load somewhere
     (assert (not (search "BYTE #XC4" text)))))

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-BIGNUM")
+(in-package :sb-bignum)
 
 ;;;; notes
 
@@ -2291,7 +2291,7 @@
     (values q rem res-len)))
 
 (macrolet ((def (type)
-             (let ((decode (package-symbolicate "SB-KERNEL" 'integer-decode- type)))
+             (let ((decode (package-symbolicate :sb-kernel 'integer-decode- type)))
                `(defun ,(symbolicate 'unary-truncate- type '-to-bignum) (number)
                   (declare (inline ,decode))
                   (multiple-value-bind (bits exp sign) (,decode number)
@@ -2319,7 +2319,7 @@
   (def single-float))
 
 (macrolet ((def (type)
-             (let ((decode (package-symbolicate "SB-KERNEL" 'integer-decode- type)))
+             (let ((decode (package-symbolicate :sb-kernel 'integer-decode- type)))
                `(defun ,(symbolicate 'unary-truncate- type '-to-bignum-div) (quot number divisor)
                   (declare (inline ,decode))
                   (if (zerop divisor)
@@ -2390,7 +2390,7 @@
     (values rounded (- number (* rounded divisor)))))
 
 (macrolet ((def (type)
-             (let ((decode (package-symbolicate "SB-KERNEL" 'integer-decode- type)))
+             (let ((decode (package-symbolicate :sb-kernel 'integer-decode- type)))
                `(defun ,(symbolicate '%unary-truncate- type '-to-bignum) (number)
                   (declare (inline ,decode))
                   (multiple-value-bind (bits exp sign) (,decode number)
@@ -2415,7 +2415,7 @@
 
 ;;; Needs to be synchronized with sxhash-bignum
 (macrolet ((def (type)
-             (let ((decode (package-symbolicate "SB-KERNEL" 'integer-decode- type)))
+             (let ((decode (package-symbolicate :sb-kernel 'integer-decode- type)))
                `(defun ,(symbolicate 'sxhash-bignum- type) (number)
                   #-sb-xc-host
                   (declare (inline ,decode))

@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-COLD")
+(in-package :sb-cold)
 
 ;;; ABCL has some trouble with our code. Consider this minimal example:
 #|

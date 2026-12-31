@@ -3208,12 +3208,12 @@
      #:s64.2-decf
      #:s64.2-aref #:s64.2-row-major-aref)))
 
-(dolist (p '("SB-SIMD" "SB-SIMD-NEON" "SB-SIMD-ARM64"
-             "SB-SIMD-AVX" "SB-SIMD-AVX2" "SB-SIMD-FMA"
-             "SB-SIMD-AVX512F" "SB-SIMD-AVX512BW" "SB-SIMD-AVX512DQ"
-             "SB-SIMD-AVX512FP16" "SB-SIMD-AVX10.1" "SB-SIMD-AVX10.2"
-             "SB-SIMD-INTERNALS" "SB-SIMD-SSE" "SB-SIMD-SSE2"
-             "SB-SIMD-SSE3" "SB-SIMD-SSE4.1" "SB-SIMD-SSE4.2"
-             "SB-SIMD-SSSE3" "SB-SIMD-X86-64"))
+(dolist (p '("sb-simd" "sb-simd-neon" "sb-simd-arm64"
+             "sb-simd-avx" "sb-simd-avx2" "sb-simd-fma"
+             "sb-simd-avx512f" "sb-simd-avx512bw" "sb-simd-avx512dq"
+             "sb-simd-avx512fp16" "sb-simd-avx10.1" "sb-simd-avx10.2"
+             "sb-simd-internals" "sb-simd-sse" "sb-simd-sse2"
+             "sb-simd-sse3" "sb-simd-sse4.1" "sb-simd-sse4.2"
+             "sb-simd-ssse3" "sb-simd-x86-64"))
   (when (find-package p)
     (setf (sb-int:system-package-p (find-package p)) t)))

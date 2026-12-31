@@ -1,4 +1,4 @@
-(in-package "SB-ROTATE-BYTE")
+(in-package "sb-rotate-byte")
 
 (define-vop (%32bit-rotate-byte/c)
   (:translate %unsigned-32-rotate-byte)

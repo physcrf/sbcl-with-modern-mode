@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; CAUTION: transforms are selected in the *reverse* order of definition,
 ;;; so define the most general first, followed by more specific.
@@ -171,8 +171,8 @@
 (deftransform hash-as-if-symbol-name ((object) (symbol) * :important nil)
   `(symbol-name-hash object))
 
-(intern "SCRAMBLE" "SB-C")
-(intern "TAB" "SB-C")
+(intern "scramble" #.(find-package :sb-c))
+(intern "tab" #.(find-package :sb-c))
 
 (defun ub32-collection-uniquep (array)
   (declare (type (simple-array (unsigned-byte 32) (*)) array))
@@ -244,10 +244,10 @@
           #+sb-xc-host
           ;; don't rebind anything except *PACKAGE* for read-from-string,
           ;; especially as we need to keep our #\A charmacro
-          (let ((*package* #.(find-package "SB-C"))) (read-from-string string))
+          (let ((*package* #.(find-package :sb-c))) (read-from-string string))
           #-sb-xc-host
           (with-standard-io-syntax
-            (let ((*package* #.(find-package "SB-C")))
+            (let ((*package* #.(find-package :sb-c)))
               (read-from-string string))))
     (let ((tables))
       ;; Change array constants into symbol-macrolets

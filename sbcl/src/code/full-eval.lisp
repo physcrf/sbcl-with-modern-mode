@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-EVAL")
+(in-package :sb-eval)
 
 ;; (declaim (optimize (speed 3) (debug 1) (safety 1)))
 
@@ -284,8 +284,8 @@
   (if (consp spec)
       (if (consp (first spec))
           (first (first spec))
-          (intern (symbol-name (first spec)) "KEYWORD"))
-      (intern (symbol-name spec) "KEYWORD")))
+          (intern (symbol-name (first spec)) :keyword))
+      (intern (symbol-name spec) :keyword)))
 (defun keyword-default-value (spec)
   (if (consp spec) (second spec) nil))
 

@@ -78,13 +78,13 @@
 (with-test (:name (:with-compilation-unit :variable))
   (with-open-file (stream *file-b* :direction :output
                           :if-exists :supersede)
-    (write `(defvar ,(intern "*A*") nil) :stream stream))
+    (write `(defvar ,(intern "*a*") nil) :stream stream))
   (with-open-file (stream *file-a* :direction :output
                           :if-exists :supersede)
-    (write `(defun bar () ,(intern "*A*")) :stream stream))
+    (write `(defun bar () ,(intern "*a*")) :stream stream))
 
   (test-files (lambda ()
-                (unintern (find-symbol "*A*"))
+                (unintern (find-symbol "*a*"))
                 (fmakunbound 'bar))
               ;; Check that undefined variables are warned for, even
               ;; if the variable is defined later in the compilation
@@ -94,13 +94,13 @@
 (with-test (:name (:with-compilation-unit :type))
   (with-open-file (stream *file-b* :direction :output
                           :if-exists :supersede)
-    (write `(deftype ,(intern "A-TYPE") () 'fixnum) :stream stream))
+    (write `(deftype ,(intern "a-type") () 'fixnum) :stream stream))
   (with-open-file (stream *file-a* :direction :output
                           :if-exists :supersede)
-    (write `(defun bar () (typep 1 ',(intern "A-TYPE"))) :stream stream))
+    (write `(defun bar () (typep 1 ',(intern "a-type"))) :stream stream))
 
   (test-files (lambda ()
-                (unintern (find-symbol "A-TYPE"))
+                (unintern (find-symbol "a-type"))
                 (fmakunbound 'bar))))
 
 (delete-file *file-a*)

@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; coercions
 
@@ -81,7 +81,7 @@
                 (when (or (csubtypep (lvar-type n) (specifier-type ',type))
                           (csubtypep (lvar-type n) (specifier-type ',from-type)))
                   (give-up-ir1-transform))
-                `(if (,',(symbolicate type "-P") n)
+                `(if (,',(symbolicate type "-p") n)
                      (truly-the ,',type n)
                      (,',(symbolicate "%" type) (truly-the ,',from-type n))))))
   (def single-float double-float)
@@ -368,7 +368,7 @@
 ;;; bounded integer into a float.
 (macrolet
     ((frob (fun type most-negative most-positive)
-       (let ((aux-name (symbolicate fun "-DERIVE-TYPE-AUX")))
+       (let ((aux-name (symbolicate fun "-derive-type-aux")))
          `(progn
             (defun ,aux-name (num)
               ;; When converting a number to a float, the limits are
@@ -567,7 +567,7 @@
              `(progn
                (deftransform ,name ((x) (single-float) ,rtype :node node)
                  (delay-ir1-transform node :ir1-phases)
-                 `(,',(symbolicate prim "F") x))
+                 `(,',(symbolicate prim "f") x))
                (deftransform ,name ((x) (double-float) ,rtype :node node)
                  (delay-ir1-transform node :ir1-phases)
                  `(,',prim x)))))
@@ -1882,10 +1882,10 @@
 #-round-float
 (macrolet ((def (fun type other-float-arg-types &optional bignum-rounder adjust-bound)
              (let* ((unary (if (eq fun 'round)
-                               (symbolicate "%UNARY-" fun)
-                               (symbolicate "%UNARY-" fun "/" type)))
+                               (symbolicate "%unary-" fun)
+                               (symbolicate "%unary-" fun "/" type)))
                     (to-bignum-div (or (and bignum-rounder
-                                            (package-symbolicate "SB-BIGNUM"
+                                            (package-symbolicate :sb-bignum
                                                                  bignum-rounder
                                                                  '-div))
                                        (symbolicate 'unary-truncate- type '-to-bignum-div)))

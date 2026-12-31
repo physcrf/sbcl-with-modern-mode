@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun emit-gengc-barrier (object cell-address temps &optional value-tn-ref allocator)
   (aver (neq (car temps) cell-address)) ; LD would clobber the cell-address

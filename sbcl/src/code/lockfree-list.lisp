@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-LOCKLESS")
+(in-package :sb-lockless)
 
 (sb-xc:defstruct (list-node
              (:conc-name nil)

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; unary operations.
 
@@ -1658,17 +1658,17 @@
      (:translate ,function)))
 
 (macrolet ((def (name -c-p &optional y-scs)
-               (let ((fun64   (symbolicate name "-MOD64"))
-                     (funfx   (symbolicate name "-MODFX"))
-                     (vopu    (symbolicate name "/UNSIGNED=>UNSIGNED"))
-                     (vopcu   (symbolicate name "-C/UNSIGNED=>UNSIGNED"))
-                     (vopf    (symbolicate name "/FIXNUM=>FIXNUM"))
-                     (vopcf   (symbolicate name "-C/FIXNUM=>FIXNUM"))
-                     (vop64u  (symbolicate name "-MOD64/WORD=>UNSIGNED"))
-                     (vop64f  (symbolicate name "-MOD64/FIXNUM=>FIXNUM"))
-                     (vop64cu (symbolicate name "-MOD64-C/WORD=>UNSIGNED"))
-                     (vopfxf  (symbolicate name "-MODFX/FIXNUM=>FIXNUM"))
-                     (vopfxcf (symbolicate name "-MODFX-C/FIXNUM=>FIXNUM")))
+               (let ((fun64   (symbolicate name "-mod64"))
+                     (funfx   (symbolicate name "-modfx"))
+                     (vopu    (symbolicate name "/unsigned=>unsigned"))
+                     (vopcu   (symbolicate name "-c/unsigned=>unsigned"))
+                     (vopf    (symbolicate name "/fixnum=>fixnum"))
+                     (vopcf   (symbolicate name "-c/fixnum=>fixnum"))
+                     (vop64u  (symbolicate name "-mod64/word=>unsigned"))
+                     (vop64f  (symbolicate name "-mod64/fixnum=>fixnum"))
+                     (vop64cu (symbolicate name "-mod64-c/word=>unsigned"))
+                     (vopfxf  (symbolicate name "-modfx/fixnum=>fixnum"))
+                     (vopfxcf (symbolicate name "-modfx-c/fixnum=>fixnum")))
                  `(progn
                     (define-modular-fun ,fun64 (x y) ,name :untagged nil 64)
                     (define-modular-fun ,funfx (x y) ,name :tagged t ,n-fixnum-bits)
@@ -1734,14 +1734,14 @@
               '((/signed 6 t)
                 (/unsigned 6 nil)))
              collect
-             `(define-vop (,(intern (format nil "~:@(IF-~A~A~)" tran suffix))
-                           ,(intern (format nil "~:@(CONDITIONAL~A~)" suffix)))
+             `(define-vop (,(intern (format nil "~:@(if-~a~a~)" tran suffix))
+                           ,(intern (format nil "~:@(conditional~a~)" suffix)))
                 (:translate ,tran)
                 (:conditional ,(if signed-p signed unsigned))
                 (:generator ,cost
                   (inst cmp x y))))
 
-     (define-vop (,(symbolicate "IF-" tran "-INTEGER/C") )
+     (define-vop (,(symbolicate "if-" tran "-integer/c") )
        (:translate ,tran)
        (:args (x :scs (any-reg signed-reg unsigned-reg)))
        (:arg-types (:or tagged-num signed-num unsigned-num)

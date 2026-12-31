@@ -23,7 +23,7 @@
 ;;; and work on if these functions traded in nodes, blocks, and
 ;;; lambda-vars directly.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; *CONSTRAINT-UNIVERSE* gets bound in IR1-PHASES to a fresh,
 ;;; zero-length, non-zero-total-size vector-with-fill-pointer.

@@ -39,7 +39,7 @@ set +e # no exit on error
 
 run_sbcl <<EOF
   #+(and linux elf sb-thread)
-  (let ((s (find-symbol "IMMOBILE-SPACE-OBJ-P" "SB-KERNEL")))
+  (let ((s (find-symbol "immobile-space-obj-p" "sb-kernel")))
     (when (and s (funcall s #'car)) (exit :code 0))) ; good
   (exit :code 2) ; otherwise
 EOF
@@ -92,9 +92,9 @@ $SBCL_PWD/../src/runtime/shrinkwrap-sbcl --disable-debugger --no-sysinit --no-us
 ;; (This test was copied from elf-sans-immobile)
 (in-package sb-impl)
 (defun asm-string () (with-output-to-string (ss) (disassemble 'y-or-n-p :stream ss)))
-#+x86-64 (assert (search "#'QUERY-READ-CHAR" (asm-string)))
+#+x86-64 (assert (search "#'query-read-char" (asm-string)))
 (defun query-read-char () #\y) ; will undo static linkage
-#+x86-64 (assert (search "; QUERY-READ-CHAR" (asm-string)))
+#+x86-64 (assert (search "; query-read-char" (asm-string)))
 (assert (eq (let ((*query-io* (make-broadcast-stream))) (y-or-n-p)) t))
 (format t "~&Function redef OK~%")
 EOF

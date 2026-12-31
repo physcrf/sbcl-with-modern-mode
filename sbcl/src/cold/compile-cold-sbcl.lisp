@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-COLD")
+(in-package :sb-cold)
 
 ;;; FIXME: I think it's a mistake that we load muffler twice in
 ;;; make-host-2 (once for the host, once for XC), because the host

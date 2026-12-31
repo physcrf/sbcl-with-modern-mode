@@ -53,9 +53,9 @@
     (cond ((eq package test-suite-package)
            test-name)
           ((eq (nth-value 1 (find-symbol name package)) :external)
-           (intern (format nil "~A:~A" (package-name package) name) test-suite-package))
+           (intern (format nil "~a:~a" (package-name package) name) test-suite-package))
           (t
-           (intern (format nil "~A:~A" (package-name package) name) test-suite-package)))))
+           (intern (format nil "~a:~a" (package-name package) name) test-suite-package)))))
 
 (defmacro define-test (test-name &body body)
   "Define a test function and add it to *TESTS*."

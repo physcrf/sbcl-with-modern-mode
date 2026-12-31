@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; Default evaluator mode (interpreter / compiler)
 
@@ -24,23 +24,6 @@ to :INTERPRET, an interpreter will be used. :INTERPRET is a valid
 value only if SBCL has been compiled with either the `sb-eval` or the
 `sb-fasteval` feature.")
 (declaim (always-bound *evaluator-mode*))
-
-#+modern
-(progn
-  ;; NIL while building the ANSI-prefixed image, T in the finalized image.
-  ;; A native modern image is modern from the start, so its name-generating
-  ;; helpers must already behave that way during the build.
-  ;; Kept as a special variable so that already-compiled code can test it.
-  (defvar *modernized* #+modern-native t #-modern-native nil)
-  ;; Used by code which builds internal symbol names from strings.
-  ;; Before finalization the image is still ANSI (uppercase names);
-  ;; afterwards the image is modern (lowercase names).
-  (defun modernized-name (name)
-    (declare (type string name))
-    (if *modernized* (string-downcase name) name))
-  (defun case-converted-name (name)
-    (declare (type string name))
-    (if *modernized* (string-downcase name) (string-upcase name))))
 
 ;;; If this is bound before the debugger is invoked, it is used as the stack
 ;;; top by the debugger. It can either be the first interesting frame, or the
@@ -266,7 +249,7 @@ value only if SBCL has been compiled with either the `sb-eval` or the
                 (values (first name) (second name))
                 (values name nil))
           (let ((n-value (copy-symbol name))
-                (n-tail (gensymify* name "-TAIL")))
+                (n-tail (gensymify* name "-tail")))
             (push `(,n-value ,(cond ((or initial-value collectorp)
                                      initial-value)
                                     (t
@@ -303,7 +286,7 @@ value only if SBCL has been compiled with either the `sb-eval` or the
                        ;; at each step but I choose not to.  The initializer would have to be
                        ;; (cons nil initial-value). It's unimportant.
                        (initial-value
-                        (let ((n-tail (gensymify* name "-TAIL")))
+                        (let ((n-tail (gensymify* name "-tail")))
                           (push n-tail ignores)
                           (push `(,n-tail (last ,n-value)) binds)
                           `(collect-list-expander ',n-value ',n-tail args))))))
@@ -378,7 +361,7 @@ value only if SBCL has been compiled with either the `sb-eval` or the
 ;;; if the table is a synchronized table.
 ;;; An implicit block named NIL exists around the iteration, as is the custom.
 (defmacro dohash (((key-var value-var) table &key result locked) &body body)
-  (let* ((n-table (make-symbol "HT"))
+  (let* ((n-table (make-symbol "ht"))
          (iter-form `(block nil
                        (maphash (lambda (,key-var ,value-var) ,@body) ,n-table)
                        ,result)))
@@ -556,7 +539,7 @@ NOTE: This interface is experimental and subject to change."
     ;; just to clear the caches.
     (%set-symbol-global-value name nil)))
 
-(defmacro sb-int-package () (find-package "SB-INT"))
+(defmacro sb-int-package () (find-package :sb-int))
 
 ;; Make a new hash-cache and optionally create the statistics vector.
 (defun alloc-hash-cache (size symbol)
@@ -572,7 +555,7 @@ NOTE: This interface is experimental and subject to change."
                  ;; it is inconsequential to performance.
                  (if *profile-hash-cache*
                      `(let ((statistics
-                             (package-symbolicate (sb-int-package) symbol "-STATS")))
+                             (package-symbolicate (sb-int-package) symbol "-stats")))
                         (unless (boundp statistics)
                           (%set-symbol-global-value statistics
                                 (make-array 3 :element-type 'fixnum
@@ -598,7 +581,7 @@ NOTE: This interface is experimental and subject to change."
 (eval-when (#-sb-xc :compile-toplevel :load-toplevel :execute)
   (defun hash-cache-line-allocator (n)
     (aref #.(coerce (loop for i from 2 to 6
-                          collect (symbolicate "ALLOC-HASH-CACHE-LINE/"
+                          collect (symbolicate "alloc-hash-cache-line/"
                                                (char "23456" (- i 2))))
                     'vector)
           (- n 2))))
@@ -637,8 +620,8 @@ NOTE: This interface is experimental and subject to change."
   (assert (typep hash-bits '(integer 5 12))) ; reasonable bounds
   (unless (integerp values) ; non-numeric was only for CTYPE-OF-ARRAY
     (error "Values ~S unsupported" values))
-  (let* ((var-name (symbolicate "**" name "-CACHE-VECTOR**"))
-         (statistics-name (package-symbolicate (sb-int-package) var-name "-STATS"))
+  (let* ((var-name (symbolicate "**" name "-cache-vector**"))
+         (statistics-name (package-symbolicate (sb-int-package) var-name "-stats"))
          (cache-type `(simple-vector ,(ash 1 hash-bits))))
     `(progn
        (eval-when (:compile-toplevel :execute)
@@ -650,32 +633,32 @@ NOTE: This interface is experimental and subject to change."
            `((declaim (type (simple-array fixnum (3)) ,statistics-name))
              (defvar ,statistics-name)))
        (declaim (type (or null ,cache-type) ,var-name))
-       (defun ,(symbolicate name "-CACHE-CLEAR") () (setq ,var-name nil))
+       (defun ,(symbolicate name "-cache-clear") () (setq ,var-name nil))
        ',var-name)))
 
 (#+sb-xc-host defmacro #-sb-xc-host sb-xc:defmacro
  with-cache ((fun-name &rest actual-args) &body computation)
   (let* ((var-name (package-symbolicate (cl:symbol-package fun-name)
-                                        "**" fun-name "-CACHE-VECTOR**"))
+                                        "**" fun-name "-cache-vector**"))
          (cache-params (get fun-name '!cache-definition))
          (statistics-name
           (when *profile-hash-cache*
-            (package-symbolicate (sb-int-package) var-name "-STATS")))
+            (package-symbolicate (sb-int-package) var-name "-stats")))
          (hash-bits (first cache-params))
          (hashfun (second cache-params))
          (arg-specs (third cache-params))
          (nargs (length arg-specs))
          (values (fourth cache-params))
          (size (ash 1 hash-bits))
-         (hashval (make-symbol "HASH"))
-         (cache (make-symbol "CACHE"))
-         (entry (make-symbol "LINE"))
+         (hashval (make-symbol "hash"))
+         (cache (make-symbol "cache"))
+         (entry (make-symbol "line"))
          (nvalues (if (listp values) (length values) values))
          (result-temps
           (if (listp values)
               values ; use the names provided by the user
               (loop for i from 1 to nvalues ; else invent some names
-                    collect (make-symbol (format nil "R~D" i)))))
+                    collect (make-symbol (format nil "r~d" i)))))
          (temps (append (mapcar #'copy-symbol actual-args) result-temps))
          ;; Mnemonic: (FIND x SEQ :test #'f) calls f with x as the LHS
          (tests (mapcar (lambda (spec temp actual) ; -> (EQx #:ARG ARG)
@@ -1445,7 +1428,7 @@ NOTE: This interface is experimental and subject to change."
 (defun show-hash-cache-statistics ()
   (flet ((cache-stats (symbol)
            (let* ((name (string symbol))
-                  (statistics (package-symbolicate (sb-int-package) symbol "-STATS"))
+                  (statistics (package-symbolicate (sb-int-package) symbol "-stats"))
                   (prefix
                    (subseq name 0 (- (length name) (length "VECTOR**")))))
              (values (if (boundp statistics)
@@ -1484,7 +1467,7 @@ NOTE: This interface is experimental and subject to change."
   (def-constantly-fun constantly-nil nil)
   (def-constantly-fun constantly-0 0))
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (declaim (inline fp-zero-p))
 (defun fp-zero-p (x)
@@ -1569,24 +1552,24 @@ NOTE: This interface is experimental and subject to change."
                                               (eq cdr (cdr subtree)))
                                          subtree
                                          (cond ((and (typep car '(cons symbol))
-                                                     (string-equal (car car) "$WHEN"))
+                                                     (string= (car car) "$when"))
                                                 (if (eval (second car))
                                                     (append (cddr car) cdr)
                                                     cdr))
                                                ((and (typep car '(cons symbol))
-                                                     (string-equal (car car) "$UNLESS"))
+                                                     (string= (car car) "$unless"))
                                                 (if (eval (second car))
                                                     cdr
                                                     (append (cddr car) cdr)))
                                                ((and (typep car '(cons symbol))
-                                                     (string-equal (car car) "$IF"))
+                                                     (string= (car car) "$if"))
                                                 (cons
                                                  (if (eval (second car))
                                                      (third car)
                                                      (fourth car))
                                                  cdr))
                                                ((and (typep car '(cons symbol))
-                                                     (string-equal (car car) "$VALUE"))
+                                                     (string= (car car) "$value"))
                                                 (cons (symbol-value (second car)) cdr))
                                                (t
                                                 (cons car cdr))))))))))

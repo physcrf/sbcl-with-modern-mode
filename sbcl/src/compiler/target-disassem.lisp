@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-DISASSEM")
+(in-package :sb-disassem)
 
 ;;;; FIXME: A lot of stupid package prefixes would go away if DISASSEM
 ;;;; would use the SB-DI package. And some more would go away if it would
@@ -1158,14 +1158,14 @@
           (cdar (push (cons guts (compile nil (subst guts :body template)))
                       (cdr sub-table)))))))
 
-(defun collect-inst-variants (base-name package variants cache)
+(defun collect-inst-variants (base-name variants cache)
   (loop for printer in variants
         for index from 1
         collect
      (destructuring-bind (format-name
                           (&rest arg-constraints)
                           &optional (printer :default)
-                          &key (print-name (intern (string-upcase base-name) package))
+                          &key (print-name base-name)
                                control)
          printer
        (declare (type (or symbol string) print-name))
@@ -1199,7 +1199,7 @@
         (cache (list (list :printer) (list :prefilter) (list :labeller))))
     (do-symbols (symbol package)
       (awhen (get symbol 'instruction-flavors)
-        (push (collect-inst-variants symbol package it cache) *instructions*)))
+        (push (collect-inst-variants symbol it cache) *instructions*)))
     (unless (sb-impl::!c-runtime-noinform-p)
       (format t "~&Disassembler: ~{~D printers, ~D prefilters, ~D labelers~}~%"
               (mapcar (lambda (x) (length (cdr x))) cache)))))
@@ -2731,6 +2731,6 @@
 
 ;; Remove macros that only make sense with metadata available.
 ;; Tree shaker will remove everything that the macros depended on.
-(push '("SB-DISASSEM" define-arg-type define-instruction-format
+(push '("sb-disassem" define-arg-type define-instruction-format
         gen-arg-forms %gen-arg-forms)
       *!removable-symbols*)

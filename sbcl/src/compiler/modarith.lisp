@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; For documentation, see CUT-TO-WIDTH.
 
@@ -814,8 +814,8 @@
                   `(,',left-name ,(cut 'integer) count))))))))
   #+(or x86 x86-64 arm arm64)
   (def sb-vm::ash-left-modfx sb-vm::ash-modfx :tagged #.sb-vm:n-fixnum-bits t)
-  (def #.(intern (format nil "ASH-LEFT-MOD~D" sb-vm:n-machine-word-bits) "SB-VM")
-    #.(intern (format nil "ASH-MOD~D" sb-vm:n-machine-word-bits) "SB-VM")
+  (def #.(intern (format nil "ash-left-mod~d" sb-vm:n-machine-word-bits) :sb-vm)
+    #.(intern (format nil "ash-mod~d" sb-vm:n-machine-word-bits) :sb-vm)
     :untagged #.sb-vm:n-machine-word-bits nil))
 
 ;;; Take a perfect hash expression using {+,-,^,&,<<,>>} and convert it to a simple
@@ -864,10 +864,7 @@
              (unless (eq dest source)
                (emit `(move ,dest ,source))))
            (new-temp ()
-             (let ((temp (intern (format nil
-                                         #+modern (sb-impl::modernized-name "V~D")
-                                         #-modern "v~D"
-                                         (incf temp-counter)))))
+             (let ((temp (intern (format nil "v~d" (incf temp-counter)))))
                (push temp temps)
                temp))
            (select-instruction (op)

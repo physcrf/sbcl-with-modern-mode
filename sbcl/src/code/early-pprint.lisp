@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-PRETTY")
+(in-package :sb-pretty)
 
 ;;;; user interface to the pretty printer
 
@@ -27,9 +27,9 @@
                        (error "cannot specify values for both PREFIX and PER-LINE-PREFIX."))
                       (prefixp prefix)
                       (per-line-prefix-p per-line-prefix)))
-        (proc (make-symbol "PPRINT-BLOCK"))
-        (list (and object (make-symbol "LIST")))
-        (state (make-symbol "STATE"))
+        (proc (make-symbol "pprint-block"))
+        (list (and object (make-symbol "list")))
+        (state (make-symbol "state"))
         (stream-var (case stream-symbol
                       ((nil) '*standard-output*)
                       ((t) '*terminal-io*)
@@ -50,7 +50,7 @@
                       (setq suffix tmp)
                       (setq prefix tmp))))))
       (when object
-        (let ((tmp (make-symbol "OBJ")))
+        (let ((tmp (make-symbol "obj")))
           (setq bindings (acons tmp (list object) bindings) object tmp))))
     `(dx-flet ((,proc (,@(and list (list list)) ,state ,stream-var)
                  (declare (ignorable ,@(and list (list list))

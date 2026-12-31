@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; unary operations
 
@@ -149,7 +149,7 @@
 
 (macrolet ((define-binop (translate untagged-penalty op)
              `(progn
-                (define-vop (,(symbolicate translate "/FIXNUM=>FIXNUM")
+                (define-vop (,(symbolicate translate "/fixnum=>fixnum")
                              fixnum-binop)
                   (:translate ,translate)
                   (:generator 2
@@ -161,7 +161,7 @@
                   (:generator 1
                   (move r x)
                   (inst ,op r (fixnumize y))))
-                (define-vop (,(symbolicate translate "/SIGNED=>SIGNED")
+                (define-vop (,(symbolicate translate "/signed=>signed")
                              signed-binop)
                   (:translate ,translate)
                   (:generator ,(1+ untagged-penalty)
@@ -175,7 +175,7 @@
                   (inst ,op r y)))
                 (define-vop (,(symbolicate ""
                                            translate
-                                           "/UNSIGNED=>UNSIGNED")
+                                           "/unsigned=>unsigned")
                 unsigned-binop)
                   (:translate ,translate)
                   (:generator ,(1+ untagged-penalty)
@@ -967,7 +967,7 @@
     (inst mul eax divisor) ; new we want _only_ bits from rDX
     (move remainder edx)))
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defknown %lea (integer integer (member 1 2 4 8) (signed-byte 32))
   integer
@@ -995,7 +995,7 @@
 (defun %lea (base index scale disp)
   (+ base (* index scale) disp))
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (define-vop (%lea/unsigned=>unsigned)
   (:translate %lea)
@@ -1218,8 +1218,8 @@
                                         /unsigned -c/unsigned)
                         for cost in '(4 3 6 5 6 5)
                         collect
-                        `(define-vop (,(symbolicate "LOGTEST" suffix)
-                                      ,(symbolicate "CONDITIONAL" suffix))
+                        `(define-vop (,(symbolicate "logtest" suffix)
+                                      ,(symbolicate "conditional" suffix))
                            (:translate logtest)
                            (:conditional :ne)
                            (:generator ,cost
@@ -1277,10 +1277,10 @@
                    (lambda (suffix cost signed)
                      `(define-vop (;; FIXME: These could be done more
                                    ;; cleanly with SYMBOLICATE.
-                                   ,(intern (format nil "~:@(IF-~A~A~)"
+                                   ,(intern (format nil "~:@(if-~a~a~)"
                                                     tran suffix))
                                    ,(intern
-                                     (format nil "~:@(CONDITIONAL~A~)"
+                                     (format nil "~:@(conditional~a~)"
                                              suffix)))
                         (:translate ,tran)
                         (:conditional ,(if signed
@@ -1433,18 +1433,18 @@
      (:translate ,function)))
 
 (macrolet ((def (name -c-p)
-             (let ((fun32   (symbolicate name "-MOD32"))
-                   (funfx   (symbolicate name "-MODFX"))
-                   (vopu    (symbolicate name "/UNSIGNED=>UNSIGNED"))
-                   (vopcu   (symbolicate name "-C/UNSIGNED=>UNSIGNED"))
-                   (vopf    (symbolicate name "/FIXNUM=>FIXNUM"))
-                   (vopcf   (symbolicate name "-C/FIXNUM=>FIXNUM"))
-                   (vop32u  (symbolicate name "-MOD32/WORD=>UNSIGNED"))
-                   (vop32f  (symbolicate name "-MOD32/FIXNUM=>FIXNUM"))
-                   (vop32cu (symbolicate name "-MOD32-C/WORD=>UNSIGNED"))
-                   (vop32cf (symbolicate name "-MOD32-C/FIXNUM=>FIXNUM"))
-                   (vopfxf  (symbolicate name "-MODFX/FIXNUM=>FIXNUM"))
-                   (vopfxcf (symbolicate name "-MODFX-C/FIXNUM=>FIXNUM")))
+             (let ((fun32   (symbolicate name "-mod32"))
+                   (funfx   (symbolicate name "-modfx"))
+                   (vopu    (symbolicate name "/unsigned=>unsigned"))
+                   (vopcu   (symbolicate name "-c/unsigned=>unsigned"))
+                   (vopf    (symbolicate name "/fixnum=>fixnum"))
+                   (vopcf   (symbolicate name "-c/fixnum=>fixnum"))
+                   (vop32u  (symbolicate name "-mod32/word=>unsigned"))
+                   (vop32f  (symbolicate name "-mod32/fixnum=>fixnum"))
+                   (vop32cu (symbolicate name "-mod32-c/word=>unsigned"))
+                   (vop32cf (symbolicate name "-mod32-c/fixnum=>fixnum"))
+                   (vopfxf  (symbolicate name "-modfx/fixnum=>fixnum"))
+                   (vopfxcf (symbolicate name "-modfx-c/fixnum=>fixnum")))
                (declare (ignore vop32cf)) ; maybe someone will want it some day
                `(progn
                   (define-modular-fun ,fun32 (x y) ,name :untagged nil 32)
@@ -1501,7 +1501,7 @@
     (sb-c::give-up-ir1-transform))
   '(%primitive ash-left-modfx/fixnum=>fixnum integer count))
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defknown sb-vm::%lea-mod32 (integer integer (member 1 2 4 8) (signed-byte 32))
   (unsigned-byte 32)
@@ -1547,7 +1547,7 @@
       ;; constant SCALE and DISP.
       (mask-signed-field sb-vm:n-fixnum-bits (+ base (* index scale) disp)))))
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (define-vop (%lea-mod32/unsigned=>unsigned
              %lea/unsigned=>unsigned)
@@ -1837,7 +1837,7 @@
     (move ecx count)
     (inst shl result :cl)))
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defun mask-result (class width result)
   (ecase class

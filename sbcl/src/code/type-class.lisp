@@ -14,7 +14,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-ALIEN")
+(in-package :sb-alien)
 
 (defstruct (alien-type
              (:copier nil)
@@ -36,7 +36,7 @@
   (bits nil :type (or null unsigned-byte))
   (alignment nil :type (or null unsigned-byte)))
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (!begin-collecting-cold-init-forms)
 
@@ -404,7 +404,7 @@
     (unless (member name type-class-fun-slots
                     :key (if (keywordp name) 'keywordicate 'identity))
       (warn "Undefined type-class method ~S" name))
-    (package-symbolicate "SB-KERNEL" "TYPE-CLASS-" name)))
+    (package-symbolicate :sb-kernel "type-class-" name)))
 
 ;;; Sure we could infer this list by seeing what gets defined,
 ;;; but doing that would introduce a requirement that TYPE= be defined
@@ -423,14 +423,14 @@
              (not (member class classes-having-complex-=-method)))
     (error "Didn't expect to see a ~S method for type-class ~S"
            method class))
-  (let* ((name (symbolicate class "-" method "-TYPE-METHOD"))
+  (let* ((name (symbolicate class "-" method "-type-method"))
          (arg-type
           (case class
             (classoid 'classoid)
             (number 'numeric-type)
             (function 'fun-type)
             (alien 'alien-type-type)
-            (t (symbolicate class "-TYPE"))))
+            (t (symbolicate class "-type"))))
          (first (car lambda-list))
          (second (cadr lambda-list))
          ;; make-host-1 verifies that type methods are invoked correctly,
@@ -520,7 +520,7 @@
          (lambda-list (pop stuff))
          (context-var-p (typep (car lambda-list) '(cons (eql :context))))
          (context
-          (if context-var-p (cadr (pop lambda-list)) (make-symbol "CONTEXT")))
+          (if context-var-p (cadr (pop lambda-list)) (make-symbol "context")))
          ;; If atoms are allowed, then the internal destructuring-bind receives
          ;; NIL when the spec is an atom; it should not take CDR of its input.
          ;; (Note that a &WHOLE argument gets NIL, not the atom in that case)
@@ -529,7 +529,7 @@
                                    :accessor (if allow-atom 'identity 'cdr)
                                    :environment nil))
          (ll-decl (third lexpr))
-         (defun-name (symbolicate "PARSE-<" name ">")))
+         (defun-name (symbolicate "parse-<" name ">")))
     (aver (and (eq (car ll-decl) 'declare) (caadr ll-decl) 'sb-c::lambda-list))
     `(progn
        (defun ,defun-name (,context spec)
@@ -678,7 +678,7 @@
   (let* ((public-ctor (assoc :constructor* options))
          (public-ctor-args (third public-ctor))
          (private-ctor (unless (member name '(compound-type args-type))
-                          (symbolicate "!ALLOC-" name)))
+                          (symbolicate "!alloc-" name)))
          (private-ctor-args (cons '%bits public-ctor-args))
          (conc-name (symbolicate name "-"))
          (include (awhen (assoc :include options) (cadr it)))
@@ -720,29 +720,29 @@
        ,@(when direct-slots
            (let
             ((functions
-             `((defun ,(symbolicate "CALC-" name "-HASH") (x)
+             `((defun ,(symbolicate "calc-" name "-hash") (x)
                  #-sb-xc-host (declare (optimize (safety 0)))
                  (,(if (assoc :extra-mix-step options) 'type-hash-final-mix 'progn)
                   (type-hash-mix
-                   ,@(when include `((,(symbolicate "CALC-" include "-HASH") x)))
+                   ,@(when include `((,(symbolicate "calc-" include "-hash") x)))
                    ,@(mapcar (lambda (slot &aux (reader
                                                  (symbolicate conc-name (svref slot 0))))
                                `(,(svref slot 1) (,reader x)))
                              hashed-slots))))
-               (defun ,(symbolicate name "-EQUIV") (a b)
+               (defun ,(symbolicate name "-equiv") (a b)
                  #-sb-xc-host (declare (optimize (safety 0)))
                  (and ,@(mapcar (lambda (slot &aux (reader
                                                     (symbolicate conc-name (svref slot 0))))
                                   `(,(elt slot 2) (,reader a) (,reader b)))
                                 hashed-slots)
-                      ,@(when include `((,(symbolicate include "-EQUIV") a b))))))))
+                      ,@(when include `((,(symbolicate include "-equiv") a b))))))))
              functions))
        ;; Define a hashset unless this is an abstract type
        ,@(unless (member name '(compound-type args-type))
            (let* ((stem (if direct-slots name include))
-                  (hashfn (symbolicate "CALC-" stem "-HASH"))
-                  (test (symbolicate stem "-EQUIV"))
-                  (hashset (symbolicate "*" name "-HASHSET*")))
+                  (hashfn (symbolicate "calc-" stem "-hash"))
+                  (test (symbolicate stem "-equiv"))
+                  (hashset (symbolicate "*" name "-hashset*")))
              `((pushnew ',hashset *ctype-hashsets*)
                (define-load-time-global ,hashset
                    (make-hashset 32 #',test #',hashfn :synchronized t :weakness t)))))
@@ -805,8 +805,8 @@
 
 (defvar *hashsets-preloaded* nil)
 (defmacro new-ctype (metatype flags-expr &rest initargs)
-  (let* ((hashset (package-symbolicate "SB-KERNEL" "*" metatype "-HASHSET*"))
-         (allocator (package-symbolicate "SB-KERNEL" "!ALLOC-" metatype))
+  (let* ((hashset (package-symbolicate :sb-kernel "*" metatype "-hashset*"))
+         (allocator (package-symbolicate :sb-kernel "!alloc-" metatype))
          (defer-flags (typep flags-expr '(cons (member lambda function))))
          (flag-bits (if defer-flags 0 flags-expr))
          (class-bits (ctype-class-bits (ctype-instance->type-class metatype))))
@@ -1377,7 +1377,7 @@
       (dolist (symbol *alien-type-hashsets*)
         (let ((name (subseq (string symbol) 1
                             (- (length (string symbol)) (length "-TYPE-CACHE*")))))
-          (push (list (if (char= (char name 0) #\A) (subseq name 6) name)
+          (push (list (if (char= (char name 0) #\a) (subseq name 6) name)
                       (symbol-value symbol))
               caches)))
       (display caches))))
@@ -1410,7 +1410,7 @@
                         ;; remove "-TYPE" suffix from name of type's type to get
                         ;; name of type-class.
                         (t (intern (subseq (string name) 0 (- (length (string name)) 5))
-                                   "SB-KERNEL"))))
+                                   :sb-kernel))))
                     (id (type-class-name->id type-class-name)))
                (when (member type-class-name seen)
                  (bug "Duplicated type-class: ~S" name))

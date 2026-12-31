@@ -184,8 +184,8 @@ index 400772889..229eea81c 100644
      RESTORE_ERRNO;
 |#
 
-(progv (let ((s1 (find-symbol "*TRAP-ON-FIN-ENTRY*" "SB-VM"))
-             (s2 (find-symbol "*CLOBBER-RSI*" "SB-VM")))
+(progv (let ((s1 (find-symbol "*trap-on-fin-entry*" "sb-vm"))
+             (s2 (find-symbol "*clobber-rsi*" "sb-vm")))
          (if s1 (list s1 s2)))
        '(t t)
   (defgeneric blub (x))

@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; This file implements abstract types which map globaldb Info-Number/Name
 ;;;; pairs to data values. The database itself is defined in 'globaldb'.
@@ -519,10 +519,10 @@
             (t (packify-infos new end)))))) ; otherwise repack
 
 ;; We need a few magic constants to be shared between the next two functions.
-(defconstant-eqx !+pcl-reader-name+ (make-symbol "READER") (constantly t))
-(defconstant-eqx !+pcl-writer-name+ (make-symbol "WRITER") (constantly t))
-(defconstant-eqx !+pcl-boundp-name+ (make-symbol "BOUNDP") (constantly t))
-(defconstant-eqx !+pcl-makunbound-name+ (make-symbol "MAKUNBOUND") (constantly t))
+(defconstant-eqx !+pcl-reader-name+ (make-symbol "reader") (constantly t))
+(defconstant-eqx !+pcl-writer-name+ (make-symbol "writer") (constantly t))
+(defconstant-eqx !+pcl-boundp-name+ (make-symbol "boundp") (constantly t))
+(defconstant-eqx !+pcl-makunbound-name+ (make-symbol "makunbound") (constantly t))
 
 ;; PCL names are physically 4-lists (see "pcl/slot-name")
 ;; that get treated as 2-component names for globaldb's purposes.

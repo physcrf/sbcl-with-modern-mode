@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 #|
 
@@ -828,7 +828,7 @@ bootstrapping.
              ;; will be coalesced as a constant (because we are
              ;; naughty, oh yes) with the expansion of any other
              ;; methods in the same file.  -- CSR, 2007-05-30
-             (method-cell (list (make-symbol "METHOD-CELL")))
+             (method-cell (list (make-symbol "method-cell")))
              ((parameters lambda-list specializers)
               (parse-specialized-lambda-list
                (or method-lambda-list
@@ -2177,7 +2177,7 @@ bootstrapping.
 ;;; need it anyway because we only use this for METHOD-SPECIALIZERS on
 ;;; the standard reader method for METHOD-SPECIALIZERS.  Probably.
 (dolist (s '(specializers %function))
-  (aver (= (symbol-value (intern (format nil "+SM-~A-INDEX+" s)))
+  (aver (= (symbol-value (intern (format nil "+sm-~a-index+" s)))
            (!bootstrap-slot-index 'standard-reader-method s)
            (!bootstrap-slot-index 'standard-writer-method s)
            (!bootstrap-slot-index 'global-reader-method s)
@@ -2268,7 +2268,7 @@ bootstrapping.
                nil)
               (t (let* ((symbol (fun-name-block-name name))
                         (package (symbol-package symbol))
-                        (pcl-package #.(find-package "SB-PCL")))
+                        (pcl-package #.(find-package :sb-pcl)))
                    (and (or (eq package pcl-package)
                             (memq package (package-use-list pcl-package)))
                         (not (eq package *cl-package*))

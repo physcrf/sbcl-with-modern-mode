@@ -3,9 +3,9 @@
 #-sb-devel
 (let ((*evaluator-mode* :compile))
   (handler-bind ((warning #'muffle-warning))
-    (unless (member "SB-XC" (package-nicknames "CL") :test #'string=)
-      (unlock-package "CL")
-      (rename-package "COMMON-LISP" "COMMON-LISP" '("CL" "SB-XC")))
+    (unless (member "sb-xc" (package-nicknames "cl") :test #'string=)
+      (unlock-package "cl")
+      (rename-package "common-lisp" "common-lisp" '("cl" "sb-xc")))
     (load "../src/code/brothertree.lisp")))
 
 (in-package sb-brothertree)

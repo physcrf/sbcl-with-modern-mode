@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; When building the cross-compiler (and called by the host), read the
 ;;; dynamic-space-size file.
@@ -98,14 +98,14 @@
                        (member space `(#+relocatable-static-space ,@'(safepoint static)
                                        read-only)))
                       (start (prog1 ptr (incf ptr size))))
-                 (list (defconstantish relocatable (symbolicate space "-SPACE-START") start)
+                 (list (defconstantish relocatable (symbolicate space "-space-start") start)
                        ;; alien-linkage-space-size is DEFCONSTANTed outside of the loop
                        ;; no #define of STATIC-SPACE-END is wanted in genesis/sbcl.h
                        (cond ((eq space 'alien-linkage) nil) ; emit neither -END nor -SIZE
                              ((or (eq space 'static) relocatable)
-                              `(defconstant ,(symbolicate space "-SPACE-SIZE") ,size))
+                              `(defconstant ,(symbolicate space "-space-size") ,size))
                              (t
-                              `(defconstant ,(symbolicate space "-SPACE-END") ,ptr)))))))
+                              `(defconstant ,(symbolicate space "-space-end") ,ptr)))))))
              spaces)))
       `(progn
          ,@small-space-forms
@@ -424,5 +424,5 @@
       `(dpb 0 (byte 20 2) ,tagged-nil)
       0))
 
-(push '("SB-VM" +c-callable-fdefns+ +common-static-symbols+)
+(push '("sb-vm" +c-callable-fdefns+ +common-static-symbols+)
       *!removable-symbols*)

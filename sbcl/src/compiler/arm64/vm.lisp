@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defconstant-eqx +fixup-kinds+ #(:absolute :cond-branch :uncond-branch :layout-id :ubfm-imms
                                  :pc-relative :pc-relative-ldr-str :ldr-str :move-wide)
@@ -21,7 +21,7 @@
 (defglobal *register-names* (make-array 32 :initial-element nil))
 
 (macrolet ((defreg (name offset)
-             (let ((offset-sym (symbolicate name "-OFFSET")))
+             (let ((offset-sym (symbolicate name "-offset")))
                `(progn
                   (defconstant ,offset-sym ,offset)
                   (setf (svref *register-names* ,offset-sym) ,(symbol-name name))))))
@@ -259,8 +259,8 @@
 ;;;; Make some random tns for important registers.
 
 (macrolet ((defregtn (name sc)
-               (let ((offset-sym (symbolicate name "-OFFSET"))
-                     (tn-sym (symbolicate name "-TN")))
+               (let ((offset-sym (symbolicate name "-offset"))
+                     (tn-sym (symbolicate name "-tn")))
                  `(defglobal ,tn-sym
                    (make-random-tn (sc-or-lose ',sc) ,offset-sym)))))
 

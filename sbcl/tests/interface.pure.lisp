@@ -51,11 +51,11 @@
 ;;; reported by cliini on #lisp IRC 2003-05-30, fixed in sbcl-0.8.0.1x
 ;;; by CSR)
 (with-test (:name (apropos-list :external-only))
-  (assert (= (length (apropos-list "" "CL"))
-             (length (apropos-list "" "CL" t))))
+  (assert (= (length (apropos-list "" "cl"))
+             (length (apropos-list "" "cl" t))))
   (assert (< 0
-             (length (apropos-list "" "SB-VM" t))
-             (length (apropos-list "" "SB-VM")))))
+             (length (apropos-list "" "sb-vm" t))
+             (length (apropos-list "" "sb-vm")))))
 
 (with-test (:name :apropos-symbol-values)
   (let ((string
@@ -82,7 +82,7 @@
 #+sb-doc
 (with-test (:name (documentation :sb-ext))
   ;; We should have documentation for our extension package:
-  (assert (documentation (find-package "SB-EXT") t)))
+  (assert (documentation (find-package "sb-ext") t)))
 
 ;;; DECLARE should not be a special operator
 (with-test (:name (declare :not special-operator-p))

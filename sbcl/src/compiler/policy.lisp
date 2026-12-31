@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; a value for an optimization declaration
 (deftype policy-quality () '(integer 0 3))
@@ -333,7 +333,7 @@ dynamic scoping on restrictions."
 ;;; THING. EXPR is a form which accesses optimization qualities by
 ;;; referring to them by name, e.g. (> SPEED SPACE).
 (defmacro policy (thing expr &optional (coercion-fn '%coerce-to-policy))
-  (let* ((n-policy (make-symbol "P"))
+  (let* ((n-policy (make-symbol "p"))
          (binds (loop for index downfrom -1
                       for name across +policy-primary-qualities+
                       collect `(,name (%policy-quality ,n-policy ,index))))

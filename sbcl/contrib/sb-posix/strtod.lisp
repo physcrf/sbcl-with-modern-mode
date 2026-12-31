@@ -1,4 +1,4 @@
-(in-package "SB-POSIX")
+(in-package "sb-posix")
 
 (defun strtod (string)
   "Parse STRING into a double-precision float.

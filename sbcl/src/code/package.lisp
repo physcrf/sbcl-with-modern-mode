@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; the SYMBOL-TABLE structure
 
@@ -36,7 +36,7 @@
 ;;;       symbol whose name is spelled "NIL" have the identical strange hash
 ;;;       so that the hash is a pure function of the name's characters.
 
-(sb-xc:defstruct (symtbl-magic (:conc-name "SYMTBL-")
+(sb-xc:defstruct (symtbl-magic (:conc-name "symtbl-")
                   (:copier nil)
                   (:predicate nil)
                   (:constructor make-symtbl-magic (hash1-mask hash1-c hash2-mask)))
@@ -53,7 +53,7 @@
   )
 
 (sb-xc:defstruct (symbol-table
-                  (:conc-name "SYMTBL-")
+                  (:conc-name "symtbl-")
                   (:predicate nil)
                   (:constructor %make-symbol-table
                                 (%cells size &aux (free size)))
@@ -183,15 +183,14 @@ body. Body can begin with declarations."
     (1- (length
          #1=(remove-if
              (lambda (n)
-               (and n
-                    (not (find-package n))))
-             #(nil "KEYWORD" "COMMON-LISP" "COMMON-LISP-USER" "SB-KERNEL" "SB-SYS"
-               "SB-VM" "SB-IMPL" "SB-THREAD" "SB-APROF" "SB-UNIX"
-               "SB-DEBUG" "SB-C" "SB-ALIEN-INTERNALS" "SB-PCL" "SB-DI" "SB-INT" "SB-LOOP"
-               "SB-ALIEN" "SB-EXT" "SB-PRETTY" "SB-FASL" "SB-ASSEM" "SB-BIGNUM" "SB-FORMAT"
-               "SB-DISASSEM" "SB-REGALLOC"  "SB-EVAL" "SB-SEQUENCE" "SB-MOP"
-               "SB-BROTHERTREE" "SB-UNICODE" "SB-GRAY" "SB-WALKER" "SB-PROFILE"
-               "SB-WIN32" "SB-INTERPRETER" "SB-LOCKLESS"
+               (and n (not (find-package n))))
+             #(nil "keyword" "common-lisp" "common-lisp-user" "sb-kernel" "sb-sys"
+               "sb-vm" "sb-impl" "sb-thread" "sb-aprof" "sb-unix"
+               "sb-debug" "sb-c" "sb-alien-internals" "sb-pcl" "sb-di" "sb-int" "sb-loop"
+               "sb-alien" "sb-ext" "sb-pretty" "sb-fasl" "sb-assem" "sb-bignum" "sb-format"
+               "sb-disassem" "sb-regalloc"  "sb-eval" "sb-sequence" "sb-mop"
+               "sb-brothertree" "sb-unicode" "sb-gray" "sb-walker" "sb-profile"
+               "sb-win32" "sb-interpreter" "sb-lockless"
                #.(sb-cold::backend-asm-package-name))))))
 
   #+sb-xc-host
@@ -199,4 +198,4 @@ body. Body can begin with declarations."
 
 #+sb-xc-host
 (defun package-id (name)
-  (position (sb-xc:package-name name) *preassigned-package-ids* :test #'string-equal))
+  (position (sb-xc:package-name name) *preassigned-package-ids* :test #'string=))

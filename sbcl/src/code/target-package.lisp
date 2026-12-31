@@ -19,7 +19,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; Thread safety
 ;;;;
@@ -823,18 +823,7 @@ error if any of PACKAGES is not a valid package designator."
     (or (and base
              (package-%local-nicknames base)
              (pkgnick-search-by-name string base))
-        (%get-package string *all-packages*)
-        #+modern
-        ;; Legacy ANSI-style sources name packages in uppercase.  Package
-        ;; names in a modern image are lowercase, so retry the designator
-        ;; with its lowercase spelling.
-        (when *modernized*
-          (let ((lower (string-downcase string)))
-            (unless (string= lower string)
-              (or (and base
-                       (package-%local-nicknames base)
-                       (pkgnick-search-by-name lower base))
-                  (%get-package lower *all-packages*))))))))
+        (%get-package string *all-packages*))))
 
 (defun find-package (package-designator)
   "If PACKAGE-DESIGNATOR is a package, it is returned. Otherwise PACKAGE-DESIGNATOR
@@ -1025,7 +1014,7 @@ Experimental: interface subject to change."
     (with-single-package-locked-error
         (:package package "adding ~A as a local nickname for ~A"
                   nick actual))
-    (when (member nick '("CL" "COMMON-LISP" "KEYWORD") :test #'string-equal)
+    (when (member nick '("cl" "common-lisp" "keyword") :test #'string=)
       (signal-package-cerror
        actual
        "Continue, use it as local nickname anyways."
@@ -1447,12 +1436,6 @@ Experimental: interface subject to change."
                             (values name end)
                             (values (subseq name start end)
                                     (- end start)))))
-                #+modern-native
-                (when (and *fold-symbol-case* (stringp name))
-                  (let ((lower (string-downcase name)))
-                    (unless (eq lower name)
-                      (setq name lower
-                            length (length lower)))))
                 (,function name length ,package-lookup ,@more-args))))
 
   (defun intern (name &optional (package (sane-package)))
@@ -2298,19 +2281,21 @@ PACKAGE."
 ;;; This is a necessity due to the fact that historically all packages got renamed
 ;;; during warm build, and all INTERN / FIND-SYMBOL calls had to continue to work.
 ;;; Now we rename packages for the _next_ build, but the principle remains.
-(in-package "SB-C")
+(in-package :sb-c)
 (defun find-package-xform (package)
-  ;; If you make KEYWORD, CL, COMMON-LISP, CL-USER, or COMMON-LISP-USER
+  ;; If you make keyword, cl, common-lisp, cl-user, or common-lisp-user
   ;; a local nickname of something, I kinda think you deserve to lose,
   ;; never mind that we permit it. You'll probably want to declare INTERN
   ;; and FIND-SYMBOL as notinline.
+  ;; Standard package names are matched exactly.  "CL" is not an alias
+  ;; for "cl".
   (let* ((string (string (lvar-value package)))
-         (std-pkg (cond ((string-equal string "KEYWORD") "KEYWORD")
-                        ((or (string-equal string "COMMON-LISP") (string-equal string "CL"))
-                         "CL")
-                        ((or (string-equal string "COMMON-LISP-USER")
-                             (string-equal string "CL-USER"))
-                         "CL-USER"))))
+         (std-pkg (cond ((string= string "keyword") :keyword)
+                        ((member string '("common-lisp" "cl") :test #'string=)
+                         :cl)
+                        ((member string '("common-lisp-user" "cl-user")
+                                 :test #'string=)
+                         :cl-user))))
     ;; the 2nd value return value of T means that this form's value is the
     ;; package, otherwise this form is an argument to the finding function.
     (if std-pkg

@@ -133,8 +133,8 @@
                 (make-instance 'instruction-set
                  :name ',name
                  :package ,(if (eq name :sb-simd)
-                               (find-package "SB-SIMD")
-                               (find-package (concatenate 'string "SB-SIMD-" (string name))))
+                               (find-package "sb-simd")
+                               (find-package (concatenate 'string "sb-simd-" (string name))))
                  :test (lambda () (and ,@(decode :test #'identity)))
                  :includes (list ,@(decode :include #'decode-include)))))
           ,@(decode :scalars (record-decoder 'value-record))

@@ -15,7 +15,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-LOCKLESS")
+(in-package :sb-lockless)
 
 (export '(make-ordered-list lfl-insert lfl-delete lfl-find
           lfl-insert*/t lfl-delete*/t lfl-find*/t
@@ -282,7 +282,7 @@
               (return t))))))))
 
 (defmacro define-variation (name type compare< compare=)
-  (let ((search (symbolicate "LFL-SEARCH/" name)))
+  (let ((search (symbolicate "lfl-search/" name)))
     `(progn
        (declaim (ftype (sfunction (,@(if (eq type 't) '(linked-list)) list-node ,type)
                                   (values list-node list-node))
@@ -294,32 +294,32 @@
                (key (truly-the ,type key)))
            (lfl-search-macro ,compare< ,type)))
 
-       (defun ,(symbolicate "LFL-INSERT/" name) (list key data)
+       (defun ,(symbolicate "lfl-insert/" name) (list key data)
          (declare (linked-list list) (,type key))
          (let ((head (list-head list)))
            (lfl-insert-macro ,search ,compare= ,type)))
        ;; same as INSERT, but starting from any node
-       (defun ,(symbolicate "LFL-INSERT*/" name) (list head key data)
+       (defun ,(symbolicate "lfl-insert*/" name) (list head key data)
          (declare (linked-list list) (ignorable list) (,type key))
          (lfl-insert-macro ,search ,compare= ,type))
 
-       (defun ,(symbolicate "LFL-DELETE/" name) (list key)
+       (defun ,(symbolicate "lfl-delete/" name) (list key)
          (declare (linked-list list) (,type key))
          (let ((head (list-head list)))
            (lfl-delete-macro ,search ,compare= ,type)))
        ;; same as DELETE, but starting from any node
-       (defun ,(symbolicate "LFL-DELETE*/" name) (list head key)
+       (defun ,(symbolicate "lfl-delete*/" name) (list head key)
          (declare (linked-list list) (ignorable list) (,type key))
          (lfl-delete-macro ,search ,compare= ,type))
 
-       (defun ,(symbolicate "LFL-FIND/" name) (list key)
+       (defun ,(symbolicate "lfl-find/" name) (list key)
          (declare (linked-list list) (,type key))
          (let ((node (,search ,@(if (eq type 't) '(list)) (list-head list) key)))
            (when (and (not (endp node))
                       (,compare= key (truly-the ,type (node-key node))))
              node)))
        ;; same as FIND, but starting from any node
-       (defun ,(symbolicate "LFL-FIND*/" name) (list head key)
+       (defun ,(symbolicate "lfl-find*/" name) (list head key)
          (declare (linked-list list) (ignorable list) (,type key))
          (let ((node (,search ,@(if (eq type 't) '(list)) head key)))
            (when (and (not (endp node))

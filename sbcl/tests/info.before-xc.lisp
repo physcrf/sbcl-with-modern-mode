@@ -13,7 +13,7 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(in-package "SB-KERNEL")
+(in-package "sb-kernel")
 
 (/show "beginning tests/info.before-xc.lisp")
 
@@ -22,7 +22,7 @@
 (assert (cl:constantp 'sb-vm:vector-data-offset))
 (assert (integerp (symbol-value 'sb-vm:vector-data-offset)))
 
-(in-package "SB-IMPL")
+(in-package "sb-impl")
 
 (let ((foo-iv (packed-info-insert +nil-packed-infos+ +no-auxiliary-key+
                                   5 "hi 5"))

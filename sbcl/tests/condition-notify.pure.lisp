@@ -1,5 +1,5 @@
 #-sb-thread (invoke-restart 'run-tests::skip-file)
-(use-package "SB-THREAD")
+(use-package "sb-thread")
 
 ;;; A few remarks about this:
 ;;; 1) this test is quite strange/bad because it relies on luck and timing.

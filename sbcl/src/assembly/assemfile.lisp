@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; a list of (NAME LABEL OFFSET) for every entry point
 (defvar *entry-points* nil)
@@ -221,7 +221,7 @@
          (return-style (or (cadr (assoc :return-style options)) :raw))
          (cost (or (cadr (assoc :cost options)) 247))
          (vop (or (cadr (assoc :vop-var options))
-                  (make-symbol "VOP"))))
+                  (make-symbol "vop"))))
     ;; :full-call-no-return entails the call site behavior for :full-call
     ;; without automatic insertion of the return sequence. This avoids some confusion
     ;; on the part of the human reading the code, especially if the asm routine

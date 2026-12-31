@@ -41,21 +41,22 @@
                     (boundp symbol)
                     (member :modern-native (symbol-value symbol))))))))
 
-(defpackage #.(if (native-build-p) "sb-cold" "SB-COLD")
-  (:use "CL")
-  (:export genesis))
+(defpackage :sb-cold
+  (:use :cl)
+  (:export :genesis))
 
 #+nil ; change to #+sbcl if desired, but at your own risk!
 (when (sb-sys:find-dynamic-foreign-symbol-address "show_gc_generation_throughput")
   (setf (extern-alien "show_gc_generation_throughput" int) 1))
 
 #+sbcl ; prevent "illegal to redefine standard type: RATIONAL" etc
-(when (member "SB-XC" (package-nicknames "CL") :test 'string=)
-  (sb-ext:unlock-package "CL")
-  (rename-package "CL" "COMMON-LISP" '("CL"))
-  (sb-ext:lock-package "CL"))
+(when (member (if (member :modern *features*) "sb-xc" "SB-XC")
+              (package-nicknames :cl) :test 'string=)
+  (sb-ext:unlock-package :cl)
+  (rename-package :cl :common-lisp '(:cl))
+  (sb-ext:lock-package :cl))
 
-(in-package "SB-COLD")
+(in-package :sb-cold)
 
 (defvar *modern-native*
   (or (and (boundp 'cl-user::*sbcl-modern-native*)
@@ -79,9 +80,11 @@
 ;;; In a native build the target packages and symbols are created lowercase.
 ;;; Bootstrap scripts still spell designators in ANSI uppercase, so install
 ;;; the compatibility wrappers before any package or symbol data is read.
-(when *modern-native*
+(when (or *modern-native* (member :modern *features*))
   ;; Resolve relative to this file so that scripts loaded from elsewhere
   ;; (e.g. tests/genheaders.test.sh) still find the host compatibility layer.
+  ;; This is solely for loading ANSI-style build scripts in a finished
+  ;; modern image; the image's own package API remains strict.
   (load (merge-pathnames "modern-native-host.lisp" *load-pathname*)))
 
 ;;; Helpers for the few scripts that run in CL-USER.  In a native build

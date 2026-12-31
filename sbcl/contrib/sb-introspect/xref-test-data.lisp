@@ -9,7 +9,7 @@
 
 (defpackage :sb-introspect-test/xref
   (:import-from #:test-util #:deftest)
-  (:use "SB-INTROSPECT" "CL"))
+  (:use "sb-introspect" "cl"))
 
 (in-package :sb-introspect-test/xref)
 

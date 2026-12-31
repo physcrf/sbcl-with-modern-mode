@@ -30,7 +30,7 @@
     (dotimes (i n-trials)
       (setq *count-found* 0)
       (sb-thread:signal-semaphore trigger-sem n-threads)
-      (rename-package *pkgname* *pkgname* '("SFP"))
+      (rename-package *pkgname* *pkgname* '("sfp"))
       (sb-thread:wait-on-semaphore trial-completion-sem :n n-threads)
       (rename-package *pkgname* *pkgname* nil)
       ;; (format t "~&Trial ~d: ~d~%" (1+ i) *count-found*)

@@ -1,5 +1,11 @@
 # 给 SBCL 加 modern mode：现状、方案与路线
 
+> 注：本文是早期方案与路线记录。最终实现选择严格区分大小写的包名，
+> 不保留 `FIND-PACKAGE`/`DEFPACKAGE` 的大写回退；转换式 modern 路径、
+> `modernize-image` 和运行期内部大小写折叠均已删除，构建脚本的 ANSI 兼容
+> 只存在于构建期宿主 shim 中。
+
+
 > 本文所说的 modern mode 指 Allegro CL / CLISP `-modern` 那种
 > **lowercase-preferred, case-sensitive** 模式，而不是“现代编辑器模式”。
 >

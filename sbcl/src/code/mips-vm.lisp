@@ -1,6 +1,6 @@
 ;;; This file contains the MIPS specific runtime stuff.
 ;;;
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun machine-type ()
   "Returns a string describing the type of the local machine."

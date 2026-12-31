@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Data object ref/set stuff.
 
@@ -485,21 +485,21 @@
 
 (macrolet ((define-raw-slot-word-vops (name value-sc value-primtype)
              `(progn
-                (define-full-reffer ,(symbolicate "%RAW-INSTANCE-REF/" name) * instance-slots-offset
+                (define-full-reffer ,(symbolicate "%raw-instance-ref/" name) * instance-slots-offset
                   instance-pointer-lowtag (,value-sc) ,value-primtype
-                  ,(symbolicate "%RAW-INSTANCE-REF/" name))
-                (define-full-setter ,(symbolicate "%RAW-INSTANCE-SET/" name) * instance-slots-offset
+                  ,(symbolicate "%raw-instance-ref/" name))
+                (define-full-setter ,(symbolicate "%raw-instance-set/" name) * instance-slots-offset
                   instance-pointer-lowtag (,value-sc) ,value-primtype
-                  ,(symbolicate "%RAW-INSTANCE-SET/" name))
-                (define-full-casser ,(symbolicate "RAW-INSTANCE-CAS/" name) instance instance-slots-offset
+                  ,(symbolicate "%raw-instance-set/" name))
+                (define-full-casser ,(symbolicate "raw-instance-cas/" name) instance instance-slots-offset
                   instance-pointer-lowtag (,value-sc) ,value-primtype
-                  ,(symbolicate "%RAW-INSTANCE-CAS/" name)))))
+                  ,(symbolicate "%raw-instance-cas/" name)))))
   (define-raw-slot-word-vops word unsigned-reg unsigned-num)
   (define-raw-slot-word-vops signed-word signed-reg signed-num))
 
 (macrolet ((define-raw-slot-float-vops (name value-primtype value-sc size format &optional complexp)
-             (let ((ref-vop (symbolicate "%RAW-INSTANCE-REF/" name))
-                   (set-vop (symbolicate "%RAW-INSTANCE-SET/" name)))
+             (let ((ref-vop (symbolicate "%raw-instance-ref/" name))
+                   (set-vop (symbolicate "%raw-instance-set/" name)))
                `(progn
                   (,(if complexp
                         'define-complex-float-reffer

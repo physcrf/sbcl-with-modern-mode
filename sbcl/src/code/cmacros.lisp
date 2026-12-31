@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; Source transforms are used by the compiler to make code more
 ;;;; canonical so that the compiler can compile it futher; they are

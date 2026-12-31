@@ -31,7 +31,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (defmethod allocate-instance ((class funcallable-standard-class) &rest initargs)
   (declare (inline ensure-class-finalized))

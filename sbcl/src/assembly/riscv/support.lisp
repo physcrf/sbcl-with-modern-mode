@@ -9,13 +9,13 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun generate-call-sequence (name style vop options)
   (declare (ignore vop options))
   (ecase style
     (:raw
-     (let ((ra (make-symbol "RA")))
+     (let ((ra (make-symbol "ra")))
        (values
         `((inst jal ,ra (make-fixup ',name :assembly-routine)))
         `((:temporary (:sc descriptor-reg :from (:eval 0) :to (:eval 1)

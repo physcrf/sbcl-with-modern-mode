@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 ;;; This is for generating runtime/genesis/constants.h
 ;;; (The strings are only used in C code and are relatively unimportant)
@@ -46,7 +46,7 @@
                       (type-specifier
                        (specifier-type
                         `(simple-array ,(sb-vm:saetp-specifier saetp) (*))))
-                      (symbolicate "OBJECT-NOT-"
+                      (symbolicate "object-not-"
                                    (sb-vm:saetp-primitive-type-name saetp))))
                    sb-vm:*specialized-array-element-type-properties*)
               (let ((unboxed-vectors
@@ -80,8 +80,8 @@
                                   type
                                   (type-specifier (specifier-type type)))))
                        (if (symbolp x)
-                           (list* (normalize-type x) (symbolicate "OBJECT-NOT-" x "-ERROR") 1)
-                           (list* (normalize-type (car x)) (symbolicate (second x) "-ERROR")
+                           (list* (normalize-type x) (symbolicate "object-not-" x "-error") 1)
+                           (list* (normalize-type (car x)) (symbolicate (second x) "-error")
                                   (if (stringp (car x))
                                       (third x)
                                       1)))))

@@ -7,7 +7,7 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; basic protocol
 (define-condition sequence:protocol-unimplemented (type-error

@@ -676,7 +676,7 @@
              1)))
 
 (with-test (:name :sign-extend
-            :implemented-on (:vop-existsp "SB-VM:MASK-SIGNED-FIELD-WORD/C" :named))
+            :implemented-on (:vop-existsp "sb-vm:mask-signed-field-word/c" :named))
   (assert (= (count 'sb-c::mask-signed-field
                     (ir-calls
                      `(lambda (a)

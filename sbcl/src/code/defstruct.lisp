@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (/show0 "code/defstruct.lisp 15")
 
@@ -383,8 +383,8 @@
                     (dd-constructors dd)))
          (print-method
           (when (dd-print-option dd)
-            (let* ((x (make-symbol "OBJECT"))
-                   (s (make-symbol "STREAM"))
+            (let* ((x (make-symbol "object"))
+                   (s (make-symbol "stream"))
                    (fname (dd-printer-fname dd))
                    (depthp (eq (dd-print-option dd) :print-function)))
               ;; Giving empty :PRINT-OBJECT or :PRINT-FUNCTION options
@@ -686,7 +686,7 @@ requires exactly~;accepts at most~] one argument" keyword syntax-group)
        ;; not be the same as using the given name directly as an accessor.
        (setf (dd-conc-name dd) (if arg (string arg))))
       (:constructor ; takes 0 to 2 arguments.
-       (destructuring-bind (&optional (cname (symbolicate "MAKE-" name))
+       (destructuring-bind (&optional (cname (symbolicate "make-" name))
                                       (lambda-list nil ll-supplied-p)) args
          (setf lambda-list
                (cond ((not cname)
@@ -714,9 +714,9 @@ requires exactly~;accepts at most~] one argument" keyword syntax-group)
                (dd-constructors dd) ; preserve order, just because
                (nconc (dd-constructors dd) (list (cons cname lambda-list))))))
       (:copier
-       (setf (dd-copier-name dd) (if arg-p arg (symbolicate "COPY-" name))))
+       (setf (dd-copier-name dd) (if arg-p arg (symbolicate "copy-" name))))
       (:predicate
-       (setf (dd-predicate-name dd) (if arg-p arg (symbolicate name "-P"))))
+       (setf (dd-predicate-name dd) (if arg-p arg (symbolicate name "-p"))))
       (:include
        (setf (dd-include dd) args))
       ((:print-function :print-object)
@@ -826,7 +826,7 @@ unless :NAMED is also specified.")))
                       nil)
                     (append (or (keyword-ctors)
                                 (unless (boa-ctors)
-                                  `((,(symbolicate "MAKE-" name) . :default))))
+                                  `((,(symbolicate "make-" name) . :default))))
                             (boa-ctors))))))
 
       ;; POSITION is constant-foldable, but folding happens _after_ transforming to
@@ -838,11 +838,11 @@ unless :NAMED is also specified.")))
                    `(logbitp ,(position bit-name +dd-option-names+) seen-options)))
         (when (and (not (option-present-p :predicate))
                    (or (dd-class-p dd) named-p))
-          (setf (dd-predicate-name dd) (symbolicate name "-P")))
+          (setf (dd-predicate-name dd) (symbolicate name "-p")))
         (unless (option-present-p :conc-name)
           (setf (dd-conc-name dd) (string (gensymify* name "-"))))
         (unless (option-present-p :copier)
-          (setf (dd-copier-name dd) (symbolicate "COPY-" name)))))
+          (setf (dd-copier-name dd) (symbolicate "copy-" name)))))
     seen-options))
 
 ;;; Given name and options and slot descriptions (and possibly doc
@@ -1978,7 +1978,7 @@ or they must be declared locally notinline at each call site.~@:>"
                           (if (eq val '.do-not-initialize-slot.) 0 val)))
                   slots values)
             (cons operator vals))
-          (let ((temp (make-symbol "OBJ")))
+          (let ((temp (make-symbol "obj")))
             `(let ((,temp (make-array ,length
                                       :element-type ',(dd-%element-type dd))))
                ,@(mapcar (lambda (x) `(setf (aref ,temp ,(cdr x))  ',(car x)))

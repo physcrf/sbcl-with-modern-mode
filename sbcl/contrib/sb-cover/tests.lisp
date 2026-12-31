@@ -1,4 +1,4 @@
-(in-package "SB-COVER-TEST")
+(in-package "sb-cover-test")
 
 ;;; No instrumentation
 (sb-cover:clear-coverage)

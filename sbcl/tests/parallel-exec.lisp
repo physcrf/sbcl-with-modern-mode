@@ -47,7 +47,7 @@
               ;; the JRCXZ instruction, which can only take an 8-bit signed disp.
               ;; The extra few bytes needed to call synchronous-trap are
               ;; just enough to fail to encode the JRCXZ.
-              (find-symbol "SYNCHRONOUS-TRAP" "SB-VM")
+              (find-symbol "synchronous-trap" "sb-vm")
               (find :gs-seg sb-impl:+internal-features+))
     (push :test-aprof *features*))
 (in-package run-tests)
@@ -223,7 +223,7 @@
                      #+test-aprof (progn (sb-aprof::aprof-stop) (sb-aprof:aprof-show))
                      (when (member :allocator-metrics sb-impl:+internal-features+)
                        (format t "~2&Allocator histogram:~%")
-                       (funcall (intern "PRINT-ALLOCATOR-HISTOGRAM" "SB-THREAD")))
+                       (funcall (intern "print-allocator-histogram" "sb-thread")))
                      #+test-sprof
                      (sb-sprof:report :type :flat
                                       :stream (if (sb-ext:posix-getenv "SBCL_TEST_NO_SUMMARIZE")

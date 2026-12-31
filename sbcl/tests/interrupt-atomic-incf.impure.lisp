@@ -1,6 +1,6 @@
 #-sb-thread (invoke-restart 'run-tests::skip-file)
 
-(use-package "SB-THREAD")
+(use-package "sb-thread")
 
 (defstruct counter (n 0 :type sb-vm:word))
 (defvar *interrupt-counter* (make-counter))

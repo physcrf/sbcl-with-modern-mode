@@ -9,11 +9,11 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-SPARC-ASM")
+(in-package :sb-sparc-asm)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   ;; Imports from this package into SB-VM
-  (import '(reg-tn-encoding) "SB-VM")
+  (import '(reg-tn-encoding) :sb-vm)
   ;; Imports from SB-VM into this package
   (import '(;; SBs and SCs
             sb-vm::zero sb-vm::immediate-constant

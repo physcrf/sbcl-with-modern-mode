@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;;; (We used to pre-allocate generic function caches here, but we let
 ;;; the GC deal with that stuff these days)

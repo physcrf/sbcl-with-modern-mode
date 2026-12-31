@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-ASSEM")
+(in-package :sb-assem)
 
 ;;;; assembly control parameters
 
@@ -1653,10 +1653,7 @@
            ;; By using an unusual convention of a symbol with #\: in its name,
            ;; FIND-SYMBOL reliably tests whether a macro is defined without further
            ;; using FBOUNDP or MACRO-FUNCTION.
-           (let ((macro (find-symbol #+modern
-                                     (sb-impl::modernized-name
-                                      (format nil "M:~A" (string op)))
-                                     #-modern (format nil "M:~A" (string op))
+           (let ((macro (find-symbol (format nil "m:~a" (string op))
                                      *backend-instruction-set-package*)))
              (when macro
                (return-from inst `(,macro ,@args))))
@@ -1963,7 +1960,7 @@
                   `((when (segment-run-scheduler ,segment-name)
                       (schedule-pending-instructions ,segment-name))
                     ,@emitter))
-            (let ((flet-name (make-symbol (concatenate 'string "ENCODE-"
+            (let ((flet-name (make-symbol (concatenate 'string "encode-"
                                                        (string fun-name))))
                   (inst-name '#:inst))
               (setf emitter `((flet ((,flet-name (,segment-name)
@@ -2014,7 +2011,7 @@
 ;;; anonymous macros somehow failed.
 (defmacro define-instruction-macro (name lambda-list &body body)
   (let ((macro (package-symbolicate
-                *backend-instruction-set-package* "M:" name)))
+                *backend-instruction-set-package* "m:" name)))
     `(progn
        ;; Ensure that it does not exist as a directly encodable instruction
        (remhash ',(find-symbol (string name) *backend-instruction-set-package*)
@@ -2141,5 +2138,5 @@
     (perform-jump-to-jump-elimination (section-start section) label->stmt)))
 
 ;; Remove macros that users should not invoke
-(push '("SB-ASSEM" define-instruction define-instruction-macro)
+(push '("sb-assem" define-instruction define-instruction-macro)
       *!removable-symbols*)

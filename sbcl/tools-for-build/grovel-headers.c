@@ -139,7 +139,7 @@ main(int argc, char __attribute__((unused)) *argv[])
 #ifdef _WIN32
     #include "grovel-headers-win32.inc"
 #else
-    printf("(in-package \"SB-ALIEN\")\n\n");
+    printf("(in-package \"sb-alien\")\n\n");
 
     printf (";;;flags for dlopen()\n");
 
@@ -147,7 +147,7 @@ main(int argc, char __attribute__((unused)) *argv[])
     defconstant ("rtld-now", RTLD_NOW);
     defconstant ("rtld-global", RTLD_GLOBAL);
 
-    printf("\n(in-package \"SB-UNIX\")\n\n");
+    printf("\n(in-package \"sb-unix\")\n\n");
 
 #if defined LISP_FEATURE_OS_THREAD_STACK
     defconstant("pthread-min-stack", PTHREAD_STACK_MIN);
@@ -371,7 +371,7 @@ main(int argc, char __attribute__((unused)) *argv[])
 
 #ifdef LISP_FEATURE_BSD
     printf(";;; sysctl(3) names\n");
-    printf("(in-package \"SB-IMPL\")\n");
+    printf("(in-package \"sb-impl\")\n");
     defconstant("ctl-kern", CTL_KERN);
     defconstant("ctl-hw", CTL_HW);
     defconstant("ctl-maxname", CTL_MAXNAME);

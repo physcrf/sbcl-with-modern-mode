@@ -2,7 +2,7 @@
 ;; We extract the API from https://github.com/aquynh/capstone/blob/master/include/capstone.h
 ;; We follow the file order and names as much as possible
 
-(defpackage "SB-CAPSTONE"
+(defpackage "sb-capstone"
   (:use :common-lisp)
   (:use :sb-alien)
   (:export
@@ -135,7 +135,7 @@
    ;; Helper function
    #:cs-open-for-target))
 
-(in-package "SB-CAPSTONE")
+(in-package "sb-capstone")
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (setf (sb-int:system-package-p *package*) t))
 

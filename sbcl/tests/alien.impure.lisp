@@ -612,7 +612,7 @@
                 val)
                #x-deadbeefcafebab))))
 
-(cl:in-package "SB-KERNEL")
+(cl:in-package "sb-kernel")
 (test-util:with-test (:name :hash-consing)
   (assert (eq (parse-alien-type '(integer 9) nil)
               (parse-alien-type '(integer 9) nil)))

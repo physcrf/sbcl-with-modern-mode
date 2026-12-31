@@ -4,7 +4,7 @@
 ;;;; more information.
 ;;;;
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; Deduce equivalence between compiled code components so that all but
 ;;; one canonical representative of each can be eliminated.

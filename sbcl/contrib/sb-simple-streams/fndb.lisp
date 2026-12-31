@@ -6,7 +6,7 @@
 ;;; who placed the code in the public domain.  Sbcl port by Rudi
 ;;; Schlatte.
 
-(in-package "COMMON-LISP")
+(in-package "common-lisp")
 
 ;; .../compiler/knownfun.lisp
 

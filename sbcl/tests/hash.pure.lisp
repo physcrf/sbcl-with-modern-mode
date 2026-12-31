@@ -300,7 +300,7 @@
   (assert (= (length (hash-table-freelist *tbl*)) 21))
   ;; And the smashed cell was used.
   (assert (null (hash-table-smashed-cells *tbl*)))
-  (setf (gethash (make-symbol "SANDWICH") *tbl*) 8)
+  (setf (gethash (make-symbol "sandwich") *tbl*) 8)
   ;; Now one item should have been popped
   (assert (= (length (hash-table-freelist *tbl*)) 20))
   ;; should have used up the smashed cell
@@ -470,7 +470,7 @@
     (try 'sb-int:murmur-hash-word/fixnum)))
 
 (with-test (:name :instance-or-number-or-null-hash
-            :implemented-on (:vop-existsp "SB-VM::ASH-LEFT-MODFX"))
+            :implemented-on (:vop-existsp "sb-vm::ash-left-modfx"))
   (flet ((get-callees (x-type)
            (ctu:find-named-callees
             (compile nil `(lambda (x) (sxhash (the ,x-type x)))))))

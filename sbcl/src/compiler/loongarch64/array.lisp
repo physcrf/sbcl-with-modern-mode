@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Allocator for the array header.
 (define-vop (make-array-header)
@@ -104,8 +104,8 @@
 ;;; elements are represented in integer registers.
 (macrolet
     ((def-full-data-vector-frobs (type element-type &rest scs)
-       (let ((refname (symbolicate "DATA-VECTOR-REF/" type))
-             (setname (symbolicate "DATA-VECTOR-SET/" type)))
+       (let ((refname (symbolicate "data-vector-ref/" type))
+             (setname (symbolicate "data-vector-set/" type)))
          `(progn
             (define-full-reffer ,refname ,type
               vector-data-offset other-pointer-lowtag
@@ -114,8 +114,8 @@
             (define-full-setter ,setname ,type
               vector-data-offset other-pointer-lowtag ,scs ,element-type data-vector-set))))
      (def-partial-data-vector-frobs (type element-type size signed &rest scs)
-       (let ((refname (symbolicate "DATA-VECTOR-REF/" type))
-             (setname (symbolicate "DATA-VECTOR-SET/" type)))
+       (let ((refname (symbolicate "data-vector-ref/" type))
+             (setname (symbolicate "data-vector-set/" type)))
          `(progn
             (define-partial-reffer ,refname ,type
               ,size ,signed vector-data-offset other-pointer-lowtag ,scs
@@ -124,8 +124,8 @@
               ,size vector-data-offset other-pointer-lowtag ,scs
               ,element-type data-vector-set))))
      (def-float-data-vector-frobs (type format element-type size complexp &rest scs)
-       (let ((refname (symbolicate "DATA-VECTOR-REF/" type))
-             (setname (symbolicate "DATA-VECTOR-SET/" type)))
+       (let ((refname (symbolicate "data-vector-ref/" type))
+             (setname (symbolicate "data-vector-set/" type)))
          `(progn
             (,(if complexp
                   'define-complex-float-reffer
@@ -172,8 +172,8 @@
     ((def-small-data-vector-frobs (type bits)
        (let* ((elements-per-word (floor n-word-bits bits))
               (bit-shift (1- (integer-length elements-per-word)))
-              (refname (symbolicate "DATA-VECTOR-REF/" type))
-              (setname (symbolicate "DATA-VECTOR-SET/" type)))
+              (refname (symbolicate "data-vector-ref/" type))
+              (setname (symbolicate "data-vector-set/" type)))
          `(progn
             (define-vop (,refname)
               (:note "inline array access")
@@ -202,7 +202,7 @@
                 (inst s_andi result result ,(1- (ash 1 bits)))
                 ;; And fixnum-tag the result.
                 (inst slli.d value result n-fixnum-tag-bits)))
-            (define-vop (,(symbolicate "DATA-VECTOR-REF-C/" type))
+            (define-vop (,(symbolicate "data-vector-ref-c/" type))
               (:translate data-vector-ref)
               (:args (object :scs (descriptor-reg)))
               (:arg-types ,type
@@ -260,7 +260,7 @@
                   (inst or old old temp))
                 ;; Write the altered word back to the array.
                 (storew old lip vector-data-offset other-pointer-lowtag)))
-            (define-vop (,(symbolicate "DATA-VECTOR-SET-C/" type))
+            (define-vop (,(symbolicate "data-vector-set-c/" type))
               (:translate data-vector-set)
               (:args (object :scs (descriptor-reg))
                      (value :scs (unsigned-reg zero immediate)))

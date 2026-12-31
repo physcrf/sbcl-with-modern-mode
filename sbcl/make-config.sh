@@ -105,10 +105,12 @@ do
         then
             # :modern-native implies :modern; the latter is the public
             # "this image uses modern semantics" feature while the former
-            # tells the build that target names were born lowercase and
-            # that the finalization must not rename anything.
+            # tells the build that target names were born lowercase.
             WITH_FEATURES="$WITH_FEATURES :modern"
             modern_native=true
+        elif [ "$optarg" = "modern" ]
+        then
+            bad_option "--with-modern (converted build) has been removed; use --with-modern-native."
         fi
         ;;
       --without)
@@ -250,6 +252,12 @@ Options:
 
 EOF
   exit 1
+fi
+
+if [ "$modern_native" != true ]; then
+    echo "sbcl+ only supports the native modern build."
+    echo "Invoke make.sh with --with-modern-native and a modern host."
+    exit 1
 fi
 
 mkdir -p output

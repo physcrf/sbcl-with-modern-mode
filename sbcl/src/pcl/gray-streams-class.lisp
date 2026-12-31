@@ -8,7 +8,7 @@
 ;;;; This software is in the public domain and is provided with absolutely no
 ;;;; warranty. See the COPYING and CREDITS files for more information.
 
-(in-package "SB-GRAY")
+(in-package :sb-gray)
 
 (defclass fundamental-stream (standard-object stream)
   ((open-p :initform t :accessor stream-open-p))

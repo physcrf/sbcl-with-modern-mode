@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (defvar *break-on-signals* nil
   "When (TYPEP condition *BREAK-ON-SIGNALS*) is true, then calls to SIGNAL will
@@ -117,7 +117,7 @@
      ,@forms))
 ;;; This symbol isn't removed automatically because it's exported,
 ;;; but nothing can use it after the build is complete.
-(push '("SB-KERNEL" infinite-error-protect) *!removable-symbols*)
+(push '("sb-kernel" infinite-error-protect) *!removable-symbols*)
 
 ;;; a helper function for INFINITE-ERROR-PROTECT
 (defun infinite-error-protector ()

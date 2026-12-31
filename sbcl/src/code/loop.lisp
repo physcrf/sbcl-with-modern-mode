@@ -65,7 +65,7 @@
 ;;;;      United States of America
 ;;;;      +1-617-221-1000
 
-(in-package "SB-LOOP")
+(in-package :sb-loop)
 
 ;;;; The design of this LOOP is intended to permit, using mostly the same
 ;;;; kernel of code, up to three different "loop" macros:
@@ -286,14 +286,10 @@ code to be loaded.
 
 (defun loop-lookup-keyword (loop-token table)
   (and (symbolp loop-token)
-       (values (gethash #+modern (string-upcase (symbol-name loop-token))
-                        #-modern (symbol-name loop-token)
-                        table))))
+       (values (gethash (symbol-name loop-token) table))))
 
 (sb-xc:defmacro loop-store-table-data (symbol table datum)
-  `(setf (gethash #+modern (string-upcase (symbol-name ,symbol))
-                  #-modern (symbol-name ,symbol)
-                  ,table)
+  `(setf (gethash (symbol-name ,symbol) ,table)
          ,datum))
 
 ;;; "4.2.3 Type Specifiers" lists the standardized atomic type specifiers.
@@ -329,9 +325,7 @@ code to be loaded.
            (let ((ht (make-hash-table :size (max 10 (length entries))
                                       :test 'equal)))
              (dolist (x entries)
-               (setf (gethash #+modern (string-upcase (symbol-name (car x)))
-                              #-modern (symbol-name (car x))
-                              ht)
+               (setf (gethash (symbol-name (car x)) ht)
                      (cadr x)))
              ht)))
     (!make-loop-universe
@@ -407,7 +401,7 @@ code to be loaded.
                      (if cdr-non-null
                          (let* ((temp-p temp)
                                 (temp (or temp (load-time-value
-                                                (make-symbol "DSTEMP") t)))
+                                                (make-symbol "dstemp") t)))
                                 (body `(,@(loop-desetq-internal car
                                                                 `(car ,temp))
                                           (setq ,temp (cdr ,temp))
@@ -1516,9 +1510,7 @@ code to be loaded.
               :preposition-groups (mapcar #'ensure-list preposition-groups)
               :inclusive-permitted inclusive-permitted)))
     (dolist (name names)
-      (setf (gethash #+modern (string-upcase (symbol-name name))
-                     #-modern (symbol-name name)
-                     ht)
+      (setf (gethash (symbol-name name) ht)
             lp))
     lp))
 

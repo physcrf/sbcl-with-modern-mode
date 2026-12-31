@@ -38,67 +38,67 @@
         ;; all these keywords from the source form itself.
         (read-from-string "
          (;; :SB-AFTER-XC-CORE is essentially an option flag to make-host-2
-          :SB-AFTER-XC-CORE
+          :sb-after-xc-core
           ;; CONS-PROFILING sets the initial compiler policy which persists
           ;; into the default baseline policy. It has no relevance post-build
           ;; in as much as policy can be changed later arbitrarily.
-          :CONS-PROFILING
+          :cons-profiling
           ;; Used by nothing after compiling 'target-thread.lisp' or 'thread.c'
-          :SB-FUTEX :OS-THREAD-STACK
+          :sb-futex :os-thread-stack
           ;; These affect the BREAK instruction emitter, but the C code is able
           ;; to handle anything, and post-build we don't care which it is.
-          :UD2-BREAKPOINTS :INT4-BREAKPOINTS
+          :ud2-breakpoints :int4-breakpoints
           ;; Uses of OS-PROVIDES-DLOPEN and -DLADDR are confined to src/code/foreign.lisp
-          :OS-PROVIDES-DLOPEN :OS-PROVIDES-DLADDR
+          :os-provides-dlopen :os-provides-dladdr
           ;; more-or-less confined to serve-event, except for a test which now
           ;; detects whether COMPUTE-POLLFDS is defined and therefore testable.
-          :OS-PROVIDES-POLL
+          :os-provides-poll
           ;; Silly feature we add in because additive features are more sensible
           ;; than subtractive ones. So you opt out, not in, to having *LOAD-TRUENAME*
           ;; eagerly bound.
-          :ANSI-COMPLIANT-LOAD-TRUENAME
+          :ansi-compliant-load-truename
           ;; The final batch of symbols is strictly for C. The LISP_FEATURE_
           ;; prefix on the corresponding #define is unfortunate.
-          :GCC-TLS :USE-SYS-MMAP
+          :gcc-tls :use-sys-mmap
           ;;; Enforce using of posix semaphores on Darwin instead of dispatch.
-          :USE-DARWIN-POSIX-SEMAPHORES
+          :use-darwin-posix-semaphores
           ;; only for 'src/runtime/wrap.h'
-          :OS-PROVIDES-BLKSIZE-T
+          :os-provides-blksize-t
           ;; only for src/runtime/run-program.c
-          :OS-PROVIDES-CLOSE-RANGE-WRAPPER)"))
+          :os-provides-close-range-wrapper)"))
        (public-features
         (cons
          sb-impl::!sbcl-architecture
          (read-from-string "
-          (:COMMON-LISP :SBCL :MODERN :ANSI-CL :IEEE-FLOATING-POINT
-           :64-BIT ; choice of word size. 32-bit if absent
-           :BIG-ENDIAN :LITTLE-ENDIAN ; endianness: pick one and only one
-           :BSD :UNIX :LINUX :WIN32 :DARWIN :SUNOS :ANDROID ; OS: pick one or more
-           :FREEBSD :GNU-KFREEBSD :OPENBSD :NETBSD :DRAGONFLY :HAIKU
-           :MACH-O :ELF ; obj file format: pick zero or one
+          (:common-lisp :sbcl :modern :ansi-cl :ieee-floating-point
+           :64-bit ; choice of word size. 32-bit if absent
+           :big-endian :little-endian ; endianness: pick one and only one
+           :bsd :unix :linux :win32 :darwin :sunos :android ; OS: pick one or more
+           :freebsd :gnu-kfreebsd :openbsd :netbsd :dragonfly :haiku
+           :mach-o :elf ; obj file format: pick zero or one
            ;; I would argue that this should not be exposed,
            ;; but I would also anticipate blowback from removing it.
-           :GENCGC :MARK-REGION-GC ; GC: pick one and only one
-           :ARENA-ALLOCATOR :ALLOCATION-SIZE-HISTOGRAM
+           :gencgc :mark-region-gc ; GC: pick one and only one
+           :arena-allocator :allocation-size-histogram
            ;; Can't use s-l-a-d :compression safely without it
-           :SB-CORE-COMPRESSION
+           :sb-core-compression
            ;; Features that are also in *FEATURES-POTENTIALLY-AFFECTING-FASL-FORMAT*
            ;; and would probably mess up something if made non-public,
            ;; though I don't think they should all be public.
-           :MSAN :UBSAN
-           :SB-SAFEPOINT
-           :SB-THREAD :SB-UNICODE
+           :msan :ubsan
+           :sb-safepoint
+           :sb-thread :sb-unicode
            ;; Things which (I think) at least one person has requested be kept around
-           :SB-LDB
+           :sb-ldb
            ;; We keep the :SB-PACKAGE-LOCKS feature despite it no longer
            ;; affecting the build. (It's not a choice any more)
-           :SB-PACKAGE-LOCKS
+           :sb-package-locks
            ;; unsure, I think this is for end-user consumption,
            ;; though every release of SBCL since eons ago has had local nicknames.
-           :PACKAGE-LOCAL-NICKNAMES
+           :package-local-nicknames
            ;; Developer mode features. A release build will never have them,
            ;; hence it makes no difference whether they're public or not.
-           :SB-DEVEL :SB-DEVEL-LOCK-PACKAGES)")))
+           :sb-devel :sb-devel-lock-packages)")))
        #-sb-devel
        (non-internal-features (append non-target-features public-features)))
   (setq sb-impl:+internal-features+
@@ -120,8 +120,7 @@
 (defun !unintern-init-only-stuff ()
   (dolist (package (list-all-packages))
     (sb-int:awhen (find-symbol
-                   #+modern (sb-impl::modernized-name "!REMOVE-BOOTSTRAP-SYMBOLS")
-                   #-modern "!REMOVE-BOOTSTRAP-SYMBOLS"
+                   "!remove-bootstrap-symbols"
                    package)
       (funcall sb-int:it)))
   (dolist (list sb-int:*!removable-symbols*)
@@ -196,9 +195,9 @@
 (defun scan-format-control-strings ()
   (labels ((possibly-ungood-package-reference (string)
              ;; We want to see nothing SB-package-like at all
-             (or (search "sb-" string :test #'char-equal)
+             (or (search "sb-" string)
                  ;; catch mistakes due to imitating the way things used to be
-                 (search "sb!" string :test #'char-equal)))
+                 (search "sb!" string)))
            (possibly-format-control (string)
              (when (find #\~ string)
                ;; very likely to be a format control if it parses OK.
@@ -400,11 +399,11 @@ Please check that all strings which were not recognizable to the compiler
     ;; instruction. (I'm not happy about it, but that's historical baggage).
     ;; A macro instruction is recognizable to INST by a naming convention
     ;; that is unused for anything else by way of being inconvenient to use -
-    ;; a symbol whose print name start with "M:" is a macro instruction.
+    ;; a symbol whose print name starts with "m:" is a macro instruction.
     (or (get symbol 'sb-disassem::instructions)
         (let ((name (string symbol)))
           (and (> (length name) 2)
-               (string-equal name "M:" :end1 2)))))
+               (string= name "m:" :end1 2)))))
 #-sb-devel
 (let ((counts
        (mapcar (lambda (x)
@@ -418,22 +417,7 @@ Please check that all strings which were not recognizable to the compiler
         `(sb-alien::alien-callback-p sb-alien::alien-lambda ; the API uses internals, really?
           sb-c::tab sb-c::scramble ; for perfecthash
           sb-c::make-transform ; cl-protobufs uses this
-          #+modern sb-impl::modernize-image
-          #+modern sb-impl::check-modernizable-image
-          #+modern sb-impl::modernizable-symbol-p
-          #+modern sb-impl::cased-name-p
-          #+modern sb-impl::package-name-aliases
-          #+modern sb-impl::modernize-package-names
-          #+modern sb-impl::modernize-symbol-names
-          #+modern sb-impl::install-case-folded-name-hash
-          #+modern sb-impl::*modernized*
-          #+modern sb-impl::modernized-name
-          #+modern sb-impl::case-converted-name
-          ,@(when (member :modern-native sb-impl:+internal-features+)
-              (loop for name in '("initialize-native-modern-image"
-                                   "finalize-native-modern-image")
-                    for symbol = (find-symbol name "sb-impl")
-                    when symbol collect symbol))
+          sb-impl::finalize-modern-image
           sb-impl::%default-comma-constructor
           sb-kernel::%%make-random-state
           sb-lockless::+hash-nbits+ sb-lockless::%make-so-set-node ; for tests
@@ -444,8 +428,8 @@ Please check that all strings which were not recognizable to the compiler
                   append (loop for slot in (getf options :slots)
                                collect (sb-int:package-symbolicate 'sb-c class '- (getf slot :name))))))))
   ;; Remove inline expansions
-  (do-symbols (symbol #.(find-package "SB-C"))
-    (when (equal (symbol-package symbol) #.(find-package "SB-C"))
+  (do-symbols (symbol #.(find-package :sb-c))
+    (when (equal (symbol-package symbol) #.(find-package :sb-c))
       (sb-int:clear-info :function :inlining-data symbol)
       (sb-int:clear-info :function :inlinep symbol)))
   (sb-impl::shake-packages
@@ -453,7 +437,7 @@ Please check that all strings which were not recognizable to the compiler
     (or
      (gethash symbol precious-internals) ; prevails over any condition below
      (case (symbol-package symbol)
-      (#.(find-package "SB-VM")
+      (#.(find-package :sb-vm)
        (or (eq accessibility :external)
            ;; overapproximate what we need for contribs and tests
            (member symbol `(sb-vm::map-referencing-objects
@@ -470,30 +454,30 @@ Please check that all strings which were not recognizable to the compiler
                             ;; Naughty outside-world code uses these.
                             #+x86-64 sb-vm::reg-in-size))
            (let ((s (string symbol)))
-             (and (search "THREAD-" s :test #'char-equal)
-                  (search "-SLOT" s :test #'char-equal)))
-           (search "-OFFSET" (string symbol) :test #'char-equal)
-           (search "-TN" (string symbol) :test #'char-equal)))
+             (and (search "thread-" s)
+                  (search "-slot" s)))
+           (search "-offset" (string symbol))
+           (search "-tn" (string symbol))))
       (#.(mapcar 'find-package
-                 '("SB-ALIEN" "SB-ASSEM" "SB-BROTHERTREE" "SB-C" "SB-DISASSEM" "SB-FORMAT"
-                   "SB-IMPL" "SB-KERNEL" "SB-LOCKLESS" "SB-LOOP" "SB-MOP" "SB-PCL"
-                   "SB-PRETTY" "SB-PROFILE"
-                   "SB-REGALLOC" "SB-SYS" "SB-UNICODE" "SB-UNIX" "SB-WALKER"))
+                 '("sb-alien" "sb-assem" "sb-brothertree" "sb-c" "sb-disassem" "sb-format"
+                   "sb-impl" "sb-kernel" "sb-lockless" "sb-loop" "sb-mop" "sb-pcl"
+                   "sb-pretty" "sb-profile"
+                   "sb-regalloc" "sb-sys" "sb-unicode" "sb-unix" "sb-walker"))
        ;; Assume all and only external symbols must be retained
          (eq accessibility :external))
-      (#.(find-package "SB-THREAD")
+      (#.(find-package :sb-thread)
        (or (eq accessibility :external)
            ;; for some reason a recent change caused the tree-shaker to drop MAKE-SPINLOCK
            ;; which makes sense. I'm not sure what was rooting the symbol.
            ;; However the :spinlock-api test in threads.impure asserts that spinlock symbols
            ;; exist despite being internal symbols.
            (sb-int:info :function :deprecated symbol)))
-      (#.(find-package "SB-FASL")
+      (#.(find-package :sb-fasl)
        ;; Retain +BACKEND-FASL-FILE-IMPLEMENTATION+ and +FASL-FILE-VERSION+
        ;; (and anything else otherwise reachable)
        (and (eq accessibility :external)
             (constantp symbol)))
-      (#.(find-package "SB-BIGNUM")
+      (#.(find-package :sb-bignum)
        ;; There are 2 important external symbols for sb-gmp, and 2
        ;; important external symbols for sb-rotate-byte.
        ;; Other externals can disappear.
@@ -537,36 +521,36 @@ Please check that all strings which were not recognizable to the compiler
              `(progn
                 ,@(mapcar (lambda (pair)
                             `(define-symbol-macro ,(car pair)
-                                 (,(sb-int:package-symbolicate "SB-C" "CU-" (cdr pair) "-COUNT")
+                                 (,(sb-int:package-symbolicate :sb-c "cu-" (cdr pair) "-count")
                                    sb-c::*compilation-unit*)))
                           pairs))))
   ;; coece to a strict boolean
   (define-symbol-macro sb-c::*in-compilation-unit* (not (null sb-c::*compilation-unit*)))
   ;; the "specials" are all SETFable when and only when *IN-COMPILATION-UNIT* is T
   (def-backward-compatible-sb-c-specials
-      sb-c::((*aborted-compilation-unit-count* . "ABORTED")
-             (*compiler-error-count* . "ERROR")
-             (*compiler-warning-count*  . "WARNING")
-             (*compiler-style-warning-count* . "STYLE-WARNING")
-             (*compiler-note-count* . "NOTE"))))
+      sb-c::((*aborted-compilation-unit-count* . "aborted")
+             (*compiler-error-count* . "error")
+             (*compiler-warning-count*  . "warning")
+             (*compiler-style-warning-count* . "style-warning")
+             (*compiler-note-count* . "note"))))
 
 #+sb-devel
-(rename-package "COMMON-LISP" "COMMON-LISP" '("SB-XC" "CL"))
+(rename-package :common-lisp :common-lisp '(:sb-xc :cl))
 
 ;;; Lock internal packages
 #-(and sb-devel
        (not sb-devel-lock-packages))
 (dolist (p (list-all-packages))
-  (unless (member p (mapcar #'find-package '("KEYWORD" "CL-USER")))
+  (unless (member p (mapcar #'find-package '("keyword" "cl-user")))
     (sb-ext:lock-package p)))
 
 ;;; Clean up stray symbols from the CL-USER package.
-(with-package-iterator (iter "CL-USER" :internal :external)
+(with-package-iterator (iter "cl-user" :internal :external)
   (loop (multiple-value-bind (winp symbol) (iter)
-          (if winp (unintern symbol "CL-USER") (return)))))
+          (if winp (unintern symbol "cl-user") (return)))))
 
 (setq sb-c:*compile-to-memory-space* :auto)
-(when (find-package "SB-INTERPRETER") (setq sb-ext:*evaluator-mode* :interpret))
+(when (find-package :sb-interpreter) (setq sb-ext:*evaluator-mode* :interpret))
 #+(and x86-64 (not sb-devel)) (sb-ext:fold-identical-code :aggressive t :preserve-docstrings t)
 
 ;; See comments in 'readtable.lisp'

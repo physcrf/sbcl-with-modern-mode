@@ -1,0 +1,41 @@
+Native modern image verification:
+  ok: modern feature present
+  ok: modern-native is internal only
+  ok: readtable-case
+  ok: print-case
+  ok: no *modernized* variable
+  ok: no *fold-symbol-case* variable
+  ok: no modernize-image function
+  ok: no modernized-name function
+  ok: no case-converted-name function
+  ok: no initialize-native-modern-image function
+  ok: no finalize-native-modern-image function
+  ok: name construction does not fold case
+  ok: NIL uppercase lookup
+  ok: lowercase nil lookup
+  ok: BACKQ-LIST uppercase lookup
+  ok: backq-list lowercase lookup
+  ok: STRING-EQUAL remains case-insensitive
+  ok: CHAR-EQUAL remains case-insensitive
+  ok: APROPOS remains case-insensitive
+  ok: NAME-CHAR remains case-insensitive
+  ok: FORMAT directives remain case-insensitive
+  cased symbols: 28516
+  ok: no uppercase symbol names
+  ok: no uppercase package names
+  symbols hash-checked: 28551
+  ok: symbol name hashes match calc
+  ok: NIL name hash
+  ok: NIL calc hash (lowercase)
+  ok: uppercase NIL hash is not the NIL hash
+  ok: case-sensitive name hash
+  ok: uppercase CL package lookup is absent
+  ok: uppercase SB-IMPL package lookup is absent
+  ok: lowercase CL package lookup
+  ok: quasiquote read/eval
+  ok: quasiquote compilation
+  ok: final reader preserves escaped case
+  ok: defpackage preserves package-name case
+  ok: defpackage does not fold to lowercase
+  ok: defpackage preserves exported symbol case
+All native modern image verifications passed.

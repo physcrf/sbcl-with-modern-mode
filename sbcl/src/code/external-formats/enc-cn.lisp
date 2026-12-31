@@ -2,7 +2,7 @@
 ;;; Chun Tian (binghe) <binghe.lisp@gmail.com>
 ;;; Sat Dec 23 02:45:12 CST 2006
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; GBK
 (declaim (inline ucs-to-gbk gbk-to-ucs

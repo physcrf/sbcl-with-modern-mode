@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-INTEGER-SPARSE-SET")
+(in-package :sb-integer-sparse-set)
 
 ;;; These won't be needed after combining this package into SB-C
 (defconstant +sset-rehash-threshold+ 4)

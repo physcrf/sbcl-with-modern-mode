@@ -16,7 +16,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; storage class and storage base definition
 
@@ -765,9 +765,9 @@
               (loop for extra in (nthcdr arg-count (vop-parse-args inherited-parse))
                     for temp = (operand-parse-temp extra)
                     for name = (string temp)
-                    unless (string-equal name
-                                         #1="OPERAND-PARSE-TEMP"
-                                         :end1 (min (length name) (length #1#)))
+                    unless (string= name
+                                    #1="operand-parse-temp"
+                                    :end1 (min (length name) (length #1#)))
                     collect `(,temp nil)))))))))
 
 ;;; Make a lambda that parses the VOP TN-REFS, does automatic operand
@@ -880,11 +880,11 @@
 
 (defvar *parse-vop-operand-count*)
 (defun make-operand-parse-temp ()
-  (symbolicate! #.(find-package "SB-C") "OPERAND-PARSE-TEMP-"
+  (symbolicate! #.(find-package :sb-c) "operand-parse-temp-"
                 *parse-vop-operand-count*))
 (defun make-operand-parse-load-tn ()
-  (symbolicate! #.(find-package "SB-C")
-                "OPERAND-PARSE-LOAD-TN-" *parse-vop-operand-count*))
+  (symbolicate! #.(find-package :sb-c)
+                "operand-parse-load-tn-" *parse-vop-operand-count*))
 
 ;;; Given a list of operand specifications as given to DEFINE-VOP,
 ;;; return a list of OPERAND-PARSE structures describing the fixed
@@ -1870,7 +1870,7 @@
                      (collect ((forms))
                        (dolist (x vop-parse-slot-names (cons 'list (forms)))
                          (let ((reader (package-symbolicate (sb-xc:symbol-package 'vop-parse)
-                                                            "VOP-PARSE-" x)))
+                                                            "vop-parse-" x)))
                            (forms
                             (case x
                               (source-location ''(source-location))

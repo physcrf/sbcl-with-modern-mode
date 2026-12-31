@@ -11,7 +11,7 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(cl:in-package "SB-VM")
+(cl:in-package "sb-vm")
 
 (test-util:enable-test-parallelism)
 

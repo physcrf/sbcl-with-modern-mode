@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-COLD")
+(in-package :sb-cold)
 
 ;;; The list below contains the name of every symbol whose function might be
 ;;; called from a non-compiled format string. This is important only for SBCL
@@ -82,6 +82,18 @@
                    (search (if *modern-native* "swank" "SWANK") name))
          ;; This also removes nicknames SEQUENCE and SB-C-CALL.
          (rename-package pkg (host-package-name name)))))))
+
+#+sbcl
+(defun copy-package-names ()
+  ;; Give every package a fresh name string.  A package name that is the
+  ;; same string object as a keyword's name (or a code constant) keeps the
+  ;; name alive when the hide-packages test renames every package.
+  (sb-ext:without-package-locks
+   (dolist (package (list-all-packages))
+     (let ((name (cl:package-name package)))
+       (when name
+         (cl:rename-package package (copy-seq name)
+                            (mapcar #'copy-seq (cl:package-nicknames package))))))))
 
 #+sbcl
 (defun unhide-host-format-funs ()
@@ -372,7 +384,7 @@
 ;;; in the standardized packages.
 (defun compute-cl-package-symbol-counts ()
   (mapcar (lambda (x) (cons x (count-symbols x)))
-          '("XC-STRICT-CL" "SB-XC")))
+          '(:xc-strict-cl :sb-xc)))
 
 (defvar *package-symbol-counts* (compute-cl-package-symbol-counts))
 (defun check-no-new-cl-symbols ()
@@ -391,6 +403,7 @@
                                    "XC-STRICT-CL"
                                    string))))
   (load (find-bootstrap-file "^exports.lisp")))
+#+sbcl (copy-package-names)
 (unhide-host-format-funs)
 
 (defvar *host-defun-expander* (macro-function 'cl:defun))

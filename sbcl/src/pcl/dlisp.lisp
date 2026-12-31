@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 
 ;;;; some support stuff for getting a hold of symbols that we need when
@@ -34,14 +34,14 @@
 
 (defun dfun-arg-symbol (arg-number)
   (or (nth arg-number *dfun-arg-symbols*)
-      (pcl-symbolicate ".ARG" arg-number ".")))
+      (pcl-symbolicate ".arg" arg-number ".")))
 
 (declaim (list *slot-vector-symbols*))
 (define-load-time-global *slot-vector-symbols* '(.slots0. .slots1. .slots2. .slots3.))
 
 (defun slot-vector-symbol (arg-number)
   (or (nth arg-number *slot-vector-symbols*)
-      (pcl-symbolicate ".SLOTS" arg-number ".")))
+      (pcl-symbolicate ".slots" arg-number ".")))
 
 (declaim (inline make-dfun-required-args))
 (defun make-dfun-required-args (count)
@@ -364,7 +364,7 @@
          (wrapper-bindings (mapcan (lambda (arg mt)
                                      (unless (eq mt t)
                                        (incf index)
-                                       `((,(pcl-symbolicate "WRAPPER-" index)
+                                       `((,(pcl-symbolicate "wrapper-" index)
                                           ,(emit-fetch-wrapper
                                             mt arg miss-tag (pop slot-vars))))))
                                    args metatypes))

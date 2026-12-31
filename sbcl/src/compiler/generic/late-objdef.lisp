@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 #-c-headers-only
 (macrolet ((frob ()
@@ -39,7 +39,7 @@
 (defparameter *scav/trans/size*
  (mapcar
   (lambda (entry)
-    (cons (symbol-value (symbolicate (car entry) "-WIDETAG"))
+    (cons (symbol-value (symbolicate (car entry) "-widetag"))
           (cdr entry)))
   `((bignum "bignum")
     (ratio "boxed" "ratio_or_complex" "boxed")

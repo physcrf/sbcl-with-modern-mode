@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-FORMAT")
+(in-package :sb-format)
 
 (defstruct (format-directive (:copier nil)
                              (:constructor %make-directive

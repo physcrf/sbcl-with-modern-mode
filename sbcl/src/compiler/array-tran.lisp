@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; utilities for optimizing array operations
 
@@ -1073,16 +1073,16 @@
                ;; Preserve eval order. The only keyword arg to worry about
                ;; is :ELEMENT-TYPE. See also the remark at DEFKNOWN FILL-ARRAY.
                (when (and (eq (car keys) :element-type) (not et-constp))
-                 (let ((et-temp (make-symbol "ET")))
+                 (let ((et-temp (make-symbol "et")))
                    (setf et-binding `((,et-temp ,et)) (cadr keys) et-temp)))
                (remf keys :initial-contents)))))
     (let* ((axis-bindings
             (unless dims-constp
               (loop for d in dims for i from 0
-                    collect (list (make-symbol (format nil "D~D" i))
+                    collect (list (make-symbol (format nil "d~d" i))
                                   `(the index ,d)))))
            (dim-vars (if axis-bindings (mapcar #'car axis-bindings) dims))
-           (size (make-symbol "SIZE"))
+           (size (make-symbol "size"))
            (type (list (cond ((eq et unsupplied) t)
                              (et-constp (constant-form-value et env))
                              (t '*))
@@ -2539,8 +2539,8 @@
              `(let ((bounds-check-p (policy ,node (plusp insert-array-bounds-checks)))
                     n-indices dims)
                 (dotimes (i (length ,indices))
-                  (push (make-symbol (format nil "INDEX-~D" i)) n-indices)
-                  (push (make-symbol (format nil "DIM-~D" i)) dims))
+                  (push (make-symbol (format nil "index-~d" i)) n-indices)
+                  (push (make-symbol (format nil "dim-~d" i)) dims))
                 (setf n-indices (nreverse n-indices))
                 (setf dims (nreverse dims))
                 `(lambda (,@',(when new-value (list new-value))
@@ -2682,7 +2682,7 @@
                       (single-float 'sap-ref-single)
                       (double-float 'sap-ref-double))
                     (let ((ref (if (eql (numeric-type-low et) 0) "SAP-REF-" "SIGNED-SAP-REF-")))
-                      (package-symbolicate #.(find-package "SB-SYS") ref bits)))))
+                      (package-symbolicate #.(find-package :sb-sys) ref bits)))))
           `(with-pinned-objects (array)
              (cas (,access (vector-sap array)
                            (ash (check-bound array (length array) index) ,scale))

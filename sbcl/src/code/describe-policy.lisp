@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; TODO: This should probably describe policy restrictions, too.
 (defun describe-compiler-policy (&optional spec)

@@ -5,7 +5,7 @@
 
 ;;; Sbcl port by Rudi Schlatte.
 
-(in-package "SB-SIMPLE-STREAMS")
+(in-package "sb-simple-streams")
 
 ;;;
 ;;; **********************************************************************

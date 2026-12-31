@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-FASL")
+(in-package :sb-fasl)
 
 (defvar *load-source-default-type* "lisp"
   "The source file types which LOAD looks for by default.")
@@ -41,7 +41,7 @@
 ;;;; LOAD-AS-SOURCE
 
 ;;; something not EQ to anything we might legitimately READ
-(define-load-time-global *eof-object* (make-symbol "EOF-OBJECT"))
+(define-load-time-global *eof-object* (make-symbol "eof-object"))
 
 ;;; Load a text stream.  (Note that load-as-fasl is in another file.)
 ;; We'd like, when entering the debugger as a result of an EVAL error,

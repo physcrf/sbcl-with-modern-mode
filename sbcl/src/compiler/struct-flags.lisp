@@ -184,7 +184,7 @@
       (loop for (kw val) on all-overrides by #'cddr do
             (let ((slot (find (symbol-name kw) slots
                               :key (lambda (s) (symbol-name (getf s :name)))
-                              :test #'string-equal)))
+                              :test #'string=)))
               (if slot
                   (push (cons (getf slot :name) val) slot-map)
                   (error "Unknown flag keyword ~S for type ~S." kw type)))))
@@ -193,7 +193,7 @@
       (let ((named-slot (and (symbolp arg)
                              (find (symbol-name arg) slots
                                    :key (lambda (s) (symbol-name (getf s :name)))
-                                   :test #'string-equal))))
+                                   :test #'string=))))
         (if (and named-slot (not (assoc (getf named-slot :name) slot-map)))
             (push (cons (getf named-slot :name) arg) slot-map)
             (let ((first-unbound (find-if (lambda (s)

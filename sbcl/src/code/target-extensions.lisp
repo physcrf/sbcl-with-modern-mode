@@ -15,7 +15,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 (defun delq (item list)
   "Delete all LIST entries EQ to ITEM (destructively modifying LIST),

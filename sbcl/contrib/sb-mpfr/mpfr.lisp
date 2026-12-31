@@ -1,6 +1,6 @@
 (defpackage :sb-mpfr
-  (:use "COMMON-LISP" "SB-ALIEN")
-  (:import-from "SB-GMP"
+  (:use "common-lisp" "sb-alien")
+  (:import-from "sb-gmp"
                 #:make-gmp-rstate
                 #:make-gmp-rstate-lc
                 #:rand-seed

@@ -11,11 +11,11 @@
                       (let ((a (alien-funcall (extern-alien "f" (function (* (unsigned ,type)))))))
                         (deref a (sb-ext:truly-the sb-int:index i))))))
                  (look-for
-                  (format nil ", LSL #~D]" left-shift)))
+                  (format nil ", lsl #~D]" left-shift)))
              ;; some line should have an LDR with an "extended" index
              (unless
                  (= (count-if (lambda (line)
-                                (and (search "LDR" line) (search look-for line)))
+                                (and (search "ldr" line) (search look-for line)))
                               lines)
                     1)
                (error "~{~a~%~}" lines)

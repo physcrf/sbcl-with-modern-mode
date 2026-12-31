@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; In the interest of ``once and only once'' this macro contains the
 ;;; framework necessary to implement a peek-char function, which has
@@ -283,7 +283,7 @@
   (clear-info :function :inlinep name)
   (clear-info :function :inlining-data name))
 ;;; Can all the ANSI- function names be removed now? Maybe?
-(push '("SB-IMPL" ansi-stream-peek-char ansi-stream-unread-char)
+(push '("sb-impl" ansi-stream-peek-char ansi-stream-unread-char)
       *!removable-symbols*)
 ;;; These two wants to get invoked by simple-streams but would get tree-shaken out
 ;;; were they not externalized.

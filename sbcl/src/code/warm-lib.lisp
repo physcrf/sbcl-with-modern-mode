@@ -2,7 +2,7 @@
 ;;; win32, however, dynamic foreign symbols for link-time dependencies
 ;;; are not available before explicit LoadLibrary on them.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 #+win32
 (progn
   (load-shared-object "kernel32.dll")

@@ -285,8 +285,8 @@ than print case use this helper so that both spellings compare equal."
                  (symbol (let ((package (symbol-package x)))
                            (if (or (null package)
                                    (sb-int:system-package-p package)
-                                   (eql package (find-package "CL"))
-                                   (eql package (find-package "KEYWORD")))
+                                   (eql package (find-package "cl"))
+                                   (eql package (find-package "keyword")))
                                x (copy-symbol x))))
                  (integer x)
                  (character `(code-char ,(char-code x)))
@@ -1116,9 +1116,9 @@ than print case use this helper so that both spellings compare equal."
 ;;;       5: fp=0xd76baab8 pc=0x806625e Foreign function sigprof_handler
 ;;;  * debugger-related tests. I'm not sure why.
 (defun disable-profiling ()
-  (when (find-package "SB-SPROF")
+  (when (find-package "sb-sprof")
     (format t "INFO: disabling SB-SPROF~%")
-    (funcall (intern "STOP-PROFILING" "SB-SPROF"))))
+    (funcall (intern "stop-profiling" "sb-sprof"))))
 
 ;;; This unexported symbol emulates SB-RT. Please don't use it in new tests
 (defmacro deftest (name form &rest results) ; use SB-RT syntax

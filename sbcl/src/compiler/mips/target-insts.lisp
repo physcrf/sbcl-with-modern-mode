@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-MIPS-ASM")
+(in-package :sb-mips-asm)
 
 (defun jump-printer (value stream dstate)
   (let ((addr (ash value 2)))

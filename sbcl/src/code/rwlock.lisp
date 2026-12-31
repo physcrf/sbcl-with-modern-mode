@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-THREAD")
+(in-package :sb-thread)
 
 (export '(make-rwlock rwlock-rdlock rwlock-wrlock rwlock-unlock
           make-rw-spinlock rwspinlock-rdlock rwspinlock-rdunlock

@@ -18,7 +18,7 @@
 (with-test (:name :weak-vector
             :fails-on (and :c-stack-is-control-stack :win32))
   (let ((a *weak-vect*)
-        (random-symbol (make-symbol "FRED")))
+        (random-symbol (make-symbol "fred")))
     (flet ((x ()
              (setf (wvref a 0) (cons 'foo 'bar)
                    (wvref a 1) (format nil "Time is: ~D~%" (get-internal-real-time))
@@ -65,7 +65,7 @@
       (fill after 0)
       ;; expect to see 1 cons, 1 bit-vector, 1 symbol, and nothing else
       (let ((* (cons (make-array 5 :element-type 'bit)
-                     (make-symbol "WAT"))))
+                     (make-symbol "wat"))))
         (sb-vm:map-allocated-objects #'countit :all)
         (assert (equal (map 'list #'- after before) '(0 1 1 1)))))))
 

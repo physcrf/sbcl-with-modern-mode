@@ -11,10 +11,10 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(defpackage "CLOS-INTERRUPT-TEST"
-  (:use "COMMON-LISP" "SB-EXT"))
+(defpackage "clos-interrupt-test"
+  (:use "common-lisp" "sb-ext"))
 
-(in-package "CLOS-INTERRUPT-TEST")
+(in-package "clos-interrupt-test")
 
 ;;;;; Interrupting applicable method computation and calling the same
 ;;;;; GF that was being computed in the interrupt handler must not show

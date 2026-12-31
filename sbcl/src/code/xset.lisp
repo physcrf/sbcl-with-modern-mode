@@ -24,7 +24,7 @@
 ;;;;
 ;;;; Note: XSET always uses EQL as the equivalence test
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (defstruct (xset (:constructor alloc-xset ())
                  (:constructor !new-xset (data extra))

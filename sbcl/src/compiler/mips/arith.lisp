@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Unary operations.
 
@@ -97,21 +97,21 @@
 (defmacro define-binop (translate cost untagged-cost op
                                   tagged-type untagged-type)
   `(progn
-     (define-vop (,(symbolicate translate "/FIXNUM=>FIXNUM")
+     (define-vop (,(symbolicate translate "/fixnum=>fixnum")
                   fixnum-binop)
        (:args (x :target r :scs (any-reg))
               (y :target r :scs (any-reg)))
        (:translate ,translate)
        (:generator ,(1+ cost)
          (inst ,op r x y)))
-     (define-vop (,(symbolicate translate "/SIGNED=>SIGNED")
+     (define-vop (,(symbolicate translate "/signed=>signed")
                   signed-binop)
        (:args (x :target r :scs (signed-reg))
               (y :target r :scs (signed-reg)))
        (:translate ,translate)
        (:generator ,(1+ untagged-cost)
          (inst ,op r x y)))
-     (define-vop (,(symbolicate translate "/UNSIGNED=>UNSIGNED")
+     (define-vop (,(symbolicate translate "/unsigned=>unsigned")
                   unsigned-binop)
        (:args (x :target r :scs (unsigned-reg))
               (y :target r :scs (unsigned-reg)))
@@ -119,21 +119,21 @@
        (:generator ,(1+ untagged-cost)
          (inst ,op r x y)))
      ,@(when tagged-type
-         `((define-vop (,(symbolicate translate "-C/FIXNUM=>FIXNUM")
+         `((define-vop (,(symbolicate translate "-c/fixnum=>fixnum")
                         fixnum-c-binop)
                        (:arg-types tagged-num (:constant ,tagged-type))
              (:translate ,translate)
              (:generator ,cost
                          (inst ,op r x (fixnumize y))))))
      ,@(when untagged-type
-         `((define-vop (,(symbolicate translate "-C/SIGNED=>SIGNED")
+         `((define-vop (,(symbolicate translate "-c/signed=>signed")
                         signed-c-binop)
                        (:arg-types signed-num (:constant ,untagged-type))
              (:translate ,translate)
              (:generator ,untagged-cost
                          (inst ,op r x y)))
            (define-vop (,(symbolicate translate
-                                      "-C/UNSIGNED=>UNSIGNED")
+                                      "-c/unsigned=>unsigned")
                         unsigned-c-binop)
                        (:arg-types unsigned-num (:constant ,untagged-type))
              (:translate ,translate)
@@ -462,10 +462,10 @@
      ,@(mapcar #'(lambda (suffix cost signed)
                    (unless (and (member suffix '(/fixnum -c/fixnum))
                                 (eq translate 'eql))
-                     `(define-vop (,(intern (format nil "~:@(IF-~A~A~)"
+                     `(define-vop (,(intern (format nil "~:@(if-~a~a~)"
                                                     translate suffix))
                                    ,(intern
-                                     (format nil "~:@(CONDITIONAL~A~)"
+                                     (format nil "~:@(conditional~a~)"
                                              suffix)))
                         (:translate ,translate)
                         (:generator ,cost

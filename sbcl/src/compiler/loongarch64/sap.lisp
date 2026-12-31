@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Moves and coercions:
 
@@ -178,7 +178,7 @@
                         (ecase size
                           (:word  (values 'll.w 'sc.w))
                           (:dword (values 'll.d 'sc.d)))
-                      `((define-vop (,(symbolicate "CAS-" ref-name))
+                      `((define-vop (,(symbolicate "cas-" ref-name))
                           (:translate (cas ,ref-name))
                           (:args (oldval :scs (,sc))
                                  (newval :scs (,sc))
@@ -213,7 +213,7 @@
                     (:generator 5
                       (inst add.d sap object offset)
                       (sap-ref result sap 0 ,signed ,size)))
-                  (define-vop (,(symbolicate ref-name "-C"))
+                  (define-vop (,(symbolicate ref-name "-c"))
                     (:translate ,ref-name)
                     (:args (sap :scs (sap-reg)))
                     (:arg-types system-area-pointer
@@ -234,7 +234,7 @@
                     (:generator 5
                       (inst add.d sap object offset)
                       (sap-set value sap 0 ,size)))
-                  (define-vop (,(symbolicate set-name "-C"))
+                  (define-vop (,(symbolicate set-name "-c"))
                     (:translate ,set-name)
                     (:args (value :scs (,sc))
                            (sap :scs (sap-reg)))

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; DEFKNOWNs
 
@@ -62,7 +62,7 @@
                   sap-ref-sap sap-ref-lispobj))))
 
 (macrolet ((defsapref (fun value-type
-                 &aux (setter (symbolicate "%SET-" fun))
+                 &aux (setter (symbolicate "%set-" fun))
                       (setter-translatable
                        (unless (member fun #-64-bit '(sap-ref-64 signed-sap-ref-64)
                                            #+64-bit nil)
@@ -116,9 +116,9 @@
 ;;; These are not settable, but could be made to be
 (macrolet ((defsaprefx (n)
              `(progn
-                (defknown ,(symbolicate "%SAP-REF-" n "-INDEXED")
+                (defknown ,(symbolicate "%sap-ref-" n "-indexed")
                     (system-area-pointer fixnum) (unsigned-byte ,n) (flushable always-translatable))
-                (defknown ,(symbolicate "%SIGNED-SAP-REF-" n "-INDEXED")
+                (defknown ,(symbolicate "%signed-sap-ref-" n "-indexed")
                     (system-area-pointer fixnum) (signed-byte ,n) (flushable always-translatable)))))
   (defsaprefx 16)
   (defsaprefx 32)

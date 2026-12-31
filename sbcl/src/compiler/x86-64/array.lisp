@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 ;; For use in constant indexing; we can't use INDEX since the displacement
@@ -327,7 +327,7 @@
                '((emit-gengc-barrier object ea val-temp (vop-nth-arg 2 vop))))
            (emit-store ea value val-temp
                        ,(not (intersection '(signed-reg unsigned-reg) scs))))))
-     (define-vop (,(symbolicate name "-C") dvset)
+     (define-vop (,(symbolicate name "-c") dvset)
        (:args (object :scs (descriptor-reg))
               (value :scs ,scs))
        (:info index addend)
@@ -350,10 +350,10 @@
                        ,(not (intersection '(signed-reg unsigned-reg) scs)))))))))
 (defmacro def-full-data-vector-frobs (type element-type &rest scs)
   `(progn
-     (define-full-reffer+addend ,(symbolicate "DATA-VECTOR-REF-WITH-OFFSET/" type)
+     (define-full-reffer+addend ,(symbolicate "data-vector-ref-with-offset/" type)
        ,type vector-data-offset other-pointer-lowtag ,scs
        ,element-type data-vector-ref-with-offset)
-     (define-full-setter+addend ,(symbolicate "DATA-VECTOR-SET-WITH-OFFSET/" type)
+     (define-full-setter+addend ,(symbolicate "data-vector-set-with-offset/" type)
        ,type vector-data-offset other-pointer-lowtag ,scs
        ,element-type)))
 (progn
@@ -600,7 +600,7 @@
                             (inst shl ecx ,(1- (integer-length bits)))))
                       (inst shr result :cl)
                       (inst and result ,(1- (ash 1 bits)))))
-                  (define-vop (,(symbolicate 'data-vector-ref-with-offset/ type "-C") dvref)
+                  (define-vop (,(symbolicate 'data-vector-ref-with-offset/ type "-c") dvref)
                     (:args (object :scs (descriptor-reg)))
                     (:arg-types ,type (:constant low-index) (:constant (integer 0 0)))
                     (:info index addend)
@@ -656,7 +656,7 @@
                       (inst mov (ea (- (* vector-data-offset n-word-bytes) other-pointer-lowtag)
                                   object word-index n-word-bytes)
                         old)))
-                  (define-vop (,(symbolicate 'data-vector-set-with-offset/ type "-C") dvset)
+                  (define-vop (,(symbolicate 'data-vector-set-with-offset/ type "-c") dvset)
                     (:args (object :scs (descriptor-reg))
                            (value :scs (unsigned-reg immediate)))
                     (:arg-types ,type (:constant low-index)
@@ -963,7 +963,7 @@
                                     (- other-pointer-lowtag))
                                  object)))
     `(progn
-         (define-vop (,(symbolicate "DATA-VECTOR-REF-WITH-OFFSET/" ptype) dvref)
+         (define-vop (,(symbolicate "data-vector-ref-with-offset/" ptype) dvref)
            (:args (object :scs (descriptor-reg))
                   (index :scs ,index-scs))
            (:info addend)
@@ -973,7 +973,7 @@
            (:results (value :scs ,scs))
            (:result-types ,type)
            (:generator 5 (inst ,mov-inst ',opcode-modifier value ,ea-expr)))
-         (define-vop (,(symbolicate "DATA-VECTOR-REF-WITH-OFFSET/" ptype "-C") dvref)
+         (define-vop (,(symbolicate "data-vector-ref-with-offset/" ptype "-c") dvref)
            (:args (object :scs (descriptor-reg)))
            (:info index addend)
            (:arg-types ,ptype (:constant low-index)
@@ -982,7 +982,7 @@
            (:results (value :scs ,scs))
            (:result-types ,type)
            (:generator 4 (inst ,mov-inst ',opcode-modifier value ,ea-expr-const)))
-         (define-vop (,(symbolicate "DATA-VECTOR-SET-WITH-OFFSET/" ptype) dvset)
+         (define-vop (,(symbolicate "data-vector-set-with-offset/" ptype) dvset)
            (:args (object :scs (descriptor-reg) :to (:eval 0))
                   (index :scs ,index-scs :to (:eval 0))
                   (value :scs (,@scs immediate)))
@@ -994,7 +994,7 @@
            (:generator 5
             (unpoison-element object index addend)
             (inst mov ,operand-size ,ea-expr (encode-value-if-immediate value nil))))
-         (define-vop (,(symbolicate "DATA-VECTOR-SET-WITH-OFFSET/" ptype "-C") dvset)
+         (define-vop (,(symbolicate "data-vector-set-with-offset/" ptype "-c") dvset)
            (:args (object :scs (descriptor-reg) :to (:eval 0))
                   (value :scs (,@scs immediate)))
            (:info index addend)

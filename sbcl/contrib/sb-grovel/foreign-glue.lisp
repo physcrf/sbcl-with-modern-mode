@@ -39,7 +39,7 @@
   (define-alien-types (type size)
       (integer (or (gethash size
                             (symbol-value (intern #+modern "*integer-sizes*"
-                                                  #-modern "*INTEGER-SIZES*")))
+                                                  #-modern "*integer-sizes*")))
                    `(integer ,(* 8 size)))
                `(unsigned-byte ,(* 8 size)))
       (unsigned `(unsigned ,(* 8 size))
@@ -87,7 +87,7 @@
                  :type `(array char ,len)
                  :offset offset
                  :size len
-                 :name (sb-int:symbolicate "PADDING-" len "-" offset)))
+                 :name (sb-int:symbolicate "padding-" len "-" offset)))
 (defun mk-struct (offset &rest children)
   (make-instance 'struct :name (gentemp "STRUCT")
                  :children (remove nil children)
@@ -287,7 +287,7 @@ deeply nested structures."
 (defmethod accessors-for (struct-name (root value-slot) path)
   (let* ((rpath (reverse path))
          (accessor-name (sb-int:symbolicate struct-name "-" (name root)))
-         (offset-constant-name (sb-int:symbolicate "OFFSET-OF-" accessor-name))
+         (offset-constant-name (sb-int:symbolicate "offset-of-" accessor-name))
          (var '#:val)
          (place (apply #'sane-slot 'struct
                        (mapcar 'name (append (rest rpath) (list root)))))
@@ -356,7 +356,7 @@ deeply nested structures."
        ,@accessors
        ;; This macro's lambda vars are uninterned so that they don't refer to
        ;; the SB-GROVEL package, but they don't need to be GENSYMed.
-       (defmacro ,(sb-int:symbolicate "WITH-" name)
+       (defmacro ,(sb-int:symbolicate "with-" name)
            (alien (&rest #1=#:initializers) &body #2=#:body)
          `(sb-alien:with-alien ((,alien ,',name))
             (alien-funcall (extern-alien "memset"
@@ -373,8 +373,8 @@ deeply nested structures."
                            ,(cadr cons)))
                        #1#))
               ,@#2#)))
-       (defconstant ,(sb-int:symbolicate "SIZE-OF-" name) ,size) ; why does this exist?
-       (defun ,(sb-int:symbolicate "ALLOCATE-" name) () ; and this?
+       (defconstant ,(sb-int:symbolicate "size-of-" name) ,size) ; why does this exist?
+       (defun ,(sb-int:symbolicate "allocate-" name) () ; and this?
          (let ((sb-kernel:instance (sb-alien:make-alien ,name)))
            ;; The allocator returns 0-filled aliens. It's unknowable whether anyone cares.
            (alien-funcall (extern-alien "memset"

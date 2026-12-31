@@ -146,7 +146,7 @@
   (sb-thread:join-thread
    (sb-thread:make-thread
     (lambda ()
-      (let* ((p (make-package "DERP"))
+      (let* ((p (make-package "derp"))
              (*package* p))
         (make-weak-pointer (symbol-name (read-from-string "FOOLZ"))))))))
 

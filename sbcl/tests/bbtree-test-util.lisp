@@ -1,5 +1,5 @@
 
-(defpackage "BBTREE-TEST"
+(defpackage "bbtree-test"
   (:use :cl)
   (:export #:test-find-inexact-macro
            #:exercise-find-inexact))

@@ -2,8 +2,8 @@
 
 (defmacro define-protocol-class
     (name alien-type superclasses slots &rest options)
-  (let* ((to-protocol (intern (format nil #+modern "alien-to-~A" #-modern "ALIEN-TO-~A" name)))
-         (to-alien (intern (format nil #+modern "~A-to-alien" #-modern "~A-TO-ALIEN" name)))
+  (let* ((to-protocol (intern (format nil #+modern "alien-to-~A" #-modern "alien-to-~a" name)))
+         (to-alien (intern (format nil #+modern "~A-to-alien" #-modern "~a-to-alien" name)))
          (remaining-field-size sb-vm:n-word-bytes)
          (remaining-fields (loop for field in (sb-alien::alien-record-type-fields
                                                (sb-alien-internals:parse-alien-type alien-type nil))
@@ -643,13 +643,13 @@ not supported."
 ;; grab a lock.)
 #-(or android win32)
 (macrolet ((define-database-protection-form (dbname)
-  (let* ((macro-name (intern (format nil #+modern "with-~A-database" #-modern "WITH-~A-DATABASE" dbname) :sb-posix))
-         (lock-var (intern (format nil #+modern "*~A-database-lock*" #-modern "*~A-DATABASE-LOCK*" dbname) :sb-posix))
+  (let* ((macro-name (intern (format nil #+modern "with-~A-database" #-modern "with-~a-database" dbname) :sb-posix))
+         (lock-var (intern (format nil #+modern "*~A-database-lock*" #-modern "*~a-database-lock*" dbname) :sb-posix))
          (lock-name (format nil "~A database lock" dbname))
-         (special-var (intern (format nil #+modern "*with-~A-database*" #-modern "*WITH-~A-DATABASE*" dbname) :sb-posix))
+         (special-var (intern (format nil #+modern "*with-~A-database*" #-modern "*with-~a-database*" dbname) :sb-posix))
          (reentrancy-error-message
           (format nil "~@(~A~) database access is not reentrant." dbname))
-         (assertion (intern (format nil #+modern "assert-~A" #-modern "ASSERT-~A" macro-name) :sb-posix)))
+         (assertion (intern (format nil #+modern "assert-~A" #-modern "assert-~a" macro-name) :sb-posix)))
     #-sb-thread (declare (ignore lock-var lock-name))
     `(progn
        #+sb-thread
@@ -735,7 +735,7 @@ not supported."
 
 #-(or android win32)
 (macrolet ((define-database-iterator (dbname with set get end)
-  (let* ((name (intern (format nil #+modern "do-~As" #-modern "DO-~AS" dbname) :sb-posix))
+  (let* ((name (intern (format nil #+modern "do-~As" #-modern "do-~as" dbname) :sb-posix))
          (docstring
           (let ((*print-right-margin* 70))
             (format

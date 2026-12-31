@@ -656,7 +656,7 @@
 (assert (eq (a-conc-name-slot (make-conc-name-syntax :a-conc-name-slot 'y))
             'y))
 ;;; and further :CONC-NAME NIL was being wrongly treated:
-(defpackage "DEFSTRUCT-TEST-SCRATCH")
+(defpackage "defstruct-test-scratch")
 (defstruct (conc-name-nil :conc-name)
   defstruct-test-scratch::conc-name-nil-slot)
 (assert (= (defstruct-test-scratch::conc-name-nil-slot
@@ -871,7 +871,7 @@ delete the files at the end."
 PATHSPEC already names an existing file."
   (with-open-file (*standard-output* pathspec :direction :output
                                      :if-exists :error)
-    (print '(in-package "CL-USER"))
+    (print '(in-package "cl-user"))
     (mapc #'print forms)))
 
 (defun compile-file-assert (file &optional (want-error-p t) (want-warning-p t))

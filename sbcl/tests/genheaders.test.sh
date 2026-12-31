@@ -14,7 +14,7 @@ run_sbcl <<EOF
  (exit))
 (setq *evaluator-mode* :interpret)
 (defun pick-evaluator-mode (stem)
-  (cond ((find-package "SB-INTERPRETER") :interpret)
+  (cond ((find-package "sb-interpreter") :interpret)
         ;; If no fasteval then generally prefer to compile, but some files
         ;; cause style-warnings, or increase the overall test time
         ((or (search "utils" stem) (search "node" stem) (search "vop" stem)
@@ -28,7 +28,7 @@ run_sbcl <<EOF
 (load "../src/cold/shared.lisp")
 (load "../src/cold/set-up-cold-packages.lisp")
 (load "../tools-for-build/corefile.lisp")
-(in-package "SB-COLD")
+(in-package "sb-cold")
 (defvar *target-sbcl-version* (read-from-file "../version.lisp-expr"))
 (host-sb-int:encapsulate 'sb-vm::!read-dynamic-space-size 'readsize
   (lambda (realfun)

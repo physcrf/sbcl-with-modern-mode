@@ -32,303 +32,303 @@
 ;;;; This list of exceptional packages can be found in the
 ;;;; definition of the FINISH-SYMBOLS function.
 
-(in-package "SB-COLD")
+(in-package :sb-cold)
 
-(defpackage "SB-EXT"
+(defpackage :sb-ext
   (:documentation "public: miscellaneous supported extensions to the ANSI Lisp spec")
   (:use "CL")
   (:export
    ;; Information about how the program was invoked is
    ;; nonstandard but very useful.
-   "*POSIX-ARGV*" "*CORE-PATHNAME*" "*RUNTIME-PATHNAME*"
-   "POSIX-GETENV" "POSIX-ENVIRON"
+   :*posix-argv* :*core-pathname* :*runtime-pathname*
+   :posix-getenv :posix-environ
 
    ;; Customizing initfile locations
 
-   "*USERINIT-PATHNAME-FUNCTION*"
-   "*SYSINIT-PATHNAME-FUNCTION*"
+   :*userinit-pathname-function*
+   :*sysinit-pathname-function*
 
-   "*DEFAULT-EXTERNAL-FORMAT*"
-   "*DEFAULT-SOURCE-EXTERNAL-FORMAT*"
-   "*DEFAULT-C-STRING-EXTERNAL-FORMAT*"
+   :*default-external-format*
+   :*default-source-external-format*
+   :*default-c-string-external-format*
 
    ;; Compare and Swap support
 
-   "CAS"
-   "COMPARE-AND-SWAP"
-   "GET-CAS-EXPANSION"
+   :cas
+   :compare-and-swap
+   :get-cas-expansion
 
    ;; Other atomic operations and types related to them
 
-   "ATOMIC-INCF"
-   "ATOMIC-DECF"
-   "ATOMIC-UPDATE"
-   "ATOMIC-PUSH"
-   "ATOMIC-POP"
-   "WORD"
-   "MOST-POSITIVE-WORD"
+   :atomic-incf
+   :atomic-decf
+   :atomic-update
+   :atomic-push
+   :atomic-pop
+   :word
+   :most-positive-word
 
    ;; Not an atomic operation, but should be used with them
 
-   "SPIN-LOOP-HINT"
+   :spin-loop-hint
 
    ;; Waiting for arbitrary events.
 
-   "WAIT-FOR"
+   :wait-for
 
    ;; Time related things
 
-   "CALL-WITH-TIMING"
-   "GET-TIME-OF-DAY"
+   :call-with-timing
+   :get-time-of-day
 
    ;; People have various good reasons to mess with the GC.
 
-   "HEAP-ALLOCATED-P"
-   "STACK-ALLOCATED-P"
-   "*AFTER-GC-HOOKS*"
-   "BYTES-CONSED-BETWEEN-GCS"
-   "GC" "GET-BYTES-CONSED"
-   "*GC-RUN-TIME*"
-   "*GC-REAL-TIME*"
-   "PURIFY"
-   "DYNAMIC-SPACE-SIZE"
+   :heap-allocated-p
+   :stack-allocated-p
+   :*after-gc-hooks*
+   :bytes-consed-between-gcs
+   :gc :get-bytes-consed
+   :*gc-run-time*
+   :*gc-real-time*
+   :purify
+   :dynamic-space-size
    ;; Gencgc only, but symbols exist for manual building
    ;; convenience on all platforms.
 
-   "GENERATION-AVERAGE-AGE"
-   "GENERATION-BYTES-ALLOCATED"
-   "GENERATION-BYTES-CONSED-BETWEEN-GCS"
-   "GENERATION-MINIMUM-AGE-BEFORE-GC"
-   "GENERATION-NUMBER-OF-GCS"
-   "GENERATION-NUMBER-OF-GCS-BEFORE-PROMOTION"
-   "GC-LOGFILE"
+   :generation-average-age
+   :generation-bytes-allocated
+   :generation-bytes-consed-between-gcs
+   :generation-minimum-age-before-gc
+   :generation-number-of-gcs
+   :generation-number-of-gcs-before-promotion
+   :gc-logfile
 
    ;; Stack allocation control
 
-   "*STACK-ALLOCATE-DYNAMIC-EXTENT*"
+   :*stack-allocate-dynamic-extent*
 
    ;; Customizing printing of compiler and debugger messages
 
-   "*COMPILER-PRINT-VARIABLE-ALIST*"
-   "*DEBUG-PRINT-VARIABLE-ALIST*"
-   "COMPILE-FILE-LINE"
-   "COMPILE-FILE-POSITION"
+   :*compiler-print-variable-alist*
+   :*debug-print-variable-alist*
+   :compile-file-line
+   :compile-file-position
 
    ;; Hooks into init & save sequences
 
-   "*INIT-HOOKS*" "*SAVE-HOOKS*" "*EXIT-HOOKS*"
-   "*FORCIBLY-TERMINATE-THREADS-ON-EXIT*"
+   :*init-hooks* :*save-hooks* :*exit-hooks*
+   :*forcibly-terminate-threads-on-exit*
 
    ;; Controlling exiting other threads.
 
-   "*EXIT-TIMEOUT*"
+   :*exit-timeout*
 
    ;; There is no one right way to report progress on
    ;; hairy compiles.
 
-   "*COMPILE-PROGRESS*"
+   :*compile-progress*
 
    ;; The default behavior for block compilation.
 
-   "*BLOCK-COMPILE-DEFAULT*"
+   :*block-compile-default*
 
    ;; It can be handy to be able to evaluate expressions involving
    ;; the thing under examination by CL:INSPECT.
 
-   "*INSPECTED*"
+   :*inspected*
 
    ;; There is no one right way to do efficiency notes.
 
-   "*EFFICIENCY-NOTE-COST-THRESHOLD*" "*EFFICIENCY-NOTE-LIMIT*"
+   :*efficiency-note-cost-threshold* :*efficiency-note-limit*
 
    ;; There's no one right way to report errors.
 
-   "*ENCLOSING-SOURCE-CUTOFF*"
-   "*UNDEFINED-WARNING-LIMIT*"
+   :*enclosing-source-cutoff*
+   :*undefined-warning-limit*
 
    ;; and for dedicated users who really want to customize
    ;; error reporting, we have
 
-   "DEFINE-SOURCE-CONTEXT"
-   "WITH-CURRENT-SOURCE-FORM"
+   :define-source-context
+   :with-current-source-form
 
    ;; and given how many users dislike strict treatment of
    ;; DEFCONSTANT, let's give them enough rope to escape by
 
-   "DEFCONSTANT-UNEQL" "DEFCONSTANT-UNEQL-NAME"
-   "DEFCONSTANT-UNEQL-NEW-VALUE" "DEFCONSTANT-UNEQL-OLD-VALUE"
+   :defconstant-uneql :defconstant-uneql-name
+   :defconstant-uneql-new-value :defconstant-uneql-old-value
 
    ;; global lexicals, access to global symbol values
 
-   "DEFGLOBAL"
-   "DEFINE-LOAD-TIME-GLOBAL"
-   "SYMBOL-GLOBAL-VALUE"
+   :defglobal
+   :define-load-time-global
+   :symbol-global-value
 
-   "FILE-EXISTS"
-   "FILE-DOES-NOT-EXIST"
-   "DELETE-FILE-ERROR"
-   "SUPERSEDE"
-   "OVERWRITE"
-   "RENAME"
-   "CREATE"
-   "RETRY"
+   :file-exists
+   :file-does-not-exist
+   :delete-file-error
+   :supersede
+   :overwrite
+   :rename
+   :create
+   :retry
 
    ;; package extensions
    ;;
    ;; locks
 
-   "PACKAGE-LOCKED-P"
-   "LOCK-PACKAGE"
-   "UNLOCK-PACKAGE"
-   "PACKAGE-IMPLEMENTED-BY-LIST"
-   "PACKAGE-IMPLEMENTS-LIST"
-   "ADD-IMPLEMENTATION-PACKAGE"
-   "REMOVE-IMPLEMENTATION-PACKAGE"
-   "WITH-UNLOCKED-PACKAGES"
-   "PACKAGE-LOCK-VIOLATION"
-   "PACKAGE-LOCKED-ERROR"
-   "SYMBOL-PACKAGE-LOCKED-ERROR"
-   "PACKAGE-LOCKED-ERROR-SYMBOL"
-   "WITHOUT-PACKAGE-LOCKS"
-   "DISABLE-PACKAGE-LOCKS"
-   "ENABLE-PACKAGE-LOCKS"
+   :package-locked-p
+   :lock-package
+   :unlock-package
+   :package-implemented-by-list
+   :package-implements-list
+   :add-implementation-package
+   :remove-implementation-package
+   :with-unlocked-packages
+   :package-lock-violation
+   :package-locked-error
+   :symbol-package-locked-error
+   :package-locked-error-symbol
+   :without-package-locks
+   :disable-package-locks
+   :enable-package-locks
    ;; local nicknames
 
-   "ADD-PACKAGE-LOCAL-NICKNAME"
-   "REMOVE-PACKAGE-LOCAL-NICKNAME"
-   "PACKAGE-LOCAL-NICKNAMES"
-   "PACKAGE-LOCALLY-NICKNAMED-BY-LIST"
+   :add-package-local-nickname
+   :remove-package-local-nickname
+   :package-local-nicknames
+   :package-locally-nicknamed-by-list
 
-   "PACKAGE-DOES-NOT-EXIST" "READER-PACKAGE-DOES-NOT-EXIST"
+   :package-does-not-exist :reader-package-does-not-exist
    ;; behaviour on DEFPACKAGE variance
 
-   "*ON-PACKAGE-VARIANCE*"
+   :*on-package-variance*
 
    ;; Custom conditions & condition accessors for users to handle.
 
-   "CODE-DELETION-NOTE"
-   "COMPILER-NOTE"
-   "IMPLICIT-GENERIC-FUNCTION-NAME"
-   "IMPLICIT-GENERIC-FUNCTION-WARNING"
-   "INVALID-FASL"
+   :code-deletion-note
+   :compiler-note
+   :implicit-generic-function-name
+   :implicit-generic-function-warning
+   :invalid-fasl
 
-   "NAME-CONFLICT" "NAME-CONFLICT-FUNCTION"
-   "NAME-CONFLICT-DATUM" "NAME-CONFLICT-SYMBOLS"
-   "RESOLVE-CONFLICT"
+   :name-conflict :name-conflict-function
+   :name-conflict-datum :name-conflict-symbols
+   :resolve-conflict
 
    ;; Deprecation stuff
 
-   "DEPRECATED"              ; declaration
+   :deprecated              ; declaration
 
-   "DEPRECATION-CONDITION"
-   "DEPRECATION-CONDITION-NAMESPACE"
-   "DEPRECATION-CONDITION-NAME"
-   "DEPRECATION-CONDITION-SOFTWARE"
-   "DEPRECATION-CONDITION-VERSION"
-   "DEPRECATION-CONDITION-REPLACEMENTS"
-   "DEPRECATION-CONDITION-RUNTIME-ERROR"
-   "EARLY-DEPRECATION-WARNING"
-   "LATE-DEPRECATION-WARNING"
-   "FINAL-DEPRECATION-WARNING"
-   "DEPRECATION-ERROR"       ; condition and function
+   :deprecation-condition
+   :deprecation-condition-namespace
+   :deprecation-condition-name
+   :deprecation-condition-software
+   :deprecation-condition-version
+   :deprecation-condition-replacements
+   :deprecation-condition-runtime-error
+   :early-deprecation-warning
+   :late-deprecation-warning
+   :final-deprecation-warning
+   :deprecation-error       ; condition and function
 
 
-   "PRINT-UNREADABLY"
+   :print-unreadably
 
    ;; Readtable normalization control
 
-   "READTABLE-BASE-CHAR-PREFERENCE"
-   "READTABLE-NORMALIZATION"
+   :readtable-base-char-preference
+   :readtable-normalization
 
    ;; and a mechanism for controlling same at compile time
 
-   "MUFFLE-CONDITIONS" "UNMUFFLE-CONDITIONS"
+   :muffle-conditions :unmuffle-conditions
 
    ;; and one for controlling same at runtime
 
-   "*MUFFLED-WARNINGS*"
+   :*muffled-warnings*
 
    ;; specification which print errors to ignore ala *break-on-signal*
 
-   "*SUPPRESS-PRINT-ERRORS*"
+   :*suppress-print-errors*
 
    ;; extended declarations..
 
-   "ALWAYS-BOUND" "FREEZE-TYPE" "GLOBAL" "INHIBIT-WARNINGS"
-   "MAYBE-INLINE" "START-BLOCK" "END-BLOCK"
+   :always-bound :freeze-type :global :inhibit-warnings
+   :maybe-inline :start-block :end-block
 
    ;; ..and variables to control compiler policy
 
-   "*INLINE-EXPANSION-LIMIT*"
-   "*DERIVE-FUNCTION-TYPES*"
+   :*inline-expansion-limit*
+   :*derive-function-types*
 
    ;; ..and inspector of compiler policy
 
-   "DESCRIBE-COMPILER-POLICY"
-   "RESTRICT-COMPILER-POLICY"
-   "SET-MACRO-POLICY"
-   "FOLD-IDENTICAL-CODE" ; this is a verb, not a compiler policy
+   :describe-compiler-policy
+   :restrict-compiler-policy
+   :set-macro-policy
+   :fold-identical-code ; this is a verb, not a compiler policy
 
    ;; a special form for breaking out of our "declarations
    ;; are assertions" default
 
-   "TRULY-THE"
+   :truly-the
 
    ;; Misc. array and vector tools.
 
-   "ARRAY-STORAGE-VECTOR"
-   "PRIMITIVE-OBJECT-SIZE"
+   :array-storage-vector
+   :primitive-object-size
 
    ;; This is something which must exist inside any Common
    ;; Lisp implementation, and which someone writing a
    ;; customized toplevel might well want. It seems perverse
    ;; to hide it from them..
 
-   "INTERACTIVE-EVAL"
+   :interactive-eval
 
    ;; Used by LOAD and EVAL-WHEN to pass toplevel indexes
    ;; to compiler.
 
-   "EVAL-TLF"
+   :eval-tlf
 
    ;; weak pointers and finalization
 
-   "CANCEL-FINALIZATION"
-   "FINALIZE"
-   "MAKE-WEAK-POINTER"
-   "WEAK-POINTER"
-   "WEAK-POINTER-P"
-   "WEAK-POINTER-VALUE"
-   "MAKE-WEAK-VECTOR"
-   "WEAK-VECTOR-P"
+   :cancel-finalization
+   :finalize
+   :make-weak-pointer
+   :weak-pointer
+   :weak-pointer-p
+   :weak-pointer-value
+   :make-weak-vector
+   :weak-vector-p
    ;; todo: add WEAK-VECTOR-REF here once it's actually not the same as SVREF
    ;; (currently WEAK-VECTOR-REF is in SB-INT:)
 
    ;; Hash table extensions
 
-   "DEFINE-HASH-TABLE-TEST"
-   "HASH-TABLE-SYNCHRONIZED-P"
-   "HASH-TABLE-WEAKNESS"
-   "WITH-LOCKED-HASH-TABLE"
+   :define-hash-table-test
+   :hash-table-synchronized-p
+   :hash-table-weakness
+   :with-locked-hash-table
 
    ;; If the user knows we're doing IEEE, he might reasonably
    ;; want to do this stuff.
 
-   "FLOAT-DENORMALIZED-P"
-   "FLOAT-NAN-P" "FLOAT-TRAPPING-NAN-P"
-   "FLOAT-INFINITY-P"
-   "SHORT-FLOAT-NEGATIVE-INFINITY"
-   "SHORT-FLOAT-POSITIVE-INFINITY"
-   "SINGLE-FLOAT-NEGATIVE-INFINITY"
-   "SINGLE-FLOAT-POSITIVE-INFINITY"
-   "DOUBLE-FLOAT-NEGATIVE-INFINITY"
-   "DOUBLE-FLOAT-POSITIVE-INFINITY"
-   "LONG-FLOAT-NEGATIVE-INFINITY"
-   "LONG-FLOAT-POSITIVE-INFINITY"
+   :float-denormalized-p
+   :float-nan-p :float-trapping-nan-p
+   :float-infinity-p
+   :short-float-negative-infinity
+   :short-float-positive-infinity
+   :single-float-negative-infinity
+   :single-float-positive-infinity
+   :double-float-negative-infinity
+   :double-float-positive-infinity
+   :long-float-negative-infinity
+   :long-float-positive-infinity
 
    ;; saving Lisp images
 
-   "SAVE-LISP-AND-DIE"
+   :save-lisp-and-die
 
    ;; provided for completeness to make it more convenient
    ;; to use command-line --disable-debugger functionality
@@ -336,42 +336,42 @@
    ;; scripts which run unattended, when the core files are
    ;; intended for interactive use)
 
-   "DISABLE-DEBUGGER"
-   "ENABLE-DEBUGGER"
+   :disable-debugger
+   :enable-debugger
 
    ;; the mechanism by which {en,dis}able-debugger works is
    ;; also exported for people writing alternative toplevels
    ;; (Emacs, CLIM interfaces, etc)
 
-   "*INVOKE-DEBUGGER-HOOK*"
+   :*invoke-debugger-hook*
 
    ;; miscellaneous useful supported extensions
 
-   "QUIT" "EXIT"
-   "*ED-FUNCTIONS*"
-   "*MODULE-PROVIDER-FUNCTIONS*"
-   "MAP-DIRECTORY"
-   "WITH-TIMEOUT" "TIMEOUT"
-   "SEED-RANDOM-STATE"
-   "TYPEXPAND-1" "TYPEXPAND" "TYPEXPAND-ALL"
-   "DEFINED-TYPE-NAME-P" "VALID-TYPE-SPECIFIER-P"
-   "DELETE-DIRECTORY"
-   "SET-SBCL-SOURCE-LOCATION"
-   "*DISASSEMBLE-ANNOTATE*"
-   "PRINT-SYMBOL-WITH-PREFIX"
-   "*PRINT-VECTOR-LENGTH*"
-   "*PRINT-CIRCLE-NOT-SHARED*"
-   "DECIMAL-WITH-GROUPED-DIGITS-WIDTH"
-   "UNENCAPSULATED-FUNCTION"
+   :quit :exit
+   :*ed-functions*
+   :*module-provider-functions*
+   :map-directory
+   :with-timeout :timeout
+   :seed-random-state
+   :typexpand-1 :typexpand :typexpand-all
+   :defined-type-name-p :valid-type-specifier-p
+   :delete-directory
+   :set-sbcl-source-location
+   :*disassemble-annotate*
+   :print-symbol-with-prefix
+   :*print-vector-length*
+   :*print-circle-not-shared*
+   :decimal-with-grouped-digits-width
+   :unencapsulated-function
    ;;"OBJECT-SIZE"
 
    ;; stepping interface
 
-   "STEP-CONDITION" "STEP-FORM-CONDITION" "STEP-FINISHED-CONDITION"
-   "STEP-VALUES-CONDITION"
-   "STEP-CONDITION-FORM" "STEP-CONDITION-RESULT"
-   "STEP-CONTINUE" "STEP-NEXT" "STEP-INTO"
-   "STEP-CONDITION-ARGS" "*STEPPER-HOOK*" "STEP-OUT"
+   :step-condition :step-form-condition :step-finished-condition
+   :step-values-condition
+   :step-condition-form :step-condition-result
+   :step-continue :step-next :step-into
+   :step-condition-args :*stepper-hook* :step-out
 
    ;; RUN-PROGRAM is not only useful for users, but also
    ;; useful to implement parts of SBCL itself, so we're
@@ -381,677 +381,677 @@
    ;; return a PROCESS object with operations defined on
    ;; that object.
 
-   "RUN-PROGRAM"
-   "PROCESS-ALIVE-P" "PROCESS-CLOSE"
-   "PROCESS-CORE-DUMPED" "PROCESS-ERROR" "PROCESS-EXIT-CODE"
-   "PROCESS-INPUT" "PROCESS-KILL" "PROCESS-OUTPUT" "PROCESS-P"
-   "PROCESS-PID" "PROCESS-PLIST" "PROCESS-PTY" "PROCESS-STATUS"
-   "PROCESS-STATUS-HOOK" "PROCESS-WAIT"
+   :run-program
+   :process-alive-p :process-close
+   :process-core-dumped :process-error :process-exit-code
+   :process-input :process-kill :process-output :process-p
+   :process-pid :process-plist :process-pty :process-status
+   :process-status-hook :process-wait
 
    ;; pathnames
 
-   "NATIVE-PATHNAME"
-   "PARSE-NATIVE-NAMESTRING"
-   "NATIVE-NAMESTRING"
+   :native-pathname
+   :parse-native-namestring
+   :native-namestring
 
    ;; external-format support
 
-   "OCTETS-TO-STRING" "STRING-TO-OCTETS"
+   :octets-to-string :string-to-octets
 
    ;; Whether to use the interpreter or the compiler for EVAL
 
-   "*EVALUATOR-MODE*"
+   :*evaluator-mode*
 
    ;; timer
 
-   "TIMER" "MAKE-TIMER" "TIMER-NAME" "TIMER-SCHEDULED-P"
-   "SCHEDULE-TIMER" "UNSCHEDULE-TIMER" "LIST-ALL-TIMERS"
+   :timer :make-timer :timer-name :timer-scheduled-p
+   :schedule-timer :unschedule-timer :list-all-timers
 
    ;; versioning utility
 
-   "ASSERT-VERSION->="
-   "UNKNOWN-KEYWORD-ARGUMENT"
-   "UNKNOWN-KEYWORD-ARGUMENT-NAME")
+   :assert-version->=
+   :unknown-keyword-argument
+   :unknown-keyword-argument-name)
   ;; SIMD pack
   #+sb-simd-pack
   (:export
-   "SIMD-PACK"
-   "SIMD-PACK-P"
-   "%MAKE-SIMD-PACK-UB32"
-   "%MAKE-SIMD-PACK-UB64"
-   "%MAKE-SIMD-PACK-DOUBLE"
-   "%MAKE-SIMD-PACK-SINGLE")
+   :simd-pack
+   :simd-pack-p
+   :%make-simd-pack-ub32
+   :%make-simd-pack-ub64
+   :%make-simd-pack-double
+   :%make-simd-pack-single)
   #+sb-simd-pack-256
   (:export
-   "SIMD-PACK-256"
-   "SIMD-PACK-256-P"
-   "%MAKE-SIMD-PACK-256-UB32"
-   "%MAKE-SIMD-PACK-256-UB64"
-   "%MAKE-SIMD-PACK-256-DOUBLE"
-   "%MAKE-SIMD-PACK-256-SINGLE")
+   :simd-pack-256
+   :simd-pack-256-p
+   :%make-simd-pack-256-ub32
+   :%make-simd-pack-256-ub64
+   :%make-simd-pack-256-double
+   :%make-simd-pack-256-single)
   #+sb-simd-pack-512
   (:export
-   "SIMD-PACK-512"
-   "SIMD-PACK-512-P"
-   "SIMD-PACK-512-MASK"
-   "SIMD-PACK-512-MASK-P"
-   "%MAKE-SIMD-PACK-512-MASK"
-   "%MAKE-SIMD-PACK-512-UB32"
-   "%MAKE-SIMD-PACK-512-UB64"
-   "%MAKE-SIMD-PACK-512-DOUBLE"
-   "%MAKE-SIMD-PACK-512-SINGLE"))
+   :simd-pack-512
+   :simd-pack-512-p
+   :simd-pack-512-mask
+   :simd-pack-512-mask-p
+   :%make-simd-pack-512-mask
+   :%make-simd-pack-512-ub32
+   :%make-simd-pack-512-ub64
+   :%make-simd-pack-512-double
+   :%make-simd-pack-512-single))
 
-(defpackage "SB-INT"
+(defpackage :sb-int
   (:documentation
    "private: miscellaneous unsupported extensions to the ANSI spec. Much of
 the stuff in here originated in CMUCL's EXTENSIONS package and is retained,
 possibly temporarily, because it might be used internally.")
   (:use "CL")
   (:export ;; lambda list keyword extensions
-   "&MORE"
+   :&more
 
    ;; utilities for floating point zero handling
 
-   "FP-ZERO-P"
+   :fp-zero-p
 
    ;; Advice to the compiler that it doesn't need to assert types.
 
-   "EXPLICIT-CHECK"
+   :explicit-check
 
-   "WITH-SYSTEM-MUTEX"
-   "HASH-TABLE-LOCK"
+   :with-system-mutex
+   :hash-table-lock
 
    ;; generic set implementation backed by a list that upgrades
    ;; to a hashtable if a certain size is exceeded.
 
-   "ADD-TO-XSET"
-   "ALLOC-XSET"
-   "MAP-XSET"
-   "XSET"
-   "XSET-COUNT"
-   "XSET-ELTS-HASH"
-   "XSET-EMPTY-P"
-   "XSET-EVERY"
-   "XSET-INTERSECTION"
-   "XSET-MEMBER-P"
-   "XSET-MEMBERS"
-   "XSET-SUBSET-P"
-   "XSET-UNION"
-   "XSET="
+   :add-to-xset
+   :alloc-xset
+   :map-xset
+   :xset
+   :xset-count
+   :xset-elts-hash
+   :xset-empty-p
+   :xset-every
+   :xset-intersection
+   :xset-member-p
+   :xset-members
+   :xset-subset-p
+   :xset-union
+   :xset=
 
    ;; sparse set implementation backed by a lightweight hashtable
 
-   "COPY-SSET"
-   "DO-SSET-ELEMENTS"
-   "MAKE-SSET"
-   "SSET" "SSET-ELEMENT"
-   "SSET-ADJOIN" "SSET-DELETE" "SSET-EMPTY" "SSET-COUNT"
-   "SSET-MEMBER" "SSET-DIFFERENCE"
+   :copy-sset
+   :do-sset-elements
+   :make-sset
+   :sset :sset-element
+   :sset-adjoin :sset-delete :sset-empty :sset-count
+   :sset-member :sset-difference
 
    ;; key-only hash lookup which saves space over a hash-table
-   "MAKE-HASHSET" "HASHSET-INSERT" "HASHSET-REMOVE" "HASHSET-FIND"
-   "HASHSET-INSERT-IF-ABSENT" "HASHSET-COUNT"
-   "HASHSET-MUTEX" "MAP-HASHSET"
+   :make-hashset :hashset-insert :hashset-remove :hashset-find
+   :hashset-insert-if-absent :hashset-count
+   :hashset-mutex :map-hashset
    ;; useful for DX keys that should persist to the heap
-   "ENSURE-HEAP-LIST"
-   "SYS-COPY-STRUCT"
-   "SYS-TLAB-ADJOIN-EQ"
-   "SYS-TLAB-APPEND"
+   :ensure-heap-list
+   :sys-copy-struct
+   :sys-tlab-adjoin-eq
+   :sys-tlab-append
 
    ;; communication between the runtime and Lisp
 
-   "*CORE-STRING*"
+   :*core-string*
 
    ;; INFO stuff doesn't belong in a user-visible package, we
    ;; should be able to change it without apology.
 
-   "*INFO-ENVIRONMENT*"
-   "*RECOGNIZED-DECLARATIONS*"
-   "+INFOS-PER-WORD+"
-   "+FDEFN-INFO-NUM+"
-   "PACKED-INFO"
-   "+NIL-PACKED-INFOS+"
-   "ATOMIC-SET-INFO-VALUE"
-   "CALL-WITH-EACH-GLOBALDB-NAME"
-   "CLEAR-INFO"
-   "CLEAR-INFO-VALUES"
-   "DEFINE-INFO-TYPE"
-   "FIND-FDEFN"
-   "GET-INFO-VALUE-INITIALIZING"
-   "GLOBALDB-SXHASHOID"
-   "GLOBAL-FTYPE"
-   "INFO"
-   "INFO-FIND-AUX-KEY/PACKED"
-   "INFO-GETHASH"
-   "INFO-MAPHASH"
-   "INFO-NUMBER"
-   "INFO-NUMBER-BITS"
-   "PACKED-INFO-FDEFN"
-   "MAKE-INFO-HASHTABLE"
-   "META-INFO"
-   "META-INFO-NUMBER"
-   "PACKED-INFO-FIELD"
-   "PACKED-INFO-INSERT"
-   "PCL-METHODFN-NAME-P"
-   "SET-INFO-VALUE"
-   "SHOW-INFO"
-   "UPDATE-SYMBOL-INFO"
-   "WITH-GLOBALDB-NAME"
-   "%BOUNDP"
-   "ENSURE-LINKAGE-INDEX"
+   :*info-environment*
+   :*recognized-declarations*
+   :+infos-per-word+
+   :+fdefn-info-num+
+   :packed-info
+   :+nil-packed-infos+
+   :atomic-set-info-value
+   :call-with-each-globaldb-name
+   :clear-info
+   :clear-info-values
+   :define-info-type
+   :find-fdefn
+   :get-info-value-initializing
+   :globaldb-sxhashoid
+   :global-ftype
+   :info
+   :info-find-aux-key/packed
+   :info-gethash
+   :info-maphash
+   :info-number
+   :info-number-bits
+   :packed-info-fdefn
+   :make-info-hashtable
+   :meta-info
+   :meta-info-number
+   :packed-info-field
+   :packed-info-insert
+   :pcl-methodfn-name-p
+   :set-info-value
+   :show-info
+   :update-symbol-info
+   :with-globaldb-name
+   :%boundp
+   :ensure-linkage-index
 
    ;; Calling a list of hook functions, plus error handling.
 
-   "CALL-HOOKS"
+   :call-hooks
    ;; Constant form evaluation
 
-   "CONSTANT-FORM-VALUE"
+   :constant-form-value
 
    ;; stepping control
 
-   "*STEPPING*"
+   :*stepping*
 
    ;; packages grabbed once and for all
 
-   "*KEYWORD-PACKAGE*" "*CL-PACKAGE*"
+   :*keyword-package* :*cl-package*
 
    ;; hash mixing operations
 
-   "MIX" "MIXF" "WORD-MIX"
-   "MURMUR-HASH-WORD/FIXNUM"
-   "MURMUR-HASH-WORD/+FIXNUM"
-   "SYMBOL-NAME-HASH"
+   :mix :mixf :word-mix
+   :murmur-hash-word/fixnum
+   :murmur-hash-word/+fixnum
+   :symbol-name-hash
 
    ;; Macroexpansion that doesn't touch special forms
 
-   "%MACROEXPAND"
-   "%MACROEXPAND-1"
+   :%macroexpand
+   :%macroexpand-1
 
-   "*SETF-COMPILER-MACRO-FUNCTION-HOOK*"
-   "*SETF-FDEFINITION-HOOK*"
-   "*SETF-MACRO-FUNCTION-HOOK*"
+   :*setf-compiler-macro-function-hook*
+   :*setf-fdefinition-hook*
+   :*setf-macro-function-hook*
 
    ;; error-reporting facilities
 
-   "BINARY-INPUT-STREAM-P" "BINARY-OUTPUT-STREAM-P"
-   "CHARACTER-INPUT-STREAM-P" "CHARACTER-OUTPUT-STREAM-P"
-   "CLOSED-STREAM-ERROR" "CLOSED-SAVED-STREAM-ERROR"
-   "COMPILED-PROGRAM-ERROR"
-   "COMPILER-MACRO-KEYWORD-PROBLEM"
-   "ENCAPSULATED-CONDITION"
-   "INVALID-ARRAY-ERROR"
-   "INVALID-ARRAY-INDEX-ERROR"
-   "INVALID-ARRAY-P"
-   "SIMPLE-CONTROL-ERROR" "SIMPLE-FILE-ERROR"
-   "SIMPLE-PARSE-ERROR"
-   "SIMPLE-PROGRAM-ERROR" "%PROGRAM-ERROR"
-   "SIMPLE-READER-ERROR"
-   "SIMPLE-READER-PACKAGE-ERROR"
-   "SIMPLE-REFERENCE-ERROR"
-   "SIMPLE-REFERENCE-WARNING"
-   "SIMPLE-STREAM-ERROR"
-   "SIMPLE-STORAGE-CONDITION"
-   "SIMPLE-STYLE-WARNING"
-   "STREAM-ERROR-POSITION-INFO"
-   "TRY-RESTART"
+   :binary-input-stream-p :binary-output-stream-p
+   :character-input-stream-p :character-output-stream-p
+   :closed-stream-error :closed-saved-stream-error
+   :compiled-program-error
+   :compiler-macro-keyword-problem
+   :encapsulated-condition
+   :invalid-array-error
+   :invalid-array-index-error
+   :invalid-array-p
+   :simple-control-error :simple-file-error
+   :simple-parse-error
+   :simple-program-error :%program-error
+   :simple-reader-error
+   :simple-reader-package-error
+   :simple-reference-error
+   :simple-reference-warning
+   :simple-stream-error
+   :simple-storage-condition
+   :simple-style-warning
+   :stream-error-position-info
+   :try-restart
 
-   "BROKEN-PIPE"
+   :broken-pipe
 
    ;; error-signalling facilities
 
-   "STANDARD-READTABLE-MODIFIED-ERROR"
-   "STANDARD-PPRINT-DISPATCH-TABLE-MODIFIED-ERROR"
-   "ARRAY-BOUNDING-INDICES-BAD-ERROR"
-   "CIRCULAR-LIST-ERROR"
-   "SEQUENCE-BOUNDING-INDICES-BAD-ERROR"
-   "SPECIAL-FORM-FUNCTION"
-   "STYLE-WARN" "SIMPLE-COMPILER-NOTE"
-   "TWO-ARG-CHAR-EQUAL" "TWO-ARG-CHAR-NOT-EQUAL"
-   "TWO-ARG-CHAR-LESSP" "TWO-ARG-CHAR-NOT-LESSP"
-   "TWO-ARG-CHAR-GREATERP" "TWO-ARG-CHAR-NOT-GREATERP"
-   "CHAR-CASE-INFO"
+   :standard-readtable-modified-error
+   :standard-pprint-dispatch-table-modified-error
+   :array-bounding-indices-bad-error
+   :circular-list-error
+   :sequence-bounding-indices-bad-error
+   :special-form-function
+   :style-warn :simple-compiler-note
+   :two-arg-char-equal :two-arg-char-not-equal
+   :two-arg-char-lessp :two-arg-char-not-lessp
+   :two-arg-char-greaterp :two-arg-char-not-greaterp
+   :char-case-info
 
    ;; FIXME: potential SB-EXT exports
-   "CHARACTER-CODING-ERROR"
-   "CHARACTER-DECODING-ERROR" "CHARACTER-DECODING-ERROR-OCTETS"
-   "CHARACTER-ENCODING-ERROR" "CHARACTER-ENCODING-ERROR-CODE"
-   "STREAM-DECODING-ERROR" "STREAM-ENCODING-ERROR"
-   "C-STRING-ENCODING-ERROR"
-   "C-STRING-DECODING-ERROR"
-   "ATTEMPT-RESYNC" "FORCE-END-OF-FILE"
-   "FORM-SOURCE-BOUNDS"
+   :character-coding-error
+   :character-decoding-error :character-decoding-error-octets
+   :character-encoding-error :character-encoding-error-code
+   :stream-decoding-error :stream-encoding-error
+   :c-string-encoding-error
+   :c-string-decoding-error
+   :attempt-resync :force-end-of-file
+   :form-source-bounds
 
    ;; not potential SB-EXT exports
-   "GET-EXTERNAL-FORMAT" "GET-EXTERNAL-FORMAT-OR-LOSE"
-   "MAYBE-DEFAULTED-EXTERNAL-FORMAT"
+   :get-external-format :get-external-format-or-lose
+   :maybe-defaulted-external-format
 
    ;; bootstrapping magic, to make things happen both in
    ;; the cross-compilation host compiler's environment and
    ;; in the cross-compiler's environment
 
-   "DEF!STRUCT" "DEF!TYPE"
-   "*!REMOVABLE-SYMBOLS*"
+   :def!struct :def!type
+   :*!removable-symbols*
 
    ;; bootstrapping macro whose effect is to delay until warm load.
 
-   "!SET-LOAD-FORM-METHOD"
+   :!set-load-form-method
 
    ;; stuff for hinting to the compiler
 
-   "NAMED-DS-BIND"
-   "NAMED-LAMBDA"
+   :named-ds-bind
+   :named-lambda
 
    ;; other variations on DEFFOO stuff useful for bootstrapping
    ;; and cross-compiling
 
-   "DEFCONSTANT-EQX"
-   "DEFINE-UNSUPPORTED-FUN"
+   :defconstant-eqx
+   :define-unsupported-fun
 
    ;; messing with PATHNAMEs
 
-   "MAKE-TRIVIAL-DEFAULT-PATHNAME"
-   "MAKE-TRIVIAL-DEFAULT-LOGICAL-PATHNAME"
-   "PHYSICALIZE-PATHNAME"
-   "SANE-DEFAULT-PATHNAME-DEFAULTS"
-   "SBCL-HOMEDIR-PATHNAME"
-   "SIMPLIFY-NAMESTRING"
+   :make-trivial-default-pathname
+   :make-trivial-default-logical-pathname
+   :physicalize-pathname
+   :sane-default-pathname-defaults
+   :sbcl-homedir-pathname
+   :simplify-namestring
 
-   "*N-BYTES-FREED-OR-PURIFIED*"
+   :*n-bytes-freed-or-purified*
 
    ;; Deprecating stuff
 
-   "DEFINE-DEPRECATED-FUNCTION"
-   "DEFINE-DEPRECATED-VARIABLE"
-   "DEPRECATION-STATE"
-   "DEPRECATION-INFO" "MAKE-DEPRECATION-INFO"
-   "DEPRECATION-INFO-STATE"
-   "DEPRECATION-INFO-SOFTWARE"
-   "DEPRECATION-INFO-VERSION"
-   "DEPRECATION-INFO-REPLACEMENTS"
-   "PRINT-DEPRECATION-MESSAGE"
-   "CHECK-DEPRECATED-THING" "CHECK-DEPRECATED-TYPE"
-   "DEPRECATED-THING-P"
-   "DEPRECATION-WARN"
-   "LOADER-DEPRECATION-WARN"
+   :define-deprecated-function
+   :define-deprecated-variable
+   :deprecation-state
+   :deprecation-info :make-deprecation-info
+   :deprecation-info-state
+   :deprecation-info-software
+   :deprecation-info-version
+   :deprecation-info-replacements
+   :print-deprecation-message
+   :check-deprecated-thing :check-deprecated-type
+   :deprecated-thing-p
+   :deprecation-warn
+   :loader-deprecation-warn
 
    ;; miscellaneous non-standard but handy user-level functions..
 
-   "ASSQ" "DELQ" "DELQ1" "MEMQ" "POSQ" "NEQ"
-   "ADJUST-LIST"
-   "ALIGN-UP"
-   "%FIND-PACKAGE-OR-LOSE" "FIND-UNDELETED-PACKAGE-OR-LOSE"
-   "SANE-PACKAGE"
-   "COALESCE-TREE-P"
-   "COMPOUND-OBJECT-P"
-   "SWAPPED-ARGS-FUN"
-   "AND/TYPE" "NOT/TYPE"
-   "ANY/TYPE" "EVERY/TYPE"
-   "LIST-ELTS-EQ"
-   "LIST-ELEMENTS-EQL"
-   "TYPE-BOUND-NUMBER" "COERCE-NUMERIC-BOUND"
-   "CONSTANTLY-T" "CONSTANTLY-NIL" "CONSTANTLY-0"
-   "PSXHASH"
-   "%BREAK"
-   "%SIMPLE-ERROR" "%SIMPLE-TYPE-ERROR"
-   "BIT-VECTOR-="
-   "PATHNAME="
-   "%HASH-TABLE-ALIST"
-   "HASH-TABLE-EQUALP"
-   "READ-EVALUATED-FORM" "READ-EVALUATED-FORM-OF-TYPE"
-   "PICK-BEST-SXHASH-BITS"
+   :assq :delq :delq1 :memq :posq :neq
+   :adjust-list
+   :align-up
+   :%find-package-or-lose :find-undeleted-package-or-lose
+   :sane-package
+   :coalesce-tree-p
+   :compound-object-p
+   :swapped-args-fun
+   :and/type :not/type
+   :any/type :every/type
+   :list-elts-eq
+   :list-elements-eql
+   :type-bound-number :coerce-numeric-bound
+   :constantly-t :constantly-nil :constantly-0
+   :psxhash
+   :%break
+   :%simple-error :%simple-type-error
+   :bit-vector-=
+   :pathname=
+   :%hash-table-alist
+   :hash-table-equalp
+   :read-evaluated-form :read-evaluated-form-of-type
+   :pick-best-sxhash-bits
 
-   "MAKE-UNPRINTABLE-OBJECT"
-   "POSSIBLY-BASE-STRINGIZE" "POSSIBLY-BASE-STRINGIZE-TO-HEAP"
-   "POWER-OF-TWO-CEILING"
-   "PRINT-NOT-READABLE-ERROR"
-   "HASH-TABLE-REPLACE"
-   "HASH-CONS" "RECONS"
-   "SET-CLOSURE-NAME"
+   :make-unprintable-object
+   :possibly-base-stringize :possibly-base-stringize-to-heap
+   :power-of-two-ceiling
+   :print-not-readable-error
+   :hash-table-replace
+   :hash-cons :recons
+   :set-closure-name
 
    ;; ..and macros..
 
-   "COLLECT"
-   "COPY-LIST-MACRO"
-   "DO-ANONYMOUS" "DOVECTOR" "DOHASH" "DOPLIST"
-   "ENSURE-GETHASH"
-   "GET-SIMILAR"
-   "NAMED-LET"
-   "ONCE-ONLY"
-   "DEFENUM"
-   "DEFPRINTER"
-   "*PRINT-IR-NODES-PRETTY*"
-   "AVER"
-   "DX-FLET" "DX-LET"
-   "AWHEN" "ACOND" "IT"
-   "BINDING*" "EXTRACT-VAR-DECLS"
-   "!DEF-BOOLEAN-ATTRIBUTE"
-   "FUNARG-BIND/CALL-FORMS"
-   "QUASIQUOTE"
-   "COMMA-P"
-   "COMMA-EXPR"
-   "COMMA-KIND"
-   "UNQUOTE"
-   "PACKAGE-ITER-STEP"
-   "WITH-REBOUND-IO-SYNTAX"
-   "WITH-SANE-IO-SYNTAX"
-   "WITH-PROGRESSIVE-TIMEOUT"
+   :collect
+   :copy-list-macro
+   :do-anonymous :dovector :dohash :doplist
+   :ensure-gethash
+   :get-similar
+   :named-let
+   :once-only
+   :defenum
+   :defprinter
+   :*print-ir-nodes-pretty*
+   :aver
+   :dx-flet :dx-let
+   :awhen :acond :it
+   :binding* :extract-var-decls
+   :!def-boolean-attribute
+   :funarg-bind/call-forms
+   :quasiquote
+   :comma-p
+   :comma-expr
+   :comma-kind
+   :unquote
+   :package-iter-step
+   :with-rebound-io-syntax
+   :with-sane-io-syntax
+   :with-progressive-timeout
 
    ;; ..and CONDITIONs..
 
-   "BUG"
-   "UNSUPPORTED-OPERATOR"
+   :bug
+   :unsupported-operator
 
-   "BOOTSTRAP-PACKAGE-NAME"
-   "BOOTSTRAP-PACKAGE-NOT-FOUND"
-   "DEBOOTSTRAP-PACKAGE"
-   "SYSTEM-PACKAGE-P"
+   :bootstrap-package-name
+   :bootstrap-package-not-found
+   :debootstrap-package
+   :system-package-p
 
-   "REFERENCE-CONDITION" "REFERENCE-CONDITION-REFERENCES"
-   "*PRINT-CONDITION-REFERENCES*"
+   :reference-condition :reference-condition-references
+   :*print-condition-references*
 
-   "DUPLICATE-DEFINITION" "DUPLICATE-DEFINITION-NAME"
-   "SAME-FILE-REDEFINITION-WARNING"
-   "PACKAGE-AT-VARIANCE"
-   "PACKAGE-AT-VARIANCE-ERROR"
-   "ARRAY-INITIAL-ELEMENT-MISMATCH"
-   "INITIAL-ELEMENT-MISMATCH-STYLE-WARNING"
-   "TYPE-WARNING" "TYPE-STYLE-WARNING"
-   "SLOT-INITFORM-TYPE-STYLE-WARNING"
-   "LOCAL-ARGUMENT-MISMATCH"
-   "FORMAT-ARGS-MISMATCH" "FORMAT-TOO-FEW-ARGS-WARNING"
-   "FORMAT-TOO-MANY-ARGS-WARNING" "EXTENSION-FAILURE"
-   "STRUCTURE-INITARG-NOT-KEYWORD" "CONSTANT-MODIFIED"
+   :duplicate-definition :duplicate-definition-name
+   :same-file-redefinition-warning
+   :package-at-variance
+   :package-at-variance-error
+   :array-initial-element-mismatch
+   :initial-element-mismatch-style-warning
+   :type-warning :type-style-warning
+   :slot-initform-type-style-warning
+   :local-argument-mismatch
+   :format-args-mismatch :format-too-few-args-warning
+   :format-too-many-args-warning :extension-failure
+   :structure-initarg-not-keyword :constant-modified
 
    ;; ..and DEFTYPEs..
 
-   "HASH-CODE"
-   "INDEX" "LOAD/STORE-INDEX"
-   "SIGNED-BYTE-WITH-A-BITE-OUT"
-   "UNSIGNED-BYTE-WITH-A-BITE-OUT"
-   "SFUNCTION"
-   "CONSTANT-DISPLACEMENT"
-   "EXTENDED-FUNCTION-DESIGNATOR"
-   "EXTENDED-FUNCTION-DESIGNATOR-P"
+   :hash-code
+   :index :load/store-index
+   :signed-byte-with-a-bite-out
+   :unsigned-byte-with-a-bite-out
+   :sfunction
+   :constant-displacement
+   :extended-function-designator
+   :extended-function-designator-p
    ;; ..and type predicates
 
-   "DOUBLE-FLOAT-P"
-   "LOGICAL-PATHNAME-P"
-   "LONG-FLOAT-P"
-   "SINGLE-FLOAT-P"
-   "FIXNUMP"
-   "BIGNUMP"
-   "RATIOP"
-   "UNBOUND-MARKER-P"
+   :double-float-p
+   :logical-pathname-p
+   :long-float-p
+   :single-float-p
+   :fixnump
+   :bignump
+   :ratiop
+   :unbound-marker-p
 
    ;; encapsulation
 
-   "ENCAPSULATE" "ENCAPSULATED-P"
-   "UNENCAPSULATE"
-   "ENCAPSULATE-FUNOBJ"
+   :encapsulate :encapsulated-p
+   :unencapsulate
+   :encapsulate-funobj
 
    ;; various CHAR-CODEs
 
-   "%CHAR-CODE"                 ; the type formerly known as CHAR-CODE
-   "BACKSPACE-CHAR-CODE" "BELL-CHAR-CODE" "ESCAPE-CHAR-CODE"
-   "FORM-FEED-CHAR-CODE" "LINE-FEED-CHAR-CODE"
-   "RETURN-CHAR-CODE" "RUBOUT-CHAR-CODE" "TAB-CHAR-CODE"
+   :%char-code                 ; the type formerly known as CHAR-CODE
+   :backspace-char-code :bell-char-code :escape-char-code
+   :form-feed-char-code :line-feed-char-code
+   :return-char-code :rubout-char-code :tab-char-code
 
    ;; symbol-hacking idioms
 
-   "GENSYMIFY" "GENSYMIFY*" "KEYWORDICATE" "SYMBOLICATE"
-   "SYMBOLICATE!"
-   "INTERNED-SYMBOL-P" "PACKAGE-SYMBOLICATE"
-   "LOGICALLY-READONLYIZE"
+   :gensymify :gensymify* :keywordicate :symbolicate
+   :symbolicate!
+   :interned-symbol-p :package-symbolicate
+   :logically-readonlyize
 
    ;; certainly doesn't belong in public extensions
    ;; FIXME: maybe belongs in %KERNEL with other typesystem stuff?
 
-   "CONSTANT-ARG"
+   :constant-arg
 
    ;; various internal defaults
 
-   "*LOAD-SOURCE-DEFAULT-TYPE*" "BASE-CHAR-CODE-LIMIT"
+   :*load-source-default-type* :base-char-code-limit
 
    ;; hash caches
 
-   "DEFUN-CACHED"
-   "DROP-ALL-HASH-CACHES"
+   :defun-cached
+   :drop-all-hash-caches
 
    ;; time
 
-   "FORMAT-DECODED-TIME"
-   "FORMAT-UNIVERSAL-TIME"
-   "UNIX-TO-UNIVERSAL-TIME"
+   :format-decoded-time
+   :format-universal-time
+   :unix-to-universal-time
 
    ;; used for FORMAT tilde paren
 
-   "MAKE-CASE-FROB-STREAM"
+   :make-case-frob-stream
 
    ;; helpers for C library calls
 
-   "STRERROR" "SIMPLE-PERROR"
+   :strerror :simple-perror
 
    ;; debuggers' little helpers
 
-   #+sb-show "*/SHOW*"
-   #+sb-show "HEXSTR"
-   "/SHOW"  "/NOSHOW"
-   "/SHOW0" "/NOSHOW0"
+   #+sb-show :*/show*
+   #+sb-show :hexstr
+   :/show  :/noshow
+   :/show0 :/noshow0
 
    ;; cross-compilation bootstrap hacks which turn into
    ;; placeholders in a target system
 
-   "UNCROSS" "CROSS"
+   :uncross :cross
 
    ;; might as well be shared among the various files which
    ;; need it:
 
-   "*EOF-OBJECT*"
+   :*eof-object*
 
    ;; allocation to static space
 
-   "MAKE-STATIC-VECTOR"
+   :make-static-vector
 
    ;; alien interface utilities
 
-   "C-STRINGS->STRING-LIST"
-   "NEWCHARSTAR-STRING"
+   :c-strings->string-list
+   :newcharstar-string
 
    ;; misc. utilities used internally
 
-   "ADDRESS-BASED-COUNTER-VAL"
-   "DEFINE-FUNCTION-NAME-SYNTAX" "VALID-FUNCTION-NAME-P" ; should be SB-EXT?
-   "PERMANENT-FNAME-P" "FSET"
+   :address-based-counter-val
+   :define-function-name-syntax :valid-function-name-p ; should be SB-EXT?
+   :permanent-fname-p :fset
 
-   "LEGAL-VARIABLE-NAME-P"
-   "LEGAL-FUN-NAME-P" "LEGAL-FUN-NAME-OR-TYPE-ERROR"
-   "LEGAL-CLASS-NAME-P"
-   "FUN-NAME-BLOCK-NAME"
-   "FUN-NAME-INLINE-EXPANSION"
-   "LISTEN-SKIP-WHITESPACE"
-   "PACKAGE-INTERNAL-SYMBOL-COUNT" "PACKAGE-EXTERNAL-SYMBOL-COUNT"
-   "PARSE-BODY" "PARSE-LAMBDA-LIST" "MAKE-LAMBDA-LIST"
-   "CHECK-DESIGNATOR"
-   "CHECK-LAMBDA-LIST-NAMES"
-   "LAMBDA-LIST-KEYWORD-MASK"
-   "PARSE-KEY-ARG-SPEC" "PARSE-OPTIONAL-ARG-SPEC"
-   "LL-KWDS-RESTP" "LL-KWDS-KEYP" "LL-KWDS-ALLOWP"
-   "MAKE-MACRO-LAMBDA"
-   "PROPER-LIST-OF-LENGTH-P" "PROPER-LIST-P"
-   "LIST-OF-LENGTH-AT-LEAST-P" "SEQUENCE-OF-LENGTH-AT-LEAST-P"
-   "SINGLETON-P" "ENSURE-LIST"
-   "MISSING-ARG"
-   "FEATUREP"
-   "FLUSH-STANDARD-OUTPUT-STREAMS"
-   "WITH-UNIQUE-NAMES" "MAKE-GENSYM-LIST"
-   "ABOUT-TO-MODIFY-SYMBOL-VALUE"
-   "SELF-EVALUATING-P"
-   "PRINT-PRETTY-ON-STREAM-P"
-   "ARRAY-READABLY-PRINTABLE-P"
-   "LOOKS-LIKE-NAME-OF-SPECIAL-VAR-P"
-   "POSITIVE-PRIMEP"
-   "EVAL-IN-LEXENV"
-   "SIMPLE-EVAL-IN-LEXENV"
-   "FORCE" "DELAY" "PROMISE-READY-P"
-   "FIND-RESTART-OR-CONTROL-ERROR"
-   "LOAD-AS-SOURCE"
-   "DESCRIPTOR-SAP"
-   "DO-PACKED-VARINTS"
+   :legal-variable-name-p
+   :legal-fun-name-p :legal-fun-name-or-type-error
+   :legal-class-name-p
+   :fun-name-block-name
+   :fun-name-inline-expansion
+   :listen-skip-whitespace
+   :package-internal-symbol-count :package-external-symbol-count
+   :parse-body :parse-lambda-list :make-lambda-list
+   :check-designator
+   :check-lambda-list-names
+   :lambda-list-keyword-mask
+   :parse-key-arg-spec :parse-optional-arg-spec
+   :ll-kwds-restp :ll-kwds-keyp :ll-kwds-allowp
+   :make-macro-lambda
+   :proper-list-of-length-p :proper-list-p
+   :list-of-length-at-least-p :sequence-of-length-at-least-p
+   :singleton-p :ensure-list
+   :missing-arg
+   :featurep
+   :flush-standard-output-streams
+   :with-unique-names :make-gensym-list
+   :about-to-modify-symbol-value
+   :self-evaluating-p
+   :print-pretty-on-stream-p
+   :array-readably-printable-p
+   :looks-like-name-of-special-var-p
+   :positive-primep
+   :eval-in-lexenv
+   :simple-eval-in-lexenv
+   :force :delay :promise-ready-p
+   :find-restart-or-control-error
+   :load-as-source
+   :descriptor-sap
+   :do-packed-varints
 
-   "CLOSURE-EXTRA-VALUES"
-   "PACK-CLOSURE-EXTRA-VALUES"
-   "SET-CLOSURE-EXTRA-VALUES"
-   "+CLOSURE-NAME-INDEX+"
-   "WEAK-VECTOR"
-   "WEAK-VECTOR-LEN"
-   "WEAK-VECTOR-REF"
+   :closure-extra-values
+   :pack-closure-extra-values
+   :set-closure-extra-values
+   :+closure-name-index+
+   :weak-vector
+   :weak-vector-len
+   :weak-vector-ref
 
    ;; These could be moved back into SB-EXT if someone has
    ;; compelling reasons, but hopefully we can get by
    ;; without supporting them, at least not as publicly
    ;; accessible things with fixed interfaces.
 
-   "GET-FLOATING-POINT-MODES"
-   "SET-FLOATING-POINT-MODES"
-   "WITH-FLOAT-TRAPS-MASKED"
+   :get-floating-point-modes
+   :set-floating-point-modes
+   :with-float-traps-masked
 
    ;; a sort of quasi-unbound tag for use in hash tables
 
-   "+EMPTY-HT-SLOT+"
+   :+empty-ht-slot+
 
    ;; low-level i/o stuff
 
-   "DONE-WITH-FAST-READ-CHAR"
-   "FAST-READ-BYTE"
-   "FAST-READ-BYTE-REFILL"
-   "FAST-READ-CHAR"
-   "FAST-READ-CHAR-REFILL"
-   "FAST-READ-S-INTEGER"
-   "FAST-READ-U-INTEGER"
-   "FILE-NAME"
-   "FORM-TRACKING-STREAM"
-   "FORM-TRACKING-STREAM-OBSERVER"
-   "FORM-TRACKING-STREAM-P"
-   "FORM-TRACKING-STREAM-FORM-START-BYTE-POS"
-   "FORM-TRACKING-STREAM-FORM-START-CHAR-POS"
-   "LINE/COL-FROM-CHARPOS"
-   "%INTERN"
-   "WITH-FAST-READ-BYTE"
-   "PREPARE-FOR-FAST-READ-CHAR"
-   "OUT-STREAM-FROM-DESIGNATOR"
-   "STRINGIFY-OBJECT"
-   "%WRITE"
+   :done-with-fast-read-char
+   :fast-read-byte
+   :fast-read-byte-refill
+   :fast-read-char
+   :fast-read-char-refill
+   :fast-read-s-integer
+   :fast-read-u-integer
+   :file-name
+   :form-tracking-stream
+   :form-tracking-stream-observer
+   :form-tracking-stream-p
+   :form-tracking-stream-form-start-byte-pos
+   :form-tracking-stream-form-start-char-pos
+   :line/col-from-charpos
+   :%intern
+   :with-fast-read-byte
+   :prepare-for-fast-read-char
+   :out-stream-from-designator
+   :stringify-object
+   :%write
 
    ;; hackery to help set up for cold init
 
-   "!BEGIN-COLLECTING-COLD-INIT-FORMS"
-   "!COLD-INIT-FORMS"
-   "!DEFUN-FROM-COLLECTED-COLD-INIT-FORMS"
+   :!begin-collecting-cold-init-forms
+   :!cold-init-forms
+   :!defun-from-collected-cold-init-forms
 
    ;; catch tags
 
-   "TOPLEVEL-CATCHER"
+   :toplevel-catcher
 
    ;; hooks for contrib/ stuff we're insufficiently sure
    ;; about to add to SB-EXT
 
-   "*REPL-PROMPT-FUN*"
-   "*REPL-READ-FORM-FUN*"
+   :*repl-prompt-fun*
+   :*repl-read-form-fun*
 
    ;; an experimental thing
-   "STDIO-FILE"
-   "MAKE-STDIO-FILE"
+   :stdio-file
+   :make-stdio-file
 
    ;; for SB-COVER
 
-   "*CODE-COVERAGE-INFO*"
+   :*code-coverage-info*
 
    ;; Character database access
 
-   "MISC-INDEX"
-   "CLEAR-FLAG"
+   :misc-index
+   :clear-flag
 
-   "BINARY-SEARCH"))
+   :binary-search))
 
-(defpackage "SB-GRAY"
+(defpackage :sb-gray
   (:documentation
    "public: an implementation of the stream-definition-by-user
 Lisp extension proposal by David N. Gray")
-  (:use "CL" "SB-EXT" "SB-INT")
-  (:export "FUNDAMENTAL-BINARY-STREAM"
-           "FUNDAMENTAL-BINARY-INPUT-STREAM"
-           "FUNDAMENTAL-BINARY-OUTPUT-STREAM" "FUNDAMENTAL-CHARACTER-STREAM"
-           "FUNDAMENTAL-CHARACTER-INPUT-STREAM"
-           "FUNDAMENTAL-CHARACTER-OUTPUT-STREAM"
-           "FUNDAMENTAL-INPUT-STREAM" "FUNDAMENTAL-OUTPUT-STREAM"
-           "FUNDAMENTAL-STREAM"
-           "STREAM-ADVANCE-TO-COLUMN" "STREAM-CLEAR-INPUT"
-           "STREAM-CLEAR-OUTPUT" "STREAM-FILE-POSITION" "STREAM-FINISH-OUTPUT" "STREAM-FORCE-OUTPUT"
-           "STREAM-FRESH-LINE" "STREAM-LINE-COLUMN" "STREAM-LINE-LENGTH"
-           "STREAM-LISTEN" "STREAM-PEEK-CHAR" "STREAM-READ-BYTE"
-           "STREAM-READ-CHAR" "STREAM-READ-CHAR-NO-HANG" "STREAM-READ-LINE"
-           "STREAM-READ-SEQUENCE" "STREAM-START-LINE-P" "STREAM-TERPRI"
-           "STREAM-UNREAD-CHAR"
-           "STREAM-WRITE-BYTE" "STREAM-WRITE-CHAR" "STREAM-WRITE-SEQUENCE"
-           "STREAM-WRITE-STRING"))
+  (:use "CL" :sb-ext :sb-int)
+  (:export :fundamental-binary-stream
+           :fundamental-binary-input-stream
+           :fundamental-binary-output-stream :fundamental-character-stream
+           :fundamental-character-input-stream
+           :fundamental-character-output-stream
+           :fundamental-input-stream :fundamental-output-stream
+           :fundamental-stream
+           :stream-advance-to-column :stream-clear-input
+           :stream-clear-output :stream-file-position :stream-finish-output :stream-force-output
+           :stream-fresh-line :stream-line-column :stream-line-length
+           :stream-listen :stream-peek-char :stream-read-byte
+           :stream-read-char :stream-read-char-no-hang :stream-read-line
+           :stream-read-sequence :stream-start-line-p :stream-terpri
+           :stream-unread-char
+           :stream-write-byte :stream-write-char :stream-write-sequence
+           :stream-write-string))
 
-(defpackage "SB-ALIEN-INTERNALS"
+(defpackage :sb-alien-internals
   (:documentation "private: stuff for implementing ALIENs and friends")
   (:use "CL")
-  (:export "%ALIEN-VALUE"
-           "%CAST"
-           "%DEREF-ADDR" "%HEAP-ALIEN" "%HEAP-ALIEN-ADDR"
-           "%LOCAL-ALIEN-ADDR" "%LOCAL-ALIEN-FORCED-TO-MEMORY-P" "%SAP-ALIEN"
-           "%NATURALIZE-C-STRING" "%NATURALIZE-BASE-STRING/WORD"
-           "%SET-DEREF" "%SET-HEAP-ALIEN" "%SET-LOCAL-ALIEN" "%SET-SLOT"
-           "%SLOT-ADDR" "*SAVED-FP*" "*VALUES-TYPE-OKAY*"
-           "*ALIEN-TYPE-HASHSETS*"
-           "ALIEN-ARRAY-TYPE"
-           "ALIEN-ARRAY-TYPE-DIMENSIONS" "ALIEN-ARRAY-TYPE-ELEMENT-TYPE"
-           "ALIEN-ARRAY-TYPE-P" "ALIEN-BOOLEAN-TYPE" "ALIEN-BOOLEAN-TYPE-P"
-           "ALIEN-CALLBACK"
-           "ALIEN-CALLBACK-ACCESSOR-FORM"
-           "ALIEN-CALLBACK-ASSEMBLER-WRAPPER"
-           "ALIEN-DOUBLE-FLOAT-TYPE" "ALIEN-DOUBLE-FLOAT-TYPE-P"
-           "ALIEN-ENUM-TYPE" "ALIEN-ENUM-TYPE-P" "ALIEN-FLOAT-TYPE"
-           "ALIEN-FLOAT-TYPE-P" "ALIEN-FUN-TYPE"
-           "ALIEN-FUN-TYPE-ARG-TYPES" "ALIEN-FUN-TYPE-P"
-           "ALIEN-FUN-TYPE-RESULT-TYPE" "ALIEN-INTEGER-TYPE"
-           "ALIEN-INTEGER-TYPE-P" "ALIEN-INTEGER-TYPE-SIGNED"
-           "ALIEN-LONG-FLOAT-TYPE" "ALIEN-LONG-FLOAT-TYPE-P"
-           "ALIEN-POINTER-TYPE" "ALIEN-POINTER-TYPE-P"
-           "ALIEN-POINTER-TYPE-TO" "ALIEN-RECORD-FIELD"
-           "ALIEN-RECORD-FIELD-NAME" "ALIEN-RECORD-FIELD-OFFSET"
-           "ALIEN-RECORD-FIELD-P" "ALIEN-RECORD-FIELD-TYPE"
-           "ALIEN-RECORD-TYPE" "ALIEN-RECORD-TYPE-FIELDS"
-           "ALIEN-RECORD-TYPE-P" "ALIEN-SINGLE-FLOAT-TYPE"
-           "ALIEN-SINGLE-FLOAT-TYPE-P" "ALIEN-SUBTYPE-P" "ALIEN-TYPE"
-           "ALIEN-TYPE-=" "ALIEN-TYPE-ALIGNMENT" "ALIEN-TYPE-BITS"
-           "ALIEN-TYPE-P" "ALIEN-TYPEP"
-           "ALIEN-VALUE"
-           "ALIEN-VALUE-TYPE"
-           "ALIEN-VALUE-TYPEP"
-           "ALIEN-VALUE-SAP" "ALIEN-VALUE-P"
-           "ALIEN-VALUES-TYPE" "ALIEN-VALUES-TYPE-P"
-           "ALIEN-VALUES-TYPE-VALUES" "ALIGN-OFFSET" "ALIEN-VOID-TYPE-P"
-           "COMPUTE-ALIEN-REP-TYPE" "COMPUTE-DEPORT-ALLOC-LAMBDA"
-           "COMPUTE-DEPORT-LAMBDA" "COMPUTE-DEPOSIT-LAMBDA"
-           "COMPUTE-EXTRACT-LAMBDA" "COMPUTE-LISP-REP-TYPE"
-           "COMPUTE-NATURALIZE-LAMBDA" "DEFINE-ALIEN-TYPE-METHOD"
-           "DEPORT" "DEPORT-ALLOC"
-           "ENTER-ALIEN-CALLBACK"
-           "HEAP-ALIEN-INFO" "HEAP-ALIEN-INFO-P" "HEAP-ALIEN-INFO-SAP-FORM"
-           "HEAP-ALIEN-INFO-TYPE" "INVOKE-ALIEN-TYPE-METHOD"
-           "INVOKE-WITH-SAVED-FP" "LOCAL-ALIEN"
-           "LOCAL-ALIEN-INFO" "LOCAL-ALIEN-INFO-FORCE-TO-MEMORY-P"
-           "LOCAL-ALIEN-INFO-P" "LOCAL-ALIEN-INFO-TYPE"
-           "MAKE-ALIEN-FUN-TYPE" "MAKE-ALIEN-POINTER-TYPE"
-           "MAYBE-WITH-PINNED-OBJECTS"
-           "MAKE-LOCAL-ALIEN" "NATURALIZE"
-           "NOTE-LOCAL-ALIEN-TYPE"
-           "PARSE-ALIEN-TYPE" "UNPARSE-ALIEN-TYPE"))
+  (:export :%alien-value
+           :%cast
+           :%deref-addr :%heap-alien :%heap-alien-addr
+           :%local-alien-addr :%local-alien-forced-to-memory-p :%sap-alien
+           :%naturalize-c-string :%naturalize-base-string/word
+           :%set-deref :%set-heap-alien :%set-local-alien :%set-slot
+           :%slot-addr :*saved-fp* :*values-type-okay*
+           :*alien-type-hashsets*
+           :alien-array-type
+           :alien-array-type-dimensions :alien-array-type-element-type
+           :alien-array-type-p :alien-boolean-type :alien-boolean-type-p
+           :alien-callback
+           :alien-callback-accessor-form
+           :alien-callback-assembler-wrapper
+           :alien-double-float-type :alien-double-float-type-p
+           :alien-enum-type :alien-enum-type-p :alien-float-type
+           :alien-float-type-p :alien-fun-type
+           :alien-fun-type-arg-types :alien-fun-type-p
+           :alien-fun-type-result-type :alien-integer-type
+           :alien-integer-type-p :alien-integer-type-signed
+           :alien-long-float-type :alien-long-float-type-p
+           :alien-pointer-type :alien-pointer-type-p
+           :alien-pointer-type-to :alien-record-field
+           :alien-record-field-name :alien-record-field-offset
+           :alien-record-field-p :alien-record-field-type
+           :alien-record-type :alien-record-type-fields
+           :alien-record-type-p :alien-single-float-type
+           :alien-single-float-type-p :alien-subtype-p :alien-type
+           :alien-type-= :alien-type-alignment :alien-type-bits
+           :alien-type-p :alien-typep
+           :alien-value
+           :alien-value-type
+           :alien-value-typep
+           :alien-value-sap :alien-value-p
+           :alien-values-type :alien-values-type-p
+           :alien-values-type-values :align-offset :alien-void-type-p
+           :compute-alien-rep-type :compute-deport-alloc-lambda
+           :compute-deport-lambda :compute-deposit-lambda
+           :compute-extract-lambda :compute-lisp-rep-type
+           :compute-naturalize-lambda :define-alien-type-method
+           :deport :deport-alloc
+           :enter-alien-callback
+           :heap-alien-info :heap-alien-info-p :heap-alien-info-sap-form
+           :heap-alien-info-type :invoke-alien-type-method
+           :invoke-with-saved-fp :local-alien
+           :local-alien-info :local-alien-info-force-to-memory-p
+           :local-alien-info-p :local-alien-info-type
+           :make-alien-fun-type :make-alien-pointer-type
+           :maybe-with-pinned-objects
+           :make-local-alien :naturalize
+           :note-local-alien-type
+           :parse-alien-type :unparse-alien-type))
 
-(defpackage "SB-SYS"
+(defpackage :sb-sys
   (:documentation
    "private: In theory, this \"contains functions and information
 necessary for system interfacing\" (said cmu-user.tex at the time of
@@ -1060,197 +1060,197 @@ practice, the distinctions between this package and `SB-KERNEL` and even
 `SB-VM` seem to have become somewhat blurred over the years. Some
 anomalies (e.g. SB-IMPL::FIND-IF-IN-CLOSURE being in `SB-IMPL` instead
 of `SB-KERNEL`) have been undone, but probably more remain.")
-  (:use "CL" "SB-EXT" "SB-INT")
+  (:use "CL" :sb-ext :sb-int)
   (:export
    ;; FIXME: %PRIMITIVE shouldn't be here. (I now know that %SYS
    ;; is for OS-dependent stuff. %PRIMITIVE should probably be in
    ;; SB-KERNEL.)
-   "%PRIMITIVE"
-   "%STANDARD-CHAR-P"
-   "*EXIT-ERROR-HANDLER*"
-   "*EXIT-IN-PROGRESS*"
-   "*ALLOW-WITH-INTERRUPTS*"
-   "*INTERRUPTS-ENABLED*"
-   "*INTERRUPT-PENDING*"
-   #+sb-safepoint "*THRUPTION-PENDING*"
-   "*LINKAGE-INFO*"
-   "*LONG-SITE-NAME*" "*SHORT-SITE-NAME*"
-   "*MACHINE-VERSION*"
-   "*PERIODIC-POLLING-FUNCTION*"
-   "*PERIODIC-POLLING-PERIOD*"
-   "*RUNTIME-DLHANDLE*"
-   "*SHARED-OBJECTS*"
-   "*STDERR*" "*STDIN*"
-   "*STDOUT*"
-   "*TTY*"
-   "ADD-FD-HANDLER"
-   "ALLOCATE-SYSTEM-MEMORY"
-   "ALLOW-WITH-INTERRUPTS"
-   "BEEP"
-   "BREAKPOINT-ERROR"
-   "CANCEL-DEADLINE"
-   "CLOSE-SHARED-OBJECTS"
-   "DEADLINE-TIMEOUT"
-   "DEALLOCATE-SYSTEM-MEMORY"
-   "DECODE-TIMEOUT"
-   "DECODE-INTERNAL-TIME"
-   "DEFER-DEADLINE"
-   "DLOPEN-OR-LOSE"
-   "ENABLE-INTERRUPT"
-   "EXTERN-ALIEN-NAME"
-   "EXIT-CODE"
-   "FD-STREAM" "FD-STREAM-FD" "FD-STREAM-P"
-   "FIND-DYNAMIC-FOREIGN-SYMBOL-ADDRESS"
-   "FIND-FOREIGN-SYMBOL-ADDRESS"
-   #+(and win32 x86-64) "FOREIGN-HEAP-CORRUPTION"
-   "FOREIGN-SYMBOL-SAP"
-   "FOREIGN-SYMBOL-ADDRESS"
-   "FOREIGN-SYMBOL-DATAREF-SAP"
-   "GET-MACHINE-VERSION" "GET-SYSTEM-INFO"
-   "IN-INTERRUPTION"
-   "INTERACTIVE-INTERRUPT"
-   "INT-SAP"
-   "INVALIDATE-DESCRIPTOR"
-   "INVOKE-INTERRUPTION"
-   "IO-TIMEOUT"
-   "MACRO" "MAKE-FD-STREAM"
-   "MEMORY-FAULT-ERROR"
-   "MEMMOVE"
-   "NLX-PROTECT"
-   "OS-EXIT"
-   "OS-COLD-INIT-OR-REINIT" "OS-DEINIT"
-   "OS-CONTEXT-T"
-   "READ-CYCLE-COUNTER" "ELAPSED-CYCLES"
-   "READ-N-BYTES"
-   "REMOVE-FD-HANDLER"
-   "REOPEN-SHARED-OBJECTS"
-   "SAP+" "SAP-"
-   "SAP-FOREIGN-SYMBOL"
-   "SAP-INT"
-   "SAP-REF-16" "SAP-REF-32" "SAP-REF-64" "SAP-REF-WORD"
-   "SAP-REF-8"
-   "SAP-REF-DOUBLE" "SAP-REF-LISPOBJ" "SAP-REF-LONG"
-   "SAP-REF-SAP" "SAP-REF-SINGLE"
+   :%primitive
+   :%standard-char-p
+   :*exit-error-handler*
+   :*exit-in-progress*
+   :*allow-with-interrupts*
+   :*interrupts-enabled*
+   :*interrupt-pending*
+   #+sb-safepoint :*thruption-pending*
+   :*linkage-info*
+   :*long-site-name* :*short-site-name*
+   :*machine-version*
+   :*periodic-polling-function*
+   :*periodic-polling-period*
+   :*runtime-dlhandle*
+   :*shared-objects*
+   :*stderr* :*stdin*
+   :*stdout*
+   :*tty*
+   :add-fd-handler
+   :allocate-system-memory
+   :allow-with-interrupts
+   :beep
+   :breakpoint-error
+   :cancel-deadline
+   :close-shared-objects
+   :deadline-timeout
+   :deallocate-system-memory
+   :decode-timeout
+   :decode-internal-time
+   :defer-deadline
+   :dlopen-or-lose
+   :enable-interrupt
+   :extern-alien-name
+   :exit-code
+   :fd-stream :fd-stream-fd :fd-stream-p
+   :find-dynamic-foreign-symbol-address
+   :find-foreign-symbol-address
+   #+(and win32 x86-64) :foreign-heap-corruption
+   :foreign-symbol-sap
+   :foreign-symbol-address
+   :foreign-symbol-dataref-sap
+   :get-machine-version :get-system-info
+   :in-interruption
+   :interactive-interrupt
+   :int-sap
+   :invalidate-descriptor
+   :invoke-interruption
+   :io-timeout
+   :macro :make-fd-stream
+   :memory-fault-error
+   :memmove
+   :nlx-protect
+   :os-exit
+   :os-cold-init-or-reinit :os-deinit
+   :os-context-t
+   :read-cycle-counter :elapsed-cycles
+   :read-n-bytes
+   :remove-fd-handler
+   :reopen-shared-objects
+   :sap+ :sap-
+   :sap-foreign-symbol
+   :sap-int
+   :sap-ref-16 :sap-ref-32 :sap-ref-64 :sap-ref-word
+   :sap-ref-8
+   :sap-ref-double :sap-ref-lispobj :sap-ref-long
+   :sap-ref-sap :sap-ref-single
    ;; The "internal" sap ref accessors are only to aid compiling DEREF
    ;; and not for users.
-   "%SAP-REF-16-INDEXED" "%SIGNED-SAP-REF-16-INDEXED"
-   "%SAP-REF-32-INDEXED" "%SIGNED-SAP-REF-32-INDEXED"
-   "%SAP-REF-64-INDEXED" "%SIGNED-SAP-REF-64-INDEXED"
-   "SAP<" "SAP<=" "SAP=" "SAP>" "SAP>="
-   "SCRUB-CONTROL-STACK" "SERVE-ALL-EVENTS"
-   "SIGNAL-DEADLINE"
-   "SERVE-EVENT"
-   "SIGNED-SAP-REF-16" "SIGNED-SAP-REF-32"
-   "SIGNED-SAP-REF-64" "SIGNED-SAP-REF-WORD" "SIGNED-SAP-REF-8"
-   "SYSTEM-AREA-POINTER" "SYSTEM-AREA-POINTER-P"
-   "SYSTEM-CONDITION" "SYSTEM-CONDITION-ADDRESS"
-   "SYSTEM-CONDITION-CONTEXT"
-   "REINIT-INTERNAL-REAL-TIME"
-   "SYSTEM-INTERNAL-RUN-TIME"
-   "UPDATE-ALIEN-LINKAGE-TABLE" "VECTOR-SAP"
-   "WAIT-UNTIL-FD-USABLE"
-   "WITH-CODE-PAGES-PINNED"
-   "WITH-DEADLINE"
-   "WITH-FD-HANDLER"
-   "WITH-INTERRUPTS" "WITH-LOCAL-INTERRUPTS"
-   "WITH-PINNED-OBJECTS" "WITHOUT-GCING"
-   "WITHOUT-INTERRUPTS"
-   "WITH-INTERRUPT-BINDINGS"))
+   :%sap-ref-16-indexed :%signed-sap-ref-16-indexed
+   :%sap-ref-32-indexed :%signed-sap-ref-32-indexed
+   :%sap-ref-64-indexed :%signed-sap-ref-64-indexed
+   :sap< :sap<= :sap= :sap> :sap>=
+   :scrub-control-stack :serve-all-events
+   :signal-deadline
+   :serve-event
+   :signed-sap-ref-16 :signed-sap-ref-32
+   :signed-sap-ref-64 :signed-sap-ref-word :signed-sap-ref-8
+   :system-area-pointer :system-area-pointer-p
+   :system-condition :system-condition-address
+   :system-condition-context
+   :reinit-internal-real-time
+   :system-internal-run-time
+   :update-alien-linkage-table :vector-sap
+   :wait-until-fd-usable
+   :with-code-pages-pinned
+   :with-deadline
+   :with-fd-handler
+   :with-interrupts :with-local-interrupts
+   :with-pinned-objects :without-gcing
+   :without-interrupts
+   :with-interrupt-bindings))
 
-(defpackage "SB-ASSEM"
+(defpackage :sb-assem
   (:documentation "private: the assembler, used by the compiler")
-  (:use "CL" "SB-EXT" "SB-INT")
-  (:intern "BRANCH" "FLUSHABLE")
-  (:export "ASSEMBLY-UNIT"
-           "ASSEMBLY-UNIT-BITS"
-           "+INST-ALIGNMENT-BYTES+"
+  (:use "CL" :sb-ext :sb-int)
+  (:intern :branch :flushable)
+  (:export :assembly-unit
+           :assembly-unit-bits
+           :+inst-alignment-bytes+
 
-           "ASSEM-SCHEDULER-P"
-           "+ASSEM-MAX-LOCATIONS+"
+           :assem-scheduler-p
+           :+assem-max-locations+
 
-           "*ASMSTREAM*" "MAKE-ASMSTREAM"
-           "ASMSTREAM-DATA-SECTION"
-           "ASMSTREAM-CODE-SECTION"
-           "ASMSTREAM-ELSEWHERE-SECTION"
-           "ASMSTREAM-ELSEWHERE-LABEL"
-           "ASMSTREAM-CONSTANT-TABLE"
-           "ASMSTREAM-CONSTANT-VECTOR"
-           "APPEND-SECTIONS" "ASSEMBLE-SECTIONS"
-           "EMIT" ".ALIGN" ".BYTE" ".BYTES" ".LISPWORDS" ".SKIP"
+           :*asmstream* :make-asmstream
+           :asmstream-data-section
+           :asmstream-code-section
+           :asmstream-elsewhere-section
+           :asmstream-elsewhere-label
+           :asmstream-constant-table
+           :asmstream-constant-vector
+           :append-sections :assemble-sections
+           :emit ".ALIGN" ".BYTE" ".BYTES" ".LISPWORDS" ".SKIP"
            ".COMMENT"
-           "EMIT-ALIGNMENT" "EMIT-BYTE" "EMIT-BACK-PATCH"
-           "EMIT-CHOOSER" "DEFINE-BITFIELD-EMITTER"
-           "DEFINE-INSTRUCTION" "DEFINE-INSTRUCTION-MACRO"
-           "EMIT-POSTIT"
-           "ANY-ALIGNMENT-BETWEEN-P"
+           :emit-alignment :emit-byte :emit-back-patch
+           :emit-chooser :define-bitfield-emitter
+           :define-instruction :define-instruction-macro
+           :emit-postit
+           :any-alignment-between-p
 
-           "MAKE-SEGMENT" "SEGMENT-ORIGIN" "ASSEMBLE"
-           "SEGMENT-BUFFER"
-           "SEGMENT-ENCODER-STATE"
-           "SEGMENT-HEADER-SKEW"
-           "INST" "INST*" "LABEL" "LABEL-P" "GEN-LABEL"
-           "EMIT-LABEL" "LABEL-POSITION" "LABEL-USEDP"
-           "FINALIZE-SEGMENT"
-           "SEGMENT-CONTENTS-AS-VECTOR" "WRITE-SEGMENT-CONTENTS"
-           "READS" "WRITES" "SEGMENT"
-           "WITHOUT-SCHEDULING"
-           "VARIABLE-LENGTH"
-           "SEGMENT-COLLECT-DYNAMIC-STATISTICS"
-           "SECTION-START"
-           "STMT-LABELS" "STMT-PREFIX" "STMT-OP" "STMT-OPERANDS"
-           "STMT-PLIST"
-           "STMT-PREV" "STMT-NEXT"
-           "ADD-STMT-LABELS" "DELETE-STMT"
-           "REPLACE-PREFIXED" "REPLACE-STMT" "REPLACE-OPERANDS"
-           "LABELED-STATEMENT-P"
-           "DEFPATTERN"))
+           :make-segment :segment-origin :assemble
+           :segment-buffer
+           :segment-encoder-state
+           :segment-header-skew
+           :inst :inst* :label :label-p :gen-label
+           :emit-label :label-position :label-usedp
+           :finalize-segment
+           :segment-contents-as-vector :write-segment-contents
+           :reads :writes :segment
+           :without-scheduling
+           :variable-length
+           :segment-collect-dynamic-statistics
+           :section-start
+           :stmt-labels :stmt-prefix :stmt-op :stmt-operands
+           :stmt-plist
+           :stmt-prev :stmt-next
+           :add-stmt-labels :delete-stmt
+           :replace-prefixed :replace-stmt :replace-operands
+           :labeled-statement-p
+           :defpattern))
 
-(defpackage "SB-ALIEN"
+(defpackage :sb-alien
   ;; FIXME: This nickname is a deprecated hack for backwards
   ;; compatibility with code which assumed the CMUCL-style
   ;; SB-ALIEN/SB-C-CALL split. That split went away and was deprecated
   ;; in 0.7.0, so we should get rid of this nickname after a while.
-  (:nicknames "SB-C-CALL")
+  (:nicknames :sb-c-call)
   (:documentation "public: the `ALIEN` foreign function interface (If you're
 porting CMUCL code, note that this package corresponds roughly to a union
 of the packages `ALIEN` and `C-CALL` at the time of the SBCL fork. `SB-C-CALL`
 is a deprecated nickname to help ease the transition from older versions
 of SBCL which maintained the CMUCL-style split into two packages.)")
-  (:use "CL" "SB-EXT" "SB-INT" "SB-SYS" "SB-ALIEN-INTERNALS")
-  (:import-from "CL" "*" "ARRAY" "CHAR" "DOUBLE-FLOAT" "FLOAT" "FUNCTION"
-                "BOOLEAN" "INTEGER" "LONG-FLOAT" "SINGLE-FLOAT" "UNION" "VALUES")
-  (:import-from "SB-SYS" "SYSTEM-AREA-POINTER")
-  (:export "*" "ADDR" "ALIEN" "ALIEN-FUNCALL" "ALIEN-FUNCALL-INTO" "ALIEN-SAP"
-           "ALIEN-SIZE" "ARRAY" "BOOLEAN" "CAST" "CHAR" "C-STRING"
-           "DEFINE-ALIEN-ROUTINE" "DEFINE-ALIEN-TYPE" "DEFINE-ALIEN-VARIABLE"
-           "DEREF" "DOUBLE-FLOAT" "DOUBLE" "ENUM" "EXTERN-ALIEN"
-           "FLOAT" "FREE-ALIEN" "FUNCTION"
-           "LONG-FLOAT"
-           "GET-ERRNO" "SET-ERRNO"
-           "INT"
-           "INTEGER"
-           "LOAD-1-FOREIGN" "LOAD-FOREIGN" "LOAD-SHARED-OBJECT" "LONG" "LONG-LONG"
-           "MAKE-ALIEN"
-           "MAKE-ALIEN-STRING"
-           "NULL-ALIEN"
-           "OFF-T"
-           "SAP-ALIEN" "SHORT" "SIGNED"
-           "SINGLE-FLOAT"
-           "SIZE-T" "SSIZE-T"
-           "SLOT" "STRUCT"
-           "SYSTEM-AREA-POINTER"
-           "UNDEFINED-ALIEN-ERROR"
-           "UNION"
-           "UNLOAD-SHARED-OBJECT"
-           "UNSIGNED"
-           "UNSIGNED-CHAR" "UNSIGNED-INT" "UNSIGNED-LONG" "UNSIGNED-LONG-LONG" "UNSIGNED-SHORT"
-           "WORD" "SIGNED-WORD"
-           "UTF8-STRING"
-           "VALUES"
-           "VOID"
-           "WITH-ALIEN"))
+  (:use "CL" :sb-ext :sb-int :sb-sys :sb-alien-internals)
+  (:import-from "CL" "*" :array :char :double-float :float :function
+                :boolean :integer :long-float :single-float :union :values)
+  (:import-from :sb-sys :system-area-pointer)
+  (:export "*" :addr :alien :alien-funcall :alien-funcall-into :alien-sap
+           :alien-size :array :boolean :cast :char :c-string
+           :define-alien-routine :define-alien-type :define-alien-variable
+           :deref :double-float :double :enum :extern-alien
+           :float :free-alien :function
+           :long-float
+           :get-errno :set-errno
+           :int
+           :integer
+           :load-1-foreign :load-foreign :load-shared-object :long :long-long
+           :make-alien
+           :make-alien-string
+           :null-alien
+           :off-t
+           :sap-alien :short :signed
+           :single-float
+           :size-t :ssize-t
+           :slot :struct
+           :system-area-pointer
+           :undefined-alien-error
+           :union
+           :unload-shared-object
+           :unsigned
+           :unsigned-char :unsigned-int :unsigned-long :unsigned-long-long :unsigned-short
+           :word :signed-word
+           :utf8-string
+           :values
+           :void
+           :with-alien))
 
-(defpackage "SB-UNIX"
+(defpackage :sb-unix
   (:documentation
    "private: a wrapper layer for SBCL itself to use when talking with
 an underlying Unix-y operating system.  This was a public package in
@@ -1259,170 +1259,170 @@ provide a comprehensive, stable Unix interface suitable for the end
 user.  This package only tries to implement what happens to be needed
 by the current implementation of SBCL, and makes no guarantees of
 interface stability.")
-  (:use "CL" "SB-ALIEN" "SB-EXT" "SB-INT" "SB-SYS")
+  (:use "CL" :sb-alien :sb-ext :sb-int :sb-sys)
   (:export
    ;; wrappers around Unix stuff to give just what Lisp needs
-   "NANOSLEEP"
-   "UID-USERNAME"
-   "UID-HOMEDIR"
-   "USER-HOMEDIR"
-   "SB-MKSTEMP"
-   "UNIX-OFFSET"
-   "FD-TYPE"
+   :nanosleep
+   :uid-username
+   :uid-homedir
+   :user-homedir
+   :sb-mkstemp
+   :unix-offset
+   :fd-type
 
-   "SIZE-T"
-   "OFF-T"
+   :size-t
+   :off-t
    ;; Most of this is random detritus worthy of deletion,
    ;; and the ordering is not alphabetical or anything sane.
 
    ;; stuff with a one-to-one mapping to Unix constructs
 
-   "F_OK"
-   "UNIX-ACCESS" "UNIX-SETITIMER" "UNIX-GETITIMER"
-   "L_INCR" "L_SET" "L_XTND" "O_APPEND" "O_CREAT" "O_NOCTTY" "O_EXCL"
-   "O_RDONLY" "O_RDWR" "O_TRUNC" "O_WRONLY" "POSIX-GETCWD"
-   "POSIX-GETCWD/"
-   "RU-IDRSS" "RU-INBLOCK" "RU-ISRSS" "RU-IXRSS"
-   "RU-MAJFLT" "RU-MAXRSS" "RU-MINFLT" "RU-MSGRCV" "RU-MSGSND"
-   "RU-NIVCSW" "RU-NSIGNALS" "RU-NSWAP" "RU-NVCSW" "RU-OUBLOCK"
-   "RU-STIME" "RU-UTIME" "RUSAGE_CHILDREN" "RUSAGE_SELF"
-   "R_OK" "S-IFDIR" "S-IFLNK" "S-IFMT"
-   "S-IFREG"
-   "ST-ATIME" "ST-BLKSIZE" "ST-BLOCKS"
-   "ST-CTIME" "ST-DEV" "ST-GID" "ST-MODE" "ST-MTIME" "ST-NLINK"
-   "ST-RDEV" "ST-SIZE" "ST-UID" "STAT" "TIME-T"
-   "TIMEVAL"
-   "CLOCK-GETTIME" "TV-SEC" "TV-USEC"
-   "UNIX-CLOSE"
-   "UNIX-CLOSEDIR" "UNIX-DIRENT-NAME" "UNIX-DUP" "UNIX-FCLOSE"
-   "UNIX-FILE-MODE" "UNIX-FSTAT"
-   "UNIX-GETHOSTNAME" "UNIX-GETPID" "UNIX-GETRUSAGE"
-   "UNIX-GETTIMEOFDAY" "UNIX-GETUID" "UNIX-GID"
-   "UNIX-EXIT"
-   "UNIX-ISATTY" "UNIX-LSEEK" "UNIX-LSTAT" "UNIX-MKDIR"
-   "UNIX-OPEN" "UNIX-OPENDIR" "UNIX-PATHNAME" "UNIX-PID"
-   "UNIX-PIPE" "UNIX-POLL" "UNIX-SIMPLE-POLL"
-   "UNIX-TMPFILE"
-   "UNIX-READ" "UNIX-READDIR" "UNIX-READLINK" "UNIX-REALPATH"
-   "UNIX-RENAME" "UNIX-STAT" "UNIX-UID"
-   "UNIX-UNLINK" "UNIX-WRITE"
-   "WCONTINUED" "WNOHANG" "WUNTRACED"
-   "W_OK" "X_OK"
-   "SC-NPROCESSORS-ONLN"
-   "VOID-SYSCALL"
-   "CLOCK-THREAD-CPUTIME-ID" "CLOCK-PROCESS-CPUTIME-ID" "CLOCK-REALTIME"
-   "CLOCK-MONOTONIC" "CLOCK-MONOTONIC-RAW" "CLOCK-MONOTONIC-COARSE"
+   :f_ok
+   :unix-access :unix-setitimer :unix-getitimer
+   :l_incr :l_set :l_xtnd :o_append :o_creat :o_noctty :o_excl
+   :o_rdonly :o_rdwr :o_trunc :o_wronly :posix-getcwd
+   :posix-getcwd/
+   :ru-idrss :ru-inblock :ru-isrss :ru-ixrss
+   :ru-majflt :ru-maxrss :ru-minflt :ru-msgrcv :ru-msgsnd
+   :ru-nivcsw :ru-nsignals :ru-nswap :ru-nvcsw :ru-oublock
+   :ru-stime :ru-utime :rusage_children :rusage_self
+   :r_ok :s-ifdir :s-iflnk :s-ifmt
+   :s-ifreg
+   :st-atime :st-blksize :st-blocks
+   :st-ctime :st-dev :st-gid :st-mode :st-mtime :st-nlink
+   :st-rdev :st-size :st-uid :stat :time-t
+   :timeval
+   :clock-gettime :tv-sec :tv-usec
+   :unix-close
+   :unix-closedir :unix-dirent-name :unix-dup :unix-fclose
+   :unix-file-mode :unix-fstat
+   :unix-gethostname :unix-getpid :unix-getrusage
+   :unix-gettimeofday :unix-getuid :unix-gid
+   :unix-exit
+   :unix-isatty :unix-lseek :unix-lstat :unix-mkdir
+   :unix-open :unix-opendir :unix-pathname :unix-pid
+   :unix-pipe :unix-poll :unix-simple-poll
+   :unix-tmpfile
+   :unix-read :unix-readdir :unix-readlink :unix-realpath
+   :unix-rename :unix-stat :unix-uid
+   :unix-unlink :unix-write
+   :wcontinued :wnohang :wuntraced
+   :w_ok :x_ok
+   :sc-nprocessors-onln
+   :void-syscall
+   :clock-thread-cputime-id :clock-process-cputime-id :clock-realtime
+   :clock-monotonic :clock-monotonic-raw :clock-monotonic-coarse
 
    ;; signals
 
-   "SIGALRM" "SIGBUS" "SIGCHLD" "SIGCONT" "SIGEMT" "SIGFPE"
-   "SIGHUP" "SIGILL" "SIGINT" "SIGIO" "SIGKILL"
-   "SIGPIPE" "SIGPROF" "SIGQUIT" "SIGSEGV" "SIGSTOP" "SIGSYS"
-   "SIGTERM" "SIGTRAP" "SIGTSTP" "SIGTTIN" "SIGTTOU" "SIGURG"
-   "SIGUSR1" "SIGUSR2" "SIGVTALRM" "SIGWINCH"
-   "SIGXCPU" "SIGXFSZ"
+   :sigalrm :sigbus :sigchld :sigcont :sigemt :sigfpe
+   :sighup :sigill :sigint :sigio :sigkill
+   :sigpipe :sigprof :sigquit :sigsegv :sigstop :sigsys
+   :sigterm :sigtrap :sigtstp :sigttin :sigttou :sigurg
+   :sigusr1 :sigusr2 :sigvtalrm :sigwinch
+   :sigxcpu :sigxfsz
 
    ;; errors
 
-   "EAGAIN" "EBADF" "EEXIST" "EINTR" "EIO" "ELOOP" "ENOENT"
-   "EPIPE" "EWOULDBLOCK"
+   :eagain :ebadf :eexist :eintr :eio :eloop :enoent
+   :epipe :ewouldblock
 
-   "POLLFD" "POLLIN" "POLLOUT" "POLLHUP" "POLLNVAL" "POLLERR"
-   "FD" "EVENTS" "REVENTS"
-   "FD-ISSET" "FD-SET" "UNIX-FAST-SELECT"
-   "PTHREAD-KILL" "RAISE" "UNIX-KILL" "UNIX-KILLPG"
-   "FD-ZERO" "FD-CLR"
-   "FD-SETSIZE"))
+   :pollfd :pollin :pollout :pollhup :pollnval :pollerr
+   :fd :events :revents
+   :fd-isset :fd-set :unix-fast-select
+   :pthread-kill :raise :unix-kill :unix-killpg
+   :fd-zero :fd-clr
+   :fd-setsize))
 
 #+win32
-(defpackage "SB-WIN32"
+(defpackage :sb-win32
   (:documentation "private: a wrapper layer for Win32 functions needed by
 SBCL itself")
-  (:use "CL" "SB-ALIEN" "SB-EXT" "SB-INT" "SB-SYS")
-  (:export "BOOL"
-           "CLOSE-HANDLE"
-           "CREATE-FILE"
-           "CREATE-FILE-MAPPING"
-           "CRYPT-GEN-RANDOM"
-           "DWORD"
-           "EXCEPTION"
-           "EXCEPTION-RECORD"
-           "EXCEPTION-CONTEXT"
-           "EXCEPTION-CODE"
-           "FILE-CREATE-ALWAYS"
-           "FILE-CREATE-NEW"
-           "FILE-OPEN-ALWAYS"
-           "FILE-OPEN-EXISTING"
-           "FILE-TRUNCATE-EXISTING"
-           "FLUSH-CONSOLE-INPUT-BUFFER"
-           "FLUSH-VIEW-OF-FILE"
-           "FORMAT-SYSTEM-MESSAGE"
-           "GET-FILE-ATTRIBUTES"
-           "GET-FILE-SIZE-EX"
-           "GET-FILE-TYPE"
-           "GET-LAST-ERROR"
-           "GET-OSFHANDLE"
-           "GET-VERSION-EX"
-           "HANDLE"
-           "HANDLE-CLEAR-INPUT"
-           "HANDLE-LISTEN"
-           "INT-PTR"
-           "INVALID-HANDLE"
-           "LSEEKI64"
-           "MAP-VIEW-OF-FILE"
-           "MILLISLEEP"
-           "PEEK-CONSOLE-INPUT"
-           "PEEK-NAMED-PIPE"
-           "READ-FILE"
-           "UNIXLIKE-CLOSE"
-           "UNIXLIKE-OPEN"
-           "UNMAP-VIEW-OF-FILE"
-           "WAIT-OBJECT-OR-SIGNAL"
-           "WRITE-FILE"
-           "WITH-PROCESS-TIMES"))
+  (:use "CL" :sb-alien :sb-ext :sb-int :sb-sys)
+  (:export :bool
+           :close-handle
+           :create-file
+           :create-file-mapping
+           :crypt-gen-random
+           :dword
+           :exception
+           :exception-record
+           :exception-context
+           :exception-code
+           :file-create-always
+           :file-create-new
+           :file-open-always
+           :file-open-existing
+           :file-truncate-existing
+           :flush-console-input-buffer
+           :flush-view-of-file
+           :format-system-message
+           :get-file-attributes
+           :get-file-size-ex
+           :get-file-type
+           :get-last-error
+           :get-osfhandle
+           :get-version-ex
+           :handle
+           :handle-clear-input
+           :handle-listen
+           :int-ptr
+           :invalid-handle
+           :lseeki64
+           :map-view-of-file
+           :millisleep
+           :peek-console-input
+           :peek-named-pipe
+           :read-file
+           :unixlike-close
+           :unixlike-open
+           :unmap-view-of-file
+           :wait-object-or-signal
+           :write-file
+           :with-process-times))
 
-(defpackage "SB-BIGNUM"
+(defpackage :sb-bignum
   (:documentation "private: bignum implementation")
-  (:use "CL" "SB-INT" "SB-EXT")
-  (:export "%ADD-WITH-CARRY"
-           "%ALLOCATE-BIGNUM" "%ASHL" "%ASHR"
-           "%BIGNUM-LENGTH" "%BIGNUM-REF" "%BIGNUM-REF-WITH-OFFSET"
-           "%BIGNUM-SET"
-           #+bignum-assertions "%%BIGNUM-SET"
-           "%BIGNUM-SET-LENGTH" "%DIGIT-0-OR-PLUSP"
-           "%DIGIT-LOGICAL-SHIFT-RIGHT"
-           "%FIXNUM-DIGIT-WITH-CORRECT-SIGN"
-           "%BIGFLOOR"
-           "%MULTIPLY" "%MULTIPLY-AND-ADD"
-           "%SUBTRACT-WITH-BORROW" "ADD-BIGNUMS" "ADD-BIGNUM-FIXNUM"
-           "BIGNUM-ASHIFT-LEFT" "BIGNUM-ASHIFT-LEFT-FIXNUM"
-           "BIGNUM-ASHIFT-RIGHT"
-           "BIGNUM-COMPARE"
-           "BIGNUM-ELEMENT-TYPE" "BIGNUM-GCD" "BIGNUM-INDEX"
-           "BIGNUM-LENGTH"
-           "BIGNUM-INTEGER-LENGTH"
-           "BIGNUM-LOGBITP"
-           "BIGNUM-LOGCOUNT" "BIGNUM-LOGICAL-AND"
-           "BIGNUM-LOGICAL-IOR" "BIGNUM-LOGICAL-NOT"
-           "BIGNUM-LOGICAL-XOR" "BIGNUM-PLUS-P"
-           "BIGNUM-TO-SINGLE-FLOAT" "BIGNUM-TO-DOUBLE-FLOAT"
-           "BIGNUM-TRUNCATE" "BIGNUM-TRUNCATE-SINGLE-DIGIT"
-           "BIT-INDEX"
-           "MAKE-SMALL-BIGNUM" "MAXIMUM-BIGNUM-LENGTH"
-           "MULTIPLY-BIGNUM-AND-FIXNUM" "MULTIPLY-BIGNUMS"
-           "MULTIPLY-FIXNUMS" "NEGATE-BIGNUM"
-           "%RANDOM-BIGNUM"
-           "SUBTRACT-BIGNUM" "SUBTRACT-FIXNUM-BIGNUM" "SUBTRACT-BIGNUM-FIXNUM"
-           "SXHASH-BIGNUM"
-           "SXHASH-BIGNUM-DOUBLE-FLOAT" "SXHASH-BIGNUM-SINGLE-FLOAT"
-           "HALF-BIGNUM-ELEMENT-TYPE" "HALF-BIGNUM-INDEX" "HALF-BIGNUM-LENGTH"
-           "%HALF-BIGNUM-REF" "%HALF-BIGFLOOR"
-           "UNARY-TRUNCATE-SINGLE-FLOAT-TO-BIGNUM"
-           "UNARY-TRUNCATE-DOUBLE-FLOAT-TO-BIGNUM"
-           "UNARY-TRUNCATE-SINGLE-FLOAT-TO-BIGNUM-DIV"
-           "UNARY-TRUNCATE-DOUBLE-FLOAT-TO-BIGNUM-DIV"
-           "%UNARY-TRUNCATE-SINGLE-FLOAT-TO-BIGNUM"
-           "%UNARY-TRUNCATE-DOUBLE-FLOAT-TO-BIGNUM"))
+  (:use "CL" :sb-int :sb-ext)
+  (:export :%add-with-carry
+           :%allocate-bignum :%ashl :%ashr
+           :%bignum-length :%bignum-ref :%bignum-ref-with-offset
+           :%bignum-set
+           #+bignum-assertions :%%bignum-set
+           :%bignum-set-length :%digit-0-or-plusp
+           :%digit-logical-shift-right
+           :%fixnum-digit-with-correct-sign
+           :%bigfloor
+           :%multiply :%multiply-and-add
+           :%subtract-with-borrow :add-bignums :add-bignum-fixnum
+           :bignum-ashift-left :bignum-ashift-left-fixnum
+           :bignum-ashift-right
+           :bignum-compare
+           :bignum-element-type :bignum-gcd :bignum-index
+           :bignum-length
+           :bignum-integer-length
+           :bignum-logbitp
+           :bignum-logcount :bignum-logical-and
+           :bignum-logical-ior :bignum-logical-not
+           :bignum-logical-xor :bignum-plus-p
+           :bignum-to-single-float :bignum-to-double-float
+           :bignum-truncate :bignum-truncate-single-digit
+           :bit-index
+           :make-small-bignum :maximum-bignum-length
+           :multiply-bignum-and-fixnum :multiply-bignums
+           :multiply-fixnums :negate-bignum
+           :%random-bignum
+           :subtract-bignum :subtract-fixnum-bignum :subtract-bignum-fixnum
+           :sxhash-bignum
+           :sxhash-bignum-double-float :sxhash-bignum-single-float
+           :half-bignum-element-type :half-bignum-index :half-bignum-length
+           :%half-bignum-ref :%half-bigfloor
+           :unary-truncate-single-float-to-bignum
+           :unary-truncate-double-float-to-bignum
+           :unary-truncate-single-float-to-bignum-div
+           :unary-truncate-double-float-to-bignum-div
+           :%unary-truncate-single-float-to-bignum
+           :%unary-truncate-double-float-to-bignum))
 
 ;;; FIXME: This package is awfully huge. It'd probably be good to
 ;;; split it. There's at least one natural way to split it: the
@@ -1448,460 +1448,460 @@ SBCL itself")
 ;;;     Or better still, since error names are basically meaningless except
 ;;;     for the ~18 errors that are _not_ object-not-<x>, stop naming them.
 ;;;     C just needs a map from number -> string-to-show.
-(defpackage "SB-KERNEL"
+(defpackage :sb-kernel
   (:documentation
    "private: Theoretically this 'hides state and types used for package
 integration' (said CMUCL architecture.tex) and that probably was and
 is a good idea, but see SB-SYS re. blurring of boundaries.")
-  (:use "CL" "SB-ALIEN" "SB-ALIEN-INTERNALS" "SB-BIGNUM"
-        "SB-EXT" "SB-INT" "SB-SYS" "SB-GRAY")
+  (:use "CL" :sb-alien :sb-alien-internals :sb-bignum
+        :sb-ext :sb-int :sb-sys :sb-gray)
   #+sb-simd-pack
-  (:import-from "SB-EXT"
-                "SIMD-PACK"
-                "SIMD-PACK-P"
-                "%MAKE-SIMD-PACK-UB32"
-                "%MAKE-SIMD-PACK-UB64"
-                "%MAKE-SIMD-PACK-DOUBLE"
-                "%MAKE-SIMD-PACK-SINGLE")
-  (:export "%%DATA-VECTOR-REFFERS%%"
-           "%%DATA-VECTOR-SETTERS%%"
-           "%ACOS" "%ACOSH"
-           "%ACOSF" "%ACOSHF"
-           "%ADJOIN"
-           "%ADJOIN-EQ"
-           "%ADJOIN-KEY"
-           "%ADJOIN-KEY-EQ"
-           "%ADJOIN-KEY-TEST"
-           "%ADJOIN-KEY-TEST-NOT"
-           "%ADJOIN-TEST"
-           "%ADJOIN-TEST-NOT"
-           "%ARRAY-AVAILABLE-ELEMENTS"
-           "%ARRAY-DATA"
-           "%ARRAY-DATA-VECTOR"     ; DO NOT USE !!!
+  (:import-from :sb-ext
+                :simd-pack
+                :simd-pack-p
+                :%make-simd-pack-ub32
+                :%make-simd-pack-ub64
+                :%make-simd-pack-double
+                :%make-simd-pack-single)
+  (:export :%%data-vector-reffers%%
+           :%%data-vector-setters%%
+           :%acos :%acosh
+           :%acosf :%acoshf
+           :%adjoin
+           :%adjoin-eq
+           :%adjoin-key
+           :%adjoin-key-eq
+           :%adjoin-key-test
+           :%adjoin-key-test-not
+           :%adjoin-test
+           :%adjoin-test-not
+           :%array-available-elements
+           :%array-data
+           :%array-data-vector     ; DO NOT USE !!!
 
-           "%ARRAY-DIMENSION" "%ARRAY-DISPLACED-P"
-           "%ARRAY-DISPLACED-FROM"
-           "%ARRAY-DISPLACEMENT" "%ARRAY-FILL-POINTER"
-           "%ARRAY-RANK" "ARRAY-RANK="
-           "SIMPLE-ARRAY-HEADER-OF-RANK-P"
-           "%ARRAY-ATOMIC-INCF/WORD"
-           "%ASH/RIGHT"
-           "%ASSOC"
-           "%ASSOC-EQ"
-           "%ASSOC-IF"
-           "%ASSOC-IF-KEY"
-           "%ASSOC-IF-NOT"
-           "%ASSOC-IF-NOT-KEY"
-           "%ASSOC-KEY"
-           "%ASSOC-KEY-EQ"
-           "%ASSOC-KEY-TEST"
-           "%ASSOC-KEY-TEST-NOT"
-           "%ASSOC-TEST"
-           "%ASSOC-TEST-NOT"
-           "%ASIN" "%ASINH" "%ATAN" "%ATAN2" "%ATANH"
-           "%ASINF" "%ASINHF" "%ATANF" "%ATAN2F" "%ATANHF"
-           "%ATOMIC-DEC-CAR" "%ATOMIC-INC-CAR"
-           "%ATOMIC-DEC-CDR" "%ATOMIC-INC-CDR"
-           "%ATOMIC-DEC-SYMBOL-GLOBAL-VALUE"
-           "%ATOMIC-INC-SYMBOL-GLOBAL-VALUE"
-           "%CALLER-FRAME"
-           "%CALLER-PC"
-           "%CHECK-BOUND" "CHECK-BOUND"
-           "%CHECK-GENERIC-SEQUENCE-BOUNDS"
-           "%CHECK-VECTOR-SEQUENCE-BOUNDS"
-           "%CAS-SYMBOL-GLOBAL-VALUE"
-           "%COPY-INSTANCE" "%COPY-INSTANCE-SLOTS"
-           "%COMPARE-AND-SWAP-CAR"
-           "%COMPARE-AND-SWAP-CDR"
-           "%COMPARE-AND-SWAP-SVREF"
-           "%COMPARE-AND-SWAP-SYMBOL-VALUE"
-           "%CONCATENATE-TO-BASE-STRING" "%CONCATENATE-TO-BASE-STRING-SUBSEQ"
-           "%CONCATENATE-TO-STRING" "%CONCATENATE-TO-STRING-SUBSEQ"
-           "%CONCATENATE-TO-SIMPLE-VECTOR" "%CONCATENATE-TO-SIMPLE-VECTOR-SUBSEQ"
-           "%CONCATENATE-TO-LIST" "%CONCATENATE-TO-LIST-SUBSEQ"
-           "%CONCATENATE-TO-VECTOR" "%CONCATENATE-TO-VECTOR-SUBSEQ"
-           "CONTAINS-HAIRY-TYPE-P" "CONTAINS-UNKNOWN-TYPE-P" "OPAQUE-TYPE-P"
-           "%COS" "%COSH" "%COSF" "%COSHF"
-           "%DATA-VECTOR-AND-INDEX" "%DATA-VECTOR-AND-INDEX/CHECK-BOUND"
-           "%DATA-VECTOR-AND-INDEX/KNOWN"
-           "%DATA-VECTOR-POP" "%DATA-VECTOR-PUSH"
-           "%DEPOSIT-FIELD"
-           "%DOUBLE-FLOAT" "%DPB" "%EQL"
-           "%EXIT"
-           "%EXP" "%EXPM1"
-           "%EXPF" "%EXPM1F"
-           "ASH-RIGHT" "ASH-RIGHT-TWO-WORDS"
-           "ASH-LEFT-ADD" "ASH-LEFT-WORD-ADD"
-           "COUNT-TRAILING-ZEROS"
-           "FILL-POINTER-ERROR"
-           "%FIND-POSITION"
-           "%FIND-POSITION-VECTOR-MACRO" "%FIND-POSITION-IF"
-           "%FIND-POSITION-IF-VECTOR-MACRO" "%FIND-POSITION-IF-NOT"
-           "%FIND-POSITION-IF-NOT-VECTOR-MACRO"
-           "FP>" "FP>=" "FP<" "FP<="
-           "REDUCE-APPEND"
-           "%HYPOT" "%HYPOTF"
-           "%INSTANCE-CAS"
-           "%LDB"
-           "%LOG" "%LOG10"
-           "%LOGF" "%LOG10F"
-           "%LAST0"
-           "%LAST1"
-           "%LASTN/FIXNUM"
-           "%LASTN/BIGNUM"
-           "%LOG1P" "%LOG2" "%LOG1PF" "%LOG2F"
-           "LOG-DOUBLE-FLOAT" "LOG-SINGLE-FLOAT"
-           "LOG-DOUBLE-FLOAT2" "LOG-SINGLE-FLOAT2"
-           "SQRT-DOUBLE-FLOAT" "SQRT-SINGLE-FLOAT"
-           "EXPT-DOUBLE-FLOAT" "EXPT-SINGLE-FLOAT"
-           #+long-float "%LONG-FLOAT"
-           "%MAKE-ARRAY"
-           "%MAKE-COMPLEX" "%MAKE-FUNCALLABLE-INSTANCE"
-           "%MAKE-FUNCALLABLE-STRUCTURE-INSTANCE-ALLOCATOR"
-           "%MAKE-INSTANCE" "%MAKE-INSTANCE/MIXED"
-           "%MAKE-LISP-OBJ"
-           "%MAKE-LIST"
-           "UNALIGNED-DX-CONS"
-           "%MAKE-RATIO"
-           #+sb-simd-pack "%MAKE-SIMD-PACK"
-           #+sb-simd-pack-256 "%MAKE-SIMD-PACK-256"
-           #+sb-simd-pack-512 "%MAKE-SIMD-PACK-512"
-           #+sb-simd-pack-512 "%MAKE-SIMD-PACK-512-MASK"
-           "%MAKE-STRUCTURE-INSTANCE"
-           "%MAKE-STRUCTURE-INSTANCE-ALLOCATOR"
-           "%MAP" "%MAP-FOR-EFFECT-ARITY-1"
-           "%MAP-TO-LIST-ARITY-1" "%MAP-TO-SIMPLE-VECTOR-ARITY-1"
-           "%MASK-FIELD"
-           "%MEMBER"
-           "%MEMBER-EQ"
-           "%MEMBER-IF"
-           "%MEMBER-IF-KEY"
-           "%MEMBER-IF-NOT"
-           "%MEMBER-IF-NOT-KEY"
-           "%MEMBER-KEY"
-           "%MEMBER-KEY-EQ"
-           "%MEMBER-KEY-TEST"
-           "%MEMBER-KEY-TEST-NOT"
-           "%MEMBER-TEST"
-           "%MEMBER-TEST-NOT"
-           "%MULTIPLY-HIGH" "%SIGNED-MULTIPLY-HIGH"
-           "ROTATE-RIGHT-WORD"
-           "%NEGATE"
-           "%POW" "%POWF"
-           "%NEW-INSTANCE"
-           "%OTHER-POINTER-WIDETAG"
-           "%PCL-INSTANCE-P"
-           "%PUTHASH"
-           "%RASSOC"
-           "%RASSOC-EQ"
-           "%RASSOC-IF"
-           "%RASSOC-IF-KEY"
-           "%RASSOC-IF-NOT"
-           "%RASSOC-IF-NOT-KEY"
-           "%RASSOC-KEY"
-           "%RASSOC-KEY-EQ"
-           "%RASSOC-KEY-TEST"
-           "%RASSOC-KEY-TEST-NOT"
-           "%RASSOC-TEST"
-           "%RASSOC-TEST-NOT"
-           "%VECTOR-RAW-BITS"
-           "%RAW-INSTANCE-ATOMIC-INCF/WORD"
-           "%RAW-INSTANCE-CAS/WORD" "%RAW-INSTANCE-XCHG/WORD"
-           "%RAW-INSTANCE-REF/WORD" "%RAW-INSTANCE-SET/WORD"
-           "%RAW-INSTANCE-CAS/SIGNED-WORD"
-           "%RAW-INSTANCE-REF/SIGNED-WORD" "%RAW-INSTANCE-SET/SIGNED-WORD"
-           "%RAW-INSTANCE-REF/SINGLE" "%RAW-INSTANCE-SET/SINGLE"
-           "%RAW-INSTANCE-REF/DOUBLE" "%RAW-INSTANCE-SET/DOUBLE"
-           "%RAW-INSTANCE-REF/COMPLEX-SINGLE"
-           "%RAW-INSTANCE-SET/COMPLEX-SINGLE"
-           "%RAW-INSTANCE-REF/COMPLEX-DOUBLE"
-           "%RAW-INSTANCE-SET/COMPLEX-DOUBLE"
-           "ROUND-DOUBLE" "ROUND-SINGLE"
-           "%SET-ARRAY-DIMENSION" "%SET-FUNCALLABLE-INSTANCE-INFO"
-           "%SET-VECTOR-RAW-BITS"
-           "%SET-SAP-REF-16" "%SET-SAP-REF-32" "%SET-SAP-REF-64"
-           "%SET-SAP-REF-WORD" "%SET-SAP-REF-8" "%SET-SAP-REF-DOUBLE"
-           "%SET-SAP-REF-LISPOBJ" "%SET-SAP-REF-LONG" "%SET-SAP-REF-SAP"
-           "%SET-SAP-REF-SINGLE" "%SET-SIGNED-SAP-REF-16"
-           "%SET-SIGNED-SAP-REF-32" "%SET-SIGNED-SAP-REF-64"
-           "%SET-SIGNED-SAP-REF-WORD"
-           "%SET-SIGNED-SAP-REF-8" "%SET-STACK-REF"
-           "%SIN" "%SINH" "%SINF" "%SINHF"
-           "%SQRT" "%SQRTF"
-           "%SINGLE-FLOAT" "%SINGLE-FLOAT-NO-DOUBLE-FLOAT"
-           "%SXHASH-BIT-VECTOR" "%SXHASH-SIMPLE-BIT-VECTOR"
-           "%SXHASH-STRING" "%SXHASH-SIMPLE-STRING"
-           "%SXHASH-SIMPLE-SUBSTRING" "%TAN" "%TANH" "%TANF" "%TANHF"
-           "THE*"
-           "%UNARY-ROUND" "%UNARY-CEILING" "%UNARY-FLOOR"
-           "%UNARY-TRUNCATE" "UNARY-TRUNCATE"
-           "%UNARY-TRUNCATE/SINGLE-FLOAT"
-           "%UNARY-TRUNCATE/DOUBLE-FLOAT"
-           "%UNARY-FROUND"
+           :%array-dimension :%array-displaced-p
+           :%array-displaced-from
+           :%array-displacement :%array-fill-pointer
+           :%array-rank :array-rank=
+           :simple-array-header-of-rank-p
+           :%array-atomic-incf/word
+           :%ash/right
+           :%assoc
+           :%assoc-eq
+           :%assoc-if
+           :%assoc-if-key
+           :%assoc-if-not
+           :%assoc-if-not-key
+           :%assoc-key
+           :%assoc-key-eq
+           :%assoc-key-test
+           :%assoc-key-test-not
+           :%assoc-test
+           :%assoc-test-not
+           :%asin :%asinh :%atan :%atan2 :%atanh
+           :%asinf :%asinhf :%atanf :%atan2f :%atanhf
+           :%atomic-dec-car :%atomic-inc-car
+           :%atomic-dec-cdr :%atomic-inc-cdr
+           :%atomic-dec-symbol-global-value
+           :%atomic-inc-symbol-global-value
+           :%caller-frame
+           :%caller-pc
+           :%check-bound :check-bound
+           :%check-generic-sequence-bounds
+           :%check-vector-sequence-bounds
+           :%cas-symbol-global-value
+           :%copy-instance :%copy-instance-slots
+           :%compare-and-swap-car
+           :%compare-and-swap-cdr
+           :%compare-and-swap-svref
+           :%compare-and-swap-symbol-value
+           :%concatenate-to-base-string :%concatenate-to-base-string-subseq
+           :%concatenate-to-string :%concatenate-to-string-subseq
+           :%concatenate-to-simple-vector :%concatenate-to-simple-vector-subseq
+           :%concatenate-to-list :%concatenate-to-list-subseq
+           :%concatenate-to-vector :%concatenate-to-vector-subseq
+           :contains-hairy-type-p :contains-unknown-type-p :opaque-type-p
+           :%cos :%cosh :%cosf :%coshf
+           :%data-vector-and-index :%data-vector-and-index/check-bound
+           :%data-vector-and-index/known
+           :%data-vector-pop :%data-vector-push
+           :%deposit-field
+           :%double-float :%dpb :%eql
+           :%exit
+           :%exp :%expm1
+           :%expf :%expm1f
+           :ash-right :ash-right-two-words
+           :ash-left-add :ash-left-word-add
+           :count-trailing-zeros
+           :fill-pointer-error
+           :%find-position
+           :%find-position-vector-macro :%find-position-if
+           :%find-position-if-vector-macro :%find-position-if-not
+           :%find-position-if-not-vector-macro
+           :fp> :fp>= :fp< :fp<=
+           :reduce-append
+           :%hypot :%hypotf
+           :%instance-cas
+           :%ldb
+           :%log :%log10
+           :%logf :%log10f
+           :%last0
+           :%last1
+           :%lastn/fixnum
+           :%lastn/bignum
+           :%log1p :%log2 :%log1pf :%log2f
+           :log-double-float :log-single-float
+           :log-double-float2 :log-single-float2
+           :sqrt-double-float :sqrt-single-float
+           :expt-double-float :expt-single-float
+           #+long-float :%long-float
+           :%make-array
+           :%make-complex :%make-funcallable-instance
+           :%make-funcallable-structure-instance-allocator
+           :%make-instance :%make-instance/mixed
+           :%make-lisp-obj
+           :%make-list
+           :unaligned-dx-cons
+           :%make-ratio
+           #+sb-simd-pack :%make-simd-pack
+           #+sb-simd-pack-256 :%make-simd-pack-256
+           #+sb-simd-pack-512 :%make-simd-pack-512
+           #+sb-simd-pack-512 :%make-simd-pack-512-mask
+           :%make-structure-instance
+           :%make-structure-instance-allocator
+           :%map :%map-for-effect-arity-1
+           :%map-to-list-arity-1 :%map-to-simple-vector-arity-1
+           :%mask-field
+           :%member
+           :%member-eq
+           :%member-if
+           :%member-if-key
+           :%member-if-not
+           :%member-if-not-key
+           :%member-key
+           :%member-key-eq
+           :%member-key-test
+           :%member-key-test-not
+           :%member-test
+           :%member-test-not
+           :%multiply-high :%signed-multiply-high
+           :rotate-right-word
+           :%negate
+           :%pow :%powf
+           :%new-instance
+           :%other-pointer-widetag
+           :%pcl-instance-p
+           :%puthash
+           :%rassoc
+           :%rassoc-eq
+           :%rassoc-if
+           :%rassoc-if-key
+           :%rassoc-if-not
+           :%rassoc-if-not-key
+           :%rassoc-key
+           :%rassoc-key-eq
+           :%rassoc-key-test
+           :%rassoc-key-test-not
+           :%rassoc-test
+           :%rassoc-test-not
+           :%vector-raw-bits
+           :%raw-instance-atomic-incf/word
+           :%raw-instance-cas/word :%raw-instance-xchg/word
+           :%raw-instance-ref/word :%raw-instance-set/word
+           :%raw-instance-cas/signed-word
+           :%raw-instance-ref/signed-word :%raw-instance-set/signed-word
+           :%raw-instance-ref/single :%raw-instance-set/single
+           :%raw-instance-ref/double :%raw-instance-set/double
+           :%raw-instance-ref/complex-single
+           :%raw-instance-set/complex-single
+           :%raw-instance-ref/complex-double
+           :%raw-instance-set/complex-double
+           :round-double :round-single
+           :%set-array-dimension :%set-funcallable-instance-info
+           :%set-vector-raw-bits
+           :%set-sap-ref-16 :%set-sap-ref-32 :%set-sap-ref-64
+           :%set-sap-ref-word :%set-sap-ref-8 :%set-sap-ref-double
+           :%set-sap-ref-lispobj :%set-sap-ref-long :%set-sap-ref-sap
+           :%set-sap-ref-single :%set-signed-sap-ref-16
+           :%set-signed-sap-ref-32 :%set-signed-sap-ref-64
+           :%set-signed-sap-ref-word
+           :%set-signed-sap-ref-8 :%set-stack-ref
+           :%sin :%sinh :%sinf :%sinhf
+           :%sqrt :%sqrtf
+           :%single-float :%single-float-no-double-float
+           :%sxhash-bit-vector :%sxhash-simple-bit-vector
+           :%sxhash-string :%sxhash-simple-string
+           :%sxhash-simple-substring :%tan :%tanh :%tanf :%tanhf
+           :the*
+           :%unary-round :%unary-ceiling :%unary-floor
+           :%unary-truncate :unary-truncate
+           :%unary-truncate/single-float
+           :%unary-truncate/double-float
+           :%unary-fround
 
-           "%WITH-ARRAY-DATA"
-           "%WITH-ARRAY-DATA/FP"
-           "%WITH-ARRAY-DATA-MACRO"
-           "*CURRENT-INTERNAL-ERROR-CONTEXT*"
-           "*CURRENT-LEVEL-IN-PRINT*"
-           "*EMPTY-TYPE*"
-           "*EVAL-CALLS*"
-           "*GC-INHIBIT*" "*GC-PENDING*"
-           "*GC-PIN-CODE-PAGES*"
-           #+sb-thread "*STOP-FOR-GC-PENDING*"
-           "*IN-WITHOUT-GCING*"
-           "*UNIVERSAL-TYPE*"
-           "*UNIVERSAL-FUN-TYPE*" "*UNPARSE-FUN-TYPE-SIMPLIFY*"
-           "*WILD-TYPE*" "WORD-LOGICAL-AND" "WORD-LOGICAL-ANDC1"
-           "WORD-LOGICAL-ANDC2" "WORD-LOGICAL-EQV"
-           "WORD-LOGICAL-NAND" "WORD-LOGICAL-NOR" "WORD-LOGICAL-NOT"
-           "WORD-LOGICAL-OR" "WORD-LOGICAL-ORC1" "WORD-LOGICAL-ORC2"
-           "WORD-LOGICAL-XOR"
-           "ALIEN-TYPE-TYPE" "ALIEN-TYPE-TYPE-ALIEN-TYPE" "ALIEN-TYPE-TYPE-P"
-           "ALLOCATE-VECTOR" "ALLOCATE-STATIC-VECTOR"
-           "ARRAY-DIMENSIONS-EQUAL" "ARRAY-DIMENSIONS-EQUAL-LIST"
-           "ASSERT-SYMBOL-HOME-PACKAGE-UNLOCKED"
-           "BUILD-RATIO"
-           "PROGRAM-ASSERT-SYMBOL-HOME-PACKAGE-UNLOCKED"
-           "WITH-SINGLE-PACKAGE-LOCKED-ERROR"
-           "ARGS-TYPE" "ARGS-TYPE-ALLOWP" "ARGS-TYPE-KEYP"
-           "ARGS-TYPE-KEYWORDS" "ARGS-TYPE-OPTIONAL" "ARGS-TYPE-P"
-           "ARGS-TYPE-REQUIRED" "ARGS-TYPE-REST"
-           "ARRAY-HEADER-P" "SIMPLE-ARRAY-HEADER-P"
-           "ARRAY-TYPE" "ARRAY-TYPE-COMPLEXP"
-           "ARRAY-TYPE-DIMENSIONS" "ARRAY-TYPE-ELEMENT-TYPE"
-           "ARRAY-TYPE-P" "ARRAY-TYPE-SPECIALIZED-ELEMENT-TYPE"
-           "ARRAY-UNDERLYING-WIDETAG"
-           "ASSERT-ERROR"
-           #+sb-unicode "BASE-CHAR-P"
-           "BASE-STRING-P"
-           "BIND" "BINDING-STACK-POINTER-SAP"
-           "BOGUS-ARG-TO-VALUES-LIST-ERROR" "BOOLE-CODE"
-           "BOUNDING-INDICES-BAD-ERROR" "BYTE-SPECIFIER" "%BYTE-BLT"
-           "BOOLEAN-OR"
-           "FUNCTION-DESIGNATOR"
-           "CAR-EQ-IF-LISTP"
-           "CASE-BODY-ERROR"
-           "CHARACTER-SET" "CHARACTER-SET-TYPE"
-           "CHARACTER-SET-TYPE-PAIRS"
-           #+sb-unicode "CHARACTER-STRING-P"
-           "CHARPOS"
-           "CHECK-FOR-CIRCULARITY"
-           "CHECK-TYPE-ERROR" "CHECK-TYPE-ERROR-TRAP"
-           "CLOSED-FLAME"
-           "CLASS-CLASSOID"
-           "CODE-COMPONENT" "CODE-COMPONENT-P"
-           "CODE-HEADER-REF" "CODE-HEADER-SET" "CODE-HEADER-WORDS"
-           "CODE-JUMP-TABLE-WORDS"
-           "CODE-INSTRUCTIONS" "CODE-N-UNBOXED-DATA-BYTES"
-           "CODE-OBJECT-SIZE" "CODE-TRAILER-REF"
-           "COERCE-SYMBOL-TO-FUN"
-           "COERCE-TO-EXTENDED-SEQUENCE"
-           "COERCE-TO-FUN" "COERCE-TO-LEXENV" "COERCE-TO-LIST"
-           "COERCE-TO-VALUES" "COERCE-TO-VECTOR"
-           "COMPLEX-DOUBLE-FLOAT" "COMPLEX-DOUBLE-FLOAT-P"
-           "COMPLEX-FLOAT-P"
-           #+long-float ("COMPLEX-LONG-FLOAT" "COMPLEX-LONG-FLOAT-P")
-           "COMPLEX-RATIONAL-P"
-           "COMPLEX-SINGLE-FLOAT" "COMPLEX-SINGLE-FLOAT-P"
-           "COMPLEX-VECTOR-P" "COMPOUND-TYPE" "COMPOUND-TYPE-P"
-           "COMPOUND-TYPE-TYPES"
-           "CONDITION-DESIGNATOR-HEAD"
-           "CONS-TYPE" "CONS-TYPE-CAR-TYPE"
-           "CONS-TYPE-CDR-TYPE" "CONS-TYPE-P" "CONSED-SEQUENCE"
-           "CONSTANT" "CONSTANT-TYPE" "CONSTANT-TYPE-P"
-           "CONSTANT-TYPE-TYPE" "CONTAINING-INTEGER-TYPE"
-           "CONTROL-STACK-POINTER-SAP"
-           "CSUBTYPEP" "CTYPE" "TYPE-HASH-VALUE" "CTYPE-OF"
-           "CTYPE-P" "CTYPEP"
-           "CTYPE-ARRAY-DIMENSIONS" "CTYPE-ARRAY-SPECIALIZED-ELEMENT-TYPES"
-           "CURRENT-FP" "CURRENT-SP"
-           "DATA-NIL-VECTOR-REF"
-           "DATA-VECTOR-REF" "DATA-VECTOR-REF-WITH-OFFSET"
-           "DATA-VECTOR-SET" "DATA-VECTOR-SET-WITH-OFFSET"
-           "DECLARATION-TYPE-CONFLICT-ERROR"
-           "DECODE-DOUBLE-FLOAT"
-           #+long-float "DECODE-LONG-FLOAT"
-           "DECODE-SINGLE-FLOAT"
-           "DEFINE-ERROR-WRAPPER"
-           "DEFINE-STRUCTURE-SLOT-ADDRESSOR"
-           "DEFINED-FTYPE-MATCHES-DECLARED-FTYPE-P"
-           "!DEFSTRUCT-WITH-ALTERNATE-METACLASS" "DESCEND-INTO"
-           "DIVISION-BY-ZERO-ERROR"
-           "DO-REST-ARG"
-           "DO-INSTANCE-TAGGED-SLOT"
-           "DO-LAYOUT-BITMAP"
-           "DOUBLE-FLOAT-EXPONENT"
-           "DOUBLE-FLOAT-BITS"
-           "DOUBLE-FLOAT-HIGH-BITS" "DOUBLE-FLOAT-INT-EXPONENT"
-           "DOUBLE-FLOAT-LOW-BITS" "DOUBLE-FLOAT-SIGNIFICAND"
-           "DSD-ACCESSOR-NAME" "DSD-ALWAYS-BOUNDP" "DSD-DEFAULT" "DSD-INDEX"
-           "DSD-NAME" "DSD-RAW-TYPE" "DSD-READ-ONLY" "DSD-PRIMITIVES" "DSD-TYPE"
-           "DSD-READER"
-           "DYNAMIC-SPACE-OBJ-P"
-           "DYNBIND"
-           "FLOAT-WAIT" "DYNAMIC-SPACE-FREE-POINTER" "DYNAMIC-USAGE"
-           "EFFECTIVE-FIND-POSITION-TEST"
-           "EFFECTIVE-FIND-POSITION-KEY"
-           "ENSURE-SYMBOL-TLS-INDEX"
-           "ERROR-NUMBER-OR-LOSE"
-           "EXTERNAL-FORMAT-DESIGNATOR"
-           "FAST-&REST-NTH"
-           "FILENAME"
-           "FILL-ARRAY"
-           "FILL-DATA-VECTOR"
-           "FIND-DEFSTRUCT-DESCRIPTION"
-           "FIND-OR-CREATE-FDEFN"
-           "FLOAT-EXPONENT"
-           "FLOAT-FORMAT-NAME"
-           "FLOAT-FORMAT-MAX" "FLOAT-INT-EXPONENT"
-           "FLOAT-INFINITY-OR-NAN-P"
-           "FLOAT-SIGN-BIT" "FLOAT-SIGN-BIT-SET-P"
-           "FLOATING-POINT-EXCEPTION" "FORM" "FORMAT-CONTROL"
-           "*FREE-INTERRUPT-CONTEXT-INDEX*" "FUNCALLABLE-INSTANCE-P"
-           "FSC-INSTANCE-HASH"
-           "%FUN-CODE-OFFSET" "FUN-CODE-HEADER"
-           "FUN-DESIGNATOR-TYPE" "FUN-DESIGNATOR-TYPE-P"
-           "FUN-TYPE" "FUN-TYPE-ALLOWP"
-           "FUN-TYPE-KEYP" "FUN-TYPE-KEYWORDS" "FUN-TYPE-NARGS"
-           "FUN-TYPE-OPTIONAL" "FUN-TYPE-P" "FUN-TYPE-REQUIRED"
-           "FUN-TYPE-REST" "FUN-TYPE-RETURNS" "FUN-TYPE-WILD-ARGS"
-           "FUN-TYPE-CHANGE-RETURN"
-           "GENERALIZED-BOOLEAN"
-           "GENERIC-ABSTRACT-TYPE-FUNCTION"
-           "GET-CLOSURE-LENGTH" "GET-HEADER-DATA"
-           "FUNCTION-HEADER-WORD"
-           "INSTANCE-HEADER-WORD"
-           "GET-LISP-OBJ-ADDRESS" "GENERATION-OF" "OBJECT-CARD-MARKS"
-           "LOWTAG-OF" "WIDETAG-OF" "WIDETAG="
-           "HAIRY-DATA-VECTOR-REF"
-           "HAIRY-DATA-VECTOR-REF/CHECK-BOUNDS"  "HAIRY-DATA-VECTOR-SET"
-           "HAIRY-DATA-VECTOR-SET/CHECK-BOUNDS"
-           "VECTOR-HAIRY-DATA-VECTOR-REF"
-           "VECTOR-HAIRY-DATA-VECTOR-REF/CHECK-BOUNDS" "VECTOR-HAIRY-DATA-VECTOR-SET"
-           "VECTOR-HAIRY-DATA-VECTOR-SET/CHECK-BOUNDS"
-           "STRING-HAIRY-DATA-VECTOR-REF"
-           "STRING-HAIRY-DATA-VECTOR-REF/CHECK-BOUNDS" "STRING-HAIRY-DATA-VECTOR-SET"
-           "STRING-HAIRY-DATA-VECTOR-SET/CHECK-BOUNDS"
-           "HAIRY-TYPE" "HAIRY-TYPE-P" "HAIRY-TYPE-SPECIFIER"
-           "HANDLE-CIRCULARITY" "HOST" "ILL-BIN"
-           "ILL-BOUT" "ILL-IN" "ILL-OUT" "INDEX-OR-MINUS-1"
-           "INDEX-TOO-LARGE-ERROR" "*!INITIAL-ASSEMBLER-ROUTINES*"
-           "*!INITIAL-SYMBOLS*"
-           "INTEGER-DECODE-DOUBLE-FLOAT"
-           #+long-float "INTEGER-DECODE-LONG-FLOAT"
-           "INTEGER-DECODE-SINGLE-FLOAT" "INTERNAL-ERROR"
-           #+win32 "HANDLE-WIN32-EXCEPTION"
-           "INTERNAL-TIME" "INTERNAL-SECONDS"
-           "INTERNAL-SECONDS-LIMIT" "SAFE-INTERNAL-SECONDS-LIMIT"
-           "INTERPRETED-FUNCTION"
-           "INTERSECTION-TYPE" "INTERSECTION-TYPE-P"
-           "INTERSECTION-TYPE-TYPES" "INVALID-ARG-COUNT-ERROR"
-           "LOCAL-INVALID-ARG-COUNT-ERROR"
-           "INVALID-UNWIND-ERROR"
-           "IRRATIONAL" "KEY-INFO"
-           "KEY-INFO-NAME" "KEY-INFO-P" "KEY-INFO-TYPE"
-           "LAYOUT-BITMAP"
-           "LAYOUT-CLASSOID-NAME"
-           "LAYOUT-DEPTHOID"
-           "LAYOUT-SLOT-TABLE"
-           "LAYOUT-EQUALP-IMPL"
-           "BITMAP-NWORDS"
-           "LAYOUT-DEPTHOID"
-           "LAYOUT-ID" "ENSURE-LAYOUT-ID"
-           "LAYOUT-FOR-PCL-OBJ-P"
-           #+(or x86-64 x86) "%LEA"
-           "LEXENV" "LEXENV-DESIGNATOR" "LINE-LENGTH"
-           "LIST-ABSTRACT-TYPE-FUNCTION"
-           "LIST-COPY-SEQ"
-           "LIST-FILL"
-           "LIST-SUBSEQ"
-           "LIST-REVERSE-INTO-VECTOR" "LIST-REVERSE-INTO-VECTOR-CDDR"
-           "ANSI-STREAM"
-           "ANSI-STREAM-BIN" "ANSI-STREAM-BOUT"
-           "ANSI-STREAM-IN"
-           "ANSI-STREAM-IN-BUFFER" "ANSI-STREAM-IN-INDEX"
-           "ANSI-STREAM-MISC"
-           "ANSI-STREAM-N-BIN"
-           "ANSI-STREAM-COUT" "ANSI-STREAM-SOUT"
-           "COMPLEX-VECTOR"
-           "LIST-TO-VECTOR" "LIST-TO-WEAK-VECTOR" "VECTOR-TO-LIST"
-           "LOGICAL-HOST" "LOGICAL-HOST-DESIGNATOR"
-           "MAKE-ALIEN-TYPE-TYPE"
-           "MAKE-ARRAY-HEADER" "MAKE-ARRAY-TYPE" "MAKE-CONS-TYPE"
-           "%MAKE-DOUBLE-FLOAT"
-           "MAKE-DOUBLE-FLOAT" "MAKE-FUN-TYPE" "MAKE-KEY-INFO"
-           "MAKE-LISP-OBJ"
-           #+long-float "MAKE-LONG-FLOAT"
-           "MAKE-MEMBER-TYPE" "MAKE-NULL-LEXENV"
-           "MAKE-EQL-TYPE" "MEMBER-TYPE-FROM-LIST"
-           "MAKE-NEGATION-TYPE" "TYPE-NEGATION"
-           "MAKE-NUMERIC-TYPE" "MAKE-NUMERIC-UNION-TYPE"
-           "MAKE-SINGLE-FLOAT"
-           "MAKE-UNBOUND-MARKER"
-           "MAKE-SHORT-VALUES-TYPE" "MAKE-SINGLE-VALUE-TYPE"
-           "MAKE-VALUE-CELL" "MAKE-VALUES-TYPE"
-           "MAPC-MEMBER-TYPE-MEMBERS" "MAPCAR-MEMBER-TYPE-MEMBERS"
-           "MEMBER-TYPE" "MEMBER-TYPE-MEMBERS" "MEMBER-TYPE-P"
-           "MEMBER-TYPE-SIZE"
-           "MODIFIED-NUMERIC-TYPE"
-           "MOST-NEGATIVE-EXACTLY-DOUBLE-FLOAT-INTEGER"
-           "MOST-NEGATIVE-EXACTLY-SINGLE-FLOAT-INTEGER"
-           "MOST-POSITIVE-EXACTLY-DOUBLE-FLOAT-INTEGER"
-           "MOST-POSITIVE-EXACTLY-SINGLE-FLOAT-INTEGER"
-           "NAMED-TYPE" "NAMED-TYPE-NAME" "NAMED-TYPE-P"
-           "NEGATE" "NEGATION-TYPE" "NEGATION-TYPE-TYPE" "NEGATION-TYPE-P"
-           "NIL-ARRAY-ACCESSED-ERROR"
-           "NIL-FUN-RETURNED-ERROR"
-           "NON-NULL-SYMBOL-P"
-           "NUMERIC-CONTAGION" "NUMERIC-TYPE"
-           "NUMERIC-TYPE-CLASS" "NUMERIC-TYPE-COMPLEXP"
-           "NUMTYPE-ASPECTS-EQ" "NUMERIC-TYPE-FORMAT"
-           "NUMERIC-TYPE-HIGH" "NUMERIC-TYPE-LOW" "NUMERIC-TYPE-P"
-           "NUMERIC-UNION-TYPE" "NUMERIC-UNION-TYPE-P"
-           "NUMERIC-UNION-TYPE-LOW" "NUMERIC-UNION-TYPE-HIGH"
-           "FLATTEN-NUMERIC-UNION-TYPES"
-           "OBJECT-NOT-ARRAY-ERROR" "OBJECT-NOT-CHARACTER-ERROR"
-           "OBJECT-NOT-BASE-STRING-ERROR" "OBJECT-NOT-BIGNUM-ERROR"
-           "OBJECT-NOT-BIT-VECTOR-ERROR"
-           #+sb-unicode "OBJECT-NOT-CHARACTER-STRING-ERROR"
-           "OBJECT-NOT-COMPLEX-ERROR"
-           "OBJECT-NOT-COMPLEX-FLOAT-ERROR"
-           "OBJECT-NOT-COMPLEX-SINGLE-FLOAT-ERROR"
-           #+long-float "OBJECT-NOT-COMPLEX-LONG-FLOAT-ERROR"
-           "OBJECT-NOT-COMPLEX-DOUBLE-FLOAT-ERROR"
-           "OBJECT-NOT-COMPLEX-RATIONAL-ERROR"
+           :%with-array-data
+           :%with-array-data/fp
+           :%with-array-data-macro
+           :*current-internal-error-context*
+           :*current-level-in-print*
+           :*empty-type*
+           :*eval-calls*
+           :*gc-inhibit* :*gc-pending*
+           :*gc-pin-code-pages*
+           #+sb-thread :*stop-for-gc-pending*
+           :*in-without-gcing*
+           :*universal-type*
+           :*universal-fun-type* :*unparse-fun-type-simplify*
+           :*wild-type* :word-logical-and :word-logical-andc1
+           :word-logical-andc2 :word-logical-eqv
+           :word-logical-nand :word-logical-nor :word-logical-not
+           :word-logical-or :word-logical-orc1 :word-logical-orc2
+           :word-logical-xor
+           :alien-type-type :alien-type-type-alien-type :alien-type-type-p
+           :allocate-vector :allocate-static-vector
+           :array-dimensions-equal :array-dimensions-equal-list
+           :assert-symbol-home-package-unlocked
+           :build-ratio
+           :program-assert-symbol-home-package-unlocked
+           :with-single-package-locked-error
+           :args-type :args-type-allowp :args-type-keyp
+           :args-type-keywords :args-type-optional :args-type-p
+           :args-type-required :args-type-rest
+           :array-header-p :simple-array-header-p
+           :array-type :array-type-complexp
+           :array-type-dimensions :array-type-element-type
+           :array-type-p :array-type-specialized-element-type
+           :array-underlying-widetag
+           :assert-error
+           #+sb-unicode :base-char-p
+           :base-string-p
+           :bind :binding-stack-pointer-sap
+           :bogus-arg-to-values-list-error :boole-code
+           :bounding-indices-bad-error :byte-specifier :%byte-blt
+           :boolean-or
+           :function-designator
+           :car-eq-if-listp
+           :case-body-error
+           :character-set :character-set-type
+           :character-set-type-pairs
+           #+sb-unicode :character-string-p
+           :charpos
+           :check-for-circularity
+           :check-type-error :check-type-error-trap
+           :closed-flame
+           :class-classoid
+           :code-component :code-component-p
+           :code-header-ref :code-header-set :code-header-words
+           :code-jump-table-words
+           :code-instructions :code-n-unboxed-data-bytes
+           :code-object-size :code-trailer-ref
+           :coerce-symbol-to-fun
+           :coerce-to-extended-sequence
+           :coerce-to-fun :coerce-to-lexenv :coerce-to-list
+           :coerce-to-values :coerce-to-vector
+           :complex-double-float :complex-double-float-p
+           :complex-float-p
+           #+long-float (:complex-long-float :complex-long-float-p)
+           :complex-rational-p
+           :complex-single-float :complex-single-float-p
+           :complex-vector-p :compound-type :compound-type-p
+           :compound-type-types
+           :condition-designator-head
+           :cons-type :cons-type-car-type
+           :cons-type-cdr-type :cons-type-p :consed-sequence
+           :constant :constant-type :constant-type-p
+           :constant-type-type :containing-integer-type
+           :control-stack-pointer-sap
+           :csubtypep :ctype :type-hash-value :ctype-of
+           :ctype-p :ctypep
+           :ctype-array-dimensions :ctype-array-specialized-element-types
+           :current-fp :current-sp
+           :data-nil-vector-ref
+           :data-vector-ref :data-vector-ref-with-offset
+           :data-vector-set :data-vector-set-with-offset
+           :declaration-type-conflict-error
+           :decode-double-float
+           #+long-float :decode-long-float
+           :decode-single-float
+           :define-error-wrapper
+           :define-structure-slot-addressor
+           :defined-ftype-matches-declared-ftype-p
+           :!defstruct-with-alternate-metaclass :descend-into
+           :division-by-zero-error
+           :do-rest-arg
+           :do-instance-tagged-slot
+           :do-layout-bitmap
+           :double-float-exponent
+           :double-float-bits
+           :double-float-high-bits :double-float-int-exponent
+           :double-float-low-bits :double-float-significand
+           :dsd-accessor-name :dsd-always-boundp :dsd-default :dsd-index
+           :dsd-name :dsd-raw-type :dsd-read-only :dsd-primitives :dsd-type
+           :dsd-reader
+           :dynamic-space-obj-p
+           :dynbind
+           :float-wait :dynamic-space-free-pointer :dynamic-usage
+           :effective-find-position-test
+           :effective-find-position-key
+           :ensure-symbol-tls-index
+           :error-number-or-lose
+           :external-format-designator
+           :fast-&rest-nth
+           :filename
+           :fill-array
+           :fill-data-vector
+           :find-defstruct-description
+           :find-or-create-fdefn
+           :float-exponent
+           :float-format-name
+           :float-format-max :float-int-exponent
+           :float-infinity-or-nan-p
+           :float-sign-bit :float-sign-bit-set-p
+           :floating-point-exception :form :format-control
+           :*free-interrupt-context-index* :funcallable-instance-p
+           :fsc-instance-hash
+           :%fun-code-offset :fun-code-header
+           :fun-designator-type :fun-designator-type-p
+           :fun-type :fun-type-allowp
+           :fun-type-keyp :fun-type-keywords :fun-type-nargs
+           :fun-type-optional :fun-type-p :fun-type-required
+           :fun-type-rest :fun-type-returns :fun-type-wild-args
+           :fun-type-change-return
+           :generalized-boolean
+           :generic-abstract-type-function
+           :get-closure-length :get-header-data
+           :function-header-word
+           :instance-header-word
+           :get-lisp-obj-address :generation-of :object-card-marks
+           :lowtag-of :widetag-of :widetag=
+           :hairy-data-vector-ref
+           :hairy-data-vector-ref/check-bounds  :hairy-data-vector-set
+           :hairy-data-vector-set/check-bounds
+           :vector-hairy-data-vector-ref
+           :vector-hairy-data-vector-ref/check-bounds :vector-hairy-data-vector-set
+           :vector-hairy-data-vector-set/check-bounds
+           :string-hairy-data-vector-ref
+           :string-hairy-data-vector-ref/check-bounds :string-hairy-data-vector-set
+           :string-hairy-data-vector-set/check-bounds
+           :hairy-type :hairy-type-p :hairy-type-specifier
+           :handle-circularity :host :ill-bin
+           :ill-bout :ill-in :ill-out :index-or-minus-1
+           :index-too-large-error :*!initial-assembler-routines*
+           :*!initial-symbols*
+           :integer-decode-double-float
+           #+long-float :integer-decode-long-float
+           :integer-decode-single-float :internal-error
+           #+win32 :handle-win32-exception
+           :internal-time :internal-seconds
+           :internal-seconds-limit :safe-internal-seconds-limit
+           :interpreted-function
+           :intersection-type :intersection-type-p
+           :intersection-type-types :invalid-arg-count-error
+           :local-invalid-arg-count-error
+           :invalid-unwind-error
+           :irrational :key-info
+           :key-info-name :key-info-p :key-info-type
+           :layout-bitmap
+           :layout-classoid-name
+           :layout-depthoid
+           :layout-slot-table
+           :layout-equalp-impl
+           :bitmap-nwords
+           :layout-depthoid
+           :layout-id :ensure-layout-id
+           :layout-for-pcl-obj-p
+           #+(or x86-64 x86) :%lea
+           :lexenv :lexenv-designator :line-length
+           :list-abstract-type-function
+           :list-copy-seq
+           :list-fill
+           :list-subseq
+           :list-reverse-into-vector :list-reverse-into-vector-cddr
+           :ansi-stream
+           :ansi-stream-bin :ansi-stream-bout
+           :ansi-stream-in
+           :ansi-stream-in-buffer :ansi-stream-in-index
+           :ansi-stream-misc
+           :ansi-stream-n-bin
+           :ansi-stream-cout :ansi-stream-sout
+           :complex-vector
+           :list-to-vector :list-to-weak-vector :vector-to-list
+           :logical-host :logical-host-designator
+           :make-alien-type-type
+           :make-array-header :make-array-type :make-cons-type
+           :%make-double-float
+           :make-double-float :make-fun-type :make-key-info
+           :make-lisp-obj
+           #+long-float :make-long-float
+           :make-member-type :make-null-lexenv
+           :make-eql-type :member-type-from-list
+           :make-negation-type :type-negation
+           :make-numeric-type :make-numeric-union-type
+           :make-single-float
+           :make-unbound-marker
+           :make-short-values-type :make-single-value-type
+           :make-value-cell :make-values-type
+           :mapc-member-type-members :mapcar-member-type-members
+           :member-type :member-type-members :member-type-p
+           :member-type-size
+           :modified-numeric-type
+           :most-negative-exactly-double-float-integer
+           :most-negative-exactly-single-float-integer
+           :most-positive-exactly-double-float-integer
+           :most-positive-exactly-single-float-integer
+           :named-type :named-type-name :named-type-p
+           :negate :negation-type :negation-type-type :negation-type-p
+           :nil-array-accessed-error
+           :nil-fun-returned-error
+           :non-null-symbol-p
+           :numeric-contagion :numeric-type
+           :numeric-type-class :numeric-type-complexp
+           :numtype-aspects-eq :numeric-type-format
+           :numeric-type-high :numeric-type-low :numeric-type-p
+           :numeric-union-type :numeric-union-type-p
+           :numeric-union-type-low :numeric-union-type-high
+           :flatten-numeric-union-types
+           :object-not-array-error :object-not-character-error
+           :object-not-base-string-error :object-not-bignum-error
+           :object-not-bit-vector-error
+           #+sb-unicode :object-not-character-string-error
+           :object-not-complex-error
+           :object-not-complex-float-error
+           :object-not-complex-single-float-error
+           #+long-float :object-not-complex-long-float-error
+           :object-not-complex-double-float-error
+           :object-not-complex-rational-error
            ;; FIXME: It's confusing using "complex" to mean both
            ;; "not on the real number line" and "not of a
            ;; SIMPLE-ARRAY nature". Perhaps we could rename all the
            ;; uses in the second sense as "hairy" instead?
 
-           "OBJECT-NOT-COMPLEX-VECTOR-ERROR" "OBJECT-NOT-CONS-ERROR"
-           "OBJECT-NOT-DOUBLE-FLOAT-ERROR" "OBJECT-NOT-FIXNUM-ERROR"
-           "OBJECT-NOT-FLOAT-ERROR" "OBJECT-NOT-FUNCTION-ERROR"
-           "OBJECT-NOT-INSTANCE-ERROR" "OBJECT-NOT-INTEGER-ERROR"
-           "OBJECT-NOT-LIST-ERROR"
-           #+long-float "OBJECT-NOT-LONG-FLOAT-ERROR"
-           "OBJECT-NOT-NUMBER-ERROR" "OBJECT-NOT-RATIO-ERROR"
-           "OBJECT-NOT-RATIONAL-ERROR" "OBJECT-NOT-REAL-ERROR"
-           "OBJECT-NOT-SAP-ERROR" "OBJECT-NOT-SIGNED-BYTE-32-ERROR"
-           "OBJECT-NOT-SIGNED-BYTE-64-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-COMPLEX-DOUBLE-FLOAT-ERROR"
+           :object-not-complex-vector-error :object-not-cons-error
+           :object-not-double-float-error :object-not-fixnum-error
+           :object-not-float-error :object-not-function-error
+           :object-not-instance-error :object-not-integer-error
+           :object-not-list-error
+           #+long-float :object-not-long-float-error
+           :object-not-number-error :object-not-ratio-error
+           :object-not-rational-error :object-not-real-error
+           :object-not-sap-error :object-not-signed-byte-32-error
+           :object-not-signed-byte-64-error
+           :object-not-simple-array-complex-double-float-error
            #+long-float
-           "OBJECT-NOT-SIMPLE-ARRAY-COMPLEX-LONG-FLOAT-ERROR"
-           #+sb-simd-pack     "OBJECT-NOT-SIMD-PACK-ERROR"
-           #+sb-simd-pack-256 "OBJECT-NOT-SIMD-PACK-256-ERROR"
-           #+sb-simd-pack-512 "OBJECT-NOT-SIMD-PACK-512-ERROR"
-           #+sb-simd-pack-512 "OBJECT-NOT-SIMD-PACK-512-MASK-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-COMPLEX-SINGLE-FLOAT-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-DOUBLE-FLOAT-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-ERROR"
-           #+long-float "OBJECT-NOT-SIMPLE-ARRAY-LONG-FLOAT-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-NIL-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-SINGLE-FLOAT-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-BYTE-15-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-BYTE-16-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-BYTE-2-ERROR"
+           :object-not-simple-array-complex-long-float-error
+           #+sb-simd-pack     :object-not-simd-pack-error
+           #+sb-simd-pack-256 :object-not-simd-pack-256-error
+           #+sb-simd-pack-512 :object-not-simd-pack-512-error
+           #+sb-simd-pack-512 :object-not-simd-pack-512-mask-error
+           :object-not-simple-array-complex-single-float-error
+           :object-not-simple-array-double-float-error
+           :object-not-simple-array-error
+           #+long-float :object-not-simple-array-long-float-error
+           :object-not-simple-array-nil-error
+           :object-not-simple-array-single-float-error
+           :object-not-simple-array-unsigned-byte-15-error
+           :object-not-simple-array-unsigned-byte-16-error
+           :object-not-simple-array-unsigned-byte-2-error
            ;; KLUDGE: 32-bit and 64-bit ports implement a different
            ;; set of specialized array types.  Various bits of code
            ;; in SBCL assume that symbols connected to the
@@ -1916,424 +1916,424 @@ is a good idea, but see SB-SYS re. blurring of boundaries.")
            ;; same issue are noted throughout the code below with
            ;; the tag "32/64-bit issues".  --njf, 2004-08-09
 
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-FIXNUM-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-BYTE-31-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-BYTE-32-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-BYTE-4-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-BYTE-63-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-BYTE-64-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-BYTE-7-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-UNSIGNED-BYTE-8-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-SIGNED-BYTE-16-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-FIXNUM-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-SIGNED-BYTE-32-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-SIGNED-BYTE-64-ERROR"
-           "OBJECT-NOT-SIMPLE-ARRAY-SIGNED-BYTE-8-ERROR"
-           "OBJECT-NOT-SIMPLE-BIT-VECTOR-ERROR"
-           "OBJECT-NOT-SIMPLE-BASE-STRING-ERROR"
-           #+sb-unicode "OBJECT-NOT-SIMPLE-CHARACTER-STRING-ERROR"
-           "OBJECT-NOT-SIMPLE-STRING-ERROR"
-           "OBJECT-NOT-SIMPLE-VECTOR-ERROR"
-           "OBJECT-NOT-SINGLE-FLOAT-ERROR" "OBJECT-NOT-STRING-ERROR"
-           "OBJECT-NOT-SYMBOL-ERROR"
-           "OBJECT-NOT-TYPE-ERROR"
-           "OBJECT-NOT-UNSIGNED-BYTE-32-ERROR"
-           "OBJECT-NOT-UNSIGNED-BYTE-64-ERROR"
-           "OBJECT-NOT-VECTOR-ERROR"
-           "OBJECT-NOT-VECTOR-NIL-ERROR"
-           "OBJECT-NOT-WEAK-POINTER-ERROR"
-           "ODD-KEY-ARGS-ERROR" "OUTPUT-OBJECT" "OUTPUT-UGLY-OBJECT"
-           "OVERFLOW*" "OVERFLOW+" "OVERFLOW-"
-           "OVERFLOW-ASH" "OVERFLOW-NEGATE"
-           "*-BY-FIXNUM-TO-FIXNUM"
-           "PACKAGE-DESIGNATOR" "PACKAGE-DOC-STRING"
-           "PACKAGE-INTERNAL-SYMBOLS" "PACKAGE-EXTERNAL-SYMBOLS"
-           "PARSE-UNKNOWN-TYPE"
-           "PARSE-UNKNOWN-TYPE-SPECIFIER"
-           "PATHNAME-DESIGNATOR" "PATHNAME-COMPONENT-CASE"
-           "DESCRIPTOR-HASH32"
-           "POINTERP"
-           #+(or x86 x86-64) "*PSEUDO-ATOMIC-BITS*"
-           "PUNT-PRINT-IF-TOO-LONG"
-           "READ-ONLY-SPACE-OBJ-P"
-           "READER-IMPOSSIBLE-NUMBER-ERROR"
-           "READER-EOF-ERROR"
-           "RESTART-DESIGNATOR"
-           "RUN-PENDING-FINALIZERS"
-           "SCALE-DOUBLE-FLOAT"
-           #+long-float "SCALE-LONG-FLOAT"
-           "SCALE-SINGLE-FLOAT"
-           "SCHWARTZIAN-STABLE-SORT-LIST" "SCHWARTZIAN-STABLE-SORT-VECTOR"
-           "SCRUB-POWER-CACHE"
-           "SEQUENCEP" "SEQUENCE-COUNT" "SEQUENCE-END"
-           "SET-ARRAY-HEADER" "SET-HEADER-DATA"
-           "STACK-ALLOCATED-OBJECT-OVERFLOWS-STACK-ERROR"
-           "ASSIGN-VECTOR-FLAGS" "LOGIOR-HEADER-BITS" "RESET-HEADER-BITS"
-           "LOGIOR-ARRAY-FLAGS" "RESET-ARRAY-FLAGS"
-           "TEST-HEADER-DATA-BIT"
-           "SHIFT-TOWARDS-END"
-           "SHIFT-TOWARDS-START" "SHRINK-VECTOR" "%SHRINK-VECTOR"
-           "SIGNED-BYTE-8-P" "SIGNED-BYTE-16-P"
-           "SIGNED-BYTE-32-P" "SIGNED-BYTE-64-P"
-           "SIMPLE-RANK-1-ARRAY-*-P"
-           "SIMPLE-ARRAY-COMPLEX-DOUBLE-FLOAT-P"
-           #+long-float "SIMPLE-ARRAY-COMPLEX-LONG-FLOAT-P"
-           "SIMPLE-ARRAY-COMPLEX-SINGLE-FLOAT-P"
-           "SIMPLE-ARRAY-DOUBLE-FLOAT-P"
-           #+long-float "SIMPLE-ARRAY-LONG-FLOAT-P"
-           "SIMPLE-ARRAY-NIL-P" "SIMPLE-ARRAY-P"
-           "SIMPLE-ARRAY-SINGLE-FLOAT-P"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-15-P"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-16-P"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-2-P"
-           "SIMPLE-ARRAY-UNSIGNED-FIXNUM-P"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-31-P"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-32-P"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-4-P"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-63-P"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-64-P"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-7-P"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-8-P"
-           "SIMPLE-ARRAY-SIGNED-BYTE-16-P"
-           "SIMPLE-ARRAY-FIXNUM-P"
-           "SIMPLE-ARRAY-SIGNED-BYTE-32-P"
-           "SIMPLE-ARRAY-SIGNED-BYTE-64-P"
-           "SIMPLE-ARRAY-SIGNED-BYTE-8-P" "SIMPLE-BASE-STRING-P"
-           "SIMPLE-CHARACTER-STRING"
-           #+sb-unicode "SIMPLE-CHARACTER-STRING-P"
-           "SIMPLE-PACKAGE-ERROR" "SIMPLE-UNBOXED-ARRAY"
-           "SINGLE-FLOAT-BITS" "SINGLE-FLOAT-EXPONENT"
-           "SINGLE-FLOAT-INT-EXPONENT" "SINGLE-FLOAT-SIGNIFICAND"
-           "SINGLE-FLOAT-SIGN" "SINGLE-FLOAT-COPYSIGN"
-           "SINGLE-VALUE-TYPE" "SINGLE-VALUE-SPECIFIER-TYPE"
-           "SPECIFIER-TYPE"
-           "STACK-REF" "STREAM-DESIGNATOR" "STRING-DESIGNATOR"
-           "STRING-FILL"
-           "STRUCT-SLOT-SAP"
-           "STRUCTURE-CTOR-LAMBDA-PARTS"
-           "STRUCTURE-INSTANCE-ACCESSOR-P"
-           "SUB-GC"
-           "SYMBOL-TLS-INDEX"
-           "SYMBOLS-DESIGNATOR"
-           "%INSTANCE-LENGTH"
-           "%INSTANCE-REF" "%INSTANCE-REF-EQ" "%INSTANCE-TYPES="
-           "%INSTANCE-SET"
-           "TESTABLE-TYPE-P"
-           "TLS-EXHAUSTED-ERROR"
-           "TOO-MANY-RETURN-VALUES-ERROR"
-           "*TOP-LEVEL-FORM-P*"
-           "TWO-ARG-*" "TWO-ARG-+" "TWO-ARG--" "TWO-ARG-/"
-           "TWO-ARG-/=" "TWO-ARG-<" "TWO-ARG-<=" "TWO-ARG-="
-           "TWO-ARG->" "TWO-ARG->=" "TWO-ARG-AND" "TWO-ARG-EQV"
-           "TWO-ARG-GCD" "TWO-ARG-IOR" "TWO-ARG-LCM" "TWO-ARG-XOR"
-           "TWO-ARG-STRING=" "TWO-ARG-STRING-EQUAL" "TWO-ARG-STRING<"
-           "TWO-ARG-STRING>" "TWO-ARG-STRING<=" "TWO-ARG-STRING>="
-           "TWO-ARG-STRING/=" "TWO-ARG-STRING-LESSP" "TWO-ARG-STRING-GREATERP"
-           "TWO-ARG-STRING-NOT-LESSP" "TWO-ARG-STRING-NOT-GREATERP" "TWO-ARG-STRING-NOT-EQUAL"
-           "RANGE<" "RANGE<=" "RANGE<<=" "RANGE<=<"
-           "CHECK-RANGE<=" "CHECK-RANGE<<=" "CHECK-RANGE<=<"
-           "TYPE-*-TO-T"
-           "TYPE-DIFFERENCE" "TYPE-INTERSECTION"
-           "TYPE-INTERSECTION2"
-           "TYPE-SINGLETON-P"
-           "TYPE-SINGLE-VALUE-P" "TYPE-SPECIFIER" "TYPE-UNION"
-           "TYPE/=" "TYPE=" "TYPES-EQUAL-OR-INTERSECT"
-           "TYPE-OR-NIL-IF-UNKNOWN"
-           "TYPE-ERROR-DATUM-STORED-TYPE"
-           "UNBOUND-SYMBOL-ERROR" "UNBOXED-ARRAY"
-           "UNDEFINED-FUN-ERROR" "UNDEFINED-ALIEN-FUN-ERROR"
-           "UNION-TYPE" "UNION-TYPE-P"
-           "UNION-TYPE-TYPES" "UNKNOWN-ERROR"
-           "UNINITIALIZED-ELEMENT-ERROR" ; for Lisp arrays
+           :object-not-simple-array-unsigned-fixnum-error
+           :object-not-simple-array-unsigned-byte-31-error
+           :object-not-simple-array-unsigned-byte-32-error
+           :object-not-simple-array-unsigned-byte-4-error
+           :object-not-simple-array-unsigned-byte-63-error
+           :object-not-simple-array-unsigned-byte-64-error
+           :object-not-simple-array-unsigned-byte-7-error
+           :object-not-simple-array-unsigned-byte-8-error
+           :object-not-simple-array-signed-byte-16-error
+           :object-not-simple-array-fixnum-error
+           :object-not-simple-array-signed-byte-32-error
+           :object-not-simple-array-signed-byte-64-error
+           :object-not-simple-array-signed-byte-8-error
+           :object-not-simple-bit-vector-error
+           :object-not-simple-base-string-error
+           #+sb-unicode :object-not-simple-character-string-error
+           :object-not-simple-string-error
+           :object-not-simple-vector-error
+           :object-not-single-float-error :object-not-string-error
+           :object-not-symbol-error
+           :object-not-type-error
+           :object-not-unsigned-byte-32-error
+           :object-not-unsigned-byte-64-error
+           :object-not-vector-error
+           :object-not-vector-nil-error
+           :object-not-weak-pointer-error
+           :odd-key-args-error :output-object :output-ugly-object
+           :overflow* :overflow+ :overflow-
+           :overflow-ash :overflow-negate
+           :*-by-fixnum-to-fixnum
+           :package-designator :package-doc-string
+           :package-internal-symbols :package-external-symbols
+           :parse-unknown-type
+           :parse-unknown-type-specifier
+           :pathname-designator :pathname-component-case
+           :descriptor-hash32
+           :pointerp
+           #+(or x86 x86-64) :*pseudo-atomic-bits*
+           :punt-print-if-too-long
+           :read-only-space-obj-p
+           :reader-impossible-number-error
+           :reader-eof-error
+           :restart-designator
+           :run-pending-finalizers
+           :scale-double-float
+           #+long-float :scale-long-float
+           :scale-single-float
+           :schwartzian-stable-sort-list :schwartzian-stable-sort-vector
+           :scrub-power-cache
+           :sequencep :sequence-count :sequence-end
+           :set-array-header :set-header-data
+           :stack-allocated-object-overflows-stack-error
+           :assign-vector-flags :logior-header-bits :reset-header-bits
+           :logior-array-flags :reset-array-flags
+           :test-header-data-bit
+           :shift-towards-end
+           :shift-towards-start :shrink-vector :%shrink-vector
+           :signed-byte-8-p :signed-byte-16-p
+           :signed-byte-32-p :signed-byte-64-p
+           :simple-rank-1-array-*-p
+           :simple-array-complex-double-float-p
+           #+long-float :simple-array-complex-long-float-p
+           :simple-array-complex-single-float-p
+           :simple-array-double-float-p
+           #+long-float :simple-array-long-float-p
+           :simple-array-nil-p :simple-array-p
+           :simple-array-single-float-p
+           :simple-array-unsigned-byte-15-p
+           :simple-array-unsigned-byte-16-p
+           :simple-array-unsigned-byte-2-p
+           :simple-array-unsigned-fixnum-p
+           :simple-array-unsigned-byte-31-p
+           :simple-array-unsigned-byte-32-p
+           :simple-array-unsigned-byte-4-p
+           :simple-array-unsigned-byte-63-p
+           :simple-array-unsigned-byte-64-p
+           :simple-array-unsigned-byte-7-p
+           :simple-array-unsigned-byte-8-p
+           :simple-array-signed-byte-16-p
+           :simple-array-fixnum-p
+           :simple-array-signed-byte-32-p
+           :simple-array-signed-byte-64-p
+           :simple-array-signed-byte-8-p :simple-base-string-p
+           :simple-character-string
+           #+sb-unicode :simple-character-string-p
+           :simple-package-error :simple-unboxed-array
+           :single-float-bits :single-float-exponent
+           :single-float-int-exponent :single-float-significand
+           :single-float-sign :single-float-copysign
+           :single-value-type :single-value-specifier-type
+           :specifier-type
+           :stack-ref :stream-designator :string-designator
+           :string-fill
+           :struct-slot-sap
+           :structure-ctor-lambda-parts
+           :structure-instance-accessor-p
+           :sub-gc
+           :symbol-tls-index
+           :symbols-designator
+           :%instance-length
+           :%instance-ref :%instance-ref-eq :%instance-types=
+           :%instance-set
+           :testable-type-p
+           :tls-exhausted-error
+           :too-many-return-values-error
+           :*top-level-form-p*
+           :two-arg-* :two-arg-+ :two-arg-- :two-arg-/
+           :two-arg-/= :two-arg-< :two-arg-<= :two-arg-=
+           :two-arg-> :two-arg->= :two-arg-and :two-arg-eqv
+           :two-arg-gcd :two-arg-ior :two-arg-lcm :two-arg-xor
+           :two-arg-string= :two-arg-string-equal :two-arg-string<
+           :two-arg-string> :two-arg-string<= :two-arg-string>=
+           :two-arg-string/= :two-arg-string-lessp :two-arg-string-greaterp
+           :two-arg-string-not-lessp :two-arg-string-not-greaterp :two-arg-string-not-equal
+           :range< :range<= :range<<= :range<=<
+           :check-range<= :check-range<<= :check-range<=<
+           :type-*-to-t
+           :type-difference :type-intersection
+           :type-intersection2
+           :type-singleton-p
+           :type-single-value-p :type-specifier :type-union
+           :type/= :type= :types-equal-or-intersect
+           :type-or-nil-if-unknown
+           :type-error-datum-stored-type
+           :unbound-symbol-error :unboxed-array
+           :undefined-fun-error :undefined-alien-fun-error
+           :union-type :union-type-p
+           :union-type-types :unknown-error
+           :uninitialized-element-error ; for Lisp arrays
 
-           "UNINITIALIZED-MEMORY-ERROR"  ; for SAPs
+           :uninitialized-memory-error  ; for SAPs
 
-           "UNKNOWN-KEY-ARG-ERROR" "UNKNOWN-TYPE" "UNKNOWN-TYPE-P"
-           "UNKNOWN-TYPE-SPECIFIER" "UNSEEN-THROW-TAG-ERROR"
-           "UNSIGNED-BYTE-32-P" "UNSIGNED-BYTE-64-P"
-           "UPDATE-OBJECT-LAYOUT"
-           "VALID-MACROEXPAND-HOOK"
-           "VALUE-CELL-REF" "VALUE-CELL-SET" "VALUES-SPECIFIER-TYPE"
-           "VALUES-SPECIFIER-TYPE-CACHE-CLEAR" "VALUES-SUBTYPEP"
-           "VALUES-TYPE" "VALUES-TYPE-IN"
-           "VALUES-TYPE-INTERSECTION" "VALUES-TYPE-NTH"
-           "VALUES-TYPE-MIN-VALUE-COUNT" "VALUES-TYPE-MAX-VALUE-COUNT"
-           "VALUES-TYPE-MAY-BE-SINGLE-VALUE-P" "VALUES-TYPE-OPTIONAL"
-           "VALUES-TYPE-OUT" "VALUES-TYPE-P" "VALUES-TYPE-REQUIRED"
-           "VALUES-TYPE-REST" "VALUES-TYPE-UNION"
-           "VALUES-TYPE-TYPES" "VALUES-TYPES"
-           "VALUES-TYPES-EQUAL-OR-INTERSECT"
+           :unknown-key-arg-error :unknown-type :unknown-type-p
+           :unknown-type-specifier :unseen-throw-tag-error
+           :unsigned-byte-32-p :unsigned-byte-64-p
+           :update-object-layout
+           :valid-macroexpand-hook
+           :value-cell-ref :value-cell-set :values-specifier-type
+           :values-specifier-type-cache-clear :values-subtypep
+           :values-type :values-type-in
+           :values-type-intersection :values-type-nth
+           :values-type-min-value-count :values-type-max-value-count
+           :values-type-may-be-single-value-p :values-type-optional
+           :values-type-out :values-type-p :values-type-required
+           :values-type-rest :values-type-union
+           :values-type-types :values-types
+           :values-types-equal-or-intersect
 
-           "*VECTOR-WITHOUT-COMPLEX-TYPECODE-INFOS*"
-           "VECTOR-SINGLE-FLOAT-P" "VECTOR-DOUBLE-FLOAT-P"
-           "VECTOR-UNSIGNED-BYTE-2-P" "VECTOR-UNSIGNED-BYTE-4-P"
-           "VECTOR-UNSIGNED-BYTE-7-P" "VECTOR-UNSIGNED-BYTE-8-P"
-           "VECTOR-UNSIGNED-BYTE-15-P" "VECTOR-UNSIGNED-BYTE-16-P"
-           "VECTOR-UNSIGNED-BYTE-31-P" "VECTOR-UNSIGNED-BYTE-32-P"
-           "VECTOR-UNSIGNED-BYTE-63-P" "VECTOR-UNSIGNED-BYTE-64-P"
-           "VECTOR-SIGNED-BYTE-8-P" "VECTOR-SIGNED-BYTE-16-P"
-           "VECTOR-FIXNUM-P" "VECTOR-SIGNED-BYTE-32-P"
-           "VECTOR-SIGNED-BYTE-64-P" "VECTOR-COMPLEX-SINGLE-FLOAT-P"
-           "VECTOR-COMPLEX-DOUBLE-FLOAT-P" "VECTOR-T-P"
+           :*vector-without-complex-typecode-infos*
+           :vector-single-float-p :vector-double-float-p
+           :vector-unsigned-byte-2-p :vector-unsigned-byte-4-p
+           :vector-unsigned-byte-7-p :vector-unsigned-byte-8-p
+           :vector-unsigned-byte-15-p :vector-unsigned-byte-16-p
+           :vector-unsigned-byte-31-p :vector-unsigned-byte-32-p
+           :vector-unsigned-byte-63-p :vector-unsigned-byte-64-p
+           :vector-signed-byte-8-p :vector-signed-byte-16-p
+           :vector-fixnum-p :vector-signed-byte-32-p
+           :vector-signed-byte-64-p :vector-complex-single-float-p
+           :vector-complex-double-float-p :vector-t-p
 
-           "VECTOR-NIL-P"
-           "VECTOR-FILL" "VECTOR-FILL/T"
-           "VECTOR-SUBSEQ"
-           "VECTOR-TO-VECTOR"
-           "WITH-ARRAY-DATA"
-           "WITH-CIRCULARITY-DETECTION"
-           "WITH-WORLD-LOCK"
+           :vector-nil-p
+           :vector-fill :vector-fill/t
+           :vector-subseq
+           :vector-to-vector
+           :with-array-data
+           :with-circularity-detection
+           :with-world-lock
 
            ;; bit bash fillers
 
-           "UB1-BASH-FILL"
-           "UB2-BASH-FILL"
-           "UB4-BASH-FILL"
-           "UB8-BASH-FILL"
-           "UB16-BASH-FILL"
-           "UB32-BASH-FILL"
-           "UB64-BASH-FILL"
+           :ub1-bash-fill
+           :ub2-bash-fill
+           :ub4-bash-fill
+           :ub8-bash-fill
+           :ub16-bash-fill
+           :ub32-bash-fill
+           :ub64-bash-fill
 
-           "UB1-BASH-FILL-WITH-UB1" "UB1-BASH-FILL-WITH-SB1"
-           "UB2-BASH-FILL-WITH-UB2" "UB2-BASH-FILL-WITH-SB2"
-           "UB4-BASH-FILL-WITH-UB4" "UB4-BASH-FILL-WITH-SB4"
-           "UB8-BASH-FILL-WITH-UB8" "UB8-BASH-FILL-WITH-SB8"
-           "UB16-BASH-FILL-WITH-UB16" "UB16-BASH-FILL-WITH-SB16"
-           "UB32-BASH-FILL-WITH-UB32" "UB32-BASH-FILL-WITH-SB32"
-           "UB64-BASH-FILL-WITH-SB64"
-           "UB32-BASH-FILL-WITH-FIXNUM" "UB64-BASH-FILL-WITH-FIXNUM"
-           "UB32-BASH-FILL-WITH-SINGLE-FLOAT"
-           "UB64-BASH-FILL-WITH-DOUBLE-FLOAT"
-           "UB64-BASH-FILL-WITH-COMPLEX-SINGLE-FLOAT"
+           :ub1-bash-fill-with-ub1 :ub1-bash-fill-with-sb1
+           :ub2-bash-fill-with-ub2 :ub2-bash-fill-with-sb2
+           :ub4-bash-fill-with-ub4 :ub4-bash-fill-with-sb4
+           :ub8-bash-fill-with-ub8 :ub8-bash-fill-with-sb8
+           :ub16-bash-fill-with-ub16 :ub16-bash-fill-with-sb16
+           :ub32-bash-fill-with-ub32 :ub32-bash-fill-with-sb32
+           :ub64-bash-fill-with-sb64
+           :ub32-bash-fill-with-fixnum :ub64-bash-fill-with-fixnum
+           :ub32-bash-fill-with-single-float
+           :ub64-bash-fill-with-double-float
+           :ub64-bash-fill-with-complex-single-float
 
            ;; bit bash copiers
 
-           "SYSTEM-AREA-UB8-COPY"
-           "COPY-UB8-TO-SYSTEM-AREA" "COPY-UB8-FROM-SYSTEM-AREA"
-           "UB1-BASH-COPY"
-           "UB2-BASH-COPY"
-           "UB4-BASH-COPY"
-           "UB8-BASH-COPY"
-           "UB16-BASH-COPY"
-           "UB32-BASH-COPY"
-           "UB64-BASH-COPY"
+           :system-area-ub8-copy
+           :copy-ub8-to-system-area :copy-ub8-from-system-area
+           :ub1-bash-copy
+           :ub2-bash-copy
+           :ub4-bash-copy
+           :ub8-bash-copy
+           :ub16-bash-copy
+           :ub32-bash-copy
+           :ub64-bash-copy
 
            ;; Bit bashing position for bit-vectors
 
-           "%BIT-POSITION" "%BIT-POS-FWD" "%BIT-POS-REV"
-           "%BIT-POSITION/0" "%BIT-POS-FWD/0" "%BIT-POS-REV/0"
-           "%BIT-POSITION/1" "%BIT-POS-FWD/1" "%BIT-POS-REV/1"
+           :%bit-position :%bit-pos-fwd :%bit-pos-rev
+           :%bit-position/0 :%bit-pos-fwd/0 :%bit-pos-rev/0
+           :%bit-position/1 :%bit-pos-fwd/1 :%bit-pos-rev/1
 
            ;; SIMPLE-FUN type and accessors
 
-           "SIMPLE-FUN"
-           "SIMPLE-FUN-P"
-           "%SIMPLE-FUN-ARGLIST"
-           "%SIMPLE-FUN-DOC"
-           "%SIMPLE-FUN-INFO"
-           "%SIMPLE-FUN-LEXPR"
-           "%SIMPLE-FUN-NAME"
-           "%SIMPLE-FUN-TEXT-LEN"
-           "%SIMPLE-FUN-SOURCE"
-           "%SIMPLE-FUN-TYPE"
-           "%SIMPLE-FUN-XREFS"
+           :simple-fun
+           :simple-fun-p
+           :%simple-fun-arglist
+           :%simple-fun-doc
+           :%simple-fun-info
+           :%simple-fun-lexpr
+           :%simple-fun-name
+           :%simple-fun-text-len
+           :%simple-fun-source
+           :%simple-fun-type
+           :%simple-fun-xrefs
 
            ;; CLOSURE type and accessors
 
-           "CLOSURE"
-           "CLOSUREP"
-           "DO-CLOSURE-VALUES"
-           "%CLOSURE-FUN"
-           "%CLOSURE-INDEX-REF"
-           "%CLOSURE-INDEX-SET"
-           "%CLOSURE-VALUES"
+           :closure
+           :closurep
+           :do-closure-values
+           :%closure-fun
+           :%closure-index-ref
+           :%closure-index-set
+           :%closure-values
 
            ;; Abstract function accessors
 
-           "%FUN-FUN"
-           "%FUN-LAMBDA-LIST"
-           "%FUN-NAME"
+           :%fun-fun
+           :%fun-lambda-list
+           :%fun-name
 
-           "FDEFN" "MAKE-FDEFN" "FDEFN-P" "FDEFN-NAME" "FDEFN-FUN"
-           #-linkage-space "FDEFN-MAKUNBOUND" ; tree shaker won't delete an external symbol
-           "%COERCE-CALLABLE-TO-FUN"
-           "%COERCE-CALLABLE-FOR-CALL"
-           "%FUN-POINTER-WIDETAG"
-           "*MAXIMUM-ERROR-DEPTH*" "%SET-SYMBOL-PLIST"
-           "INFINITE-ERROR-PROTECT"
-           "FIND-CALLER-OF-NAMED-FRAME"
-           "FIND-CALLER-FRAME"
-           "FIND-INTERRUPTED-FRAME"
-           "%SET-SYMBOL-VALUE" "%SET-SYMBOL-GLOBAL-VALUE" "%SET-SYMBOL-PACKAGE"
-           "SET-SYMBOL-GLOBAL-VALUE"
-           "OUTPUT-SYMBOL" "%COERCE-NAME-TO-FUN"
-           "DEFAULT-STRUCTURE-PRINT"
-           "LAYOUT" "LAYOUT-LENGTH"
-           "DEFSTRUCT-DESCRIPTION" "UNDECLARE-STRUCTURE"
-           "UNDEFINE-FUN-NAME" "DD-TYPE" "CLASSOID-STATE" "INSTANCE"
-           "*TYPE-SYSTEM-INITIALIZED*" "FIND-LAYOUT"
-           "%TYPEP" "%%TYPEP" "DD-FLAGS" "DD-NAME" "CLASSOID-SUBCLASSES"
-           "CLASSOID-ALL-SUBCLASSOIDS"
-           "+DD-VARYLEN+"
-           "CLASSOID-LAYOUT" "CLASSOID-NAME" "CLASSOID-P" "CLASSOID-WRAPPER"
-           "NOTE-NAME-DEFINED"
-           "%CODE-CODE-SIZE" "%CODE-TEXT-SIZE"
-           "%CODE-SERIALNO"
-           "DD-SLOTS" "DD-HAS-RAW-SLOT-P" "DD-INCLUDE"
-           "SLOT-ACCESS-TRANSFORM"
-           "%IMAGPART" "%CODE-DEBUG-INFO"
-           "LAYOUT-CLASSOID" "LAYOUT-INVALID"
-           "LAYOUT-FLAGS"
-           "%INSTANCEP" "DEFSTRUCT-SLOT-DESCRIPTION"
-           "DD-PREDICATE-NAME"
-           "CLASSOID-PROPER-NAME" "%NOTE-TYPE-DEFINED" "LAYOUT-INFO"
-           "LAYOUT-DD"
-           "%SET-INSTANCE-LAYOUT"
-           "DD-CONSTRUCTORS" "DD-DEFAULT-CONSTRUCTOR"
-           "LAYOUT-OF"
-           "%REALPART"
-           "STRUCTURE-CLASSOID" "STRUCTURE-CLASSOID-P"
-           "GET-DSD-INDEX"
-           "%INSTANCE-LAYOUT" "LAYOUT-CLOS-HASH" "%INSTANCEOID-LAYOUT"
-           "PROCLAIM-AS-FUN-NAME" "BECOME-DEFINED-FUN-NAME"
-           "%NUMERATOR" "CLASSOID-TYPEP"
-           "LAYOUT-INHERITS" "DD-LENGTH"
-           "SET-LAYOUT-INHERITS"
-           "%CODE-ENTRY-POINT"
-           "%CODE-FUN-OFFSET"
-           "CODE-N-ENTRIES"
-           "CODE-N-NAMED-CALLS"
-           "%DENOMINATOR"
-           "%OTHER-POINTER-P"
-           "%OTHER-POINTER-SUBTYPE-P"
-           "IMMOBILE-SPACE-ADDR-P"
-           "IMMOBILE-SPACE-OBJ-P"
+           :fdefn :make-fdefn :fdefn-p :fdefn-name :fdefn-fun
+           #-linkage-space :fdefn-makunbound ; tree shaker won't delete an external symbol
+           :%coerce-callable-to-fun
+           :%coerce-callable-for-call
+           :%fun-pointer-widetag
+           :*maximum-error-depth* :%set-symbol-plist
+           :infinite-error-protect
+           :find-caller-of-named-frame
+           :find-caller-frame
+           :find-interrupted-frame
+           :%set-symbol-value :%set-symbol-global-value :%set-symbol-package
+           :set-symbol-global-value
+           :output-symbol :%coerce-name-to-fun
+           :default-structure-print
+           :layout :layout-length
+           :defstruct-description :undeclare-structure
+           :undefine-fun-name :dd-type :classoid-state :instance
+           :*type-system-initialized* :find-layout
+           :%typep :%%typep :dd-flags :dd-name :classoid-subclasses
+           :classoid-all-subclassoids
+           :+dd-varylen+
+           :classoid-layout :classoid-name :classoid-p :classoid-wrapper
+           :note-name-defined
+           :%code-code-size :%code-text-size
+           :%code-serialno
+           :dd-slots :dd-has-raw-slot-p :dd-include
+           :slot-access-transform
+           :%imagpart :%code-debug-info
+           :layout-classoid :layout-invalid
+           :layout-flags
+           :%instancep :defstruct-slot-description
+           :dd-predicate-name
+           :classoid-proper-name :%note-type-defined :layout-info
+           :layout-dd
+           :%set-instance-layout
+           :dd-constructors :dd-default-constructor
+           :layout-of
+           :%realpart
+           :structure-classoid :structure-classoid-p
+           :get-dsd-index
+           :%instance-layout :layout-clos-hash :%instanceoid-layout
+           :proclaim-as-fun-name :become-defined-fun-name
+           :%numerator :classoid-typep
+           :layout-inherits :dd-length
+           :set-layout-inherits
+           :%code-entry-point
+           :%code-fun-offset
+           :code-n-entries
+           :code-n-named-calls
+           :%denominator
+           :%other-pointer-p
+           :%other-pointer-subtype-p
+           :immobile-space-addr-p
+           :immobile-space-obj-p
 
-           "STANDARD-CLASSOID" "CLASSOID-OF"
-           "MAKE-STANDARD-CLASSOID"
-           "CLASSOID-CELL-CLASSOID"
-           "CLASSOID-CELL-NAME"
-           "CLASSOID-CELL-PCL-CLASS"
-           "CLASSOID-CELL-TYPEP"
-           "%CLEAR-CLASSOID"
-           "FIND-CLASSOID-CELL"
-           "%RANDOM-DOUBLE-FLOAT"
-           #+long-float "%RANDOM-LONG-FLOAT"
-           "%RANDOM-SINGLE-FLOAT" "STATIC-CLASSOID"
-           "%FUNCALLABLE-INSTANCE-INFO" "RANDOM-CHUNK" "BIG-RANDOM-CHUNK"
-           "N-RANDOM-CHUNK-BITS"
-           "BUILT-IN-CLASSOID-DIRECT-SUPERCLASSES"
-           "BUILT-IN-CLASSOID-TRANSLATION" "HASH-LAYOUT-NAME"
-           "CLASSOID-PCL-CLASS" "FUNCALLABLE-STRUCTURE"
-           "FUNCTION-WITH-LAYOUT-P"
-           "%FUN-LAYOUT" "%SET-FUN-LAYOUT"
-           "REGISTER-LAYOUT"
-           "FUNCALLABLE-INSTANCE"
-           "MAKE-STATIC-CLASSOID"
-           "%MAKE-SYMBOL"
-           "%FUNCALLABLE-INSTANCE-FUN"
-           "SYMBOL-HASH" "HASH-AS-IF-SYMBOL-NAME"
-           "SYMBOL-%INFO" "SYMBOL-DBINFO" "%INFO-REF"
-           "%SYMBOL-FUNCTION"
-           "SYMBOL-PACKAGE-ID" "%SYMBOL-PACKAGE"
+           :standard-classoid :classoid-of
+           :make-standard-classoid
+           :classoid-cell-classoid
+           :classoid-cell-name
+           :classoid-cell-pcl-class
+           :classoid-cell-typep
+           :%clear-classoid
+           :find-classoid-cell
+           :%random-double-float
+           #+long-float :%random-long-float
+           :%random-single-float :static-classoid
+           :%funcallable-instance-info :random-chunk :big-random-chunk
+           :n-random-chunk-bits
+           :built-in-classoid-direct-superclasses
+           :built-in-classoid-translation :hash-layout-name
+           :classoid-pcl-class :funcallable-structure
+           :function-with-layout-p
+           :%fun-layout :%set-fun-layout
+           :register-layout
+           :funcallable-instance
+           :make-static-classoid
+           :%make-symbol
+           :%funcallable-instance-fun
+           :symbol-hash :hash-as-if-symbol-name
+           :symbol-%info :symbol-dbinfo :%info-ref
+           :%symbol-function
+           :symbol-package-id :%symbol-package
 
-           "EXTENDED-SEQUENCE" "*EXTENDED-SEQUENCE-TYPE*"
-           "EXTENDED-SEQUENCE-P"
+           :extended-sequence :*extended-sequence-type*
+           :extended-sequence-p
 
-           "BUILT-IN-CLASSOID" "CONDITION-CLASSOID-P"
-           "CONDITION-CLASSOID-SLOTS" "MAKE-UNDEFINED-CLASSOID"
-           "FIND-CLASSOID" "CLASSOID" "CLASSOID-DIRECT-SUPERCLASSES"
-           "MAKE-LAYOUT"
-           "INSURED-FIND-CLASSOID" "ORDER-LAYOUT-INHERITS"
-           "STD-COMPUTE-CLASS-PRECEDENCE-LIST"
-           "+STRUCTURE-LAYOUT-FLAG+"
-           "+PCL-OBJECT-LAYOUT-FLAG+"
-           "+CONDITION-LAYOUT-FLAG+"
-           "+PATHNAME-LAYOUT-FLAG+"
-           "+STREAM-LAYOUT-FLAG+"
-           "+SIMPLE-STREAM-LAYOUT-FLAG+"
-           "+FILE-STREAM-LAYOUT-FLAG+"
-           "+STRING-STREAM-LAYOUT-FLAG+"
-           "+SEQUENCE-LAYOUT-FLAG+"
-           "+STRICTLY-BOXED-FLAG+"
-           "+LAYOUT-ALL-TAGGED+"
-           "**PRIMITIVE-OBJECT-LAYOUTS**"
+           :built-in-classoid :condition-classoid-p
+           :condition-classoid-slots :make-undefined-classoid
+           :find-classoid :classoid :classoid-direct-superclasses
+           :make-layout
+           :insured-find-classoid :order-layout-inherits
+           :std-compute-class-precedence-list
+           :+structure-layout-flag+
+           :+pcl-object-layout-flag+
+           :+condition-layout-flag+
+           :+pathname-layout-flag+
+           :+stream-layout-flag+
+           :+simple-stream-layout-flag+
+           :+file-stream-layout-flag+
+           :+string-stream-layout-flag+
+           :+sequence-layout-flag+
+           :+strictly-boxed-flag+
+           :+layout-all-tagged+
+           :**primitive-object-layouts**
 
-           "*HANDLER-CLUSTERS*" "*RESTART-CLUSTERS*"
-           "WITH-SIMPLE-CONDITION-RESTARTS"
-           "CASE-FAILURE" "ECASE-FAILURE" "ETYPECASE-FAILURE"
-           "NAMESTRING-PARSE-ERROR"
-           "NAMESTRING-PARSE-ERROR-OFFSET"
-           "NO-NAMESTRING-ERROR" "NO-NATIVE-NAMESTRING-ERROR"
-           "MAKE-RESTART" "RESTART-ASSOCIATED-CONDITIONS"
-           "COERCE-TO-CONDITION"
+           :*handler-clusters* :*restart-clusters*
+           :with-simple-condition-restarts
+           :case-failure :ecase-failure :etypecase-failure
+           :namestring-parse-error
+           :namestring-parse-error-offset
+           :no-namestring-error :no-native-namestring-error
+           :make-restart :restart-associated-conditions
+           :coerce-to-condition
 
-           "ALLOCATE-CONDITION"
+           :allocate-condition
 
-           "CONDITION-SLOT-VALUE"
-           "SET-CONDITION-SLOT-VALUE"
-           "CONDITION-SLOT-BOUNDP"
-           "CONDITION-SLOT-MAKUNBOUND"
+           :condition-slot-value
+           :set-condition-slot-value
+           :condition-slot-boundp
+           :condition-slot-makunbound
 
-           "CONDITION-SLOT-ALLOCATION"
-           "CONDITION-SLOT-DOCUMENTATION"
-           "CONDITION-SLOT-INITARGS"
-           "CONDITION-SLOT-INITFORM"
-           "CONDITION-SLOT-INITFORM-P"
-           "CONDITION-SLOT-INITFUNCTION"
-           "CONDITION-SLOT-NAME" "CONDITION-SLOT-READERS"
-           "CONDITION-SLOT-WRITERS"
+           :condition-slot-allocation
+           :condition-slot-documentation
+           :condition-slot-initargs
+           :condition-slot-initform
+           :condition-slot-initform-p
+           :condition-slot-initfunction
+           :condition-slot-name :condition-slot-readers
+           :condition-slot-writers
 
-           "REDEFINITION-WARNING"
-           "REDEFINITION-WITH-DEFUN"
-           "REDEFINITION-WITH-DEFMACRO"
-           "REDEFINITION-WITH-DEFGENERIC"
-           "REDEFINITION-WITH-DEFMETHOD"
-           "UNINTERESTING-ORDINARY-FUNCTION-REDEFINITION-P"
-           "UNINTERESTING-GENERIC-FUNCTION-REDEFINITION-P"
-           "UNINTERESTING-METHOD-REDEFINITION-P"
-           "UNINTERESTING-REDEFINITION"
-           "REDEFINITION-WITH-DEFTRANSFORM"
+           :redefinition-warning
+           :redefinition-with-defun
+           :redefinition-with-defmacro
+           :redefinition-with-defgeneric
+           :redefinition-with-defmethod
+           :uninteresting-ordinary-function-redefinition-p
+           :uninteresting-generic-function-redefinition-p
+           :uninteresting-method-redefinition-p
+           :uninteresting-redefinition
+           :redefinition-with-deftransform
 
-           "DUBIOUS-ASTERISKS-AROUND-VARIABLE-NAME"
-           "ASTERISKS-AROUND-LEXICAL-VARIABLE-NAME"
-           "ASTERISKS-AROUND-CONSTANT-VARIABLE-NAME"
-           "&OPTIONAL-AND-&KEY-IN-LAMBDA-LIST"
-           "UNDEFINED-ALIEN-STYLE-WARNING"
-           "LEXICAL-ENVIRONMENT-TOO-COMPLEX"
-           "CHARACTER-DECODING-ERROR-IN-COMMENT"
-           "DEPRECATED-EVAL-WHEN-SITUATIONS"
-           "PROCLAMATION-MISMATCH"
-           "PROCLAMATION-MISMATCH-NAME"
-           "PROCLAMATION-MISMATCH-NEW"
-           "PROCLAMATION-MISMATCH-OLD"
-           "TYPE-PROCLAMATION-MISMATCH"
-           "TYPE-PROCLAMATION-MISMATCH-WARNING"
-           "FTYPE-PROCLAMATION-MISMATCH"
-           "FTYPE-PROCLAMATION-MISMATCH-WARNING"
-           "FTYPE-PROCLAMATION-MISMATCH-ERROR"
+           :dubious-asterisks-around-variable-name
+           :asterisks-around-lexical-variable-name
+           :asterisks-around-constant-variable-name
+           :&optional-and-&key-in-lambda-list
+           :undefined-alien-style-warning
+           :lexical-environment-too-complex
+           :character-decoding-error-in-comment
+           :deprecated-eval-when-situations
+           :proclamation-mismatch
+           :proclamation-mismatch-name
+           :proclamation-mismatch-new
+           :proclamation-mismatch-old
+           :type-proclamation-mismatch
+           :type-proclamation-mismatch-warning
+           :ftype-proclamation-mismatch
+           :ftype-proclamation-mismatch-warning
+           :ftype-proclamation-mismatch-error
 
-           "!COLD-INIT"
-           "!TYPE-CLASS-COLD-INIT"
-           "!CLASSES-COLD-INIT"
-           "!TYPE-COLD-INIT"
-           "!FIXUP-TYPE-COLD-INIT"
-           "!RANDOM-COLD-INIT"
-           "!LOADER-COLD-INIT"
-           "!POLICY-COLD-INIT-OR-RESANIFY"
-           "!LATE-PROCLAIM-COLD-INIT" "!CLASS-FINALIZE"
+           :!cold-init
+           :!type-class-cold-init
+           :!classes-cold-init
+           :!type-cold-init
+           :!fixup-type-cold-init
+           :!random-cold-init
+           :!loader-cold-init
+           :!policy-cold-init-or-resanify
+           :!late-proclaim-cold-init :!class-finalize
 
-           "FLOAT-COLD-INIT-OR-REINIT"
-           "GC-REINIT"
-           "TIME-REINIT"
-           "SIGNAL-COLD-INIT-OR-REINIT"
-           "STREAM-COLD-INIT-OR-RESET"
+           :float-cold-init-or-reinit
+           :gc-reinit
+           :time-reinit
+           :signal-cold-init-or-reinit
+           :stream-cold-init-or-reset
 
            ;; Cleanups to run before saving a core
 
-           "FLOAT-DEINIT"
-           "FOREIGN-DEINIT"
-           "PROFILE-DEINIT"
+           :float-deinit
+           :foreign-deinit
+           :profile-deinit
 
            ;; Note: These are out of lexicographical order
            ;; because in CMUCL they were defined as
@@ -2349,104 +2349,104 @@ is a good idea, but see SB-SYS re. blurring of boundaries.")
            ;; into the same order as everything else in the
            ;; in this package. -- WHN 19990911
 
-           "STRING>=*" "STRING>*" "STRING=*" "STRING<=*"
-           "STRING<*" "STRING/=*" "%SVSET"
-           "SIMPLE-BASE-STRING="
-           #+sb-unicode "SIMPLE-CHARACTER-STRING="
-           "%SP-STRING-COMPARE" "%SP-STRING="
-           "%SETNTH"
-           "%SETELT" "%SETELT-LIST"
-           "ELT-LIST"
-           "%SET-ROW-MAJOR-AREF" "%SET-FILL-POINTER"
-           "%SET-FDEFINITION" "%SCHARSET"
-           "%RPLACD" "%RPLACA" "%PUT" "%CHARSET"
-           "%WITH-OUTPUT-TO-STRING"
-           "INLINE-VOP"
-           "WRAP-IF" "COND-DISPATCH"
-           "MAKE-DEFS"
-           "COPY-REMOVE" "COPY-REMOVE-IF" "COPY-REMOVE-IF-NOT"
-           "QUIET=" "QUIET<")
+           :string>=* :string>* :string=* :string<=*
+           :string<* :string/=* :%svset
+           :simple-base-string=
+           #+sb-unicode :simple-character-string=
+           :%sp-string-compare :%sp-string=
+           :%setnth
+           :%setelt :%setelt-list
+           :elt-list
+           :%set-row-major-aref :%set-fill-pointer
+           :%set-fdefinition :%scharset
+           :%rplacd :%rplaca :%put :%charset
+           :%with-output-to-string
+           :inline-vop
+           :wrap-if :cond-dispatch
+           :make-defs
+           :copy-remove :copy-remove-if :copy-remove-if-not
+           :quiet= :quiet<)
   #+sb-simd-pack
-  (:export "SIMD-PACK"
-           "SIMD-PACK-P"
-           "%MAKE-SIMD-PACK-UB32"
-           "%MAKE-SIMD-PACK-UB64"
-           "%MAKE-SIMD-PACK-DOUBLE"
-           "%MAKE-SIMD-PACK-SINGLE")
+  (:export :simd-pack
+           :simd-pack-p
+           :%make-simd-pack-ub32
+           :%make-simd-pack-ub64
+           :%make-simd-pack-double
+           :%make-simd-pack-single)
   #+sb-simd-pack
-  (:export "%SIMD-PACK-TAG"
-           "%SIMD-PACK-LOW"
-           "%SIMD-PACK-HIGH")
+  (:export :%simd-pack-tag
+           :%simd-pack-low
+           :%simd-pack-high)
   #+sb-simd-pack-256
-  (:export "%SIMD-PACK-256-TAG"
-           "%SIMD-PACK-256-0" "%SIMD-PACK-256-1"
-           "%SIMD-PACK-256-2" "%SIMD-PACK-256-3")
+  (:export :%simd-pack-256-tag
+           :%simd-pack-256-0 :%simd-pack-256-1
+           :%simd-pack-256-2 :%simd-pack-256-3)
   #+sb-simd-pack-512
-  (:export "%SIMD-PACK-512-TAG"
-           "%SIMD-PACK-512-MASK-VALUE"
-           "%SIMD-PACK-512-0" "%SIMD-PACK-512-1"
-           "%SIMD-PACK-512-2" "%SIMD-PACK-512-3"
-           "%SIMD-PACK-512-4" "%SIMD-PACK-512-5"
-           "%SIMD-PACK-512-6" "%SIMD-PACK-512-7")
+  (:export :%simd-pack-512-tag
+           :%simd-pack-512-mask-value
+           :%simd-pack-512-0 :%simd-pack-512-1
+           :%simd-pack-512-2 :%simd-pack-512-3
+           :%simd-pack-512-4 :%simd-pack-512-5
+           :%simd-pack-512-6 :%simd-pack-512-7)
   #+sb-simd-pack
-  (:export "SIMD-PACK-SINGLE"
-           "SIMD-PACK-DOUBLE"
-           "SIMD-PACK-INT"
-           "SIMD-PACK-TYPE"
-           "SIMD-PACK-TYPE-TAG-MASK"
-           "+SIMD-PACK-ELEMENT-TYPES+")
+  (:export :simd-pack-single
+           :simd-pack-double
+           :simd-pack-int
+           :simd-pack-type
+           :simd-pack-type-tag-mask
+           :+simd-pack-element-types+)
   #+sb-simd-pack-256
-  (:export "SIMD-PACK-256-SINGLE"
-           "SIMD-PACK-256-DOUBLE"
-           "SIMD-PACK-256-INT"
-           "SIMD-PACK-256-TYPE"
-           "SIMD-PACK-256-TYPE-TAG-MASK")
+  (:export :simd-pack-256-single
+           :simd-pack-256-double
+           :simd-pack-256-int
+           :simd-pack-256-type
+           :simd-pack-256-type-tag-mask)
   #+sb-simd-pack-512
-  (:export "SIMD-PACK-512-SINGLE"
-           "SIMD-PACK-512-DOUBLE"
-           "SIMD-PACK-512-INT"
-           "SIMD-PACK-512-TYPE"
-           "SIMD-PACK-512-TYPE-TAG-MASK")
+  (:export :simd-pack-512-single
+           :simd-pack-512-double
+           :simd-pack-512-int
+           :simd-pack-512-type
+           :simd-pack-512-type-tag-mask)
   #+long-float
-  (:export "LONG-FLOAT-EXPONENT" "LONG-FLOAT-EXP-BITS"
-           "LONG-FLOAT-HIGH-BITS" "LONG-FLOAT-LOW-BITS"
-           "LONG-FLOAT-MID-BITS"))
+  (:export :long-float-exponent :long-float-exp-bits
+           :long-float-high-bits :long-float-low-bits
+           :long-float-mid-bits))
 
-(defpackage "SB-SEQUENCE"
+(defpackage :sb-sequence
   (:documentation "semi-public: implements something which might eventually
 be submitted as a \\CDR")
   (:use)
-  (:export "PROTOCOL-UNIMPLEMENTED"
-           "PROTOCOL-UNIMPLEMENTED-OPERATION"
+  (:export :protocol-unimplemented
+           :protocol-unimplemented-operation
 
-           "DOSEQUENCE"
+           :dosequence
 
-           "MAKE-SEQUENCE-ITERATOR" "MAKE-SIMPLE-SEQUENCE-ITERATOR"
+           :make-sequence-iterator :make-simple-sequence-iterator
 
-           "ITERATOR-STEP" "ITERATOR-ENDP" "ITERATOR-ELEMENT"
-           "ITERATOR-INDEX" "ITERATOR-COPY"
+           :iterator-step :iterator-endp :iterator-element
+           :iterator-index :iterator-copy
 
-           "WITH-SEQUENCE-ITERATOR" "WITH-SEQUENCE-ITERATOR-FUNCTIONS"
+           :with-sequence-iterator :with-sequence-iterator-functions
 
-           "CANONIZE-TEST" "CANONIZE-KEY"
+           :canonize-test :canonize-key
 
-           "EMPTYP" "LENGTH" "ELT"
-           "MAKE-SEQUENCE-LIKE" "ADJUST-SEQUENCE"
+           :emptyp :length :elt
+           :make-sequence-like :adjust-sequence
 
-           "MAP"
-           "COUNT" "COUNT-IF" "COUNT-IF-NOT"
-           "FIND" "FIND-IF" "FIND-IF-NOT"
-           "POSITION" "POSITION-IF" "POSITION-IF-NOT"
-           "SUBSEQ" "COPY-SEQ" "FILL"
-           "NSUBSTITUTE" "NSUBSTITUTE-IF" "NSUBSTITUTE-IF-NOT"
-           "SUBSTITUTE" "SUBSTITUTE-IF" "SUBSTITUTE-IF-NOT"
-           "REPLACE" "REVERSE" "NREVERSE" "CONCATENATE" "REDUCE"
-           "MISMATCH" "SEARCH"
-           "DELETE" "DELETE-IF" "DELETE-IF-NOT"
-           "REMOVE" "REMOVE-IF" "REMOVE-IF-NOT"
-           "DELETE-DUPLICATES" "REMOVE-DUPLICATES"
+           :map
+           :count :count-if :count-if-not
+           :find :find-if :find-if-not
+           :position :position-if :position-if-not
+           :subseq :copy-seq :fill
+           :nsubstitute :nsubstitute-if :nsubstitute-if-not
+           :substitute :substitute-if :substitute-if-not
+           :replace :reverse :nreverse :concatenate :reduce
+           :mismatch :search
+           :delete :delete-if :delete-if-not
+           :remove :remove-if :remove-if-not
+           :delete-duplicates :remove-duplicates
 
-           "SORT" "STABLE-SORT" "MERGE"))
+           :sort :stable-sort :merge))
 
 ;; This package is a grab bag for things which used to be internal
 ;; symbols in package COMMON-LISP. Lots of these symbols are accessed
@@ -2455,86 +2455,86 @@ be submitted as a \\CDR")
 ;; accessed that way are found to belong more appropriately in an
 ;; existing package (e.g. SB-KERNEL or SB-SYS or SB-EXT or SB-FASL),
 ;; I (WHN 19990223) encourage maintainers to move them there..
-(defpackage "SB-IMPL"
+(defpackage :sb-impl
   (:documentation "private: a grab bag of implementation details")
-  (:intern "FIND-OR-MAYBE-MAKE-DEFERRED-PACKAGE" "WITH-LOADER-PACKAGE-NAMES"
-           "*!LOAD-TIME-VALUES*"
-           "*!COLD-TOPLEVELS*")
-  (:export "FORMAT-MICROSECONDS" "FORMAT-MILLISECONDS" ; for ~/fmt/
+  (:intern :find-or-maybe-make-deferred-package :with-loader-package-names
+           :*!load-time-values*
+           :*!cold-toplevels*)
+  (:export :format-microseconds :format-milliseconds ; for ~/fmt/
 
-           "PRINT-TYPE" "PRINT-TYPE-SPECIFIER"
-           "PRINT-LAMBDA-LIST"
+           :print-type :print-type-specifier
+           :print-lambda-list
            ;; protect from tree shaker so we can test this function
 
-           "EXPAND-SYMBOL-CASE"
+           :expand-symbol-case
            ;; symbols used by sb-simple-streams
 
-           "ANSI-STREAM-CLEAR-INPUT"
-           "ANSI-STREAM-LISTEN"
-           "ANSI-STREAM-READ-BYTE" "ANSI-STREAM-READ-CHAR"
-           "ANSI-STREAM-READ-CHAR-NO-HANG" "ANSI-STREAM-READ-LINE"
-           "ANSI-STREAM-READ-SEQUENCE" "ANSI-STREAM-PEEK-CHAR"
-           "ANSI-STREAM-UNREAD-CHAR"
-           "DISPATCH-TABLES" "CHARACTER-MACRO-HASH-TABLE" "CHARACTER-MACRO-ARRAY"
-           "TOKEN-DELIMITERP" "WHITESPACE[2]P" "WITH-READ-BUFFER"
+           :ansi-stream-clear-input
+           :ansi-stream-listen
+           :ansi-stream-read-byte :ansi-stream-read-char
+           :ansi-stream-read-char-no-hang :ansi-stream-read-line
+           :ansi-stream-read-sequence :ansi-stream-peek-char
+           :ansi-stream-unread-char
+           :dispatch-tables :character-macro-hash-table :character-macro-array
+           :token-delimiterp :whitespace[2]p :with-read-buffer
            ;; other
 
-           "+INTERNAL-FEATURES+"
-           "INSTALL-HASH-TABLE-LOCK"
-           "DEFINE-THREAD-LOCAL"
-           "%MAKUNBOUND")
-  (:use "CL" "SB-ALIEN" "SB-BIGNUM" "SB-EXT"
-        "SB-GRAY" "SB-INT" "SB-KERNEL" "SB-SYS"))
+           :+internal-features+
+           :install-hash-table-lock
+           :define-thread-local
+           :%makunbound)
+  (:use "CL" :sb-alien :sb-bignum :sb-ext
+        :sb-gray :sb-int :sb-kernel :sb-sys))
 
 #+sb-eval
-(defpackage "SB-EVAL"
+(defpackage :sb-eval
   (:documentation "internal: the evaluator implementation used to execute code without compiling it.")
-  (:use "CL" "SB-KERNEL" "SB-EXT" "SB-INT")
-  (:export "INTERPRETED-FUNCTION-NAME"
-           "INTERPRETED-FUNCTION-DEBUG-NAME"
-           "INTERPRETED-FUNCTION-LAMBDA-LIST"
-           "INTERPRETED-FUNCTION-DEBUG-LAMBDA-LIST"
-           "INTERPRETED-FUNCTION-DECLARATIONS"
-           "INTERPRETED-FUNCTION-DOCUMENTATION"
-           "INTERPRETED-FUNCTION-BODY"
-           "INTERPRETED-FUNCTION-SOURCE-LOCATION"
-           "EVAL-IN-ENVIRONMENT"
-           "MAKE-NULL-ENVIRONMENT"
-           "EVAL-IN-NATIVE-ENVIRONMENT"
-           "*EVAL-LEVEL*"))
+  (:use "CL" :sb-kernel :sb-ext :sb-int)
+  (:export :interpreted-function-name
+           :interpreted-function-debug-name
+           :interpreted-function-lambda-list
+           :interpreted-function-debug-lambda-list
+           :interpreted-function-declarations
+           :interpreted-function-documentation
+           :interpreted-function-body
+           :interpreted-function-source-location
+           :eval-in-environment
+           :make-null-environment
+           :eval-in-native-environment
+           :*eval-level*))
 
-(defpackage "SB-FASL"
+(defpackage :sb-fasl
   (:documentation "private: stuff related to fasload logic (and GENESIS)")
-  (:use "CL" "SB-ALIEN" "SB-EXT" "SB-INT" "SB-KERNEL" "SB-SYS")
-  (:intern "+FIXUP-KINDS+")
-  (:import-from "SB-IMPL" "FIND-OR-MAYBE-MAKE-DEFERRED-PACKAGE" "WITH-LOADER-PACKAGE-NAMES"
-                "*!LOAD-TIME-VALUES*"
-                "*!COLD-TOPLEVELS*")
-  (:export "*ASSEMBLER-ROUTINES*"
-           "%ASM-ROUTINE-TABLE"
-           "+BACKEND-FASL-FILE-IMPLEMENTATION+"
-           "COMPUTE-FEATURES-AFFECTING-FASL-FORMAT"
-           "*FASL-FILE-TYPE*"
-           "+FASL-FILE-VERSION+"
-           "*FASL-HEADER-STRING-START-STRING*"
-           "+FASL-HEADER-STRING-STOP-CHAR-CODE+"
-           "*FOP-NAME-TO-OPCODE*"
-           "**FOP-SIGNATURES**"
-           "GET-ASM-ROUTINE"
-           "KNOWN-LAYOUT-FOP"))
+  (:use "CL" :sb-alien :sb-ext :sb-int :sb-kernel :sb-sys)
+  (:intern :+fixup-kinds+)
+  (:import-from :sb-impl :find-or-maybe-make-deferred-package :with-loader-package-names
+                :*!load-time-values*
+                :*!cold-toplevels*)
+  (:export :*assembler-routines*
+           :%asm-routine-table
+           :+backend-fasl-file-implementation+
+           :compute-features-affecting-fasl-format
+           :*fasl-file-type*
+           :+fasl-file-version+
+           :*fasl-header-string-start-string*
+           :+fasl-header-string-stop-char-code+
+           :*fop-name-to-opcode*
+           :**fop-signatures**
+           :get-asm-routine
+           :known-layout-fop))
 
 #+sb-dyncount
-(defpackage "SB-DYNCOUNT"
+(defpackage :sb-dyncount
   (:documentation "private: some somewhat-stale code for collecting runtime statistics")
-  (:use "CL" "SB-ALIEN-INTERNALS" "SB-ALIEN" "SB-BIGNUM"
-        "SB-EXT" "SB-INT" "SB-KERNEL" "SB-ASSEM" "SB-SYS")
-  (:export "*COLLECT-DYNAMIC-STATISTICS*"
-           "COUNT-ME"
-           "DYNCOUNT-INFO-COUNTS" "DYNCOUNT-INFO-COSTS"
-           "IR2-COMPONENT-DYNCOUNT-INFO"
-           "DYNCOUNT-INFO" "DYNCOUNT-INFO-P"))
+  (:use "CL" :sb-alien-internals :sb-alien :sb-bignum
+        :sb-ext :sb-int :sb-kernel :sb-assem :sb-sys)
+  (:export :*collect-dynamic-statistics*
+           :count-me
+           :dyncount-info-counts :dyncount-info-costs
+           :ir2-component-dyncount-info
+           :dyncount-info :dyncount-info-p))
 
-(defpackage "SB-C"
+(defpackage :sb-c
   (:documentation "private: implementation of the compiler")
   ;; (It seems strange to have the compiler USE SB-ALIEN-INTERNALS,
   ;; but the point seems to be to be able to express things like
@@ -2544,1177 +2544,1177 @@ be submitted as a \\CDR")
   ;; package for this? But it seems like a fairly low priority.)
   ;; (Probably the same considerations also explain why BIGNUM is
   ;;in the USE list.)
-  (:use "CL" "SB-ALIEN-INTERNALS" "SB-ALIEN" "SB-ASSEM" "SB-BIGNUM"
-        #+sb-dyncount "SB-DYNCOUNT" "SB-EXT" "SB-FASL" "SB-INT"
-        "SB-KERNEL" "SB-SYS")
-  (:import-from "SB-FASL" "+FIXUP-KINDS+")
-  (:import-from "SB-ASSEM" "BRANCH" "FLUSHABLE")
+  (:use "CL" :sb-alien-internals :sb-alien :sb-assem :sb-bignum
+        #+sb-dyncount :sb-dyncount :sb-ext :sb-fasl :sb-int
+        :sb-kernel :sb-sys)
+  (:import-from :sb-fasl :+fixup-kinds+)
+  (:import-from :sb-assem :branch :flushable)
   ;; These are for SB-DEBUG.
-  (:intern "SB-C"
-           "DEBUG-SOURCE" "DEBUG-SOURCE-NAMESTRING"
-           "DEBUG-SOURCE-CREATED" "DEBUG-SOURCE-P"
-           "DEBUG-SOURCE-START-POSITIONS" "MAKE-DEBUG-SOURCE"
-           "CORE-DEBUG-SOURCE" "CORE-DEBUG-SOURCE-P"
-           "CORE-DEBUG-SOURCE-FORM")
+  (:intern :sb-c
+           :debug-source :debug-source-namestring
+           :debug-source-created :debug-source-p
+           :debug-source-start-positions :make-debug-source
+           :core-debug-source :core-debug-source-p
+           :core-debug-source-form)
   ;; These are all for SB-REGALLOC.
-  (:intern "SB-C"
-           "BLOCK-INFO" "BLOCK-LAST" "BLOCK-LOOP" "BLOCK-NEXT"
-           "CLEAR-BIT-VECTOR" "COMPONENT-HEAD" "COMPONENT-TAIL"
-           "DEFEVENT" "DELETE-VOP" "DO-IR2-BLOCKS" "DO-LIVE-TNS"
-           "EMIT-LOAD-TEMPLATE" "EVENT" "FIND-IN"
-           "FINITE-SB" "FINITE-SB-ALWAYS-LIVE"
-           "FINITE-SB-WIRED-MAP" "FINITE-SB-CONFLICTS"
-           "FINITE-SB-CURRENT-SIZE" "FINITE-SB-LAST-BLOCK-COUNT"
-           "FINITE-SB-LAST-OFFSET" "FINITE-SB-LIVE-TNS"
-           "FINITE-SB-SIZE-ALIGNMENT" "FINITE-SB-SIZE-INCREMENT"
-           "GET-OPERAND-INFO" "GLOBAL-CONFLICTS-BLOCK"
-           "GLOBAL-CONFLICTS-CONFLICTS" "GLOBAL-CONFLICTS-KIND"
-           "GLOBAL-CONFLICTS-NEXT-TNWISE" "GLOBAL-CONFLICTS-NUMBER"
-           "GLOBAL-CONFLICTS-NEXT-BLOCKWISE" "GLOBAL-CONFLICTS-TN"
-           "IR2-BLOCK" "IR2-BLOCK-COUNT" "IR2-BLOCK-GLOBAL-TNS"
-           "IR2-BLOCK-LAST-VOP" "IR2-BLOCK-LIVE-IN"
-           "IR2-BLOCK-LOCAL-TN-COUNT" "IR2-BLOCK-LOCAL-TNS"
-           "IR2-BLOCK-NEXT" "IR2-BLOCK-NUMBER" "IR2-BLOCK-PREV"
-           "IR2-BLOCK-START-VOP" "IR2-COMPONENT"
-           "IR2-COMPONENT-GLOBAL-TN-COUNTER"
-           "IR2-COMPONENT-NORMAL-TNS" "IR2-COMPONENT-RESTRICTED-TNS"
-           "IR2-COMPONENT-SPILLED-TNS" "IR2-COMPONENT-SPILLED-VOPS"
-           "IR2-COMPONENT-WIRED-TNS"
-           "LEXENV-LAMBDA" "LISTIFY-RESTRICTIONS"
-           "LOCAL-TN-BIT-VECTOR" "LOCAL-TN-COUNT" "LOCAL-TN-LIMIT"
-           "LOCAL-TN-NUMBER" "LOCAL-TN-VECTOR"
-           "LOOP-DEPTH" "MAKE-TN" "MOVE-OPERAND" "NODE" "NODE-LEXENV"
-           "OPERAND-PARSE-NAME" "POSITION-IN"
-           "PRIMITIVE-TYPE-SCS" "PRINT-TN-GUTS"
-           "SB-KIND" "SB-SIZE"
-           "SC-LOCATIONS" "MAKE-SC-LOCATIONS" "SC-OFFSET-TO-SC-LOCATIONS"
-           "SC-LOCATIONS-COUNT" "SC-LOCATIONS-FIRST" "SC-LOCATIONS-MEMBER"
-           "DO-SC-LOCATIONS"
-           "SC-ALIGNMENT" "SC-ALLOWED-BY-PRIMITIVE-TYPE"
-           "SC-ALTERNATE-SCS" "SC-CONSTANT-SCS" "SC-ELEMENT-SIZE"
-           "SC-LOCATIONS" "SC-MOVE-FUNS" "SC-RESERVE-LOCATIONS"
-           "SC-SAVE-P" "SC-VECTOR"
-           "SET-BIT-VECTOR"
-           "TEMPLATE-NAME"
-           "TN-COST" "TN-GLOBAL-CONFLICTS" "TN-LEAF"
-           "TN-LOCAL" "TN-LOCAL-CONFLICTS" "TN-LOCAL-NUMBER"
-           "TN-NEXT" "TN-NUMBER" "TN-PRIMITIVE-TYPE"
-           "TN-READS" "TN-SAVE-TN" "TN-VERTEX" "TN-WRITES"
-           "TNS-CONFLICT" "TNS-CONFLICT-GLOBAL-GLOBAL"
-           "TNS-CONFLICT-LOCAL-GLOBAL"
-           "VOP" "VOP-ARGS" "VOP-INFO" "VOP-INFO-ARG-LOAD-SCS"
-           "VOP-INFO-MOVE-ARGS"
-           "VOP-INFO-RESULT-LOAD-SCS" "VOP-INFO-SAVE-P"
-           "VOP-NODE"
-           "VOP-PARSE-OR-LOSE" "VOP-PARSE-TEMPS" "VOP-PREV"
-           "VOP-REFS" "VOP-RESULTS" "VOP-SAVE-SET" "VOP-TEMPS")
-  (:export "%ALIEN-FUNCALL"
-           "%CATCH-BREAKUP" "%CONTINUE-UNWIND" "%UNWIND"
-           "%LISTIFY-REST-ARGS" "%MORE-ARG" "%MORE-ARG-VALUES"
-           "%UNWIND-PROTECT-BREAKUP"
+  (:intern :sb-c
+           :block-info :block-last :block-loop :block-next
+           :clear-bit-vector :component-head :component-tail
+           :defevent :delete-vop :do-ir2-blocks :do-live-tns
+           :emit-load-template :event :find-in
+           :finite-sb :finite-sb-always-live
+           :finite-sb-wired-map :finite-sb-conflicts
+           :finite-sb-current-size :finite-sb-last-block-count
+           :finite-sb-last-offset :finite-sb-live-tns
+           :finite-sb-size-alignment :finite-sb-size-increment
+           :get-operand-info :global-conflicts-block
+           :global-conflicts-conflicts :global-conflicts-kind
+           :global-conflicts-next-tnwise :global-conflicts-number
+           :global-conflicts-next-blockwise :global-conflicts-tn
+           :ir2-block :ir2-block-count :ir2-block-global-tns
+           :ir2-block-last-vop :ir2-block-live-in
+           :ir2-block-local-tn-count :ir2-block-local-tns
+           :ir2-block-next :ir2-block-number :ir2-block-prev
+           :ir2-block-start-vop :ir2-component
+           :ir2-component-global-tn-counter
+           :ir2-component-normal-tns :ir2-component-restricted-tns
+           :ir2-component-spilled-tns :ir2-component-spilled-vops
+           :ir2-component-wired-tns
+           :lexenv-lambda :listify-restrictions
+           :local-tn-bit-vector :local-tn-count :local-tn-limit
+           :local-tn-number :local-tn-vector
+           :loop-depth :make-tn :move-operand :node :node-lexenv
+           :operand-parse-name :position-in
+           :primitive-type-scs :print-tn-guts
+           :sb-kind :sb-size
+           :sc-locations :make-sc-locations :sc-offset-to-sc-locations
+           :sc-locations-count :sc-locations-first :sc-locations-member
+           :do-sc-locations
+           :sc-alignment :sc-allowed-by-primitive-type
+           :sc-alternate-scs :sc-constant-scs :sc-element-size
+           :sc-locations :sc-move-funs :sc-reserve-locations
+           :sc-save-p :sc-vector
+           :set-bit-vector
+           :template-name
+           :tn-cost :tn-global-conflicts :tn-leaf
+           :tn-local :tn-local-conflicts :tn-local-number
+           :tn-next :tn-number :tn-primitive-type
+           :tn-reads :tn-save-tn :tn-vertex :tn-writes
+           :tns-conflict :tns-conflict-global-global
+           :tns-conflict-local-global
+           :vop :vop-args :vop-info :vop-info-arg-load-scs
+           :vop-info-move-args
+           :vop-info-result-load-scs :vop-info-save-p
+           :vop-node
+           :vop-parse-or-lose :vop-parse-temps :vop-prev
+           :vop-refs :vop-results :vop-save-set :vop-temps)
+  (:export :%alien-funcall
+           :%catch-breakup :%continue-unwind :%unwind
+           :%listify-rest-args :%more-arg :%more-arg-values
+           :%unwind-protect-breakup
 
-           "*BACKEND-BYTE-ORDER*"
-           "+BACKEND-INTERNAL-ERRORS+" "+BACKEND-PAGE-BYTES+"
-           "*BACKEND-REGISTER-SAVE-PENALTY*"
-           "*BACKEND-SBS*"              ; storage bases
+           :*backend-byte-order*
+           :+backend-internal-errors+ :+backend-page-bytes+
+           :*backend-register-save-penalty*
+           :*backend-sbs*              ; storage bases
 
-           "*BACKEND-SC-NAMES*" "*BACKEND-SC-NUMBERS*"
-           "*BACKEND-SUBFEATURES*"
-           "*BACKEND-T-PRIMITIVE-TYPE*"
+           :*backend-sc-names* :*backend-sc-numbers*
+           :*backend-subfeatures*
+           :*backend-t-primitive-type*
 
-           "*COMPILATION*"
-           "*COMPILE-TO-MEMORY-SPACE*"
-           "*LEXENV*"
+           :*compilation*
+           :*compile-to-memory-space*
+           :*lexenv*
 
-           #+x86 "SET-FPU-WORD-FOR-C"
-           #+x86 "SET-FPU-WORD-FOR-LISP"
-           "ALIGN-STACK-POINTER"
-           "ALIEN-FUNCALL-SAVES-FP-AND-PC"
-           "ALLOC-ALIEN-STACK-SPACE" "ALLOC-NUMBER-STACK-SPACE"
-           "ALLOCATE-CODE-OBJECT" "ALLOCATE-FRAME"
-           "ALLOCATE-FULL-CALL-FRAME"
+           #+x86 :set-fpu-word-for-c
+           #+x86 :set-fpu-word-for-lisp
+           :align-stack-pointer
+           :alien-funcall-saves-fp-and-pc
+           :alloc-alien-stack-space :alloc-number-stack-space
+           :allocate-code-object :allocate-frame
+           :allocate-full-call-frame
            #+tls-based-mv-return
-           "ALLOCATE-DIRECT-MV-CALL-FRAME"
+           :allocate-direct-mv-call-frame
            #+tls-based-mv-return
-           "CALL-DIRECT"
+           :call-direct
            #+tls-based-mv-return
-           "CALL-DIRECT-NAMED"
+           :call-direct-named
            #+tls-based-mv-return
-           "MV-CALL-DIRECT"
+           :mv-call-direct
            #+tls-based-mv-return
-           "MV-CALL-DIRECT-NAMED"
-           "ALWAYS-TRANSLATABLE"
-           "ANCESTOR-FRAME-REF" "ANCESTOR-FRAME-SET"
-           "ANY"
-           "ATTRIBUTES" "ATTRIBUTES-INTERSECTION" "ATTRIBUTES-UNION"
-           "ATTRIBUTES="
-           "BRANCH"
-           "CALL" "CALL-LOCAL" "CALL-NAMED" "CALL-VARIABLE"
-           "CALL-OUT" "CALL-OUT-NAMED"
-           "CALLEE-NFP-TN"
-           "CATCH-BLOCK" "UNWIND-BLOCK"
-           "CLOSURE-INIT" "CLOSURE-REF" "CLOSURE-INIT-FROM-FP"
-           "CODE-IMMOBILE-P"
-           "COMPARE-AND-SWAP-SLOT"
-           "COMPILE-IN-LEXENV"
-           "COMPILE-FILES" "COMPILE-FORM-TO-FILE"
-           "COMPILE-FILE-TO-TEMPFILE"
-           "%COMPILER-DEFUN" "COMPILER-ERROR" "FATAL-COMPILER-ERROR"
-           "COMPILER-NOTIFY"
-           "COMPILER-STYLE-WARN" "COMPILER-WARN"
-           "COMPONENT" "COMPONENT-HEADER-LENGTH"
-           "COMPONENT-INFO" "COMPONENT-LIVE-TN"
-           "COMPONENT-N-JUMP-TABLE-ENTRIES"
-           "COMPUTE-FUN" "COMPUTE-OLD-NFP" "COPY-MORE-ARG"
-           "COMPUTE-UDIV32-MAGIC"
-           "COMPUTE-FASTREM-COEFFICIENT"
-           "COVERED-FILE-EXECUTED" "COVERED-FILE-LINES" "COVERED-FILE-LOCATIONS"
-           "COVERED-FILE-PATHS"
-           "CURRENT-BINDING-POINTER" "CURRENT-NFP-TN"
-           "CURRENT-STACK-POINTER"
-           "*ALIEN-STACK-POINTER*"
-           "CURRENT-NSP" "SET-NSP"
-           "DEALLOC-NUMBER-STACK-SPACE"
-           "DEBUG-CATCH-TAG"
-           "DEF-IR1-TRANSLATOR"
-           "!DEF-PRIMITIVE-TYPE" "!DEF-PRIMITIVE-TYPE-ALIAS"
-           "DEFINE-SOURCE-TRANSFORM"
-           "DEFINITION-SOURCE-LOCATION"
-           "DEFINITION-SOURCE-LOCATION-NAMESTRING"
-           "DEFINITION-SOURCE-LOCATION-TOPLEVEL-FORM-NUMBER"
-           "DEFINITION-SOURCE-LOCATION-FORM-NUMBER"
-           "DEFINITION-SOURCE-LOCATION-PLIST"
-           "DEFINE-MODULAR-FUN"
-           "DEFINE-MOVE-FUN"
-           "DEFINE-MOVE-VOP" "!DEFINE-STORAGE-BASES"
-           "!DEFINE-STORAGE-CLASS" "DEFINE-VOP"
-           "DEFINE-COND-SC"
-           "DEFKNOWN" "DEFOPTIMIZER"
-           "DEFTRANSFORM" "DERIVE-TYPE"
-           "DIS"
-           "DO-FORMS-FROM-INFO"
-           "EMIT-BLOCK-HEADER"
-           "ENVIRONMENT-DEBUG-LIVE-TN" "ENVIRONMENT-LIVE-TN"
-           "EVAL-WITH-COMPILE-IN-LEXENV"
-           "FAST-SYMBOL-VALUE"
-           "FAST-SYMBOL-GLOBAL-VALUE"
-           "FIXUP-NOTE-KIND"
-           "FIXUP-NOTE-FIXUP"
-           "FIXUP-NOTE-POSITION"
-           "FLUSHABLE" "FOLDABLE"
-           "FORCE-TN-TO-STACK"
-           "FUN-INFO-DERIVE-TYPE" "FUN-INFO-IR2-CONVERT"
-           "FUN-INFO-LTN-ANNOTATE" "FUN-INFO-OPTIMIZER"
-           "GET-TOPLEVELISH-FILE-INFO"
-           "HALT"
-           "IF-EQ"
-           "CONSTANT-LVAR-P"
-           "CONSTANT-TN-P"
-           "INSERT-SAFEPOINTS"
-           "COMPILER-MACRO-APPLICATION-MISSED-WARNING"
-           "INLINING-DEPENDENCY-FAILURE"
-           "INSERT-ARRAY-BOUNDS-CHECKS"
-           "INSERT-STEP-CONDITIONS"
-           "INSTRUMENT-CONSING"
-           "IR2-COMPONENT-CONSTANTS" "IR2-CONVERT"
-           "IR2-ENVIRONMENT-NUMBER-STACK-P"
-           "KNOWN-CALL-LOCAL" "KNOWN-RETURN"
-           "LAMBDA-VAR-IGNOREP"
-           "LAMBDA-WITH-LEXENV" "LEXENV-FIND"
-           "LOCATION=" "LTN-ANNOTATE"
-           "LVAR-VALUE"
-           "MACRO-POLICY-DECLS"
-           "MAKE-ALIAS-TN" "MAKE-CATCH-BLOCK"
-           "MAKE-CLOSURE" "MAKE-CONSTANT-TN"
-           "MAKE-FIXUP-NOTE"
-           "MAKE-LOAD-TIME-CONSTANT-TN" "MAKE-N-TNS" "MAKE-NORMAL-TN"
-           "MAKE-PERFECT-HASH-LAMBDA"
-           "MAKE-RANDOM-TN"
-           "MAKE-REPRESENTATION-TN" "MAKE-RESTRICTED-TN"
-           "MAKE-STACK-POINTER-TN" "MAKE-TN-REF" "MAKE-UNWIND-BLOCK"
-           "MAKE-WIRED-TN" "MAYBE-COMPILER-NOTIFY"
-           "INLINE-SYNTACTIC-CLOSURE-LAMBDA"
-           "MSAN-UNPOISON"
-           "MOVABLE" "MOVE" "MULTIPLE-CALL"
-           "MULTIPLE-CALL-LOCAL" "MULTIPLE-CALL-NAMED"
-           "MULTIPLE-CALL-VARIABLE"
-           "%%NIP-VALUES"
-           "NLX-ENTRY" "NLX-ENTRY-MULTIPLE" "NLX-ENTRY-SINGLE"
-           "NODE-STACK-ALLOCATE-P"
-           "NON-DESCRIPTOR-STACK" "NOTE-ENVIRONMENT-START"
-           "NOTE-THIS-LOCATION" "*LOCATION-CONTEXT*"
-           "MAKE-RESTART-LOCATION"
-           "OPTIMIZER"
-           "PACK-CODE-FIXUP-LOCS"
-           "PARSE-EVAL-WHEN-SITUATIONS"
-           "POLICY"
-           "PRIMITIVE-TYPE" "PRIMITIVE-TYPE-OF"
-           "PRIMITIVE-TYPE-OR-LOSE"
-           "PRIMITIVE-TYPE-NAME"
-           "PRIMITIVE-TYPE-INDIRECT-CELL-TYPE"
-           "PROCLAIM-FTYPE" "PROCLAIM-TYPE"
-           "PUSH-VALUES"
-           "READ-PACKED-BIT-VECTOR"
-           "READ-VAR-INTEGER" "READ-VAR-INTEGERF"
-           "SAP-READ-VAR-INTEGER" "SAP-READ-VAR-INTEGERF"
-           "READ-VAR-STRING"
-           "REFERENCE-TN" "REFERENCE-TN-LIST"
-           "REGISTER-INLINE-CONSTANT"
-           "RESET-STACK-POINTER" "RESTORE-DYNAMIC-STATE"
-           "RETURN-MULTIPLE" "SAVE-DYNAMIC-STATE" "STORAGE-BASE"
-           "SB-ALLOCATED-SIZE" "SB-NAME" "SB-OR-LOSE"
-           "STORAGE-CLASS" "SC-CASE" "SC-OPERAND-SIZE"
-           "SC-IS" "SC-NAME" "SC-NUMBER" "SC-SB"
-           "SC-OR-LOSE" "SC-NUMBER-OR-LOSE"
-           "SC+OFFSET" "MAKE-SC+OFFSET" "SC+OFFSET-OFFSET" "SC+OFFSET-SCN"
-           "SET-UNWIND-PROTECT"
-           "SETUP-CLOSURE-ENVIRONMENT"
-           "SOURCE-LOCATION"
-           "SPECIFY-SAVE-TN"
-           "STATIC-CALL-NAMED" "STATIC-MULTIPLE-CALL-NAMED" "STATIC-TAIL-CALL-NAMED"
-           "STORE-COVERAGE-DATA" "STORE-SOURCE-FORM"
-           "TAIL-CALL" "TAIL-CALL-NAMED"
-           "TAIL-CALL-VARIABLE" "TEMPLATE-OR-LOSE"
-           "TN" "TN-OFFSET" "TN-P" "TN-REF" "TN-REF-ACROSS" "TN-REF-LOAD-TN"
-           "TN-REF-NEXT" "TN-REF-NEXT-REF" "TN-REF-P" "TN-REF-TARGET"
-           "TN-REF-TN" "TN-REF-TYPE" "TN-REF-VOP" "TN-REF-WRITE-P" "TN-SC"
-           "TN-REF-MEMORY-ACCESS"
-           "TN-KIND" "TN-VALUE"
-           "TYPE-CHECK-ERROR" "UNBIND" "UNBIND-N" "UNBIND-TO-HERE"
-           "UNSAFE" "UNSAFELY-FLUSHABLE" "UNWIND" "UWP-ENTRY"
-           "UNPACK-CODE-FIXUP-LOCS"
-           "VERIFY-ARG-COUNT" "WRITE-PACKED-BIT-VECTOR"
-           "WRITE-VAR-INTEGER" "WRITE-VAR-STRING" "XEP-ALLOCATE-FRAME"
-           "XEP-SETUP-SP"
-           "LABEL-ID" "FIXUP" "FIXUP-FLAVOR" "FIXUP-NAME" "FIXUP-OFFSET"
-           "FIXUP-P" "MAKE-FIXUP"
-           "DEF-ALLOC"
-           "VAR-ALLOC"
-           "SAFE-FDEFN-FUN"
-           "NOTE-FIXUP"
-           "DEF-CASSER"
-           "DEF-REFFER"
-           "EMIT-CONSTANT"
-           "EMIT-NOP"
-           "DEF-SETTER"
-           "FIXED-ALLOC"
-           "RETURN-SINGLE"
-           "NOTE-NEXT-INSTRUCTION"
-           "SET-SLOT"
-           "LOCATION-NUMBER"
-           "*COMPONENT-BEING-COMPILED*"
-           "BLOCK-NUMBER"
-           "IR2-BLOCK-BLOCK"
-           "VOP-BLOCK"
-           "VOP-NEXT" "NEXT-VOP-IS" "REPLACE-VOPS"
-           "VOP-NAME" "VOP-CODEGEN-INFO"
-           "CHANGE-VOP-FLAGS" "CONDITIONAL-FLAGS-FLAGS"
-           "IMMEDIATE-CONSTANT-SC"
-           "BOXED-IMMEDIATE-SC-P"
-           "CONVERT-CONDITIONAL-MOVE-P"
-           "LOCATION-PRINT-NAME"
-           "MAKE-CALL-OUT-TNS"
-           "STANDARD-ARG-LOCATION"
-           "STANDARD-ARG-LOCATION-SC"
-           "ARG-COUNT-SC"
-           "CLOSURE-SC"
-           "MAKE-RETURN-PC-PASSING-LOCATION"
-           "MAKE-OLD-FP-PASSING-LOCATION"
-           "MAKE-OLD-FP-SAVE-LOCATION"
-           "RETURN-PC-PASSING-OFFSET"
-           "OLD-FP-PASSING-OFFSET"
-           "MAKE-RETURN-PC-SAVE-LOCATION"
-           "MAKE-ARG-COUNT-LOCATION"
-           "MAKE-NFP-TN"
-           "MAKE-NUMBER-STACK-POINTER-TN"
-           "MAKE-UNKNOWN-VALUES-LOCATIONS"
-           "MAKE-NLX-SP-TN"
-           "MAKE-DYNAMIC-STATE-TNS"
-           "MAKE-NLX-ENTRY-ARG-START-LOCATION"
-           "GENERATE-CALL-SEQUENCE"
-           "GENERATE-RETURN-SEQUENCE"
-           "WITH-COMPILER-ERROR-RESIGNALLING"
-           "XDEFUN"                     ; extended defun for defstruct
+           :mv-call-direct-named
+           :always-translatable
+           :ancestor-frame-ref :ancestor-frame-set
+           :any
+           :attributes :attributes-intersection :attributes-union
+           :attributes=
+           :branch
+           :call :call-local :call-named :call-variable
+           :call-out :call-out-named
+           :callee-nfp-tn
+           :catch-block :unwind-block
+           :closure-init :closure-ref :closure-init-from-fp
+           :code-immobile-p
+           :compare-and-swap-slot
+           :compile-in-lexenv
+           :compile-files :compile-form-to-file
+           :compile-file-to-tempfile
+           :%compiler-defun :compiler-error :fatal-compiler-error
+           :compiler-notify
+           :compiler-style-warn :compiler-warn
+           :component :component-header-length
+           :component-info :component-live-tn
+           :component-n-jump-table-entries
+           :compute-fun :compute-old-nfp :copy-more-arg
+           :compute-udiv32-magic
+           :compute-fastrem-coefficient
+           :covered-file-executed :covered-file-lines :covered-file-locations
+           :covered-file-paths
+           :current-binding-pointer :current-nfp-tn
+           :current-stack-pointer
+           :*alien-stack-pointer*
+           :current-nsp :set-nsp
+           :dealloc-number-stack-space
+           :debug-catch-tag
+           :def-ir1-translator
+           :!def-primitive-type :!def-primitive-type-alias
+           :define-source-transform
+           :definition-source-location
+           :definition-source-location-namestring
+           :definition-source-location-toplevel-form-number
+           :definition-source-location-form-number
+           :definition-source-location-plist
+           :define-modular-fun
+           :define-move-fun
+           :define-move-vop :!define-storage-bases
+           :!define-storage-class :define-vop
+           :define-cond-sc
+           :defknown :defoptimizer
+           :deftransform :derive-type
+           :dis
+           :do-forms-from-info
+           :emit-block-header
+           :environment-debug-live-tn :environment-live-tn
+           :eval-with-compile-in-lexenv
+           :fast-symbol-value
+           :fast-symbol-global-value
+           :fixup-note-kind
+           :fixup-note-fixup
+           :fixup-note-position
+           :flushable :foldable
+           :force-tn-to-stack
+           :fun-info-derive-type :fun-info-ir2-convert
+           :fun-info-ltn-annotate :fun-info-optimizer
+           :get-toplevelish-file-info
+           :halt
+           :if-eq
+           :constant-lvar-p
+           :constant-tn-p
+           :insert-safepoints
+           :compiler-macro-application-missed-warning
+           :inlining-dependency-failure
+           :insert-array-bounds-checks
+           :insert-step-conditions
+           :instrument-consing
+           :ir2-component-constants :ir2-convert
+           :ir2-environment-number-stack-p
+           :known-call-local :known-return
+           :lambda-var-ignorep
+           :lambda-with-lexenv :lexenv-find
+           :location= :ltn-annotate
+           :lvar-value
+           :macro-policy-decls
+           :make-alias-tn :make-catch-block
+           :make-closure :make-constant-tn
+           :make-fixup-note
+           :make-load-time-constant-tn :make-n-tns :make-normal-tn
+           :make-perfect-hash-lambda
+           :make-random-tn
+           :make-representation-tn :make-restricted-tn
+           :make-stack-pointer-tn :make-tn-ref :make-unwind-block
+           :make-wired-tn :maybe-compiler-notify
+           :inline-syntactic-closure-lambda
+           :msan-unpoison
+           :movable :move :multiple-call
+           :multiple-call-local :multiple-call-named
+           :multiple-call-variable
+           :%%nip-values
+           :nlx-entry :nlx-entry-multiple :nlx-entry-single
+           :node-stack-allocate-p
+           :non-descriptor-stack :note-environment-start
+           :note-this-location :*location-context*
+           :make-restart-location
+           :optimizer
+           :pack-code-fixup-locs
+           :parse-eval-when-situations
+           :policy
+           :primitive-type :primitive-type-of
+           :primitive-type-or-lose
+           :primitive-type-name
+           :primitive-type-indirect-cell-type
+           :proclaim-ftype :proclaim-type
+           :push-values
+           :read-packed-bit-vector
+           :read-var-integer :read-var-integerf
+           :sap-read-var-integer :sap-read-var-integerf
+           :read-var-string
+           :reference-tn :reference-tn-list
+           :register-inline-constant
+           :reset-stack-pointer :restore-dynamic-state
+           :return-multiple :save-dynamic-state :storage-base
+           :sb-allocated-size :sb-name :sb-or-lose
+           :storage-class :sc-case :sc-operand-size
+           :sc-is :sc-name :sc-number :sc-sb
+           :sc-or-lose :sc-number-or-lose
+           :sc+offset :make-sc+offset :sc+offset-offset :sc+offset-scn
+           :set-unwind-protect
+           :setup-closure-environment
+           :source-location
+           :specify-save-tn
+           :static-call-named :static-multiple-call-named :static-tail-call-named
+           :store-coverage-data :store-source-form
+           :tail-call :tail-call-named
+           :tail-call-variable :template-or-lose
+           :tn :tn-offset :tn-p :tn-ref :tn-ref-across :tn-ref-load-tn
+           :tn-ref-next :tn-ref-next-ref :tn-ref-p :tn-ref-target
+           :tn-ref-tn :tn-ref-type :tn-ref-vop :tn-ref-write-p :tn-sc
+           :tn-ref-memory-access
+           :tn-kind :tn-value
+           :type-check-error :unbind :unbind-n :unbind-to-here
+           :unsafe :unsafely-flushable :unwind :uwp-entry
+           :unpack-code-fixup-locs
+           :verify-arg-count :write-packed-bit-vector
+           :write-var-integer :write-var-string :xep-allocate-frame
+           :xep-setup-sp
+           :label-id :fixup :fixup-flavor :fixup-name :fixup-offset
+           :fixup-p :make-fixup
+           :def-alloc
+           :var-alloc
+           :safe-fdefn-fun
+           :note-fixup
+           :def-casser
+           :def-reffer
+           :emit-constant
+           :emit-nop
+           :def-setter
+           :fixed-alloc
+           :return-single
+           :note-next-instruction
+           :set-slot
+           :location-number
+           :*component-being-compiled*
+           :block-number
+           :ir2-block-block
+           :vop-block
+           :vop-next :next-vop-is :replace-vops
+           :vop-name :vop-codegen-info
+           :change-vop-flags :conditional-flags-flags
+           :immediate-constant-sc
+           :boxed-immediate-sc-p
+           :convert-conditional-move-p
+           :location-print-name
+           :make-call-out-tns
+           :standard-arg-location
+           :standard-arg-location-sc
+           :arg-count-sc
+           :closure-sc
+           :make-return-pc-passing-location
+           :make-old-fp-passing-location
+           :make-old-fp-save-location
+           :return-pc-passing-offset
+           :old-fp-passing-offset
+           :make-return-pc-save-location
+           :make-arg-count-location
+           :make-nfp-tn
+           :make-number-stack-pointer-tn
+           :make-unknown-values-locations
+           :make-nlx-sp-tn
+           :make-dynamic-state-tns
+           :make-nlx-entry-arg-start-location
+           :generate-call-sequence
+           :generate-return-sequence
+           :with-compiler-error-resignalling
+           :xdefun                     ; extended defun for defstruct
 
 
-           "BRANCH-IF" "MULTIWAY-BRANCH-IF-EQ"
-           "JUMP-TABLE" "CASE-TO-JUMP-TABLE"
+           :branch-if :multiway-branch-if-eq
+           :jump-table :case-to-jump-table
            ;; for SB-INTROSPECT
 
-           "MAP-PACKED-XREF-DATA" "MAP-SIMPLE-FUNS"))
+           :map-packed-xref-data :map-simple-funs))
 
 #+adaptive-conset
-(defpackage "SB-INTEGER-SPARSE-SET"
-  (:use "CL" "SB-INT" "SB-EXT")
-  (:import-from "SB-C" "INSERT-ARRAY-BOUNDS-CHECKS")
-  (:export "MAKE-INT-SSET" "COPY-INT-SSET"
-           "DO-INT-SSET-ELEMENTS" "INT-SSET="
-           "INT-SSET-ADJOIN" "INT-SSET-DELETE" "INT-SSET-MEMBER"
-           "INT-SSET-UNION" "INT-SSET-INTERSECTION" "INT-SSET-DIFFERENCE"
-           "INT-SSET-EMPTY" "INT-SSET-COUNT"))
+(defpackage :sb-integer-sparse-set
+  (:use "CL" :sb-int :sb-ext)
+  (:import-from :sb-c :insert-array-bounds-checks)
+  (:export :make-int-sset :copy-int-sset
+           :do-int-sset-elements :int-sset=
+           :int-sset-adjoin :int-sset-delete :int-sset-member
+           :int-sset-union :int-sset-intersection :int-sset-difference
+           :int-sset-empty :int-sset-count))
 
-(defpackage "SB-REGALLOC"
+(defpackage :sb-regalloc
   (:documentation "private: implementation of the compiler's register allocator")
-  (:use "CL" "SB-EXT" "SB-INT" "SB-KERNEL" "SB-SYS" "SB-C")
-  (:import-from "SB-C"
-                "BLOCK-INFO" "BLOCK-LAST" "BLOCK-LOOP" "BLOCK-NEXT"
-                "CLEAR-BIT-VECTOR" "COMPONENT-HEAD" "COMPONENT-TAIL"
-                "DEFEVENT" "DELETE-VOP" "DO-IR2-BLOCKS" "DO-LIVE-TNS"
-                "EMIT-LOAD-TEMPLATE" "EVENT" "FIND-IN"
-                "FINITE-SB" "FINITE-SB-ALWAYS-LIVE"
-                "FINITE-SB-WIRED-MAP" "FINITE-SB-CONFLICTS"
-                "FINITE-SB-CURRENT-SIZE" "FINITE-SB-LAST-BLOCK-COUNT"
-                "FINITE-SB-LAST-OFFSET" "FINITE-SB-LIVE-TNS"
-                "FINITE-SB-SIZE-ALIGNMENT" "FINITE-SB-SIZE-INCREMENT"
-                "GET-OPERAND-INFO" "GLOBAL-CONFLICTS-BLOCK"
-                "GLOBAL-CONFLICTS-CONFLICTS" "GLOBAL-CONFLICTS-KIND"
-                "GLOBAL-CONFLICTS-NEXT-TNWISE" "GLOBAL-CONFLICTS-NUMBER"
-                "GLOBAL-CONFLICTS-NEXT-BLOCKWISE" "GLOBAL-CONFLICTS-TN"
-                "IR2-BLOCK" "IR2-BLOCK-COUNT" "IR2-BLOCK-GLOBAL-TNS"
-                "IR2-BLOCK-LAST-VOP" "IR2-BLOCK-LIVE-IN"
-                "IR2-BLOCK-LOCAL-TN-COUNT" "IR2-BLOCK-LOCAL-TNS"
-                "IR2-BLOCK-NEXT" "IR2-BLOCK-NUMBER" "IR2-BLOCK-PREV"
-                "IR2-BLOCK-START-VOP" "IR2-COMPONENT"
-                "IR2-COMPONENT-GLOBAL-TN-COUNTER"
-                "IR2-COMPONENT-NORMAL-TNS" "IR2-COMPONENT-RESTRICTED-TNS"
-                "IR2-COMPONENT-SPILLED-TNS" "IR2-COMPONENT-SPILLED-VOPS"
-                "IR2-COMPONENT-WIRED-TNS"
-                "LEXENV-LAMBDA" "LISTIFY-RESTRICTIONS"
-                "LOCAL-TN-BIT-VECTOR" "LOCAL-TN-COUNT" "LOCAL-TN-LIMIT"
-                "LOCAL-TN-NUMBER" "LOCAL-TN-VECTOR"
-                "LOOP-DEPTH" "MAKE-TN" "MOVE-OPERAND" "NODE" "NODE-LEXENV"
-                "OPERAND-PARSE-NAME" "POSITION-IN"
-                "PRIMITIVE-TYPE-SCS" "PRINT-TN-GUTS"
-                "SB-KIND" "SB-SIZE"
-                "SC-LOCATIONS" "MAKE-SC-LOCATIONS" "SC-OFFSET-TO-SC-LOCATIONS"
-                "SC-LOCATIONS-COUNT" "SC-LOCATIONS-FIRST" "SC-LOCATIONS-MEMBER"
-                "DO-SC-LOCATIONS"
-                "SC-ALIGNMENT" "SC-ALLOWED-BY-PRIMITIVE-TYPE"
-                "SC-ALTERNATE-SCS" "SC-CONSTANT-SCS" "SC-ELEMENT-SIZE"
-                "SC-LOCATIONS" "SC-MOVE-FUNS" "SC-RESERVE-LOCATIONS"
-                "SC-SAVE-P" "SC-VECTOR"
-                "SET-BIT-VECTOR"
-                "TEMPLATE-NAME"
-                "TN-COST" "TN-GLOBAL-CONFLICTS" "TN-LEAF"
-                "TN-LOCAL" "TN-LOCAL-CONFLICTS" "TN-LOCAL-NUMBER"
-                "TN-NEXT" "TN-NUMBER" "TN-PRIMITIVE-TYPE"
-                "TN-READS" "TN-SAVE-TN" "TN-VERTEX" "TN-WRITES"
-                "TNS-CONFLICT" "TNS-CONFLICT-GLOBAL-GLOBAL"
-                "TNS-CONFLICT-LOCAL-GLOBAL"
-                "VOP" "VOP-ARGS" "VOP-INFO" "VOP-INFO-ARG-LOAD-SCS"
-                "VOP-INFO-MOVE-ARGS"
-                "VOP-INFO-RESULT-LOAD-SCS" "VOP-INFO-SAVE-P"
-                "VOP-NODE"
-                "VOP-PARSE-OR-LOSE" "VOP-PARSE-TEMPS" "VOP-PREV"
-                "VOP-REFS" "VOP-RESULTS" "VOP-SAVE-SET" "VOP-TEMPS")
-  (:export "PACK" "TARGET-IF-DESIRABLE" "*REGISTER-ALLOCATION-METHOD*"
-           "*PACK-ITERATIONS*"
-           "*PACK-ASSIGN-COSTS*" "*PACK-OPTIMIZE-SAVES*"
-           "*TN-WRITE-COST*" "*TN-LOOP-DEPTH-MULTIPLIER*"))
+  (:use "CL" :sb-ext :sb-int :sb-kernel :sb-sys :sb-c)
+  (:import-from :sb-c
+                :block-info :block-last :block-loop :block-next
+                :clear-bit-vector :component-head :component-tail
+                :defevent :delete-vop :do-ir2-blocks :do-live-tns
+                :emit-load-template :event :find-in
+                :finite-sb :finite-sb-always-live
+                :finite-sb-wired-map :finite-sb-conflicts
+                :finite-sb-current-size :finite-sb-last-block-count
+                :finite-sb-last-offset :finite-sb-live-tns
+                :finite-sb-size-alignment :finite-sb-size-increment
+                :get-operand-info :global-conflicts-block
+                :global-conflicts-conflicts :global-conflicts-kind
+                :global-conflicts-next-tnwise :global-conflicts-number
+                :global-conflicts-next-blockwise :global-conflicts-tn
+                :ir2-block :ir2-block-count :ir2-block-global-tns
+                :ir2-block-last-vop :ir2-block-live-in
+                :ir2-block-local-tn-count :ir2-block-local-tns
+                :ir2-block-next :ir2-block-number :ir2-block-prev
+                :ir2-block-start-vop :ir2-component
+                :ir2-component-global-tn-counter
+                :ir2-component-normal-tns :ir2-component-restricted-tns
+                :ir2-component-spilled-tns :ir2-component-spilled-vops
+                :ir2-component-wired-tns
+                :lexenv-lambda :listify-restrictions
+                :local-tn-bit-vector :local-tn-count :local-tn-limit
+                :local-tn-number :local-tn-vector
+                :loop-depth :make-tn :move-operand :node :node-lexenv
+                :operand-parse-name :position-in
+                :primitive-type-scs :print-tn-guts
+                :sb-kind :sb-size
+                :sc-locations :make-sc-locations :sc-offset-to-sc-locations
+                :sc-locations-count :sc-locations-first :sc-locations-member
+                :do-sc-locations
+                :sc-alignment :sc-allowed-by-primitive-type
+                :sc-alternate-scs :sc-constant-scs :sc-element-size
+                :sc-locations :sc-move-funs :sc-reserve-locations
+                :sc-save-p :sc-vector
+                :set-bit-vector
+                :template-name
+                :tn-cost :tn-global-conflicts :tn-leaf
+                :tn-local :tn-local-conflicts :tn-local-number
+                :tn-next :tn-number :tn-primitive-type
+                :tn-reads :tn-save-tn :tn-vertex :tn-writes
+                :tns-conflict :tns-conflict-global-global
+                :tns-conflict-local-global
+                :vop :vop-args :vop-info :vop-info-arg-load-scs
+                :vop-info-move-args
+                :vop-info-result-load-scs :vop-info-save-p
+                :vop-node
+                :vop-parse-or-lose :vop-parse-temps :vop-prev
+                :vop-refs :vop-results :vop-save-set :vop-temps)
+  (:export :pack :target-if-desirable :*register-allocation-method*
+           :*pack-iterations*
+           :*pack-assign-costs* :*pack-optimize-saves*
+           :*tn-write-cost* :*tn-loop-depth-multiplier*))
 
-(defpackage "SB-VM"
+(defpackage :sb-vm
   (:documentation
    "internal: the default place to hide information about the hardware and data
 structure representations")
-  (:use "CL" "SB-ALIEN" "SB-ALIEN-INTERNALS" "SB-ASSEM" "SB-C"
-        "SB-EXT" "SB-INT" "SB-KERNEL" "SB-SYS" "SB-UNIX")
-  (:import-from "SB-C" "VOP-ARGS" "VOP-RESULTS")
-  (:import-from "SB-FASL" "+FIXUP-KINDS+")
-  (:export "*PRIMITIVE-OBJECTS*"
-           "+HIGHEST-NORMAL-GENERATION+"
-           "+PSEUDO-STATIC-GENERATION+"
-           "+ARRAY-FILL-POINTER-P+"
-           "+VECTOR-SHAREABLE+"
-           "+VECTOR-SHAREABLE-NONSTD+"
-           "%COMPILER-BARRIER" "%DATA-DEPENDENCY-BARRIER"
-           "%MEMORY-BARRIER" "%READ-BARRIER" "%WRITE-BARRIER"
-           "AFTER-BREAKPOINT-TRAP"
-           #+(and gencgc sparc) "ALLOCATION-TRAP"
-           "ANY-REG-SC-NUMBER" "ARRAY-DATA-SLOT" "ARRAY-DIMENSIONS-OFFSET"
-           "ARRAY-DISPLACED-P-SLOT" "ARRAY-DISPLACEMENT-SLOT"
-           "ARRAY-DISPLACED-FROM-SLOT"
-           "ARRAY-ELEMENTS-SLOT"
-           "ARRAY-FILL-POINTER-SLOT"
-           "ARRAY-RANK-POSITION" "ARRAY-FLAGS-POSITION"
-           "ARRAY-FLAGS-DATA-POSITION"
-           "CHARACTER-REG-SC-NUMBER"
-           "CHARACTER-STACK-SC-NUMBER" "CHARACTER-WIDETAG"
-           "BIGNUM-DIGITS-OFFSET" "BIGNUM-WIDETAG" "BINDING-SIZE"
-           "BINDING-SYMBOL-SLOT" "BINDING-VALUE-SLOT" "BREAKPOINT-TRAP"
-           "N-BYTE-BITS"
-           "CATCH-BLOCK-CODE-SLOT"
-           "CATCH-BLOCK-CFP-SLOT" "CATCH-BLOCK-UWP-SLOT"
-           "CATCH-BLOCK-ENTRY-PC-SLOT" "CATCH-BLOCK-PREVIOUS-CATCH-SLOT"
-           "CATCH-BLOCK-SC-NUMBER" "CATCH-BLOCK-SIZE"
-           "CATCH-BLOCK-TAG-SLOT" "CERROR-TRAP"
-           "CLOSURE-FUN-SLOT"
-           "CLOSURE-WIDETAG"
-           "CLOSURE-INFO-OFFSET"
-           "CODE-BOXED-SIZE-SLOT"
-           "CODE-CONSTANTS-OFFSET" "CODE-SLOTS-PER-SIMPLE-FUN"
-           "CODE-FIXUPS-SLOT" "CODE-LINKAGE-ELTS-SLOT"
-           "CODE-DEBUG-INFO-SLOT"
-           "CODE-HEADER-SIZE-SHIFT"
-           "CODE-HEADER-WIDETAG" "COMPLEX-ARRAY-WIDETAG"
-           "COMPLEX-BIT-VECTOR-WIDETAG" "COMPLEX-DOUBLE-FLOAT-FILLER-SLOT"
-           "COMPLEX-DOUBLE-FLOAT-IMAG-SLOT" "COMPLEX-DOUBLE-FLOAT-REAL-SLOT"
-           "COMPLEX-DOUBLE-FLOAT-SIZE" "COMPLEX-DOUBLE-FLOAT-WIDETAG"
-           "COMPLEX-DOUBLE-REG-SC-NUMBER" "COMPLEX-DOUBLE-STACK-SC-NUMBER"
-           "COMPLEX-IMAG-SLOT" "COMPLEX-REAL-SLOT"
-           #+long-float "COMPLEX-LONG-FLOAT-IMAG-SLOT"
-           #+long-float "COMPLEX-LONG-FLOAT-REAL-SLOT"
-           #+long-float "COMPLEX-LONG-FLOAT-SIZE"
-           #+long-float "COMPLEX-LONG-FLOAT-WIDETAG"
-           #+long-float "COMPLEX-LONG-REG-SC-NUMBER"
-           #+long-float "COMPLEX-LONG-STACK-SC-NUMBER"
-           #-64-bit "COMPLEX-SINGLE-FLOAT-IMAG-SLOT"
-           #-64-bit "COMPLEX-SINGLE-FLOAT-REAL-SLOT"
-           #+64-bit "COMPLEX-SINGLE-FLOAT-DATA-SLOT"
-           "COMPLEX-SINGLE-FLOAT-SIZE" "COMPLEX-SINGLE-FLOAT-WIDETAG"
-           "COMPLEX-SINGLE-REG-SC-NUMBER" "COMPLEX-SINGLE-STACK-SC-NUMBER"
-           "COMPLEX-SIZE" "COMPLEX-BASE-STRING-WIDETAG"
-           #+sb-unicode "COMPLEX-CHARACTER-STRING-WIDETAG"
-           "COMPLEX-RATIONAL-WIDETAG"
-           "COMPLEX-VECTOR-WIDETAG" "CONS-CAR-SLOT" "CONS-CDR-SLOT"
-           "CONS-SIZE" "CONSTANT-SC-NUMBER"
-           "CONTEXT-FLOATING-POINT-MODES" "CONTEXT-FLOAT-REGISTER"
-           "CONTEXT-PC" "CONTEXT-REGISTER" "BOXED-CONTEXT-REGISTER"
-           "CONTROL-STACK-SC-NUMBER"
-           "COPY-NUMBER-TO-HEAP"
-           #+sb-safepoint "CSP-SAFEPOINT-TRAP"
-           "*CURRENT-CATCH-BLOCK*"
-           "CURRENT-FLOAT-TRAP"
-           "DESCRIPTOR-REG-SC-NUMBER"
-           "DO-REFERENCED-OBJECT"
-           "DOUBLE-FLOAT-BIAS"
-           "DOUBLE-FLOAT-DIGITS" "DOUBLE-FLOAT-EXPONENT-BYTE"
-           "DOUBLE-FLOAT-HI-EXPONENT-BYTE" "DOUBLE-FLOAT-HI-SIGNIFICAND-BYTE"
-           "DOUBLE-FLOAT-HIDDEN-BIT"
-           "DOUBLE-FLOAT-NORMAL-EXPONENT-MAX"
-           "DOUBLE-FLOAT-NORMAL-EXPONENT-MIN" "DOUBLE-FLOAT-SIGNIFICAND-BYTE"
-           "DOUBLE-FLOAT-SIZE"
-           "DOUBLE-FLOAT-WIDETAG" "DOUBLE-FLOAT-VALUE-SLOT"
-           "DOUBLE-REG-SC-NUMBER"
-           "DOUBLE-STACK-SC-NUMBER"
-           "DSD-INDEX-SHIFT"
-           "DSD-RAW-TYPE-MASK"
-           "EMIT-LONG-NOP" "ERROR-TRAP" "EVEN-FIXNUM-LOWTAG"
-           "FDEFN-FUN-SLOT" "FDEFN-NAME-SLOT" "FDEFN-RAW-ADDR-SLOT"
-           "FDEFN-SIZE" "FDEFN-WIDETAG"
-           "FILLER-WIDETAG"
-           "FIXNUMIZE"
-           "FIXNUM-TAG-MASK"
-           "FIXUP-CODE-OBJECT" "FLOAT-DENORMAL-TRAP-BIT"
-           "FLOAT-DIVIDE-BY-ZERO-TRAP-BIT"
-           "FLOAT-INVALID-TRAP-BIT"
-           "FLOAT-OVERFLOW-TRAP-BIT" "FLOAT-SIGN-SHIFT"
-           "FLOAT-UNDERFLOW-TRAP-BIT" "FLOATING-POINT-MODES"
-           "FLOAT-STICKY-BITS"
-           "FLOAT-TRAPS-BYTE"
-           "FP-CONSTANT-SC-NUMBER"
-           "FUNCALLABLE-INSTANCE-TRAMPOLINE-SLOT"
-           "FUNCALLABLE-INSTANCE-WIDETAG"
-           "FUNCALLABLE-INSTANCE-INFO-OFFSET"
-           "SIMPLE-FUN-ARGLIST-SLOT" "SIMPLE-FUN-INSTS-OFFSET"
-           "FUN-END-BREAKPOINT-TRAP"
-           "SIMPLE-FUN-WIDETAG"
-           "SIMPLE-FUN-NAME-SLOT"
-           "SIMPLE-FUN-ENTRY-SAP"
-           "FUN-POINTER-LOWTAG"
-           "FUNCTION-LAYOUT"
-           "SIMPLE-FUN-INFO-SLOT"
-           "SIMPLE-FUN-SELF-SLOT"
-           "SIMPLE-FUN-SOURCE-SLOT"
-           "GENCGC-CARD-BYTES"
-           "GENCGC-PAGE-BYTES"
-           "GENCGC-ALLOC-GRANULARITY"
-           #+(or arm64 ppc ppc64 sparc riscv loongarch64) "PSEUDO-ATOMIC-INTERRUPTED-FLAG"
-           #+(or arm64 ppc ppc64 sparc riscv loongarch64) "PSEUDO-ATOMIC-FLAG"
-           #+sb-safepoint "GLOBAL-SAFEPOINT-TRAP"
-           "HALT-TRAP" "IGNORE-ME-SC-NUMBER"
-           "IMMEDIATE-SC-NUMBER"
-           "CANONICALIZE-INLINE-CONSTANT"
-           "INLINE-CONSTANT-VALUE"
-           "SORT-INLINE-CONSTANTS"
-           "EMIT-INLINE-CONSTANT"
-           "HEXDUMP"
-           "INSTANCE-DATA-START"
-           "INSTANCE-WIDETAG" "INSTANCE-POINTER-LOWTAG"
-           "INSTANCE-SLOTS-OFFSET" "INSTANCE-USAGE"
-           "INTERNAL-ERROR-ARGS"
-           "IS-LISP-POINTER"
-           "LARGE-OBJECT-SIZE"
-           "LDB-MONITOR"
-           "LIST-ALLOCATED-OBJECTS" "LIST-POINTER-LOWTAG"
+  (:use "CL" :sb-alien :sb-alien-internals :sb-assem :sb-c
+        :sb-ext :sb-int :sb-kernel :sb-sys :sb-unix)
+  (:import-from :sb-c :vop-args :vop-results)
+  (:import-from :sb-fasl :+fixup-kinds+)
+  (:export :*primitive-objects*
+           :+highest-normal-generation+
+           :+pseudo-static-generation+
+           :+array-fill-pointer-p+
+           :+vector-shareable+
+           :+vector-shareable-nonstd+
+           :%compiler-barrier :%data-dependency-barrier
+           :%memory-barrier :%read-barrier :%write-barrier
+           :after-breakpoint-trap
+           #+(and gencgc sparc) :allocation-trap
+           :any-reg-sc-number :array-data-slot :array-dimensions-offset
+           :array-displaced-p-slot :array-displacement-slot
+           :array-displaced-from-slot
+           :array-elements-slot
+           :array-fill-pointer-slot
+           :array-rank-position :array-flags-position
+           :array-flags-data-position
+           :character-reg-sc-number
+           :character-stack-sc-number :character-widetag
+           :bignum-digits-offset :bignum-widetag :binding-size
+           :binding-symbol-slot :binding-value-slot :breakpoint-trap
+           :n-byte-bits
+           :catch-block-code-slot
+           :catch-block-cfp-slot :catch-block-uwp-slot
+           :catch-block-entry-pc-slot :catch-block-previous-catch-slot
+           :catch-block-sc-number :catch-block-size
+           :catch-block-tag-slot :cerror-trap
+           :closure-fun-slot
+           :closure-widetag
+           :closure-info-offset
+           :code-boxed-size-slot
+           :code-constants-offset :code-slots-per-simple-fun
+           :code-fixups-slot :code-linkage-elts-slot
+           :code-debug-info-slot
+           :code-header-size-shift
+           :code-header-widetag :complex-array-widetag
+           :complex-bit-vector-widetag :complex-double-float-filler-slot
+           :complex-double-float-imag-slot :complex-double-float-real-slot
+           :complex-double-float-size :complex-double-float-widetag
+           :complex-double-reg-sc-number :complex-double-stack-sc-number
+           :complex-imag-slot :complex-real-slot
+           #+long-float :complex-long-float-imag-slot
+           #+long-float :complex-long-float-real-slot
+           #+long-float :complex-long-float-size
+           #+long-float :complex-long-float-widetag
+           #+long-float :complex-long-reg-sc-number
+           #+long-float :complex-long-stack-sc-number
+           #-64-bit :complex-single-float-imag-slot
+           #-64-bit :complex-single-float-real-slot
+           #+64-bit :complex-single-float-data-slot
+           :complex-single-float-size :complex-single-float-widetag
+           :complex-single-reg-sc-number :complex-single-stack-sc-number
+           :complex-size :complex-base-string-widetag
+           #+sb-unicode :complex-character-string-widetag
+           :complex-rational-widetag
+           :complex-vector-widetag :cons-car-slot :cons-cdr-slot
+           :cons-size :constant-sc-number
+           :context-floating-point-modes :context-float-register
+           :context-pc :context-register :boxed-context-register
+           :control-stack-sc-number
+           :copy-number-to-heap
+           #+sb-safepoint :csp-safepoint-trap
+           :*current-catch-block*
+           :current-float-trap
+           :descriptor-reg-sc-number
+           :do-referenced-object
+           :double-float-bias
+           :double-float-digits :double-float-exponent-byte
+           :double-float-hi-exponent-byte :double-float-hi-significand-byte
+           :double-float-hidden-bit
+           :double-float-normal-exponent-max
+           :double-float-normal-exponent-min :double-float-significand-byte
+           :double-float-size
+           :double-float-widetag :double-float-value-slot
+           :double-reg-sc-number
+           :double-stack-sc-number
+           :dsd-index-shift
+           :dsd-raw-type-mask
+           :emit-long-nop :error-trap :even-fixnum-lowtag
+           :fdefn-fun-slot :fdefn-name-slot :fdefn-raw-addr-slot
+           :fdefn-size :fdefn-widetag
+           :filler-widetag
+           :fixnumize
+           :fixnum-tag-mask
+           :fixup-code-object :float-denormal-trap-bit
+           :float-divide-by-zero-trap-bit
+           :float-invalid-trap-bit
+           :float-overflow-trap-bit :float-sign-shift
+           :float-underflow-trap-bit :floating-point-modes
+           :float-sticky-bits
+           :float-traps-byte
+           :fp-constant-sc-number
+           :funcallable-instance-trampoline-slot
+           :funcallable-instance-widetag
+           :funcallable-instance-info-offset
+           :simple-fun-arglist-slot :simple-fun-insts-offset
+           :fun-end-breakpoint-trap
+           :simple-fun-widetag
+           :simple-fun-name-slot
+           :simple-fun-entry-sap
+           :fun-pointer-lowtag
+           :function-layout
+           :simple-fun-info-slot
+           :simple-fun-self-slot
+           :simple-fun-source-slot
+           :gencgc-card-bytes
+           :gencgc-page-bytes
+           :gencgc-alloc-granularity
+           #+(or arm64 ppc ppc64 sparc riscv loongarch64) :pseudo-atomic-interrupted-flag
+           #+(or arm64 ppc ppc64 sparc riscv loongarch64) :pseudo-atomic-flag
+           #+sb-safepoint :global-safepoint-trap
+           :halt-trap :ignore-me-sc-number
+           :immediate-sc-number
+           :canonicalize-inline-constant
+           :inline-constant-value
+           :sort-inline-constants
+           :emit-inline-constant
+           :hexdump
+           :instance-data-start
+           :instance-widetag :instance-pointer-lowtag
+           :instance-slots-offset :instance-usage
+           :internal-error-args
+           :is-lisp-pointer
+           :large-object-size
+           :ldb-monitor
+           :list-allocated-objects :list-pointer-lowtag
            ;; FIXME: Possibly these other parameters (see
            ;; compiler/{x86,sparc}/parms.lisp) should be defined
            ;; conditionally on #+LONG-FLOAT)
 
-           "LONG-FLOAT-BIAS" "LONG-FLOAT-DIGITS" "LONG-FLOAT-EXPONENT-BYTE"
-           "LONG-FLOAT-HIDDEN-BIT" "LONG-FLOAT-NORMAL-EXPONENT-MAX"
-           "LONG-FLOAT-NORMAL-EXPONENT-MIN" "LONG-FLOAT-SIGNIFICAND-BYTE"
-           #+long-float "LONG-FLOAT-SIZE"
-           "LONG-FLOAT-TRAPPING-NAN-BIT"
-           #+long-float "LONG-FLOAT-WIDETAG"
-           #+long-float "LONG-FLOAT-VALUE-SLOT"
-           #+long-float "LONG-REG-SC-NUMBER"
-           #+long-float "LONG-STACK-SC-NUMBER"
-           "LOWTAG-LIMIT" "LOWTAG-MASK"
-           "LRA-SAVE-OFFSET"
-           "MAP-ALLOCATED-OBJECTS"
-           "MAP-CODE-OBJECTS"
-           "MAX-INTERRUPTS"
-           #+c-stack-is-control-stack "MEMORY-FAULT-EMULATION-TRAP"
-           "UNINITIALIZED-LOAD-TRAP"
-           "MEMORY-USAGE"
-           "N-LOWTAG-BITS"
-           "N-FIXNUM-TAG-BITS"
-           "N-FIXNUM-BITS"
-           "N-LINKAGE-INDEX-BITS"
-           "N-POSITIVE-FIXNUM-BITS"
-           "NIL-VALUE"
-           "NFP-SAVE-OFFSET"
-           "NON-DESCRIPTOR-REG-SC-NUMBER"
-           "NULL-SC-NUMBER"
-           "OCFP-SAVE-OFFSET"
-           "ODD-FIXNUM-LOWTAG"
-           "OTHER-IMMEDIATE-0-LOWTAG"
-           "OTHER-IMMEDIATE-1-LOWTAG"
-           "OTHER-IMMEDIATE-2-LOWTAG"
-           "OTHER-IMMEDIATE-3-LOWTAG"
-           "OTHER-POINTER-LOWTAG"
-           "PAD0-LOWTAG" "PAD1-LOWTAG" "PAD2-LOWTAG"
-           "PAD3-LOWTAG" "PAD4-LOWTAG" "PAD5-LOWTAG"
-           "PAD-DATA-BLOCK" "PENDING-INTERRUPT-TRAP"
-           "PRIMITIVE-OBJECT" "PRIMITIVE-OBJECT-WIDETAG"
-           "PRIMITIVE-OBJECT-LOWTAG" "PRIMITIVE-OBJECT-NAME"
-           "PRIMITIVE-OBJECT-P"
-           "PRIMITIVE-OBJECT-LENGTH" "PRIMITIVE-OBJECT-SLOTS"
-           "PRIMITIVE-OBJECT-VARIABLE-LENGTH-P"
-           "PRINT-ALLOCATED-OBJECTS"
-           "RATIO-DENOMINATOR-SLOT" "RATIO-NUMERATOR-SLOT"
-           "RATIO-SIZE" "RATIO-WIDETAG"
-           "*READ-ONLY-SPACE-FREE-POINTER*"
-           "RETURN-PC-RETURN-POINT-OFFSET" "RETURN-PC-SAVE-OFFSET"
-           "SAETP-CTYPE" "SAETP-INITIAL-ELEMENT-DEFAULT"
-           "SAETP-N-BITS" "SAETP-TYPECODE" "SAETP-PRIMITIVE-TYPE-NAME"
-           "SAETP-N-PAD-ELEMENTS" "SAETP-N-BITS-SHIFT"
-           "SAETP-SPECIFIER"
-           "SAETP-COMPLEX-TYPECODE"
-           "SAETP-FIXNUM-P"
-           "VALID-BIT-BASH-SAETP-P"
-           "*SPECIALIZED-ARRAY-ELEMENT-TYPE-PROPERTIES*"
-           "SANCTIFY-FOR-EXECUTION"
-           "SAP-POINTER-SLOT" "SAP-REG-SC-NUMBER" "SAP-SIZE"
-           "SAP-STACK-SC-NUMBER" "SAP-WIDETAG"
-           "SC-NUMBER-LIMIT" "SC-NUMBER-BITS" ; SC-NUMBER in package "SB-C"
+           :long-float-bias :long-float-digits :long-float-exponent-byte
+           :long-float-hidden-bit :long-float-normal-exponent-max
+           :long-float-normal-exponent-min :long-float-significand-byte
+           #+long-float :long-float-size
+           :long-float-trapping-nan-bit
+           #+long-float :long-float-widetag
+           #+long-float :long-float-value-slot
+           #+long-float :long-reg-sc-number
+           #+long-float :long-stack-sc-number
+           :lowtag-limit :lowtag-mask
+           :lra-save-offset
+           :map-allocated-objects
+           :map-code-objects
+           :max-interrupts
+           #+c-stack-is-control-stack :memory-fault-emulation-trap
+           :uninitialized-load-trap
+           :memory-usage
+           :n-lowtag-bits
+           :n-fixnum-tag-bits
+           :n-fixnum-bits
+           :n-linkage-index-bits
+           :n-positive-fixnum-bits
+           :nil-value
+           :nfp-save-offset
+           :non-descriptor-reg-sc-number
+           :null-sc-number
+           :ocfp-save-offset
+           :odd-fixnum-lowtag
+           :other-immediate-0-lowtag
+           :other-immediate-1-lowtag
+           :other-immediate-2-lowtag
+           :other-immediate-3-lowtag
+           :other-pointer-lowtag
+           :pad0-lowtag :pad1-lowtag :pad2-lowtag
+           :pad3-lowtag :pad4-lowtag :pad5-lowtag
+           :pad-data-block :pending-interrupt-trap
+           :primitive-object :primitive-object-widetag
+           :primitive-object-lowtag :primitive-object-name
+           :primitive-object-p
+           :primitive-object-length :primitive-object-slots
+           :primitive-object-variable-length-p
+           :print-allocated-objects
+           :ratio-denominator-slot :ratio-numerator-slot
+           :ratio-size :ratio-widetag
+           :*read-only-space-free-pointer*
+           :return-pc-return-point-offset :return-pc-save-offset
+           :saetp-ctype :saetp-initial-element-default
+           :saetp-n-bits :saetp-typecode :saetp-primitive-type-name
+           :saetp-n-pad-elements :saetp-n-bits-shift
+           :saetp-specifier
+           :saetp-complex-typecode
+           :saetp-fixnum-p
+           :valid-bit-bash-saetp-p
+           :*specialized-array-element-type-properties*
+           :sanctify-for-execution
+           :sap-pointer-slot :sap-reg-sc-number :sap-size
+           :sap-stack-sc-number :sap-widetag
+           :sc-number-limit :sc-number-bits ; SC-NUMBER in package "SB-C"
 
-           "SC-OFFSET-LIMIT" "SC-OFFSET-BITS" "SC-OFFSET"
-           "FINITE-SC-OFFSET-LIMIT" "FINITE-SC-OFFSET-BITS" "FINITE-SC-OFFSET"
-           "FINITE-SC-OFFSET-MAP"
-           "SHORT-HEADER-MAX-WORDS"
-           "SIGFPE-HANDLER" "SIGNED-REG-SC-NUMBER" "SIGNED-STACK-SC-NUMBER"
-           "SIGNED-WORD"
-           "SIMPLE-ARRAY-COMPLEX-DOUBLE-FLOAT-WIDETAG"
-           #+long-float "SIMPLE-ARRAY-COMPLEX-LONG-FLOAT-WIDETAG"
-           "SIMPLE-ARRAY-COMPLEX-SINGLE-FLOAT-WIDETAG"
-           "SIMPLE-ARRAY-DOUBLE-FLOAT-WIDETAG"
-           #+long-float "SIMPLE-ARRAY-LONG-FLOAT-WIDETAG"
-           "SIMPLE-ARRAY-NIL-WIDETAG"
-           "SIMPLE-ARRAY-SINGLE-FLOAT-WIDETAG"
-           "SIMPLE-ARRAY-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-15-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-16-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-2-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-FIXNUM-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-31-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-32-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-63-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-64-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-4-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-7-WIDETAG"
-           "SIMPLE-ARRAY-UNSIGNED-BYTE-8-WIDETAG"
-           "SIMPLE-ARRAY-SIGNED-BYTE-16-WIDETAG"
-           "SIMPLE-ARRAY-FIXNUM-WIDETAG"
-           "SIMPLE-ARRAY-SIGNED-BYTE-32-WIDETAG"
-           "SIMPLE-ARRAY-SIGNED-BYTE-64-WIDETAG"
-           "SIMPLE-ARRAY-SIGNED-BYTE-8-WIDETAG"
-           "SIMPLE-BIT-VECTOR-WIDETAG"
-           "SIMPLE-BASE-STRING-WIDETAG"
-           #+sb-unicode "SIMPLE-CHARACTER-STRING-WIDETAG"
-           "SIMPLE-VECTOR-WIDETAG" "SINGLE-FLOAT-BIAS"
-           "SINGLE-FLOAT-DIGITS" "SINGLE-FLOAT-EXPONENT-BYTE"
-           "SINGLE-FLOAT-HIDDEN-BIT" "SINGLE-FLOAT-NORMAL-EXPONENT-MAX"
-           "SINGLE-FLOAT-NORMAL-EXPONENT-MIN" "SINGLE-FLOAT-SIGNIFICAND-BYTE"
-           "SINGLE-FLOAT-SIZE"
-           "SINGLE-FLOAT-WIDETAG"
-           #-64-bit "SINGLE-FLOAT-VALUE-SLOT"
-           "SINGLE-REG-SC-NUMBER" "SINGLE-STACK-SC-NUMBER"
-           "SINGLE-STEP-AROUND-TRAP"
-           "SINGLE-STEP-BEFORE-TRAP"
-           "SINGLE-STEP-BREAKPOINT-TRAP"
-           "INVALID-ARG-COUNT-TRAP"
-           "SINGLE-VALUE-RETURN-BYTE-OFFSET"
-           "SLOT-NAME" "SLOT-OFFSET"
-           "SLOT-SPECIAL"
-           "+STATIC-FDEFNS+" "STATIC-FUN-OFFSET"
-           "%SPACE-BOUNDS" "SPACE-BYTES"
-           "STABLE-HASH-REQUIRED-FLAG"
-           "HASH-SLOT-PRESENT-FLAG"
-           "STATIC-SYMBOL-OFFSET" "STATIC-SYMBOL-P"
-           "+STATIC-SYMBOLS+"
-           "SYMBOL-HASH-SLOT" "SYMBOL-WIDETAG" "SYMBOL-NAME-SLOT"
-           "SYMBOL-PACKAGE-ID-SLOT" "SYMBOL-INFO-SLOT" "SYMBOL-FDEFN-SLOT"
-           "SYMBOL-SIZE" "SYMBOL-VALUE-SLOT" "SYMBOL-TLS-INDEX-SLOT"
-           "SYMBOL-FROM-TLS-INDEX"
-           "*BINDING-STACK-START*"
-           "*CONTROL-STACK-START*" "*CONTROL-STACK-END*"
-           "CONTROL-STACK-POINTER-VALID-P"
-           "DYNAMIC-SPACE-START"
-           "PAGE-TABLE"
-           "FIND-PAGE-INDEX"
-           "NEXT-FREE-PAGE"
-           "READ-ONLY-SPACE-START" "READ-ONLY-SPACE-END"
-           "STATIC-SPACE-START" "STATIC-SPACE-SIZE" "*STATIC-SPACE-FREE-POINTER*"
-           "STATIC-CODE-SPACE-START" "STATIC-CODE-SPACE-END" "*STATIC-CODE-SPACE-FREE-POINTER*"
-           "ALIEN-LINKAGE-SPACE-START"
-           "ALIEN-LINKAGE-SPACE-SIZE"
-           "ALIEN-LINKAGE-TABLE-ENTRY-SIZE"
-           #+sb-safepoint "GC-SAFEPOINT-TRAP-OFFSET"
-           "THREAD-STATE-WORD-SLOT"
-           "THREAD-SPROF-DATA-SLOT"
-           "TLS-SIZE" "N-WIDETAG-BITS" "WIDETAG-MASK"
-           "INSTANCE-LENGTH-SHIFT"
-           "INSTANCE-LENGTH-MASK"
-           "UNBOUND-MARKER-WIDETAG"
-           "UNDEFINED-FUNCTION-TRAP"
-           "NO-TLS-VALUE-MARKER"
-           "UNSIGNED-REG-SC-NUMBER" "UNSIGNED-STACK-SC-NUMBER"
-           "UNWIND-BLOCK-CODE-SLOT" "UNWIND-BLOCK-CFP-SLOT"
-           "UNWIND-BLOCK-UWP-SLOT" "UNWIND-BLOCK-ENTRY-PC-SLOT"
-           "UNWIND-BLOCK-SIZE" "VALUE-CELL-WIDETAG" "VALUE-CELL-SIZE"
-           "VALUE-CELL-VALUE-SLOT" "VECTOR-DATA-OFFSET" "VECTOR-LENGTH-SLOT"
-           "+VECTOR-ALLOC-MIXED-REGION-BIT+"
-           "VECTOR-WEAK-FLAG"
-           "VECTOR-WEAK-VISITED-FLAG"
-           "VECTOR-HASHING-FLAG"
-           "VECTOR-ADDR-HASHING-FLAG"
-           #+(and win32 x86-64) "WIN64-SEH-DATA-ADDR"
-           "WEAK-POINTER-NEXT-SLOT"
-           "WEAK-POINTER-SIZE" "WEAK-POINTER-WIDETAG"
-           "WEAK-POINTER-VALUE-SLOT"
-           "N-WORD-BITS" "N-WORD-BYTES" "N-MACHINE-WORD-BITS" "N-MACHINE-WORD-BYTES"
-           "WITH-PSEUDO-ATOMIC-FOREIGN-CALLS"
-           "WITH-ARENA" "WITHOUT-ARENA" "FIND-CONTAINING-ARENA"
-           "THREAD-CURRENT-ARENA"
-           "WORD" "WORD-REG-SC-NUMBER" "WORD-SHIFT"
-           #+win32 "CONTEXT-RESTORE-TRAP"
-           "ZERO-SC-NUMBER")
-  (:export "TEXT-SPACE-START" "*TEXT-SPACE-FREE-POINTER*")
+           :sc-offset-limit :sc-offset-bits :sc-offset
+           :finite-sc-offset-limit :finite-sc-offset-bits :finite-sc-offset
+           :finite-sc-offset-map
+           :short-header-max-words
+           :sigfpe-handler :signed-reg-sc-number :signed-stack-sc-number
+           :signed-word
+           :simple-array-complex-double-float-widetag
+           #+long-float :simple-array-complex-long-float-widetag
+           :simple-array-complex-single-float-widetag
+           :simple-array-double-float-widetag
+           #+long-float :simple-array-long-float-widetag
+           :simple-array-nil-widetag
+           :simple-array-single-float-widetag
+           :simple-array-widetag
+           :simple-array-unsigned-byte-15-widetag
+           :simple-array-unsigned-byte-16-widetag
+           :simple-array-unsigned-byte-2-widetag
+           :simple-array-unsigned-fixnum-widetag
+           :simple-array-unsigned-byte-31-widetag
+           :simple-array-unsigned-byte-32-widetag
+           :simple-array-unsigned-byte-63-widetag
+           :simple-array-unsigned-byte-64-widetag
+           :simple-array-unsigned-byte-4-widetag
+           :simple-array-unsigned-byte-7-widetag
+           :simple-array-unsigned-byte-8-widetag
+           :simple-array-signed-byte-16-widetag
+           :simple-array-fixnum-widetag
+           :simple-array-signed-byte-32-widetag
+           :simple-array-signed-byte-64-widetag
+           :simple-array-signed-byte-8-widetag
+           :simple-bit-vector-widetag
+           :simple-base-string-widetag
+           #+sb-unicode :simple-character-string-widetag
+           :simple-vector-widetag :single-float-bias
+           :single-float-digits :single-float-exponent-byte
+           :single-float-hidden-bit :single-float-normal-exponent-max
+           :single-float-normal-exponent-min :single-float-significand-byte
+           :single-float-size
+           :single-float-widetag
+           #-64-bit :single-float-value-slot
+           :single-reg-sc-number :single-stack-sc-number
+           :single-step-around-trap
+           :single-step-before-trap
+           :single-step-breakpoint-trap
+           :invalid-arg-count-trap
+           :single-value-return-byte-offset
+           :slot-name :slot-offset
+           :slot-special
+           :+static-fdefns+ :static-fun-offset
+           :%space-bounds :space-bytes
+           :stable-hash-required-flag
+           :hash-slot-present-flag
+           :static-symbol-offset :static-symbol-p
+           :+static-symbols+
+           :symbol-hash-slot :symbol-widetag :symbol-name-slot
+           :symbol-package-id-slot :symbol-info-slot :symbol-fdefn-slot
+           :symbol-size :symbol-value-slot :symbol-tls-index-slot
+           :symbol-from-tls-index
+           :*binding-stack-start*
+           :*control-stack-start* :*control-stack-end*
+           :control-stack-pointer-valid-p
+           :dynamic-space-start
+           :page-table
+           :find-page-index
+           :next-free-page
+           :read-only-space-start :read-only-space-end
+           :static-space-start :static-space-size :*static-space-free-pointer*
+           :static-code-space-start :static-code-space-end :*static-code-space-free-pointer*
+           :alien-linkage-space-start
+           :alien-linkage-space-size
+           :alien-linkage-table-entry-size
+           #+sb-safepoint :gc-safepoint-trap-offset
+           :thread-state-word-slot
+           :thread-sprof-data-slot
+           :tls-size :n-widetag-bits :widetag-mask
+           :instance-length-shift
+           :instance-length-mask
+           :unbound-marker-widetag
+           :undefined-function-trap
+           :no-tls-value-marker
+           :unsigned-reg-sc-number :unsigned-stack-sc-number
+           :unwind-block-code-slot :unwind-block-cfp-slot
+           :unwind-block-uwp-slot :unwind-block-entry-pc-slot
+           :unwind-block-size :value-cell-widetag :value-cell-size
+           :value-cell-value-slot :vector-data-offset :vector-length-slot
+           :+vector-alloc-mixed-region-bit+
+           :vector-weak-flag
+           :vector-weak-visited-flag
+           :vector-hashing-flag
+           :vector-addr-hashing-flag
+           #+(and win32 x86-64) :win64-seh-data-addr
+           :weak-pointer-next-slot
+           :weak-pointer-size :weak-pointer-widetag
+           :weak-pointer-value-slot
+           :n-word-bits :n-word-bytes :n-machine-word-bits :n-machine-word-bytes
+           :with-pseudo-atomic-foreign-calls
+           :with-arena :without-arena :find-containing-arena
+           :thread-current-arena
+           :word :word-reg-sc-number :word-shift
+           #+win32 :context-restore-trap
+           :zero-sc-number)
+  (:export :text-space-start :*text-space-free-pointer*)
   #+permgen
-  (:export "*PERMGEN-SPACE-FREE-POINTER*" "PERMGEN-SPACE-START" "PERMGEN-SPACE-SIZE")
+  (:export :*permgen-space-free-pointer* :permgen-space-start :permgen-space-size)
   #+immobile-space
   (:export
-   "IMMOBILE-CARD-BYTES"
-   "FIXEDOBJ-SPACE-START"
-   "FIXEDOBJ-SPACE-SIZE"
-   "TEXT-SPACE-SIZE"
-   "*FIXEDOBJ-SPACE-FREE-POINTER*")
+   :immobile-card-bytes
+   :fixedobj-space-start
+   :fixedobj-space-size
+   :text-space-size
+   :*fixedobj-space-free-pointer*)
   #+sb-simd-pack
   (:export
-   "SIMD-PACK-TAG-SLOT"
-   "SIMD-PACK-HI-VALUE-SLOT"
-   "SIMD-PACK-LO-VALUE-SLOT"
-   "SIMD-PACK-SIZE"
-   "SIMD-PACK-WIDETAG")
+   :simd-pack-tag-slot
+   :simd-pack-hi-value-slot
+   :simd-pack-lo-value-slot
+   :simd-pack-size
+   :simd-pack-widetag)
   #+sb-simd-pack-256
   (:export
-   "SIMD-PACK-256-TAG-SLOT"
-   "SIMD-PACK-256-P0-SLOT"
-   "SIMD-PACK-256-P1-SLOT"
-   "SIMD-PACK-256-P2-SLOT"
-   "SIMD-PACK-256-P3-SLOT"
-   "SIMD-PACK-256-SIZE"
-   "SIMD-PACK-256-WIDETAG")
+   :simd-pack-256-tag-slot
+   :simd-pack-256-p0-slot
+   :simd-pack-256-p1-slot
+   :simd-pack-256-p2-slot
+   :simd-pack-256-p3-slot
+   :simd-pack-256-size
+   :simd-pack-256-widetag)
   #+sb-simd-pack-512
   (:export
-   "SIMD-PACK-512-TAG-SLOT"
-   "SIMD-PACK-512-P0-SLOT"
-   "SIMD-PACK-512-P1-SLOT"
-   "SIMD-PACK-512-P2-SLOT"
-   "SIMD-PACK-512-P3-SLOT"
-   "SIMD-PACK-512-P4-SLOT"
-   "SIMD-PACK-512-P5-SLOT"
-   "SIMD-PACK-512-P6-SLOT"
-   "SIMD-PACK-512-P7-SLOT"
-   "SIMD-PACK-512-SIZE"
-   "SIMD-PACK-512-WIDETAG"
-   "SIMD-PACK-512-MASK-WIDETAG"
-   "SIMD-PACK-512-MASK-SIZE"
-   "SIMD-PACK-512-MASK-VALUE-SLOT"))
+   :simd-pack-512-tag-slot
+   :simd-pack-512-p0-slot
+   :simd-pack-512-p1-slot
+   :simd-pack-512-p2-slot
+   :simd-pack-512-p3-slot
+   :simd-pack-512-p4-slot
+   :simd-pack-512-p5-slot
+   :simd-pack-512-p6-slot
+   :simd-pack-512-p7-slot
+   :simd-pack-512-size
+   :simd-pack-512-widetag
+   :simd-pack-512-mask-widetag
+   :simd-pack-512-mask-size
+   :simd-pack-512-mask-value-slot))
 
-(defpackage "SB-DISASSEM"
+(defpackage :sb-disassem
   (:documentation "private: stuff related to the implementation of the disassembler")
-  (:use "CL" "SB-EXT" "SB-INT" "SB-SYS" "SB-KERNEL")
-  (:export "*DISASSEM-NOTE-COLUMN*" "*DISASSEM-OPCODE-COLUMN-WIDTH*"
-           "*DISASSEM-LOCATION-COLUMN-WIDTH*"
-           "ALIGN" ;;  prevent it from being removed, older Slime versions are using it
+  (:use "CL" :sb-ext :sb-int :sb-sys :sb-kernel)
+  (:export :*disassem-note-column* :*disassem-opcode-column-width*
+           :*disassem-location-column-width*
+           :align ;;  prevent it from being removed, older Slime versions are using it
 
-           "ARG-VALUE" "DISASSEM-STATE"
-           "DISASSEMBLE-CODE-COMPONENT"
-           "DISASSEMBLE-FUN" "DISASSEMBLE-MEMORY"
-           "DISASSEMBLE-INSTRUCTION"
-           "DISASSEMBLE-SEGMENT" "DISASSEMBLE-SEGMENTS"
-           "DSTATE-BYTE-ORDER"
-           "DSTATE-GETPROP"
-           "DSTATE-SETPROP"
-           "DSTATE-SEGMENT-SAP"
-           "DSTATE-OPERANDS"
-           "FIND-INST"
-           "GET-CODE-SEGMENTS" "GET-FUN-SEGMENTS"
-           "GET-INST-SPACE" "HANDLE-BREAK-ARGS"
-           "LABEL-SEGMENTS"
-           "MAYBE-NOTE-ASSEMBLER-ROUTINE"
-           "MAYBE-NOTE-ASSOCIATED-STORAGE-REF"
-           "MAYBE-NOTE-NIL-INDEXED-OBJECT"
-           "MAYBE-NOTE-NIL-INDEXED-SYMBOL-SLOT-REF"
-           "MAYBE-NOTE-SINGLE-STORAGE-REF"
-           "MAYBE-NOTE-STATIC-SYMBOL"
-           "NOTE"
-           "NOTE-CODE-CONSTANT"
-           "OPERAND"
-           "PRIN1-QUOTED-SHORT"
-           "PRIN1-SHORT" "PRINT-BYTES"
-           "PRINT-CURRENT-ADDRESS" "PRINT-INST"
-           "PRINT-NOTES-AND-NEWLINE"
-           "SAP-REF-INT"
-           "SEG-CODE" "SEG-LENGTH" "SEGMENT"
-           "SIGN-EXTEND"
-           "MAKE-DSTATE"
-           "DEFINE-ARG-TYPE"
-           "READ-SIGNED-SUFFIX"
-           "MAKE-MEMORY-SEGMENT"
-           "MAKE-SEGMENT" "SEG-VIRTUAL-LOCATION"
-           "DCHUNK" "DCHUNK-ZERO" "*DEFAULT-DSTATE-HOOKS*"
-           "MAKE-CODE-SEGMENT" "MAKE-OFFS-HOOK"
-           "DSTATE-SEGMENT" "DSTATE-CUR-OFFS"
-           "PRINC16" "INSTRUCTION" "DEFINE-INSTRUCTION-FORMAT"
-           "DSTATE-NEXT-OFFS"
-           "SEG-SAP-MAKER" "DISASSEMBLE-ASSEM-SEGMENT"
-           "READ-SUFFIX"
-           "MAP-SEGMENT-INSTRUCTIONS"
-           "SET-LOCATION-PRINTING-RANGE" "MAKE-VECTOR-SEGMENT"
-           "DSTATE-CUR-ADDR" "DSTATE-NEXT-ADDR"
-           "SNARF-ERROR-JUNK"))
+           :arg-value :disassem-state
+           :disassemble-code-component
+           :disassemble-fun :disassemble-memory
+           :disassemble-instruction
+           :disassemble-segment :disassemble-segments
+           :dstate-byte-order
+           :dstate-getprop
+           :dstate-setprop
+           :dstate-segment-sap
+           :dstate-operands
+           :find-inst
+           :get-code-segments :get-fun-segments
+           :get-inst-space :handle-break-args
+           :label-segments
+           :maybe-note-assembler-routine
+           :maybe-note-associated-storage-ref
+           :maybe-note-nil-indexed-object
+           :maybe-note-nil-indexed-symbol-slot-ref
+           :maybe-note-single-storage-ref
+           :maybe-note-static-symbol
+           :note
+           :note-code-constant
+           :operand
+           :prin1-quoted-short
+           :prin1-short :print-bytes
+           :print-current-address :print-inst
+           :print-notes-and-newline
+           :sap-ref-int
+           :seg-code :seg-length :segment
+           :sign-extend
+           :make-dstate
+           :define-arg-type
+           :read-signed-suffix
+           :make-memory-segment
+           :make-segment :seg-virtual-location
+           :dchunk :dchunk-zero :*default-dstate-hooks*
+           :make-code-segment :make-offs-hook
+           :dstate-segment :dstate-cur-offs
+           :princ16 :instruction :define-instruction-format
+           :dstate-next-offs
+           :seg-sap-maker :disassemble-assem-segment
+           :read-suffix
+           :map-segment-instructions
+           :set-location-printing-range :make-vector-segment
+           :dstate-cur-addr :dstate-next-addr
+           :snarf-error-junk))
 
-(defpackage "SB-DEBUG"
+(defpackage :sb-debug
   (:documentation
    "sorta public: Eventually this should become the debugger interface, with
 basic stuff like BACKTRACE and ARG. For now, the actual supported
 interface is still mixed indiscriminately with low-level internal
 implementation stuff like SB-DEBUG:*STACK-TOP-HINT* and unsupported
 stuff like SB-DEBUG::*TRACED-FUNS*.")
-  (:use "CL" "SB-EXT" "SB-INT" "SB-SYS" "SB-KERNEL")
-  (:export "*BACKTRACE-FRAME-COUNT*"
-           "*DEBUG-BEGINNER-HELP-P*"
-           "*DEBUG-CONDITION*"
-           "*DEBUG-READTABLE*" "*DEBUG-HELP-STRING*"
-           "*DEBUG-PRINT-VARIABLE-ALIST*"
-           "*FLUSH-DEBUG-ERRORS*" "*IN-THE-DEBUGGER*"
-           "*METHOD-FRAME-STYLE*"
-           "*TRACE-INDENTATION-STEP*" "*MAX-TRACE-INDENTATION*"
-           "ARG"
-           "INTERNAL-DEBUG" "VAR"
-           "*STACK-TOP-HINT*"
-           "*TRACE-ENCAPSULATE-DEFAULT*"
-           "*TRACE-REPORT-DEFAULT*"
-           "FRAME-HAS-DEBUG-TAG-P"
-           "UNWIND-TO-FRAME-AND-CALL"
+  (:use "CL" :sb-ext :sb-int :sb-sys :sb-kernel)
+  (:export :*backtrace-frame-count*
+           :*debug-beginner-help-p*
+           :*debug-condition*
+           :*debug-readtable* :*debug-help-string*
+           :*debug-print-variable-alist*
+           :*flush-debug-errors* :*in-the-debugger*
+           :*method-frame-style*
+           :*trace-indentation-step* :*max-trace-indentation*
+           :arg
+           :internal-debug :var
+           :*stack-top-hint*
+           :*trace-encapsulate-default*
+           :*trace-report-default*
+           :frame-has-debug-tag-p
+           :unwind-to-frame-and-call
            ;; Deprecated
 
-           "BACKTRACE" "BACKTRACE-AS-LIST"
+           :backtrace :backtrace-as-list
            ;; Replaced by
 
-           "MAP-BACKTRACE" "PRINT-BACKTRACE" "LIST-BACKTRACE"))
+           :map-backtrace :print-backtrace :list-backtrace))
 
-(defpackage "SB-DI"
+(defpackage :sb-di
   (:documentation "private: primitives used to write debuggers")
-  (:use "CL" "SB-EXT" "SB-INT" "SB-KERNEL" "SB-SYS" "SB-VM")
-  (:import-from "SB-C"
-                "DEBUG-SOURCE" "DEBUG-SOURCE-NAMESTRING"
-                "DEBUG-SOURCE-CREATED" "DEBUG-SOURCE-P"
-                "DEBUG-SOURCE-START-POSITIONS" "MAKE-DEBUG-SOURCE"
-                "CORE-DEBUG-SOURCE" "CORE-DEBUG-SOURCE-P"
-                "CORE-DEBUG-SOURCE-FORM")
-  (:export "ACTIVATE-BREAKPOINT"
-           "AMBIGUOUS-DEBUG-VARS" "AMBIGUOUS-VAR-NAME" "BREAKPOINT"
-           "BREAKPOINT-ACTIVE-P" "BREAKPOINT-HOOK-FUN" "BREAKPOINT-INFO"
-           "BREAKPOINT-KIND" "BREAKPOINT-P" "BREAKPOINT-WHAT" "CODE-LOCATION"
-           "CODE-LOCATION-DEBUG-BLOCK" "CODE-LOCATION-DEBUG-FUN"
-           "CODE-LOCATION-DEBUG-SOURCE" "CODE-LOCATION-FORM-NUMBER"
-           "CODE-LOCATION-P" "CODE-LOCATION-TOPLEVEL-FORM-OFFSET"
-           "CODE-LOCATION-CONTEXT"
-           "CODE-LOCATION-UNKNOWN-P" "CODE-LOCATION=" "DEACTIVATE-BREAKPOINT"
-           "DEBUG-BLOCK" "DEBUG-BLOCK-ELSEWHERE-P" "DEBUG-BLOCK-P"
-           "DEBUG-BLOCK-SUCCESSORS" "DEBUG-CONDITION" "DEBUG-ERROR"
-           "DEBUG-FUN" "DEBUG-FUN-FUN" "DEBUG-FUN-KIND"
-           "DEBUG-FUN-LAMBDA-LIST" "DEBUG-FUN-MORE-ARGS"
-           "DEBUG-FUN-NAME" "DEBUG-FUN-CLOSURE-NAME"
-           "DEBUG-FUN-P" "DEBUG-FUN-START-LOCATION"
-           "DEBUG-FUN-SYMBOL-VARS"  "DEBUG-SOURCE"
-           "DEBUG-SOURCE-CREATED" "DEBUG-SOURCE-NAMESTRING"
-           "DEBUG-SOURCE-P" "DEBUG-SOURCE-START-POSITIONS"
-           "DEBUG-VAR" "DEBUG-VAR-ID" "DEBUG-VAR-INFO-AVAILABLE"
-           "DEBUG-VAR-NAME" "DEBUG-VAR-P" "DEBUG-VAR-PACKAGE"
-           "DEBUG-VAR-SYMBOL"
-           "DEBUG-VAR-VALIDITY" "DEBUG-VAR-VALUE"
-           "DELETE-BREAKPOINT"
-           "DO-DEBUG-BLOCK-LOCATIONS" "DO-DEBUG-FUN-BLOCKS"
-           "DO-DEBUG-FUN-VARS"
-           "ERROR-CONTEXT"
-           "FORM-NUMBER-TRANSLATIONS"
-           "FRAME" "FRAME-CATCHES" "FRAME-CODE-LOCATION"
-           "FRAME-DEBUG-FUN" "FRAME-DOWN"
-           "FRAME-FUN-MISMATCH" "FRAME-NUMBER" "FRAME-P" "FRAME-UP"
-           "GET-TOPLEVEL-FORM"
-           "REPLACE-FRAME-CATCH-TAG"
-           "FUN-DEBUG-FUN" "FUN-END-COOKIE-VALID-P"
-           "INVALID-CONTROL-STACK-POINTER" "INVALID-VALUE"
-           "LAMBDA-LIST-UNAVAILABLE" "MAKE-BREAKPOINT" "NO-DEBUG-BLOCKS"
-           "NO-DEBUG-FUN-RETURNS" "PREPROCESS-FOR-EVAL"
-           "EVAL-IN-FRAME" "RETURN-FROM-FRAME" "SOURCE-PATH-CONTEXT"
-           "TOP-FRAME" "UNHANDLED-DEBUG-CONDITION"
-           "UNKNOWN-DEBUG-VAR"
-           "CODE-LOCATION-KIND" "FLUSH-FRAMES-ABOVE"))
+  (:use "CL" :sb-ext :sb-int :sb-kernel :sb-sys :sb-vm)
+  (:import-from :sb-c
+                :debug-source :debug-source-namestring
+                :debug-source-created :debug-source-p
+                :debug-source-start-positions :make-debug-source
+                :core-debug-source :core-debug-source-p
+                :core-debug-source-form)
+  (:export :activate-breakpoint
+           :ambiguous-debug-vars :ambiguous-var-name :breakpoint
+           :breakpoint-active-p :breakpoint-hook-fun :breakpoint-info
+           :breakpoint-kind :breakpoint-p :breakpoint-what :code-location
+           :code-location-debug-block :code-location-debug-fun
+           :code-location-debug-source :code-location-form-number
+           :code-location-p :code-location-toplevel-form-offset
+           :code-location-context
+           :code-location-unknown-p :code-location= :deactivate-breakpoint
+           :debug-block :debug-block-elsewhere-p :debug-block-p
+           :debug-block-successors :debug-condition :debug-error
+           :debug-fun :debug-fun-fun :debug-fun-kind
+           :debug-fun-lambda-list :debug-fun-more-args
+           :debug-fun-name :debug-fun-closure-name
+           :debug-fun-p :debug-fun-start-location
+           :debug-fun-symbol-vars  :debug-source
+           :debug-source-created :debug-source-namestring
+           :debug-source-p :debug-source-start-positions
+           :debug-var :debug-var-id :debug-var-info-available
+           :debug-var-name :debug-var-p :debug-var-package
+           :debug-var-symbol
+           :debug-var-validity :debug-var-value
+           :delete-breakpoint
+           :do-debug-block-locations :do-debug-fun-blocks
+           :do-debug-fun-vars
+           :error-context
+           :form-number-translations
+           :frame :frame-catches :frame-code-location
+           :frame-debug-fun :frame-down
+           :frame-fun-mismatch :frame-number :frame-p :frame-up
+           :get-toplevel-form
+           :replace-frame-catch-tag
+           :fun-debug-fun :fun-end-cookie-valid-p
+           :invalid-control-stack-pointer :invalid-value
+           :lambda-list-unavailable :make-breakpoint :no-debug-blocks
+           :no-debug-fun-returns :preprocess-for-eval
+           :eval-in-frame :return-from-frame :source-path-context
+           :top-frame :unhandled-debug-condition
+           :unknown-debug-var
+           :code-location-kind :flush-frames-above))
 
-(defpackage "SB-PRETTY"
+(defpackage :sb-pretty
   (:documentation "private: implementation of pretty-printing")
-  (:use "CL" "SB-EXT" "SB-INT" "SB-KERNEL")
-  (:export "NOTE-SIGNIFICANT-SPACE"
-           "OUTPUT-PRETTY-OBJECT"
-           "PRETTY-STREAM" "PRETTY-STREAM-P"
-           "PPRINT-DISPATCH-TABLE"
-           "*PPRINT-QUOTE-WITH-SYNTACTIC-SUGAR*"
-           "!PPRINT-COLD-INIT"))
+  (:use "CL" :sb-ext :sb-int :sb-kernel)
+  (:export :note-significant-space
+           :output-pretty-object
+           :pretty-stream :pretty-stream-p
+           :pprint-dispatch-table
+           :*pprint-quote-with-syntactic-sugar*
+           :!pprint-cold-init))
 
 #+(and x86-64 sb-thread)
-(defpackage "SB-APROF"
+(defpackage :sb-aprof
   (:documentation "public: the interface to the deterministic consing profiler")
-  (:use "CL" "SB-EXT" "SB-INT" "SB-KERNEL" "SB-ALIEN" "SB-SYS"))
+  (:use "CL" :sb-ext :sb-int :sb-kernel :sb-alien :sb-sys))
 
-(defpackage "SB-PROFILE"
+(defpackage :sb-profile
   (:documentation "public: the interface to the profiler")
-  (:use "CL" "SB-EXT" "SB-INT" "SB-KERNEL")
-  (:export "PROFILE" "REPORT" "RESET" "UNPROFILE"))
+  (:use "CL" :sb-ext :sb-int :sb-kernel)
+  (:export :profile :report :reset :unprofile))
 
 (defpackage #.(backend-asm-package-name)
   (:documentation "private: backend-specific assembler mnemonics")
-  (:use "CL" "SB-ASSEM" "SB-DISASSEM"
-        "SB-INT" "SB-EXT" "SB-KERNEL" "SB-VM"
-        "SB-SYS" "SB-C")
-  (:shadow "SEGMENT" "MAKE-SEGMENT"))
+  (:use "CL" :sb-assem :sb-disassem
+        :sb-int :sb-ext :sb-kernel :sb-vm
+        :sb-sys :sb-c)
+  (:shadow :segment :make-segment))
 
-(defpackage "SB-THREAD"
+(defpackage :sb-thread
   (:documentation "public (but low-level): native thread support")
-  (:use "CL" "SB-ALIEN" "SB-INT" "SB-SYS" "SB-KERNEL")
-  (:export "%DISPOSE-THREAD-STRUCTS"
-           "*CURRENT-THREAD*"
-           "CURRENT-THREAD-SAP"
-           "DESTROY-THREAD"
-           "INTERRUPT-THREAD"
-           "INTERRUPT-THREAD-ERROR"
-           "INTERRUPT-THREAD-ERROR-THREAD"
-           "*INTERRUPT-HANDLER*"
-           "RETURN-FROM-THREAD"
-           "ABORT-THREAD"
-           "MAIN-THREAD-P"
-           "MAIN-THREAD"
-           "JOIN-THREAD"
-           "JOIN-THREAD-ERROR"
-           "JOIN-THREAD-ERROR-THREAD"
-           "JOIN-THREAD-PROBLEM"
-           "LIST-ALL-THREADS"
-           "MAKE-THREAD"
-           "SYMBOL-VALUE-IN-THREAD"
-           "SYMBOL-VALUE-IN-THREAD-ERROR"
-           "TERMINATE-THREAD"
-           "THREAD"
-           "THREAD-DEADLOCK"
-           "THREAD-DEADLOCK-CYCLE"
-           "THREAD-ERROR"
-           "THREAD-ERROR-THREAD"
-           "THREAD-ALIVE-P"
+  (:use "CL" :sb-alien :sb-int :sb-sys :sb-kernel)
+  (:export :%dispose-thread-structs
+           :*current-thread*
+           :current-thread-sap
+           :destroy-thread
+           :interrupt-thread
+           :interrupt-thread-error
+           :interrupt-thread-error-thread
+           :*interrupt-handler*
+           :return-from-thread
+           :abort-thread
+           :main-thread-p
+           :main-thread
+           :join-thread
+           :join-thread-error
+           :join-thread-error-thread
+           :join-thread-problem
+           :list-all-threads
+           :make-thread
+           :symbol-value-in-thread
+           :symbol-value-in-thread-error
+           :terminate-thread
+           :thread
+           :thread-deadlock
+           :thread-deadlock-cycle
+           :thread-error
+           :thread-error-thread
+           :thread-alive-p
            ;; Can we delete this export? The original change is sketchy. It claimed that "the
            ;; thread will be started and stopped by the runtime ... as needed" but it exposed
            ;; :EPHEMERAL as an argument to MAKE-THREAD, meaning that users could specify it.
            ;; Lacking a notification, how would users know to stop such a thread for S-L-A-D?
-           "THREAD-EPHEMERAL-P"
-           "THREAD-NAME"
-           "THREAD-OS-TID"
-           "THREAD-YIELD"
-           "FOREIGN-THREAD"
+           :thread-ephemeral-p
+           :thread-name
+           :thread-os-tid
+           :thread-yield
+           :foreign-thread
            ;; Memory barrier
 
-           "BARRIER"
+           :barrier
            ;; Mutexes
 
-           "GET-MUTEX"
-           "GRAB-MUTEX"
-           "HOLDING-MUTEX-P"
-           "MAKE-MUTEX"
-           "MUTEX"
-           "MUTEX-NAME"
-           "MUTEX-OWNER"
-           "MUTEX-VALUE"
-           "RELEASE-MUTEX"
-           "WITH-MUTEX"
-           "WITH-RECURSIVE-LOCK"
+           :get-mutex
+           :grab-mutex
+           :holding-mutex-p
+           :make-mutex
+           :mutex
+           :mutex-name
+           :mutex-owner
+           :mutex-value
+           :release-mutex
+           :with-mutex
+           :with-recursive-lock
            ;; Condition variables
 
-           "CONDITION-BROADCAST"
-           "CONDITION-NOTIFY"
-           "CONDITION-WAIT"
-           "MAKE-WAITQUEUE"
-           "WAITQUEUE"
-           "WAITQUEUE-NAME"
+           :condition-broadcast
+           :condition-notify
+           :condition-wait
+           :make-waitqueue
+           :waitqueue
+           :waitqueue-name
            ;; Sessions
 
-           "MAKE-LISTENER-THREAD"
-           "GET-FOREGROUND"
-           "RELEASE-FOREGROUND"
-           "WITH-NEW-SESSION"
+           :make-listener-thread
+           :get-foreground
+           :release-foreground
+           :with-new-session
            ;; Semaphores
 
-           "MAKE-SEMAPHORE"
-           "SEMAPHORE"
-           "SEMAPHORE-NAME"
-           "SEMAPHORE-COUNT"
-           "SIGNAL-SEMAPHORE"
-           "TRY-SEMAPHORE"
-           "WAIT-ON-SEMAPHORE"
+           :make-semaphore
+           :semaphore
+           :semaphore-name
+           :semaphore-count
+           :signal-semaphore
+           :try-semaphore
+           :wait-on-semaphore
            ;; Semaphore notification objects
 
-           "CLEAR-SEMAPHORE-NOTIFICATION"
-           "MAKE-SEMAPHORE-NOTIFICATION"
-           "SEMAPHORE-NOTIFICATION"
-           "SEMAPHORE-NOTIFICATION-STATUS"))
+           :clear-semaphore-notification
+           :make-semaphore-notification
+           :semaphore-notification
+           :semaphore-notification-status))
 
-(defpackage "SB-WALKER"
+(defpackage :sb-walker
   (:documentation "internal: a code walker used by PCL")
-  (:use "CL" "SB-INT" "SB-EXT")
-  (:shadow "RECONS")
-  (:export "DEFINE-WALKER-TEMPLATE"
-           "MACROEXPAND-ALL"
-           "WALK-FORM"
-           "*WALK-FORM-EXPAND-MACROS-P*"
-           "VAR-LEXICAL-P" "VAR-SPECIAL-P"
-           "VAR-GLOBALLY-SPECIAL-P"
-           "VAR-DECLARATION"))
+  (:use "CL" :sb-int :sb-ext)
+  (:shadow :recons)
+  (:export :define-walker-template
+           :macroexpand-all
+           :walk-form
+           :*walk-form-expand-macros-p*
+           :var-lexical-p :var-special-p
+           :var-globally-special-p
+           :var-declaration))
 
-(defpackage "SB-UNICODE"
+(defpackage :sb-unicode
   (:documentation "public: algorithms for Unicode data")
-  (:use "CL" "SB-INT")
-  (:export "NORMALIZE-STRING" "NORMALIZED-P"))
+  (:use "CL" :sb-int)
+  (:export :normalize-string :normalized-p))
 
-(defpackage "SB-MOP"
+(defpackage :sb-mop
   (:documentation
    "public: the MetaObject Protocol interface, as defined by
 The Art of the Metaobject Protocol, by Kiczales, des Rivieres and Bobrow:
 ISBN 0-262-61074-4, with exceptions as noted in the User Manual.")
   (:use "CL")
   (:import-from "CL"
-                "ADD-METHOD"
-                "ALLOCATE-INSTANCE"
-                "CLASS-NAME" "COMPUTE-APPLICABLE-METHODS"
-                "ENSURE-GENERIC-FUNCTION" "MAKE-INSTANCE"
-                "METHOD-QUALIFIERS" "REMOVE-METHOD"
-                "BUILT-IN-CLASS" "CLASS"
-                "FUNCTION" "GENERIC-FUNCTION"
-                "METHOD" "METHOD-COMBINATION"
-                "STANDARD-CLASS" "STANDARD-GENERIC-FUNCTION"
-                "STANDARD-METHOD" "STANDARD-OBJECT" "T")
-  (:export "ADD-DEPENDENT"
-           "ADD-DIRECT-METHOD"
-           "ADD-DIRECT-SUBCLASS"
-           "ADD-METHOD"
-           "ALLOCATE-INSTANCE"
-           "BUILT-IN-CLASS"
-           "CLASS"
-           "CLASS-DEFAULT-INITARGS"
-           "CLASS-DIRECT-DEFAULT-INITARGS"
-           "CLASS-DIRECT-SLOTS"
-           "CLASS-DIRECT-SUBCLASSES"
-           "CLASS-DIRECT-SUPERCLASSES"
-           "CLASS-FINALIZED-P"
-           "CLASS-NAME"
-           "CLASS-PRECEDENCE-LIST"
-           "CLASS-PROTOTYPE"
-           "CLASS-SLOTS"
-           "COMPUTE-APPLICABLE-METHODS"
-           "COMPUTE-APPLICABLE-METHODS-USING-CLASSES"
-           "COMPUTE-CLASS-PRECEDENCE-LIST"
-           "COMPUTE-DEFAULT-INITARGS"
-           "COMPUTE-DISCRIMINATING-FUNCTION"
-           "COMPUTE-EFFECTIVE-METHOD"
-           "COMPUTE-EFFECTIVE-SLOT-DEFINITION"
-           "COMPUTE-SLOTS"
-           "DIRECT-SLOT-DEFINITION"
-           "DIRECT-SLOT-DEFINITION-CLASS"
-           "EFFECTIVE-SLOT-DEFINITION"
-           "EFFECTIVE-SLOT-DEFINITION-CLASS"
-           "ENSURE-CLASS"
-           "ENSURE-CLASS-USING-CLASS"
-           "ENSURE-GENERIC-FUNCTION"
-           "ENSURE-GENERIC-FUNCTION-USING-CLASS"
-           "EQL-SPECIALIZER"
-           "EQL-SPECIALIZER-OBJECT"
-           "EXTRACT-LAMBDA-LIST"
-           "EXTRACT-SPECIALIZER-NAMES"
-           "FINALIZE-INHERITANCE"
-           "FIND-METHOD-COMBINATION"
-           "FORWARD-REFERENCED-CLASS"
-           "FUNCALLABLE-STANDARD-CLASS"
-           "FUNCALLABLE-STANDARD-INSTANCE-ACCESS"
-           "FUNCALLABLE-STANDARD-OBJECT"
-           "FUNCTION"
-           "GENERIC-FUNCTION-ARGUMENT-PRECEDENCE-ORDER"
-           "GENERIC-FUNCTION"
-           "GENERIC-FUNCTION-DECLARATIONS"
-           "GENERIC-FUNCTION-LAMBDA-LIST"
-           "GENERIC-FUNCTION-METHOD-CLASS"
-           "GENERIC-FUNCTION-METHOD-COMBINATION"
-           "GENERIC-FUNCTION-METHODS"
-           "GENERIC-FUNCTION-NAME"
-           "INTERN-EQL-SPECIALIZER"
-           "MAKE-INSTANCE"
-           "MAKE-METHOD-LAMBDA"
-           "MAP-DEPENDENTS"
-           "METAOBJECT"
-           "METHOD"
-           "METHOD-COMBINATION"
-           "METHOD-FUNCTION"
-           "METHOD-GENERIC-FUNCTION"
-           "METHOD-LAMBDA-LIST"
-           "METHOD-QUALIFIERS"
-           "METHOD-SPECIALIZERS"
-           "ACCESSOR-METHOD-SLOT-DEFINITION"
-           "READER-METHOD-CLASS"
-           "REMOVE-DEPENDENT"
-           "REMOVE-DIRECT-METHOD"
-           "REMOVE-DIRECT-SUBCLASS"
-           "REMOVE-METHOD"
-           "SET-FUNCALLABLE-INSTANCE-FUNCTION"
-           "SLOT-BOUNDP-USING-CLASS"
-           "SLOT-DEFINITION"
-           "SLOT-DEFINITION-ALLOCATION"
-           "SLOT-DEFINITION-INITARGS"
-           "SLOT-DEFINITION-INITFORM"
-           "SLOT-DEFINITION-INITFUNCTION"
-           "SLOT-DEFINITION-LOCATION"
-           "SLOT-DEFINITION-NAME"
-           "SLOT-DEFINITION-READERS"
-           "SLOT-DEFINITION-WRITERS"
-           "SLOT-DEFINITION-TYPE"
-           "SLOT-MAKUNBOUND-USING-CLASS"
-           "SLOT-VALUE-USING-CLASS"
-           "SPECIALIZER"
-           "SPECIALIZER-DIRECT-GENERIC-FUNCTIONS"
-           "SPECIALIZER-DIRECT-METHODS"
-           "STANDARD-ACCESSOR-METHOD"
-           "STANDARD-CLASS"
-           "STANDARD-DIRECT-SLOT-DEFINITION"
-           "STANDARD-EFFECTIVE-SLOT-DEFINITION"
-           "STANDARD-GENERIC-FUNCTION"
-           "STANDARD-INSTANCE-ACCESS"
-           "STANDARD-METHOD"
-           "STANDARD-OBJECT"
-           "STANDARD-READER-METHOD"
-           "STANDARD-SLOT-DEFINITION"
-           "STANDARD-WRITER-METHOD"
-           "T"
-           "UPDATE-DEPENDENT"
-           "VALIDATE-SUPERCLASS"
-           "WRITER-METHOD-CLASS"))
+                :add-method
+                :allocate-instance
+                :class-name :compute-applicable-methods
+                :ensure-generic-function :make-instance
+                :method-qualifiers :remove-method
+                :built-in-class :class
+                :function :generic-function
+                :method :method-combination
+                :standard-class :standard-generic-function
+                :standard-method :standard-object :t)
+  (:export :add-dependent
+           :add-direct-method
+           :add-direct-subclass
+           :add-method
+           :allocate-instance
+           :built-in-class
+           :class
+           :class-default-initargs
+           :class-direct-default-initargs
+           :class-direct-slots
+           :class-direct-subclasses
+           :class-direct-superclasses
+           :class-finalized-p
+           :class-name
+           :class-precedence-list
+           :class-prototype
+           :class-slots
+           :compute-applicable-methods
+           :compute-applicable-methods-using-classes
+           :compute-class-precedence-list
+           :compute-default-initargs
+           :compute-discriminating-function
+           :compute-effective-method
+           :compute-effective-slot-definition
+           :compute-slots
+           :direct-slot-definition
+           :direct-slot-definition-class
+           :effective-slot-definition
+           :effective-slot-definition-class
+           :ensure-class
+           :ensure-class-using-class
+           :ensure-generic-function
+           :ensure-generic-function-using-class
+           :eql-specializer
+           :eql-specializer-object
+           :extract-lambda-list
+           :extract-specializer-names
+           :finalize-inheritance
+           :find-method-combination
+           :forward-referenced-class
+           :funcallable-standard-class
+           :funcallable-standard-instance-access
+           :funcallable-standard-object
+           :function
+           :generic-function-argument-precedence-order
+           :generic-function
+           :generic-function-declarations
+           :generic-function-lambda-list
+           :generic-function-method-class
+           :generic-function-method-combination
+           :generic-function-methods
+           :generic-function-name
+           :intern-eql-specializer
+           :make-instance
+           :make-method-lambda
+           :map-dependents
+           :metaobject
+           :method
+           :method-combination
+           :method-function
+           :method-generic-function
+           :method-lambda-list
+           :method-qualifiers
+           :method-specializers
+           :accessor-method-slot-definition
+           :reader-method-class
+           :remove-dependent
+           :remove-direct-method
+           :remove-direct-subclass
+           :remove-method
+           :set-funcallable-instance-function
+           :slot-boundp-using-class
+           :slot-definition
+           :slot-definition-allocation
+           :slot-definition-initargs
+           :slot-definition-initform
+           :slot-definition-initfunction
+           :slot-definition-location
+           :slot-definition-name
+           :slot-definition-readers
+           :slot-definition-writers
+           :slot-definition-type
+           :slot-makunbound-using-class
+           :slot-value-using-class
+           :specializer
+           :specializer-direct-generic-functions
+           :specializer-direct-methods
+           :standard-accessor-method
+           :standard-class
+           :standard-direct-slot-definition
+           :standard-effective-slot-definition
+           :standard-generic-function
+           :standard-instance-access
+           :standard-method
+           :standard-object
+           :standard-reader-method
+           :standard-slot-definition
+           :standard-writer-method
+           :t
+           :update-dependent
+           :validate-superclass
+           :writer-method-class))
 
-(defpackage "SB-PCL"
+(defpackage :sb-pcl
   (:documentation
    "semi-public: This package includes useful meta-object protocol
 extensions, but even they are not guaranteed to be present in later
 versions of SBCL, and the other stuff in here is definitely not
 guaranteed to be present in later versions of SBCL.  Use of this
 package is deprecated in favour of SB-MOP.")
-  (:use "CL" "SB-MOP" "SB-INT" "SB-EXT" "SB-WALKER" "SB-KERNEL")
+  (:use "CL" :sb-mop :sb-int :sb-ext :sb-walker :sb-kernel)
   ;; experimental SBCL-only (for now) symbols
-  (:export "SYSTEM-CLASS"
+  (:export :system-class
 
-           "MAKE-METHOD-LAMBDA-USING-SPECIALIZERS"
-           "MAKE-METHOD-SPECIALIZERS-FORM"
+           :make-method-lambda-using-specializers
+           :make-method-specializers-form
 
-           "SPECIALIZER-TYPE-SPECIFIER"
-           "MAKE-SPECIALIZER-FORM-USING-CLASS"
-           "PARSE-SPECIALIZER-USING-CLASS"
-           "UNPARSE-SPECIALIZER-USING-CLASS"
+           :specializer-type-specifier
+           :make-specializer-form-using-class
+           :parse-specializer-using-class
+           :unparse-specializer-using-class
 
-           "+SLOT-UNBOUND+"
+           :+slot-unbound+
 
-           "ENSURE-CLASS-FINALIZED"
+           :ensure-class-finalized
 
-           "ILLEGAL-CLASS-NAME-ERROR"
-           "CLASS-NOT-FOUND-ERROR"
-           "SPECIALIZER-NAME-SYNTAX-ERROR"
+           :illegal-class-name-error
+           :class-not-found-error
+           :specializer-name-syntax-error
 
-           "NO-PRIMARY-METHOD"))
+           :no-primary-method))
 
-(defpackage "SB-LOOP"
+(defpackage :sb-loop
   (:documentation "private: implementation details of LOOP")
-  (:use "CL" "SB-INT" "SB-KERNEL"))
+  (:use "CL" :sb-int :sb-kernel))
 
-(defpackage "SB-FORMAT"
+(defpackage :sb-format
   (:documentation "private: implementation of FORMAT and friends")
-  (:use "CL" "SB-EXT" "SB-INT" "SB-KERNEL")
-  (:export "%COMPILER-WALK-FORMAT-STRING" "FORMAT-ERROR" "TOKENS"))
+  (:use "CL" :sb-ext :sb-int :sb-kernel)
+  (:export :%compiler-walk-format-string :format-error :tokens))
 
-(defpackage "SB-BROTHERTREE"
-  (:use "CL" "SB-EXT" "SB-INT")
+(defpackage :sb-brothertree
+  (:use "CL" :sb-ext :sb-int)
   (:documentation "internal: 1-2-Brother tree")
-  (:shadow "DELETE")
-  (:export "INSERT" "DELETE" "FIND<=" "FIND>=" "FIND="))
+  (:shadow :delete)
+  (:export :insert :delete :find<= :find>= :find=))
 
-(defpackage "SB-LOCKLESS"
+(defpackage :sb-lockless
   (:documentation "internal: lockfree lists")
-  (:use "CL" "SB-INT" "SB-EXT" "SB-SYS" "SB-KERNEL")
-  (:export "+TAIL+" "%NODE-NEXT" "GET-NEXT"
-           "MAKE-SO-SET/STRING" "MAKE-SO-SET/FIXNUM" "MAKE-SO-SET/ADDR"
-           "MAKE-SO-MAP/STRING" "MAKE-SO-MAP/FIXNUM" "MAKE-SO-MAP/ADDR"
-           "MULTIPLICATIVE-HASH"
-           "%SO-EQ-SET-PHASE1-INSERT" "%SO-EQ-SET-PHASE2-INSERT"
-           "SO-INSERT" "SO-DELETE" "SO-FIND"
-           "C-SO-FIND/ADDR"
-           "SO-KEY" "SO-DATA" "SO-MAPLIST")
-  (:shadow "ENDP"))
+  (:use "CL" :sb-int :sb-ext :sb-sys :sb-kernel)
+  (:export :+tail+ :%node-next :get-next
+           :make-so-set/string :make-so-set/fixnum :make-so-set/addr
+           :make-so-map/string :make-so-map/fixnum :make-so-map/addr
+           :multiplicative-hash
+           :%so-eq-set-phase1-insert :%so-eq-set-phase2-insert
+           :so-insert :so-delete :so-find
+           :c-so-find/addr
+           :so-key :so-data :so-maplist)
+  (:shadow :endp))
 
 #+sb-fasteval
-(defpackage "SB-INTERPRETER"
+(defpackage :sb-interpreter
   (:documentation "internal: a new EVAL implementation with semantic preprocessing.")
-  (:use "CL" "SB-KERNEL" "SB-EXT" "SB-INT")
-  (:import-from "SB-C"
-                "PARSE-EVAL-WHEN-SITUATIONS"
-                "*LEXENV*")
-  (:import-from "SB-ALIEN" "%HEAP-ALIEN" "ALIEN-VALUE")
-  (:import-from "SB-KERNEL" "%%TYPEP")
-  (:export "BASIC-ENV"
-           "ENV-POLICY"
-           "EVAL-IN-ENVIRONMENT"
-           "FIND-LEXICAL-FUN"
-           "FIND-LEXICAL-VAR"
-           "FUN-LAMBDA-EXPRESSION"
-           "FUN-LAMBDA-LIST"
-           "FUN-PROTO-FN"
-           "FUN-SOURCE-LOCATION"
-           "%FUN-FTYPE"
-           "LEXENV-FROM-ENV"
-           "LIST-LOCALS"
-           "PROTO-FN-DOCSTRING"
-           "PROTO-FN-NAME"
-           "PROTO-FN-PRETTY-ARGLIST"
-           "TYPE-CHECK"))
+  (:use "CL" :sb-kernel :sb-ext :sb-int)
+  (:import-from :sb-c
+                :parse-eval-when-situations
+                :*lexenv*)
+  (:import-from :sb-alien :%heap-alien :alien-value)
+  (:import-from :sb-kernel :%%typep)
+  (:export :basic-env
+           :env-policy
+           :eval-in-environment
+           :find-lexical-fun
+           :find-lexical-var
+           :fun-lambda-expression
+           :fun-lambda-list
+           :fun-proto-fn
+           :fun-source-location
+           :%fun-ftype
+           :lexenv-from-env
+           :list-locals
+           :proto-fn-docstring
+           :proto-fn-name
+           :proto-fn-pretty-arglist
+           :type-check))

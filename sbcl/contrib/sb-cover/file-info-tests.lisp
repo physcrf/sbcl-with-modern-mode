@@ -1,6 +1,6 @@
 ;;;; Tests that we compute the right character-by-character state
 
-(in-package "SB-COVER-TEST")
+(in-package "sb-cover-test")
 
 (sb-cover:clear-coverage)
 

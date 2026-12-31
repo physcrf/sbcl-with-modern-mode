@@ -11,10 +11,10 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(defpackage "CLOS-METHOD-COMBINATION-REDEFINITION"
-  (:use "COMMON-LISP" "TEST-UTIL"))
+(defpackage "clos-method-combination-redefinition"
+  (:use "common-lisp" "test-util"))
 
-(in-package "CLOS-METHOD-COMBINATION-REDEFINITION")
+(in-package "clos-method-combination-redefinition")
 
 ;;;; long-form method combination redefinition
 

@@ -73,10 +73,10 @@ expect_clean_compile $tmpfilename
 # name is exported.
 
 cat > $tmpfilename <<EOF
-    (defpackage "INT"
-      (:use "CL")
-      (:export "EX"))
-    (in-package "INT")
+    (defpackage "int"
+      (:use "cl")
+      (:export "ex"))
+    (in-package "int")
     (defclass ex ()
       ((a-slot :initarg :a-slot)))
     (in-package :cl-user)

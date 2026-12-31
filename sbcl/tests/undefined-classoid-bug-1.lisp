@@ -1,4 +1,4 @@
-(in-package "CL-USER")
+(in-package "cl-user")
 
 (defun a-struct-referencer-1 (struct)
   (a-struct-slot struct))

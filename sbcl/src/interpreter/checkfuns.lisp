@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-INTERPRETER")
+(in-package :sb-interpreter)
 
 ;;; The same as TYPE-ERROR but also show the variable name.
 (define-condition interpreter-type-error (type-error)

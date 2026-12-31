@@ -70,7 +70,7 @@
   (map 'vector #'string
        (remove 0 (sb-impl::symtbl-cells
                   (sb-impl::package-internal-symbols
-                   (find-package "SB-C"))))))
+                   (find-package "sb-c"))))))
 
 (with-test (:name :member-type-hash-mixer)
   ;; not really a test of the mixer, just that we don't try

@@ -85,7 +85,7 @@
     (() (condition 'type-error)))
   (assert (= (min 10 11) 10))
   (checked-compile-and-assert (:allow-warnings t :allow-style-warnings t)
-      '(lambda () (min (find-package "CL") -5.0))
+      '(lambda () (min (find-package "cl") -5.0))
     (() (condition 'type-error)))
   (assert (= (min 5.0 -3) -3))
   (checked-compile-and-assert (:allow-warnings t :allow-style-warnings t)

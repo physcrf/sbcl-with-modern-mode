@@ -13,7 +13,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; ANSI limits on compilation
 ;;; On AMD64 we prefer to use the ECX (not RCX) register,

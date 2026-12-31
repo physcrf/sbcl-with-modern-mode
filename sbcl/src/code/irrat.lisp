@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 ;;;; miscellaneous constants, utility functions, and macros
 
@@ -38,9 +38,9 @@
            (let* ((name (if f
                             (format nil "~af" dname)
                             dname))
-                  (function (symbolicate "%" (string-upcase name)))
+                  (function (symbolicate "%" name))
                   (args (loop for i below num-args
-                              collect (intern (format nil "ARG~D" i))))
+                              collect (intern (format nil "arg~d" i))))
                   (type (if f
                             'single-float
                             'double-float))
@@ -48,7 +48,7 @@
                     (cond
                       #-libmf
                       (f
-                       `(coerce (,(symbolicate "%" (string-upcase dname))
+                       `(coerce (,(symbolicate "%" dname)
                                  ,@(loop for arg in args
                                          collect `(coerce ,arg 'double-float)))
                                 'single-float))

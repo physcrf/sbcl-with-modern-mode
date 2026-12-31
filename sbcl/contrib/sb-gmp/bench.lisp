@@ -1,4 +1,4 @@
-(defpackage :sb-gmp-bench (:use "COMMON-LISP"))
+(defpackage :sb-gmp-bench (:use "common-lisp"))
 
 (in-package :sb-gmp-bench)
 

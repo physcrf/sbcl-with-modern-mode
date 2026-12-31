@@ -10,14 +10,14 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-X86-64-ASM")
+(in-package :sb-x86-64-asm)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   ;; Imports from this package into SB-VM
   (import '(negate-condition
             imm32-p
             ea-p ea-base ea-index size-nbyte alias-p
-            ea ea-disp rip-relative-ea) "SB-VM")
+            ea ea-disp rip-relative-ea) :sb-vm)
   (import 'sb-assem::&prefix)
   ;; Imports from SB-VM into this package
   #+sb-simd-pack-256
@@ -2486,14 +2486,14 @@
     (let ((fields `(,@(when prefix `((prefix ,prefix)))
                     (op ,opcode)
                     ,@more-fields)))
-      `((:printer ,(if prefix (symbolicate "EXT-" inst-format-stem) inst-format-stem)
+      `((:printer ,(if prefix (symbolicate "ext-" inst-format-stem) inst-format-stem)
                   ,fields ,@(if printer `(',printer))))))
   (defun 2byte-sse-inst-printer (inst-format-stem prefix op1 op2 &key more-fields printer)
     (let ((fields `(,@(when prefix `((prefix, prefix)))
                     (op1 ,op1)
                     (op2 ,op2)
                     ,@more-fields)))
-      `((:printer ,(if prefix (symbolicate "EXT-" inst-format-stem) inst-format-stem)
+      `((:printer ,(if prefix (symbolicate "ext-" inst-format-stem) inst-format-stem)
                   ,fields ,@(if printer `(',printer)))))))
 
 (defun emit-sse-inst (segment dst src prefix opcode
@@ -2548,7 +2548,7 @@
        `(progn
           ;; Some code in the wild uses the old separate instructions
           ;; for immediates.
-          (define-instruction-macro ,(symbolicate name "-IMM") (&rest args)
+          (define-instruction-macro ,(symbolicate name "-imm") (&rest args)
             `(inst ,',name ,@args))
           (define-instruction ,name (segment dst/src src/imm)
             ,@(sse-inst-printer 'xmm-imm #x66 opcode :more-fields `((/i ,/i)))
@@ -2726,7 +2726,7 @@
 
 (macrolet ((define-xmm-shuffle-sse-inst (name prefix opcode n-bits radix)
                (let ((shuffle-pattern
-                      (intern (format nil "SSE-SHUFFLE-PATTERN-~D-~D"
+                      (intern (format nil "sse-shuffle-pattern-~d-~d"
                                       n-bits radix))))
                  `(define-instruction ,name (segment dst src pattern)
                     ,@(sse-inst-printer

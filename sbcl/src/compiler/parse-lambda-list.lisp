@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (declaim (special *lexenv*))
 
@@ -1126,12 +1126,12 @@
                ;; list again, that's when any warning(s) will be issued.
                :context :macro :silent t))
              ((outer-decls decls) (extract-var-decls decls (append env whole)))
-             (ll-env (when (eq envp t) (or env (list (make-symbol "ENV")))))
+             (ll-env (when (eq envp t) (or env (list (make-symbol "env")))))
              ;; We want a hidden WHOLE arg for the lambda - not the user's -
              ;; in case one was present and declared IGNORE.
              ;; Conversely, if the user asks for &WHOLE, doesn't use it,
              ;; and doesn't declare it ignored, that deserves a warning.
-             (ll-whole (make-symbol "EXPR"))
+             (ll-whole (make-symbol "expr"))
              ;; Then bind the user's WHOLE from the lambda's.
              (ll-aux
               (append (when (and (eq envp :ignore) env) `((,(car env) nil)))

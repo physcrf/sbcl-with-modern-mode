@@ -3,7 +3,7 @@
 (defstruct xxx yyy)
 
 (macrolet ((test (init op)
-             `(with-test (:name (:cas :basics ,(intern (symbol-name op) "KEYWORD")))
+             `(with-test (:name (:cas :basics ,(intern (symbol-name op) "keyword")))
                 (let ((x ,init)
                       (y (list 'foo))
                       (z (list 'bar)))
@@ -152,16 +152,16 @@
     (assert (= (- (ash 1 sb-vm:n-word-bits) 2) (box-word box)))))
 
 (with-test (:name :cas-raw-instance-ref-word
-            :implemented-on (:vop-existsp "SB-KERNEL:%RAW-INSTANCE-CAS/WORD"))
+            :implemented-on (:vop-existsp "sb-kernel:%raw-instance-cas/word"))
   (let ((foo (make-box :word 42)))
     ;; basic smoke test - not checking for atomicity or anything
     (assert (eql (cas (box-word foo) 42 43) 42))
     (assert (eql (cas (box-word foo) 43 44) 43))))
 
 (with-test (:name :atomic-incf-full-call-lp1381867
-            :implemented-on (:vop-existsp "SB-KERNEL:%RAW-INSTANCE-ATOMIC-INCF/WORD"))
+            :implemented-on (:vop-existsp "sb-kernel:%raw-instance-atomic-incf/word"))
   ;; contortions to avoid reader errors
-  (let* ((%riai/w (intern "%RAW-INSTANCE-ATOMIC-INCF/WORD" "SB-KERNEL"))
+  (let* ((%riai/w (intern "%raw-instance-atomic-incf/word" "sb-kernel"))
          (form
           `(locally
             ;; Rebind %RAW-INSTANCE-ATOMIC-INCF/WORD as a local
@@ -560,7 +560,7 @@
         2))
     (assert (eql (slot-value x 'a) 3))))
 
-(in-package "SB-VM")
+(in-package "sb-vm")
 
 ;;; This file defines a structure, so is an 'impure' test
 (defstruct my-struct
@@ -638,8 +638,8 @@
         ;;  1. it was using a :dword move where it should have used a :qword
         ;;  2. it was emitting constants as bignums instead of inline raw constants
         (macrolet ((test (signedp nbits newval
-                          &aux (ref (symbolicate (if signedp "SIGNED-" "")
-                                                 "SAP-REF-" nbits))
+                          &aux (ref (symbolicate (if signedp "signed-" "")
+                                                 "sap-ref-" nbits))
                                (init (if signedp -1
                                          (ldb (byte nbits 0) most-positive-word))))
                      `(progn

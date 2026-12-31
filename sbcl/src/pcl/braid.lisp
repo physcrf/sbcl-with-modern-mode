@@ -29,7 +29,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (defun !bootstrap-accessor-definitions (early-p)
   (let ((*early-p* early-p))

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; register specs
 
@@ -125,7 +125,7 @@
 
 (macrolet ((defreg (name offset size)
              (declare (ignore size))
-             `(defconstant ,(symbolicate name "-OFFSET") ,offset))
+             `(defconstant ,(symbolicate name "-offset") ,offset))
            ;; Define general-purpose regs in a more concise way, as we seem
            ;; to (redundantly) want each register's offset for dword and qword
            ;; even though the value of the constant is the same.
@@ -138,7 +138,7 @@
                       (let ((i -1))
                         (map 'list
                              (lambda (x)
-                               `(defconstant ,(symbolicate x "-OFFSET") ,(incf i)))
+                               `(defconstant ,(symbolicate (string-downcase x) "-offset") ,(incf i)))
                              array))))
                 (defglobal ,offsets-list
                     (remove-if (lambda (x)
@@ -453,15 +453,15 @@
              `(progn
                 ,@(map 'list
                        (lambda (reg-name)
-                         `(defconstant-eqx ,(symbolicate reg-name "-TN")
+                         `(defconstant-eqx ,(symbolicate (string-downcase reg-name) "-tn")
                               (make-random-tn (sc-or-lose ',sc-name) ,(incf i))
                             #'constantly-t))
                        (symbol-value name-array))))
            (def-fpr-tns (sc-name &rest reg-names)
              (collect ((forms))
                (dolist (reg-name reg-names `(progn ,@(forms)))
-                 (let ((tn-name (symbolicate reg-name "-TN"))
-                       (offset-name (symbolicate reg-name "-OFFSET")))
+                 (let ((tn-name (symbolicate (string-downcase reg-name) "-tn"))
+                       (offset-name (symbolicate (string-downcase reg-name) "-offset")))
                    (forms `(defconstant-eqx ,tn-name
                                (make-random-tn (sc-or-lose ',sc-name) ,offset-name)
                              #'constantly-t)))))))
@@ -499,7 +499,7 @@
 ;;; use the corresponding object in RDX-TN.
 (define-load-time-global *register-arg-tns*
   (mapcar (lambda (register-arg-name)
-            (symbol-value (symbolicate register-arg-name "-TN")))
+            (symbol-value (symbolicate register-arg-name "-tn")))
           register-arg-names))
 
 ;;; If value can be represented as an immediate constant, then return

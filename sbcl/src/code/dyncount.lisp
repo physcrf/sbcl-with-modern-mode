@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-DYNCOUNT")
+(in-package :sb-dyncount)
 
 #|
 comments from CMUCL:
@@ -334,8 +334,8 @@ comments from CMUCL:
 (defun compensate-costs (table costs &optional ignore)
   (let ((res (make-hash-table-like table)))
     (dohash ((key value) table :locked t)
-      (unless (or (string-equal key "COUNT-ME")
-                  (member key ignore :test #'string-equal))
+      (unless (or (string= key "count-me")
+                  (member key ignore :test #'string=))
         (let ((cost (gethash key costs)))
           (if cost
               (let* ((count (vop-stats-count value))

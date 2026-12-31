@@ -6,7 +6,7 @@
           (incf count))
         (assert (= count 2))
         (delete-package package))))
-  (make-package "BAR-DRRFL" :use ())
+  (make-package "bar-drrfl" :use ())
   (let ((package (find-package :bar-drrfl))
         (count 0))
     (do-symbols (sym package)

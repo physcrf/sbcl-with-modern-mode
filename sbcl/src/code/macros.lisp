@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 
 ;;;; DEFMACRO
@@ -415,7 +415,7 @@ as symbol macros.
 
 See also the declarations SB-EXT:GLOBAL and SB-EXT:ALWAYS-BOUND."
   (check-designator name 'defglobal)
-  (let ((boundp (make-symbol "BOUNDP")))
+  (let ((boundp (make-symbol "boundp")))
     `(progn
        (eval-when (:compile-toplevel)
          (let ((,boundp (boundp ',name)))
@@ -1316,7 +1316,7 @@ invoked. In that case it will store into PLACE and start over."
       ;; It is not a requirement to evaluate subforms of KEYFORM once only, but it often
       ;; reduces code size to do so, as the update form will take advantage of typechecks
       ;; already performed. (Nor is it _required_ to re-evaluate subforms)
-          (binding* ((switch (make-symbol "SWITCH"))
+          (binding* ((switch (make-symbol "switch"))
                      (retry
                       ;; TODO: consider using the union type simplifier algorithm here
                       `(case-body-error ',name ',keyform ,keyform-value ',expected-type ',keys))
@@ -1689,7 +1689,7 @@ invoked. In that case it will store into PLACE and start over."
   (let ((call `(%print-unreadable-object
                 ,object ,stream (logior (if ,type 1 0) (if ,identity 2 0)))))
     (if body
-        (let ((fun (make-symbol "THUNK")))
+        (let ((fun (make-symbol "thunk")))
           `(dx-flet ((,fun () (progn ,@body))) (,@call #',fun)))
         call)))
 

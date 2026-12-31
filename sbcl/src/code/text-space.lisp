@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-X86-64-ASM")
+(in-package :sb-x86-64-asm)
 
 #+immobile-code
 (defun sb-vm::collect-immobile-code-relocs ()

@@ -1,8 +1,8 @@
-(defpackage "PACKAGE-CTOR-BUG"
-  (:use "CL")
-  (:export "TEST"))
+(defpackage "package-ctor-bug"
+  (:use "cl")
+  (:export "test"))
 
-(in-package "PACKAGE-CTOR-BUG")
+(in-package "package-ctor-bug")
 
 (defclass fooass ()
   ((flot :initarg :flot :reader flot)))

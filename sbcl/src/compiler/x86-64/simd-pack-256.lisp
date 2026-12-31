@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun ea-for-avx-stack (tn &optional (base rbp-tn))
   (ea (frame-byte-offset (+ (tn-offset tn) 3)) base))
@@ -84,7 +84,7 @@
   (int-avx2-reg single-avx2-reg double-avx2-reg))
 
 (macrolet ((define-move-from-avx2 (type tag &rest scs)
-             (let ((name (symbolicate "MOVE-FROM-AVX2/" type)))
+             (let ((name (symbolicate "move-from-avx2/" type)))
                `(progn
                   (define-allocator (,name)
                     (:args (x :scs ,scs))

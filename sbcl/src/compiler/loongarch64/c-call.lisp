@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defconstant-eqx c-saved-registers
   `(1 ,@(loop for i from 22 to 31 collect i))

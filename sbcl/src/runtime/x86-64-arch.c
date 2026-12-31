@@ -72,7 +72,7 @@ static void xgetbv(unsigned *eax, unsigned *edx)
             : "c" (0));
 }
 
-#define VECTOR_FILL_T "VECTOR-FILL/T"
+#define VECTOR_FILL_T "vector-fill/t"
 static const int vector_fill_offset_to_check = 0x58;
 static const int vector_fill_offset_to_poke  = 0x5F;
 static const unsigned char vector_fill_expect_bytes[] = {
@@ -176,7 +176,7 @@ void tune_asm_routines_for_microarch(void)
 
 #ifdef LISP_FEATURE_WIN32
     extern void set_up_win64_seh_thunk(lispobj*);
-    set_up_win64_seh_thunk((lispobj*)get_asm_routine_by_name("SEH-TRAMPOLINE", 0));
+    set_up_win64_seh_thunk((lispobj*)get_asm_routine_by_name("seh-trampoline", 0));
 #endif
 
     unsigned char* asm_routine = (void*)get_asm_routine_by_name(VECTOR_FILL_T, 0);
@@ -207,7 +207,7 @@ void tune_asm_routines_for_microarch(void)
    instructions that don't exist on some cpu family members */
 void untune_asm_routines_for_microarch(void)
 {
-    char* jmp_inst = get_asm_routine_by_name("SEH-TRAMPOLINE", 0) + 8;
+    char* jmp_inst = get_asm_routine_by_name("seh-trampoline", 0) + 8;
     char* indirect_addr = jmp_inst + 6 + (int32_t)UNALIGNED_LOAD32(jmp_inst+2);
     memset(indirect_addr - 16, 0, 24); // erase foreign data
     asm_routine_poke(VECTOR_FILL_T, vector_fill_offset_to_poke,

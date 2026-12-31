@@ -174,9 +174,9 @@
      for n-ops from 2 to 4
      do (dotimes (bitmask (ash 1 n-ops))
           (let* ((ops (coerce (loop for i below n-ops
-                                    collect (if (logbitp i bitmask) #\D #\A))
+                                    collect (if (logbitp i bitmask) #\d #\a))
                               'string))
-                 (accessor (sb-int:symbolicate "C" ops "R"))
+                 (accessor (sb-int:symbolicate "c" ops "r"))
                  (tree (maketree n-ops))
                  (left (car tree))
                  (right (cdr tree)))

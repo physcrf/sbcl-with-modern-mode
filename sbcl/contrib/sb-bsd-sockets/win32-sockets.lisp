@@ -40,7 +40,7 @@
 (macrolet
     ((define-socket-fd-arg-routines (&rest names)
        (flet ((make-definition (name)
-                (let ((deprecated-name (sb-int:symbolicate "WIN32-" name)))
+                (let ((deprecated-name (sb-int:symbolicate "win32-" name)))
                   `(sb-int:define-deprecated-function
                        :early "1.2.10" ,deprecated-name (,name)
                        (handle &rest options)

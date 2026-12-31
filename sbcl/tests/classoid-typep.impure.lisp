@@ -16,12 +16,12 @@
 ;;; Not to mention, I think anonymous classes have a whole
 ;;; bunch of other problems.
 (defun make-test-object ()
-  (let ((*package* (make-package "TEST" :use '("CL"))))
+  (let ((*package* (make-package "test" :use '("cl"))))
     ;; The following magic incantation will leave *THING* holding
     ;; an instance of FOO whose LAYOUT-INVALID slot is T.
     ;; There may be other ways that this happens,
     ;; but exactly how it happens is irrelevant.
-    (proclaim (list 'special (intern "*THING*")))
+    (proclaim (list 'special (intern "*thing*")))
     (eval
      (read-from-string
       "(progn
@@ -55,11 +55,11 @@
       (values result1 result2))))
 
 (defun run-classoid-typep-test (n-iterations &aux (failures 0))
-  (when (find-package "TEST")
-    (delete-package "TEST"))
+  (when (find-package "test")
+    (delete-package "test"))
   (loop for iteration below n-iterations
         do (let ((object (make-test-object)))
-             (delete-package "TEST")
+             (delete-package "test")
              (multiple-value-bind (a b)
                  (concurrent-classoid-typep object)
                (when (or (eq a :fail) (eq b :fail))

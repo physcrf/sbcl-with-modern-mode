@@ -1,4 +1,4 @@
-(in-package "SB-COLD")
+(in-package :sb-cold)
 
 (declaim (optimize debug))
 
@@ -155,6 +155,7 @@
   `(with-standard-io-syntax
      (let ((*readtable* (copy-readtable))
            (*print-readably* nil)
+           (*print-case* :downcase)
            (*print-pretty* t))
        ,@body)))
 
@@ -1152,5 +1153,5 @@ Used to look up block data.")
   (with-output-lisp-expr-file (*standard-output* "block-ranges")
     (prin1 (car *blocks*)))
   (with-output-lisp-expr-file (*standard-output* "block-names")
-    (format t "#(~{:~A~^~%  ~})" (cdr *blocks*)))
+    (format t "#(~{:~A~^~%  ~})" (mapcar #'string-downcase (cdr *blocks*))))
   (values))

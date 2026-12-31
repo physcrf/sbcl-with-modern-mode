@@ -14,7 +14,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; Return T if FUN names a DEFSTRUCT slot accessor that we should
 ;;; transform from SETF into %INSTANCE-SET directly - bypassing
@@ -99,7 +99,7 @@
                                (apply expander call-args environment newvals)
                                `(,fname ,@call-args)))))))
               (awhen (transformable-struct-setf-p form environment)
-                (let ((instance (make-symbol "OBJ"))
+                (let ((instance (make-symbol "obj"))
                       (vals (newvals 1)))
                   (return-from retry
                     (values (list instance) (list (cadr form)) vals
@@ -347,7 +347,7 @@
   property was present, NIL if not."
   (multiple-value-bind (temps vals newval setter getter)
       (get-setf-expansion place env)
-    (let* ((flag (make-symbol "FLAG"))
+    (let* ((flag (make-symbol "flag"))
            (body `(multiple-value-bind (,(car newval) ,flag)
               ;; See ANSI 5.1.3 for why we do out-of-order evaluation
                       (truly-the (values list boolean)
@@ -416,8 +416,8 @@
              (args (append required
                            (mapcar (lambda (x) (if (listp x) (car x) x))
                                    optional)))
-             (place (make-symbol "PLACE"))
-             (env (make-symbol "ENV")))
+             (place (make-symbol "place"))
+             (env (make-symbol "env")))
     `(sb-xc:defmacro ,name (,place ,@lambda-list &environment ,env)
        ,@(when doc-string (list (the string doc-string)))
        (expand-rmw-macro ',function '() ,place

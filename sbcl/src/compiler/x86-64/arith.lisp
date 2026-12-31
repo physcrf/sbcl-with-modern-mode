@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 ;;; For data collection so we can decide what to store in +POPULAR-RAW-CONSTANTS+.
@@ -229,7 +229,7 @@
                                unsigned=>unsigned c/unsigned=>unsigned)
 
              `(progn
-                (define-vop (,(symbolicate translate "/FIXNUM=>FIXNUM")
+                (define-vop (,(symbolicate translate "/fixnum=>fixnum")
                              fixnum-binop)
                   (:translate ,translate)
                   (:generator 2
@@ -248,7 +248,7 @@
                                   (t
                                    (move r x)
                                    (inst ,op r (constantize fy)))))))))
-                (define-vop (,(symbolicate translate "/SIGNED=>SIGNED")
+                (define-vop (,(symbolicate translate "/signed=>signed")
                              signed-binop)
                   (:translate ,translate)
                   (:generator ,(1+ untagged-penalty)
@@ -268,7 +268,7 @@
                                  (inst ,op r (constantize y))))))))
                 (define-vop (,(symbolicate ""
                                            translate
-                                           "/UNSIGNED=>UNSIGNED")
+                                           "/unsigned=>unsigned")
                              unsigned-binop)
                   (:translate ,translate)
                   (:generator ,(1+ untagged-penalty)
@@ -3526,7 +3526,7 @@
 ;;;
 (macrolet
     ((define-fastrem (bits opsize
-                           &aux (name (symbolicate "FASTREM-" bits)))
+                           &aux (name (symbolicate "fastrem-" bits)))
        `(define-vop (,name)
           (:translate ,name)
           (:args (dividend :scs (unsigned-reg) :target rax)
@@ -3547,7 +3547,7 @@
   (define-fastrem 32 :dword)
   (define-fastrem 64 :qword))
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defknown %lea (integer integer (member 1 2 4 8 16) (signed-byte 64))
   integer
@@ -3557,7 +3557,7 @@
 (defun %lea (base index scale disp)
   (+ base (* index scale) disp))
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (define-vop (%lea/unsigned=>unsigned)
   (:translate %lea)
@@ -3874,8 +3874,8 @@
                                         /unsigned -c/unsigned)
                         for cost in '(4 3 6 5 6 5)
                         collect
-                        `(define-vop (,(symbolicate "LOGTEST" suffix)
-                                      ,(symbolicate "CONDITIONAL" suffix))
+                        `(define-vop (,(symbolicate "logtest" suffix)
+                                      ,(symbolicate "conditional" suffix))
                            (:translate logtest)
                            (:conditional :ne)
                            (:arg-refs x-ref)
@@ -4199,13 +4199,13 @@
                        (/unsigned 6)
                        (-c/unsigned 5 nil t))
                   for fixnump = (eq suffix '-c/fixnum)
-                  for name = (symbolicate "IF-" tran suffix)
+                  for name = (symbolicate "if-" tran suffix)
                   collect
                   (flet ((fix (n)
                            (if fixnump
                                `(fixnumize ,n)
                                n)))
-                    `(define-vop (,name ,(symbolicate "CONDITIONAL"  suffix))
+                    `(define-vop (,name ,(symbolicate "conditional"  suffix))
                        (:translate ,tran)
                        (:vop-var vop)
                        (:conditional)
@@ -4595,18 +4595,18 @@
          (:translate ,function))))
 
 (macrolet ((def (name)
-             (let ((fun64   (symbolicate name "-MOD64"))
-                   (funfx   (symbolicate name "-MODFX"))
-                   (vopu    (symbolicate name "/UNSIGNED=>UNSIGNED"))
-                   (vopcu   (symbolicate name "-C/UNSIGNED=>UNSIGNED"))
-                   (vopf    (symbolicate name "/FIXNUM=>FIXNUM"))
-                   (vopcf   (symbolicate name "-C/FIXNUM=>FIXNUM"))
-                   (vop64u  (symbolicate name "-MOD64/WORD=>UNSIGNED"))
-                   (vop64f  (symbolicate name "-MOD64/FIXNUM=>FIXNUM"))
-                   (vop64cu (symbolicate name "-MOD64-C/WORD=>UNSIGNED"))
-                   (vop64cf (symbolicate name "-MOD64-C/FIXNUM=>FIXNUM"))
-                   (vopfxf  (symbolicate name "-MODFX/FIXNUM=>FIXNUM"))
-                   (vopfxcf (symbolicate name "-MODFX-C/FIXNUM=>FIXNUM")))
+             (let ((fun64   (symbolicate name "-mod64"))
+                   (funfx   (symbolicate name "-modfx"))
+                   (vopu    (symbolicate name "/unsigned=>unsigned"))
+                   (vopcu   (symbolicate name "-c/unsigned=>unsigned"))
+                   (vopf    (symbolicate name "/fixnum=>fixnum"))
+                   (vopcf   (symbolicate name "-c/fixnum=>fixnum"))
+                   (vop64u  (symbolicate name "-mod64/word=>unsigned"))
+                   (vop64f  (symbolicate name "-mod64/fixnum=>fixnum"))
+                   (vop64cu (symbolicate name "-mod64-c/word=>unsigned"))
+                   (vop64cf (symbolicate name "-mod64-c/fixnum=>fixnum"))
+                   (vopfxf  (symbolicate name "-modfx/fixnum=>fixnum"))
+                   (vopfxcf (symbolicate name "-modfx-c/fixnum=>fixnum")))
                (declare (ignore vop64cf)) ; maybe someone will want it some day
                `(progn
                   (define-modular-fun ,fun64 (x y) ,name :untagged nil 64)
@@ -4637,7 +4637,7 @@
 (define-modular-fun %negate-modfx (x) %negate :tagged t #.n-fixnum-bits)
 (define-vop (%negate-modfx negate/fixnum)
   (:translate %negate-modfx))
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defknown sb-vm::%lea-mod64 (integer integer (member 1 2 4 8) (signed-byte 64))
   (unsigned-byte 64)
@@ -4684,7 +4684,7 @@
       ;; constant SCALE and DISP.
       (mask-signed-field fixnum-width (+ base (* index scale) disp)))))
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (define-vop (%lea-mod64/unsigned=>unsigned
              %lea/unsigned=>unsigned)
@@ -5827,7 +5827,7 @@
          ((lo-x hi-x) :scs (signed-128-reg)))
   (:arg-types unsigned-num signed-byte-128))
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defun *-transformer (y node fun)
   (cond

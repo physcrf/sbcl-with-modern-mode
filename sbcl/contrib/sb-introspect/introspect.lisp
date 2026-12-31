@@ -25,35 +25,35 @@
 ;;; 4) FIXMEs
 
 (defpackage :sb-introspect
-  (:use "CL" "SB-KERNEL" "SB-INT")
-  (:import-from "SB-VM" "PRIMITIVE-OBJECT-SIZE")
-  (:shadow "VALID-FUNCTION-NAME-P")
-  (:export "ALLOCATION-INFORMATION"
-           "FUNCTION-ARGLIST"
-           "FUNCTION-LAMBDA-LIST"
-           "FUNCTION-TYPE"
-           "METHOD-COMBINATION-LAMBDA-LIST"
-           "DEFTYPE-LAMBDA-LIST"
-           "VALID-FUNCTION-NAME-P"
-           "FIND-DEFINITION-SOURCE"
-           "FIND-DEFINITION-SOURCES-BY-NAME"
-           "DEFINITION-SOURCE"
-           "DEFINITION-SOURCE-PATHNAME"
-           "DEFINITION-SOURCE-FORM-PATH"
-           "DEFINITION-SOURCE-FORM-NUMBER"
-           "DEFINITION-SOURCE-CHARACTER-OFFSET"
-           "DEFINITION-SOURCE-FILE-WRITE-DATE"
-           "DEFINITION-SOURCE-PLIST"
-           "FIND-FUNCTION-CALLEES"
-           "FIND-FUNCTION-CALLERS"
-           "MAP-ROOT"
-           "WHO-BINDS"
-           "WHO-CALLS"
-           "WHO-REFERENCES"
-           "WHO-SETS"
-           "WHO-MACROEXPANDS"
-           "WHO-SPECIALIZES-DIRECTLY"
-           "WHO-SPECIALIZES-GENERALLY"))
+  (:use "cl" "sb-kernel" "sb-int")
+  (:import-from "sb-vm" "primitive-object-size")
+  (:shadow "valid-function-name-p")
+  (:export "allocation-information"
+           "function-arglist"
+           "function-lambda-list"
+           "function-type"
+           "method-combination-lambda-list"
+           "deftype-lambda-list"
+           "valid-function-name-p"
+           "find-definition-source"
+           "find-definition-sources-by-name"
+           "definition-source"
+           "definition-source-pathname"
+           "definition-source-form-path"
+           "definition-source-form-number"
+           "definition-source-character-offset"
+           "definition-source-file-write-date"
+           "definition-source-plist"
+           "find-function-callees"
+           "find-function-callers"
+           "map-root"
+           "who-binds"
+           "who-calls"
+           "who-references"
+           "who-sets"
+           "who-macroexpands"
+           "who-specializes-directly"
+           "who-specializes-generally"))
 
 (in-package :sb-introspect)
 (eval-when (:compile-toplevel :load-toplevel :execute)
@@ -188,7 +188,7 @@ the moral equivalent of
                             sd)
                            (t
                             (let ((accessor-name (intern
-                                                  (format nil "~A~A" conc-name
+                                                  (format nil "~a~a" conc-name
                                                           (first sd)))))
                               (push `(setf (documentation ',accessor-name
                                                           'function)

@@ -1,12 +1,12 @@
 (defparameter run-tests::*allowed-inputs* :any)
 (require :sb-cover)
 
-(defpackage "SB-COVER-TEST"
+(defpackage "sb-cover-test"
   (:export
-   "*OUTPUT-DIRECTORY*" "*SOURCE-DIRECTORY*"
-   "COMPILE-LOAD" "GET-STATES" "REPORT" "REPORT-EXPECT-FAILURE" "SOURCE-PATHNAME"
-   "SOURCE-RECORDING-READTABLE")
-  (:use "CL"))
+   "*output-directory*" "*source-directory*"
+   "compile-load" "get-states" "report" "report-expect-failure" "source-pathname"
+   "source-recording-readtable")
+  (:use "cl"))
 
 (defvar sb-cover-test:*output-directory*)
 (defparameter sb-cover-test:*source-directory* (truename #p"../contrib/sb-cover/"))

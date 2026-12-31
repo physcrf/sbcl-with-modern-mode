@@ -1,4 +1,4 @@
-(in-package "SB-ROTATE-BYTE")
+(in-package "sb-rotate-byte")
 
 
 ;;; 32-bit rotates

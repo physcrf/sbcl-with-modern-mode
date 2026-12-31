@@ -40,13 +40,13 @@
   ;; though this is not technically a requirement.
   (let ((ht (make-hash-table :test 'eq :size 128)))
     (assert (not (sb-impl::flat-hash-table-p ht)))
-    (setf (gethash (make-symbol "GOO") ht) 1)
+    (setf (gethash (make-symbol "goo") ht) 1)
     (assert (is-address-sensitive ht)))
   ;; EQUAL tables don't use SYMBOL-HASH
   (dolist (test '(eql equalp))
     (let ((ht (make-hash-table :test test :size 128)))
       (assert (not (sb-impl::flat-hash-table-p ht)))
-      (setf (gethash (make-symbol "GOO") ht) 1)
+      (setf (gethash (make-symbol "goo") ht) 1)
       (assert (not (is-address-sensitive ht))))))
 
 (defclass ship () ())

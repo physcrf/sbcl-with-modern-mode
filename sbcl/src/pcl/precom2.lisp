@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (macrolet ((precompile-random-code-segments (&optional system)
              `(progn
@@ -32,7 +32,7 @@
                 (precompile-ctors))))
   (precompile-random-code-segments pcl))
 
-(push '("SB-PCL" *built-in-classes*) *!removable-symbols*)
+(push '("sb-pcl" *built-in-classes*) *!removable-symbols*)
 
 (defun !system-class-p (x) (typep x 'sb-pcl::system-class))
 

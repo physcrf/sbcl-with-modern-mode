@@ -22,8 +22,8 @@
              (format t "~a ~{~a~^ ~}~%" string args)
              (sleep 5) ;; FIXME: should check if the file was compiled
              (return-from invoke 0))
-           (apply (or (find-symbol string "SB-GROVEL")
-                      (find-symbol (string-downcase string) "SB-GROVEL"))
+           (apply (or (find-symbol string "sb-grovel")
+                      (find-symbol (string-downcase string) "sb-grovel"))
                   args)))
     (let ((c-file (merge-pathnames "runme.c" output))
           (all-headers)

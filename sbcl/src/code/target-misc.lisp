@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; various environment inquiries
 
@@ -219,7 +219,7 @@ the file system."
       (cast-it)))
   ) ; end MACROLET
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defun split-version-string (string)
   (loop with subversion and start = 0

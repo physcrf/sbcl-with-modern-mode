@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-INTERPRETER")
+(in-package :sb-interpreter)
 
 ;;; *APPLYHOOK* works more-or-less as described in CLtL2, which is
 ;;; not at all like the *SELF-APPLYHOOK* that hooks every call
@@ -263,11 +263,11 @@
         (t (handler #'%const object))))
 
 (push
-  (let ((this-pkg (find-package "SB-INTERPRETER")))
-    `("SB-INTERPRETER"
+  (let ((this-pkg #.(find-package :sb-interpreter)))
+    `("sb-interpreter"
       %%eval ; got inlined
       ,@(let (macros)
-          (do-symbols (s "SB-INTERPRETER" macros)
+          (do-symbols (s "sb-interpreter" macros)
             (when (and (eq (symbol-package s) this-pkg)
                        (macro-function s)
                        (not (member s '(defspecial with-subforms do-decl-spec)))) ; for SB-CLTL2

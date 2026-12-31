@@ -116,14 +116,14 @@
 ;; Interns a string designator into the SB-VM package, while gracefully
 ;; handling the case where the symbol is not present.
 (defun find-sc (sc)
-  (or (find-symbol (string sc) "SB-VM")
+  (or (find-symbol (string sc) "sb-vm")
       'sb-vm::descriptor-reg))
 
 ;; Intern all symbols and strings in EXPR that have no home package in the
 ;; SB-VM package.
 (defun find-primitive-type (expr)
   (etypecase expr
-    (string (find-symbol expr "SB-VM"))
+    (string (find-symbol expr "sb-vm"))
     (symbol (if (null (symbol-package expr))
                 (find-primitive-type (symbol-name expr))
                 expr))
@@ -200,11 +200,11 @@
     (let ((simd-pack-type
             (let ((base-type
                     (ecase bits
-                      (128 (find-symbol #+modern "simd-pack" #-modern "SIMD-PACK" "SB-EXT"))
-                      (256 (or (find-symbol #+modern "simd-pack-256" #-modern "SIMD-PACK-256" "SB-EXT")
+                      (128 (find-symbol #+modern "simd-pack" #-modern "simd-pack" "sb-ext"))
+                      (256 (or (find-symbol #+modern "simd-pack-256" #-modern "simd-pack-256" "sb-ext")
                                #-(or x86-64 sb-simd-pack-256)
                                'simd-pack-256))
-                      (512 (or (find-symbol #+modern "simd-pack-512" #-modern "SIMD-PACK-512" "SB-EXT")
+                      (512 (or (find-symbol #+modern "simd-pack-512" #-modern "simd-pack-512" "sb-ext")
                                #-(or x86-64 sb-simd-pack-512)
                                'simd-pack-512)))))
               (cond ((not base-type) 't)
@@ -212,7 +212,7 @@
                     (t `(,base-type ,scalar-record-name))))))
       `(let ((.scalar-record. (find-value-record
                                ',(or scalar-record-name
-                                     (find-symbol #+modern "u64" #-modern "U64")))))
+                                     (find-symbol #+modern "u64" #-modern "u64")))))
          (make-instance 'simd-record
            :name ',name
            :scalar-record .scalar-record.

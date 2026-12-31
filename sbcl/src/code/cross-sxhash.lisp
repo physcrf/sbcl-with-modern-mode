@@ -19,7 +19,7 @@
 ;;; so we define the expression that the compiler will use, and then
 ;;; we paste the expressions into the cross-compilers emulation of our SXHASH.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
 (defun sxhash-fixnum-xform (x)
@@ -70,7 +70,7 @@
         ;; The target's SYMBOL-NAME-HASH for NIL is 0 (it XORs the NIL hash
         ;; slot with NIL itself).  Match that for both ANSI "NIL" and the
         ;; native lowercase "nil".
-        ((string-equal string "NIL") ; :NIL must hash the same as NIL
+        ((string= string "nil") ; :nil must hash the same as nil
          (sb-vm::get-nil-symbol-name-hash))
         (t
          (ldb (byte 32 0) ; discard high bits for 64-bit builds
@@ -110,7 +110,7 @@
     ;; because SXHASH is not the best hasher for that purpose, like say an XSET
     ;; that contains 100 symbols all of whose print names are the same.
     (let ((s (string obj)))
-      (unless (member s '("*" "NIL" "UNSPECIFIED") :test 'string-equal)
+      (unless (member s '("*" "nil" "unspecified") :test 'string=)
         (error "don't call SB-XC:SXHASH on ~S" obj))
       ;; !PACKAGE-COLD-INIT will cross-check this hash
       (return-from sb-xc:sxhash #.(sxhash-symbol-xform 'obj))))

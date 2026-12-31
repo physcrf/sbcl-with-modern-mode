@@ -8,7 +8,7 @@
              (val (symbol-value sym)))
         (when val
           (format t "~&target ~S = ~S~%" sym  val))))))
-(in-package "SB-COLD")
+(in-package :sb-cold)
 #+sbcl (declaim (sb-ext:muffle-conditions sb-ext:compiler-note))
 (progn
   (setf *host-obj-prefix* (if (boundp 'cl-user::*sbcl-host-obj-prefix*)

@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Arenas
 (defmacro thread-current-arena ()
@@ -100,7 +100,7 @@
 
 (defmacro define-primitive-object
           ((name &key lowtag widetag alloc-trans (type t)
-                      (size (symbolicate name "-SIZE")))
+                      (size (symbolicate name "-size")))
            &rest slot-specs)
   (declare (notinline coerce)) ; problem in make-host-2 if inlined
   (collect ((slots) (specials) (constants) (forms) (inits))
@@ -128,7 +128,7 @@
                          options
                          `(#+sb-xc :c-type :rest-p ,@(if (= length 1) '(:length))))))
           (let ((offset-sym (symbolicate name "-" slot-name
-                                         (if rest-p "-OFFSET" "-SLOT"))))
+                                         (if rest-p "-offset" "-slot"))))
             (constants
              `(progn (defconstant ,offset-sym ,offset)
                      (setf (info :variable :kind ',offset-sym) :constant)))
@@ -204,7 +204,7 @@
              (destructuring-bind (sc-name sb-name &rest args) class-spec
                (let* ((sc-number (or (cdr (assoc sc-name fixed-numbers))
                                      (1- (incf index))))
-                      (constant-name (symbolicate sc-name "-SC-NUMBER")))
+                      (constant-name (symbolicate sc-name "-sc-number")))
                  (when (= sc-number negative-immediate-sc-number)
                    (error "sc-number can't be the sames ~a=~a"
                           'negative-immediate-sc-number negative-immediate-sc-number))
@@ -237,7 +237,7 @@
 
 ;;;; stuff for defining reffers and setters
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defun def-reffer (name offset lowtag)
   (let ((fun-info (fun-info-or-lose name)))

@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; an internal tag for marking empty slots, which needs to be defined
 ;;; no later than the compiler-macro for MAPHASH.
@@ -121,10 +121,10 @@ for."
   ;; one or more than one value (it would never need RETURN-MULTIPLE).
   ;; However if the iterator is not let-converted then it is best to return
   ;; a fixed number of values on success or failure.
-  (let ((kvv (make-symbol "KVV"))
-        (lim (make-symbol "LIMIT"))
-        (ind (make-symbol "INDEX"))
-        (step (make-symbol "THUNK")))
+  (let ((kvv (make-symbol "kvv"))
+        (lim (make-symbol "limit"))
+        (ind (make-symbol "index"))
+        (step (make-symbol "thunk")))
     `(let* ((,kvv (hash-table-pairs ,hash-table))
             #+weak-vector-readbarrier (*unweakened-vectors*
                                        (cons ,kvv *unweakened-vectors*))

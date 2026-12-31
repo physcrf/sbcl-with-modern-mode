@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; Instruction-like macros.
 (defmacro move (dst src)
@@ -263,7 +263,7 @@ and
            (inst add.d lip object index))
          (loadw value lip ,offset ,lowtag)))
 
-     (define-vop (,(symbolicate name "-C"))
+     (define-vop (,(symbolicate name "-c"))
        ,@(when translate `((:translate ,translate)))
        (:args (object :scs (descriptor-reg)))
        (:info index)
@@ -290,7 +290,7 @@ and
            (inst add.d lip object index))
          (storew value lip ,offset ,lowtag)))
 
-     (define-vop (,(symbolicate name "-C"))
+     (define-vop (,(symbolicate name "-c"))
        ,@(when translate
            `((:translate ,translate)))
        (:args (object :scs (descriptor-reg))
@@ -327,7 +327,7 @@ and
                     (2 (if signed 'ld.h 'ld.hu))
                     (4 (if signed 'ld.w 'ld.wu)))
                  value lip (- (* ,offset n-word-bytes) ,lowtag))))
-       (define-vop (,(symbolicate name "-C"))
+       (define-vop (,(symbolicate name "-c"))
          ,@(when translate
              `((:translate ,translate)))
          (:args (object :scs (descriptor-reg)))
@@ -366,7 +366,7 @@ and
                       (inst add.d lip object temp))))
            (inst ,(ecase size (1 'st.b) (2 'st.h) (4 'st.w))
                  value lip (- (* ,offset n-word-bytes) ,lowtag))))
-       (define-vop (,(symbolicate name "-C"))
+       (define-vop (,(symbolicate name "-c"))
          ,@(when translate
              `((:translate ,translate)))
          (:args (object :scs (descriptor-reg))
@@ -403,7 +403,7 @@ and
                     `((inst slli.d temp index ,shift)
                       (inst add.d lip object temp))))
            (inst fload ,format value lip (- (* ,offset n-word-bytes) ,lowtag))))
-       (define-vop (,(symbolicate name "-C"))
+       (define-vop (,(symbolicate name "-c"))
          (:note ,note)
          ,@(when translate `((:translate ,translate)))
          (:args (object :scs (descriptor-reg)))
@@ -441,7 +441,7 @@ and
            (inst fstore ,format value lip (- (* ,offset n-word-bytes) ,lowtag))
            ,@(when resultp
                `((unless (location= result value) (inst fmove ,format result value))))))
-       (define-vop (,(symbolicate name "-C"))
+       (define-vop (,(symbolicate name "-c"))
          (:note ,note)
          ,@(when translate `((:translate ,translate)))
          (:args (object :scs (descriptor-reg))
@@ -641,8 +641,8 @@ and
           (let ((a (make-array 64)))
             (dotimes (i 32 a)
               (let ((r (write-to-string i)))
-                (setf (aref a i) (package-symbolicate "SB-VM" "ALLOC-LIST-TO-R" r)
-                      (aref a (+ i 32)) (package-symbolicate "SB-VM" "ALLOC-TO-R" r)))))
+                (setf (aref a i) (package-symbolicate :sb-vm "alloc-list-to-r" r)
+                      (aref a (+ i 32)) (package-symbolicate :sb-vm "alloc-to-r" r)))))
           t)
         (if (eq type 'list) tn-offset (+ tn-offset 32))))
 

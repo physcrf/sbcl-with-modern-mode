@@ -5,7 +5,7 @@
                              &body conversions)
   (let ((designator-type `(or ,@(mapcar #'car conversions)))
         (designator-name
-         (sb-int:package-symbolicate #.*package* name "-DESIGNATOR"))
+         (sb-int:package-symbolicate #.*package* name "-designator"))
         (name (intern (symbol-name name) :sb-posix)))
     `(progn
        (deftype ,name ()

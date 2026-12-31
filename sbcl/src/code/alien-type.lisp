@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (sb-xc:defstruct (alien-value (:copier nil) (:constructor %sap-alien (sap type)))
   (sap nil :type sb-sys:system-area-pointer)

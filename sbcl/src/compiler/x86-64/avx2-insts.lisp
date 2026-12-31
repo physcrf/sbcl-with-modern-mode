@@ -1,4 +1,4 @@
-(in-package "SB-X86-64-ASM")
+(in-package :sb-x86-64-asm)
 
 (define-arg-type k-vvvv-reg
   :prefilter #'invert-4
@@ -213,15 +213,15 @@
                                           &key default-printer include)
                                          &body arg-specs)
   `(progn
-     (define-instruction-format (,(symbolicate "VEX2-" format-name) (+ 16 ,length-in-bits)
+     (define-instruction-format (,(symbolicate "vex2-" format-name) (+ 16 ,length-in-bits)
                                   :include ,(if include
-                                                (symbolicate "VEX2-" include)
+                                                (symbolicate "vex2-" include)
                                                 'vex2)
                                   :default-printer ,default-printer)
          ,@(subst 16 'start arg-specs))
-     (define-instruction-format (,(symbolicate "VEX3-" format-name) (+ 24 ,length-in-bits)
+     (define-instruction-format (,(symbolicate "vex3-" format-name) (+ 24 ,length-in-bits)
                                   :include ,(if include
-                                                (symbolicate "VEX3-" include)
+                                                (symbolicate "vex3-" include)
                                                 'vex3)
                                   :default-printer ,default-printer)
          ,@(subst 24 'start arg-specs))))
@@ -357,9 +357,9 @@
 (defmacro define-evex-instruction-format ((format-name length-in-bits
                                            &key default-printer include)
                                           &body arg-specs)
-  `(define-instruction-format (,(symbolicate "EVEX-" format-name) (+ 32 ,length-in-bits)
+  `(define-instruction-format (,(symbolicate "evex-" format-name) (+ 32 ,length-in-bits)
                                :include ,(if include
-                                             (symbolicate "EVEX-" include)
+                                             (symbolicate "evex-" include)
                                              'evex)
                                :default-printer ,default-printer)
      ,@(subst 32 'start arg-specs)))
@@ -783,7 +783,7 @@ REG is the source (encoded in ModR/M.r/m).
                               (:byte  'sized-byte-reg/mem)
                               (:sized 'sized-reg/mem))))))
                   ,@more-fields))
-        (inst-format (symbolicate "EVEX-" inst-format-stem)))
+        (inst-format (symbolicate "evex-" inst-format-stem)))
     (list `(:printer ,inst-format ,fields
                      ,@(cond (printer
                               `(',printer))
@@ -823,9 +823,9 @@ REG is the source (encoded in ModR/M.r/m).
                     ,@more-fields))
           (inst-formats (if (or (eql w 1)
                                 (/= opcode-prefix #x0f))
-                            (list (symbolicate "VEX3-" inst-format-stem))
-                            (list (symbolicate "VEX2-" inst-format-stem)
-                                  (symbolicate "VEX3-" inst-format-stem)))))
+                            (list (symbolicate "vex3-" inst-format-stem))
+                            (list (symbolicate "vex2-" inst-format-stem)
+                                  (symbolicate "vex3-" inst-format-stem)))))
       (append
        (mapcar (lambda (inst-format)
                  `(:printer ,inst-format ,fields

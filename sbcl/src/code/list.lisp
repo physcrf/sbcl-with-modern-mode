@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; Limitation: no list might have more than INDEX conses.
 
@@ -1525,7 +1525,7 @@
                         `(do ((list list (cdr list)))
                              ((null list) nil)
                            (let ((this (car list)))
-                             ,(let ((cxx (if (char-equal #\A (char (string name) 0))
+                             ,(let ((cxx (if (char= #\a (char (string name) 0))
                                              'car    ; assoc, assoc-if, assoc-if-not
                                              'cdr))) ; rassoc, rassoc-if, rassoc-if-not
                                    (ecase name
@@ -1567,7 +1567,7 @@
                                       list
                                       (cons x list))
                                  body-loop)))
-                  `(defun ,(intern (format nil "%~A~{-~A~}~@[-~A~]" name funs variant))
+                  `(defun ,(intern (format nil "%~a~{-~a~}~@[-~a~]" name funs variant))
                        (x list ,@funs)
                      ,@(when funs `((declare (function ,@funs)
                                              (dynamic-extent ,@funs))))

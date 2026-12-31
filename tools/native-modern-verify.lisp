@@ -7,7 +7,7 @@
 ;;;; This checks the Gate-1 image invariants that distinguish a native
 ;;;; modern image from a converted one.
 
-(in-package "CL-USER")
+(in-package "cl-user")
 
 (defun check (name actual expected)
   (unless (equal actual expected)
@@ -29,10 +29,33 @@
 ;; Reader/printer/build-state defaults.
 (check "readtable-case" (readtable-case *readtable*) :preserve)
 (check "print-case" *print-case* :downcase)
-(check "modernized flag" sb-impl::*modernized* t)
-(check "build-time folding is off"
-       (symbol-value 'sb-impl::*fold-symbol-case*)
-       nil)
+(check "no *modernized* variable"
+       (multiple-value-list (find-symbol "*modernized*" "sb-impl"))
+       '(nil nil))
+(check "no *fold-symbol-case* variable"
+       (multiple-value-list (find-symbol "*fold-symbol-case*" "sb-impl"))
+       '(nil nil))
+(check "no modernize-image function"
+       (multiple-value-list (find-symbol "modernize-image" "sb-impl"))
+       '(nil nil))
+(check "no modernized-name function"
+       (multiple-value-list (find-symbol "modernized-name" "sb-impl"))
+       '(nil nil))
+(check "no case-converted-name function"
+       (multiple-value-list (find-symbol "case-converted-name" "sb-impl"))
+       '(nil nil))
+(check "no initialize-native-modern-image function"
+       (multiple-value-list
+        (find-symbol "initialize-native-modern-image" "sb-impl"))
+       '(nil nil))
+(check "no finalize-native-modern-image function"
+       (multiple-value-list
+        (find-symbol "finalize-native-modern-image" "sb-impl"))
+       '(nil nil))
+(check "name construction does not fold case"
+       (list (symbol-name (sb-int:gensymify* "Mixed" "-Case"))
+             (symbol-name (sb-int:gensymify* "ALL-UPPER")))
+       '("Mixed-Case" "ALL-UPPER"))
 
 ;; Standard symbol lookup is case-sensitive.
 (check "NIL uppercase lookup"
@@ -48,6 +71,23 @@
 (check "backq-list lowercase lookup"
        (nth-value 1 (find-symbol "backq-list" "sb-impl"))
        :internal)
+
+;; Standard CL case-insensitive operations are deliberately retained.
+(check "STRING-EQUAL remains case-insensitive"
+       (string-equal "CAR" "car")
+       t)
+(check "CHAR-EQUAL remains case-insensitive"
+       (char-equal #\A #\a)
+       t)
+(check "APROPOS remains case-insensitive"
+       (not (null (member 'car (apropos-list "CAR" "cl"))))
+       t)
+(check "NAME-CHAR remains case-insensitive"
+       (name-char "NEWLINE")
+       #\Newline)
+(check "FORMAT directives remain case-insensitive"
+       (list (format nil "~d" 3) (format nil "~D" 3))
+       '("3" "3"))
 
 ;; Every target symbol and package name is lowercase from creation.
 (let ((cased 0)
@@ -91,22 +131,26 @@
 (check "NIL calc hash (lowercase)"
        (sb-impl::calc-symbol-name-hash "nil" 3)
        0)
-(check "NIL calc hash (uppercase)"
-       (sb-impl::calc-symbol-name-hash "NIL" 3)
-       0)
+(check "uppercase NIL hash is not the NIL hash"
+       (= (sb-impl::calc-symbol-name-hash "NIL" 3)
+          (sb-impl::calc-symbol-name-hash "nil" 3))
+       nil)
 (check "case-sensitive name hash"
        (not (= (sb-impl::calc-symbol-name-hash "car" 3)
                (sb-impl::calc-symbol-name-hash "CAR" 3)))
        t)
 
-;; Legacy package designators still resolve through the runtime fallback,
-;; without reintroducing uppercase package names or symbol names.
-(check "legacy CL package lookup"
-       (eq (find-package "COMMON-LISP") (find-package "common-lisp"))
-       t)
-(check "legacy SB-IMPL package lookup"
-       (eq (find-package "SB-IMPL") (find-package "sb-impl"))
-       t)
+;; Package lookup is strictly case-sensitive: the standard packages have
+;; only lowercase names.
+(check "uppercase CL package lookup is absent"
+       (find-package "COMMON-LISP")
+       nil)
+(check "uppercase SB-IMPL package lookup is absent"
+       (find-package "SB-IMPL")
+       nil)
+(check "lowercase CL package lookup"
+       (package-name (find-package "common-lisp"))
+       "common-lisp")
 
 ;; The final reader must preserve escaped case, unlike the build-time
 ;; folding reader.  This intentionally interns a mixed-case symbol in
@@ -123,6 +167,21 @@
 (check "final reader preserves escaped case"
        (symbol-name (read-from-string "|AbC|"))
        "AbC")
+
+;; DEFPACKAGE keeps the exact spelling of package and symbol names.
+(defpackage "Strict-Case-Test" (:use :cl) (:export "STRICT-SYMBOL"))
+(check "defpackage preserves package-name case"
+       (package-name (find-package "Strict-Case-Test"))
+       "Strict-Case-Test")
+(check "defpackage does not fold to lowercase"
+       (list (find-package "strict-case-test")
+             (find-package "STRICT-CASE-TEST"))
+       '(nil nil))
+(check "defpackage preserves exported symbol case"
+       (multiple-value-list (find-symbol "STRICT-SYMBOL" "Strict-Case-Test"))
+       (list (find-symbol "STRICT-SYMBOL" "Strict-Case-Test")
+             :external))
+(delete-package "Strict-Case-Test")
 
 (format t "All native modern image verifications passed.~%")
 (sb-ext:exit :code 0)

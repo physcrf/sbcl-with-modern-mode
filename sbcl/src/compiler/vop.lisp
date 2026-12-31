@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; the largest number of TNs whose liveness changes that we can have
 ;;; in any block
@@ -900,7 +900,7 @@
 
 ;;; the STORAGE-CLASS structure holds the storage base that storage is allocated
 ;;; in and information used to select locations within the SB
-(defstruct (storage-class (:conc-name "SC-") (:copier nil) (:predicate nil))
+(defstruct (storage-class (:conc-name "sc-") (:copier nil) (:predicate nil))
   ;; name, for printing and reference
   (name nil :type symbol)
   ;; the number used to index SC cost vectors
@@ -971,7 +971,7 @@
   ;; for operand loading. This prevents load-TN packing from thrashing
   ;; by spilling a lot.
   (reserve-locations (missing-arg) :type sc-locations :read-only t))
-(defprinter (storage-class :conc-name "SC-")
+(defprinter (storage-class :conc-name "sc-")
   name)
 
 #+c-stack-is-control-stack

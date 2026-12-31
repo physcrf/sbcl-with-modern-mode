@@ -12,16 +12,16 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(cl:defpackage "ASSERTOID"
-  (:use "CL")
-  (:export "GRAB-CONDITION" "ASSERT-ERROR"
-           "HAS-ERROR?" "IS" "ASSERTOID"
-           "ASSERT-SIGNAL" "ASSERT-NO-SIGNAL"
-           "LEGACY-EVAL-P"
-           "EQUAL-MOD-GENSYMS" "CHECK-FUNCTION-EVALUATION-ORDER"
-           "ASSERT-TYPE"))
+(cl:defpackage "assertoid"
+  (:use "cl")
+  (:export "grab-condition" "assert-error"
+           "has-error?" "is" "assertoid"
+           "assert-signal" "assert-no-signal"
+           "legacy-eval-p"
+           "equal-mod-gensyms" "check-function-evaluation-order"
+           "assert-type"))
 
-(cl:in-package "ASSERTOID")
+(cl:in-package "assertoid")
 
 (defmacro grab-condition (&body body)
   `(nth-value 1
@@ -217,7 +217,7 @@
 
 (defun legacy-eval-p ()
   (and (eq sb-ext:*evaluator-mode* :interpret)
-       (find-package "SB-EVAL")))
+       (find-package "sb-eval")))
 
 (defmacro check-function-evaluation-order (form)
   (let ((evals (gensym "EVALS"))

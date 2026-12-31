@@ -11,10 +11,10 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(defpackage "CLOS-ADD/REMOVE-METHOD"
-  (:use "COMMON-LISP" "SB-THREAD"))
+(defpackage "clos-add/remove-method"
+  (:use "common-lisp" "sb-thread"))
 
-(in-package "CLOS-ADD/REMOVE-METHOD")
+(in-package "clos-add/remove-method")
 
 (defvar *tons-o-method-count* 0)
 ;; Test for lp#492851

@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (def-alloc '%make-structure-instance 1 :structure-alloc
            sb-vm:instance-widetag sb-vm:instance-pointer-lowtag
@@ -244,20 +244,20 @@
                     `(ecase (sb-vm:saetp-typecode saetp)
                        ,@(map 'list
                           (lambda (s &aux (ptype (sb-vm:saetp-primitive-type-name s))
-                                          (*package* (find-package "SB-VM")))
+                                          (*package* (find-package :sb-vm)))
                             `(,(sb-vm:saetp-typecode s)
                               (lambda (index tn)
                                 #+x86-64
                                 ,(if (eq ptype 'simple-bit-vector) ; no "-C" setter exists
-                                     `(vop ,(symbolicate "DATA-VECTOR-SET-WITH-OFFSET/" ptype)
+                                     `(vop ,(symbolicate "data-vector-set-with-offset/" ptype)
                                            node block result index tn 0)
-                                     `(vop ,(symbolicate "DATA-VECTOR-SET-WITH-OFFSET/" ptype "-C")
+                                     `(vop ,(symbolicate "data-vector-set-with-offset/" ptype "-c")
                                            node block result tn index 0))
                                 #+x86
-                                (vop ,(symbolicate "DATA-VECTOR-SET-WITH-OFFSET/" ptype)
+                                (vop ,(symbolicate "data-vector-set-with-offset/" ptype)
                                      node block result index tn 0)
                                 #-(or x86 x86-64)
-                                (vop ,(symbolicate "DATA-VECTOR-SET/" ptype)
+                                (vop ,(symbolicate "data-vector-set/" ptype)
                                      node block result index tn))))
                           (remove nil sb-vm:*specialized-array-element-type-properties*
                                   :key #'sb-vm:saetp-specifier)))))
@@ -450,7 +450,7 @@
         (delete-vop vop)
         new))))
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 ;;; Return a list of parameters with which to call MAKE-ARRAY-HEADER*
 ;;; given the mandatory slots for a simple array of rank 0 or > 1.
 (defun make-array-header-inits (storage n-elements dimensions)

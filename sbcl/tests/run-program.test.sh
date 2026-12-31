@@ -65,7 +65,7 @@ run_sbcl --eval "(defvar *exit-ok* $EXIT_LISP_WIN)" <<'EOF'
 ;;; Try to obtain file descriptors numerically greater than FD_SETSIZE
 ;;; (which is usually 1024) to show that run-program uses poll() rather
 ;;; than select(), but if we can't do that, then don't.
-(when (fboundp (find-symbol "UNIX-POLL" "SB-UNIX"))
+(when (fboundp (find-symbol "unix-poll" "sb-unix"))
   (let ((f (open "/dev/null"))
         (got-error)
         (opened))

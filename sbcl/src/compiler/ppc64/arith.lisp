@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Unary operations.
 
@@ -127,7 +127,7 @@
 (defmacro !define-var-binop (translate untagged-penalty op
                              &optional arg-swap restore-fixnum-mask)
   `(progn
-     (define-vop (,(symbolicate translate "/FIXNUM=>FIXNUM")
+     (define-vop (,(symbolicate translate "/fixnum=>fixnum")
                   fixnum-binop)
        ,@(when restore-fixnum-mask
            `((:temporary (:sc non-descriptor-reg) temp)))
@@ -140,14 +140,14 @@
          ;; stuff?  -- CSR, 2003-08-27
          ,@(when restore-fixnum-mask
              `((inst clrrdi r temp n-fixnum-tag-bits)))))
-     (define-vop (,(symbolicate translate "/SIGNED=>SIGNED")
+     (define-vop (,(symbolicate translate "/signed=>signed")
                   signed-binop)
        (:translate ,translate)
        (:generator ,(1+ untagged-penalty)
          ,(if arg-swap
              `(inst ,op r y x)
              `(inst ,op r x y))))
-     (define-vop (,(symbolicate translate "/UNSIGNED=>UNSIGNED")
+     (define-vop (,(symbolicate translate "/unsigned=>unsigned")
                   unsigned-binop)
        (:translate ,translate)
        (:generator ,(1+ untagged-penalty)
@@ -576,17 +576,17 @@
      (:translate ,function)))
 
 (macrolet ((def (name -c-p)
-             (let ((fun64   (symbolicate name "-MOD64"))
-                   (funfx   (symbolicate name "-MODFX"))
-                   (vopu    (symbolicate name "/UNSIGNED=>UNSIGNED"))
-                   (vopcu   (symbolicate name "-C/UNSIGNED=>UNSIGNED"))
-                   (vopf    (symbolicate name "/FIXNUM=>FIXNUM"))
-                   (vopcf   (symbolicate name "-C/FIXNUM=>FIXNUM"))
-                   (vop64u  (symbolicate name "-MOD64/WORD=>UNSIGNED"))
-                   (vop64f  (symbolicate name "-MOD64/FIXNUM=>FIXNUM"))
-                   (vop64cu (symbolicate name "-MOD64-C/WORD=>UNSIGNED"))
-                   (vopfxf  (symbolicate name "-MODFX/FIXNUM=>FIXNUM"))
-                   (vopfxcf (symbolicate name "-MODFX-C/FIXNUM=>FIXNUM")))
+             (let ((fun64   (symbolicate name "-mod64"))
+                   (funfx   (symbolicate name "-modfx"))
+                   (vopu    (symbolicate name "/unsigned=>unsigned"))
+                   (vopcu   (symbolicate name "-c/unsigned=>unsigned"))
+                   (vopf    (symbolicate name "/fixnum=>fixnum"))
+                   (vopcf   (symbolicate name "-c/fixnum=>fixnum"))
+                   (vop64u  (symbolicate name "-mod64/word=>unsigned"))
+                   (vop64f  (symbolicate name "-mod64/fixnum=>fixnum"))
+                   (vop64cu (symbolicate name "-mod64-c/word=>unsigned"))
+                   (vopfxf  (symbolicate name "-modfx/fixnum=>fixnum"))
+                   (vopfxcf (symbolicate name "-modfx-c/fixnum=>fixnum")))
                `(progn
                   (define-modular-fun ,fun64 (x y) ,name :untagged nil 64)
                   (define-modular-fun ,funfx (x y) ,name :tagged t
@@ -656,8 +656,8 @@
                                    unsigned-reg unsigned-reg)
                        for cost in '(4 3 6 5 6 5)
                        collect
-                       `(define-vop (,(symbolicate "LOGTEST" suffix)
-                                     ,(symbolicate "CONDITIONAL" suffix))
+                       `(define-vop (,(symbolicate "logtest" suffix)
+                                     ,(symbolicate "conditional" suffix))
                          (:translate logtest)
                          (:temporary (:scs (,sc) :to (:result 0)) test)
                           ,@(case suffix

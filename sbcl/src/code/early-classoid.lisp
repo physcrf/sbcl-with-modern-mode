@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 ;;;; DEFSTRUCT-DESCRIPTION
 
@@ -548,7 +548,7 @@
                      (clauses
                       (cons instance-type
                             (unless (member instance-type '(classoid named-type))
-                              (symbolicate "*" instance-type "-HASHSET*"))))))
+                              (symbolicate "*" instance-type "-hashset*"))))))
                  #+sb-xc-host
                  `(etypecase obj
                     ,@(mapcar (lambda (x) `(,(car x) ',(cdr x))) (clauses)))

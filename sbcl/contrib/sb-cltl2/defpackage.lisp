@@ -13,4 +13,4 @@
            #:enclose
            ))
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (setf (sb-int:system-package-p (find-package "SB-CLTL2")) t))
+  (setf (sb-int:system-package-p (find-package "sb-cltl2")) t))

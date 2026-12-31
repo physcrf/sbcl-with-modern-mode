@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 ;;;; Moves and coercions:
@@ -146,7 +146,7 @@
                           (:short (values 'lharx 'sthcx.))
                           (:word  (values 'lwarx 'stwcx.))
                           (:long  (values 'ldarx 'stdcx.)))
-                      `((define-vop (,(symbolicate "CAS-" ref-name))
+                      `((define-vop (,(symbolicate "cas-" ref-name))
                           (:translate (cas ,ref-name))
                           (:args (oldval :scs (,sc))
                                  (newval :scs (,sc))
@@ -190,7 +190,7 @@
                           '((inst extsb result result)))))
 ;;; FIXME: need to add a constraint on the offset alignment for doubleword
                    #+nil
-                (define-vop (,(symbolicate ref-name "-C"))
+                (define-vop (,(symbolicate ref-name "-c"))
                      (:translate ,ref-name)
                      (:args (sap :scs (sap-reg)))
                      (:arg-types system-area-pointer (:constant (signed-byte 16)))
@@ -223,7 +223,7 @@
                                     (:double 'stfdx))
                             value sap offset)))
                    #+nil
-                (define-vop (,(symbolicate set-name "-C"))
+                (define-vop (,(symbolicate set-name "-c"))
                      (:translate ,set-name)
                      (:args (value :scs (,sc))
                             (sap :scs (sap-reg)))

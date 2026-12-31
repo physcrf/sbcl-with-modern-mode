@@ -69,7 +69,7 @@
       (assert (search "debugger invoked" output))
       (assert (search "break" output)))
     (let ((output (get-output-stream-string debug-output)))
-      (assert (search "Type HELP for debugger help" output))
+      (assert (search "Type help for debugger help" output))
       (assert (search "[CONTINUE" output))
       (assert (search "Return from BREAK" output)))))
 

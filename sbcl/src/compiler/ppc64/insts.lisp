@@ -9,11 +9,11 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-PPC64-ASM")
+(in-package :sb-ppc64-asm)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   ;; Imports from this package into SB-VM
-  (import '(reg-tn-encoding) "SB-VM")
+  (import '(reg-tn-encoding) :sb-vm)
   ;; Imports from SB-VM into this package
   (import '(;; SBs and SCs
             sb-vm::zero sb-vm::immediate-constant
@@ -935,8 +935,8 @@
                `(progn
                  (define-xo-instruction ,base ,op ,xo nil nil ,always-reads-xer ,always-writes-xer ,cost)
                  (define-xo-instruction ,(symbolicate base ".") ,op ,xo nil t ,always-reads-xer ,always-writes-xer ,cost)
-                 (define-xo-instruction ,(symbolicate base "O") ,op ,xo t nil ,always-reads-xer ,always-writes-xer ,cost)
-                 (define-xo-instruction ,(symbolicate base "O.") ,op ,xo t t ,always-reads-xer ,always-writes-xer ,cost)))
+                 (define-xo-instruction ,(symbolicate base "o") ,op ,xo t nil ,always-reads-xer ,always-writes-xer ,cost)
+                 (define-xo-instruction ,(symbolicate base "o.") ,op ,xo t t ,always-reads-xer ,always-writes-xer ,cost)))
 
            (define-2-xo-oe-instructions (base op xo &key always-reads-xer always-writes-xer (cost 1))
                `(progn
@@ -963,8 +963,8 @@
                `(progn
                  (define-xo-a-instruction ,base ,op ,xo nil nil ,always-reads-xer ,always-writes-xer ,cost)
                  (define-xo-a-instruction ,(symbolicate base ".") ,op ,xo nil t ,always-reads-xer ,always-writes-xer ,cost)
-                 (define-xo-a-instruction ,(symbolicate base "O")  ,op ,xo t nil ,always-reads-xer ,always-writes-xer ,cost)
-                 (define-xo-a-instruction ,(symbolicate base "O.") ,op ,xo t t ,always-reads-xer ,always-writes-xer ,cost)))
+                 (define-xo-a-instruction ,(symbolicate base "o")  ,op ,xo t nil ,always-reads-xer ,always-writes-xer ,cost)
+                 (define-xo-a-instruction ,(symbolicate base "o.") ,op ,xo t t ,always-reads-xer ,always-writes-xer ,cost)))
 
            (define-x-5-instruction (name op xo rc-p &key (cost 1) other-dependencies)
                (multiple-value-bind (other-reads other-writes) (classify-dependencies other-dependencies)

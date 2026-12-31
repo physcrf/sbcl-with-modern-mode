@@ -1,5 +1,5 @@
 #-sb-thread (invoke-restart 'run-tests::skip-file)
-(use-package "SB-THREAD")
+(use-package "sb-thread")
 
 (defun exercise-syscall (fn reference-errno)
   (make-kill-thread

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun generate-call-sequence (name style vop options)
   (declare (ignore options))
@@ -21,9 +21,9 @@
         (inst nop))
       `((:temporary (:sc any-reg) fixup))))
     (:full-call
-     (let ((temp (make-symbol "TEMP"))
-           (nfp-save (make-symbol "NFP-SAVE"))
-           (lra (make-symbol "LRA")))
+     (let ((temp (make-symbol "temp"))
+           (nfp-save (make-symbol "nfp-save"))
+           (lra (make-symbol "lra")))
        (values
         `((let ((lra-label (gen-label))
                 (cur-nfp (current-nfp-tn ,vop)))

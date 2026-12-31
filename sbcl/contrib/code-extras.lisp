@@ -1,6 +1,6 @@
 ;;;; (See the comments at the head of the file compiler-extras.lisp.)
 
-(in-package "SB-IMPL")
+(in-package "sb-impl")
 
 (declaim (optimize (speed 3) (space 1)))
 

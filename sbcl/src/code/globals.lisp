@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; TODO: the computation of +internal-features+ could be moved
 ;;; from its current home in make-target-2-load to here.
@@ -54,7 +54,7 @@
            `((setf (info :variable :always-bound ',name) :always-bound))))))
 ;;; Having exported the above macro for convenience, it needs to be removed
 ;;; when done because it only works during self-build.
-(push '("SB-IMPL" define-thread-local) *!removable-symbols*)
+(push '("sb-impl" define-thread-local) *!removable-symbols*)
 
 (eval-when (:compile-toplevel :execute)
   (defvar sb-thread::*thread-local-specials* (list :not-final))
@@ -133,7 +133,7 @@
 
 (define-load-time-global sb-vm::*tls-symbol-map* 0)
 
-(in-package "SB-DEBUG")
+(in-package :sb-debug)
 
 ;;; This is a list of conses (fun-end-cookie . condition-satisfied),
 ;;; which we use to note distinct dynamic entries into functions. When

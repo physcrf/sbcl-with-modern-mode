@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; data object ref/set stuff
 
@@ -668,7 +668,7 @@
       ((def (suffix result-sc result-type inst)
          `(progn
             (define-vop ()
-              (:translate ,(symbolicate "%RAW-INSTANCE-REF/" suffix))
+              (:translate ,(symbolicate "%raw-instance-ref/" suffix))
               (:args (object :scs (descriptor-reg)) (index :scs (any-reg immediate)))
               (:arg-types * tagged-num)
               (:results (value :scs (,result-sc)))
@@ -676,7 +676,7 @@
               (:generator 1
                 (inst ,inst value (instance-slot-ea object index))))
             (define-vop ()
-              (:translate ,(symbolicate "%RAW-INSTANCE-SET/" suffix))
+              (:translate ,(symbolicate "%raw-instance-set/" suffix))
               (:args (object :scs (descriptor-reg))
                      (index :scs (any-reg immediate))
                      (value :scs (,result-sc ,@(case result-sc

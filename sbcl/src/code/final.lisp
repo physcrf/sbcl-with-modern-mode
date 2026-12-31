@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; If loading a weak ref requires a read barrier (as per #+weak-vector-readbarrier)
 ;;; then the finalizer table based on a split-ordered-list does not work as-is.

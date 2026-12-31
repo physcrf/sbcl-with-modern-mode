@@ -9,14 +9,14 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun generate-call-sequence (name style vop options)
   (declare (ignore options))
   (ecase style
     ((:raw :none)
-     (let ((temp (make-symbol "TEMP"))
-           (lip (make-symbol "LIP")))
+     (let ((temp (make-symbol "temp"))
+           (lip (make-symbol "lip")))
        (values
         `((inst jali ,lip ,temp (make-fixup ',name :assembly-routine))
           (inst nop))
@@ -25,9 +25,9 @@
           (:temporary (:scs (any-reg) :offset lip-offset :from (:eval 0) :to (:eval 1))
                       ,lip)))))
     (:full-call
-     (let ((temp (make-symbol "TEMP"))
-           (nfp-save (make-symbol "NFP-SAVE"))
-           (lra (make-symbol "LRA")))
+     (let ((temp (make-symbol "temp"))
+           (nfp-save (make-symbol "nfp-save"))
+           (lra (make-symbol "lra")))
        (values
         `((let ((lra-label (gen-label))
                 (cur-nfp (current-nfp-tn ,vop)))

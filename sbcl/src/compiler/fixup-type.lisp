@@ -1,4 +1,4 @@
-(in-package "SB-C")
+(in-package :sb-c)
 
 (!begin-collecting-cold-init-forms)
 

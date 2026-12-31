@@ -7,7 +7,7 @@ tmpcore=$TEST_FILESTEM.core
 # test for lp#1983248 - gc_close_region on an unopen region
 run_sbcl <<EOF
 (defparameter *keepme* (make-array 15500 :fill-pointer 0))
-(let ((s (find-symbol "*COMPILE-TO-MEMORY-SPACE*" "SB-C")))
+(let ((s (find-symbol "*compile-to-memory-space*" "sb-c")))
   (when s
     (set s :immobile)
     (dotimes (i (array-dimension *keepme* 0))

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 ;;;; Allocator for the array header.
@@ -92,16 +92,16 @@
 
 (macrolet ((def-data-vector-frobs (type variant element-type &rest scs)
   `(progn
-     (define-vop (,(symbolicate "DATA-VECTOR-REF/" (string type))
-                  ,(symbolicate (string variant) "-REF"))
+     (define-vop (,(symbolicate "data-vector-ref/" (string type))
+                  ,(symbolicate (string variant) "-ref"))
        (:note "inline array access")
        (:variant vector-data-offset other-pointer-lowtag)
        (:translate data-vector-ref)
        (:arg-types ,type positive-fixnum)
        (:results (value :scs ,scs))
        (:result-types ,element-type))
-     (define-vop (,(symbolicate "DATA-VECTOR-SET/" (string type))
-                  ,(symbolicate (string variant) "-SET"))
+     (define-vop (,(symbolicate "data-vector-set/" (string type))
+                  ,(symbolicate (string variant) "-set"))
        (:note "inline array store")
        (:variant vector-data-offset other-pointer-lowtag)
        (:translate data-vector-set)

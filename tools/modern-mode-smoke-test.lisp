@@ -4,7 +4,7 @@
 ;;;;   sbcl/src/runtime/sbcl --core sbcl/output/sbcl.core \
 ;;;;     --no-sysinit --no-userinit --load tools/modern-mode-smoke-test.lisp
 
-(in-package "CL-USER")
+(in-package "cl-user")
 
 (defun check-modern (name actual expected)
   (unless (equal actual expected)
@@ -22,10 +22,10 @@
               (symbol-name 'nil)
               "nil")
 (check-modern "find-symbol is case-sensitive"
-              (multiple-value-list (find-symbol "CAR" "CL"))
+              (multiple-value-list (find-symbol "CAR" "cl"))
               '(nil nil))
 (check-modern "lowercase lookup finds the standard symbol"
-              (multiple-value-list (find-symbol "car" "CL"))
+              (multiple-value-list (find-symbol "car" "cl"))
               '(car :external))
 (check-modern "foo and Foo are distinct"
               (eq (read-from-string "foo")
@@ -43,7 +43,7 @@
 
 (format t "Compile/load test (defstruct, LOOP, CXR, array fill):~%")
 (let* ((source-path "modern-smoke-tmp-source.lisp")
-       (package "MODERN-SMOKE-TEST"))
+       (package "modern-smoke-test"))
   (when (find-package package)
     (delete-package package))
   (with-open-file (stream source-path :direction :output
@@ -79,5 +79,27 @@
                        '(nil nil)))
     (ignore-errors (delete-file source-path))
     (ignore-errors (delete-file "modern-smoke-tmp-source.fasl"))))
+
+(format t "Package case-sensitivity test:~%")
+(check-modern "uppercase standard package name is absent"
+              (find-package "COMMON-LISP")
+              nil)
+(check-modern "lowercase standard package name resolves"
+              (package-name (find-package "common-lisp"))
+              "common-lisp")
+(let ((name "Smoke-Case-Package"))
+  (eval `(defpackage ,name (:use :cl) (:export "Smoke-Case-Symbol")))
+  (unwind-protect
+       (progn
+         (check-modern "defpackage preserves package-name case"
+                       (package-name (find-package name))
+                       name)
+         (check-modern "defpackage does not fold package name"
+                       (find-package (string-downcase name))
+                       nil)
+         (check-modern "defpackage preserves symbol-name case"
+                       (nth-value 1 (find-symbol "Smoke-Case-Symbol" name))
+                       :external))
+    (delete-package name)))
 
 (format t "All modern-mode smoke tests passed.~%")

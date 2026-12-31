@@ -8,7 +8,7 @@
 ;;;; public domain. The software is in the public domain and is
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; Handy macro for defining top-level forms that depend on the compile
 ;;; environment.
@@ -256,7 +256,7 @@ placed inside the PSEUDO-ATOMIC, and presumably initializes the object."
        (:generator 5
          (inst addu lip object index)
          (loadw value lip ,offset ,lowtag)))
-     (define-vop (,(symbolicate name "-C"))
+     (define-vop (,(symbolicate name "-c"))
        ,@(when translate
            `((:translate ,translate)))
        (:args (object :scs (descriptor-reg)))
@@ -289,7 +289,7 @@ placed inside the PSEUDO-ATOMIC, and presumably initializes the object."
                    (storew value temp ,offset ,lowtag)))
                `((inst addu temp object index)
                  (storew value temp ,offset ,lowtag)))))
-     (define-vop (,(symbolicate name "-C"))
+     (define-vop (,(symbolicate name "-c"))
        (:translate ,translate)
        (:args (object :scs (descriptor-reg))
               (value :scs ,scs))
@@ -330,7 +330,7 @@ placed inside the PSEUDO-ATOMIC, and presumably initializes the object."
                     (:short (if signed 'lh 'lhu)))
                  value lip (- (* ,offset n-word-bytes) ,lowtag))
            (inst nop)))
-       (define-vop (,(symbolicate name "-C"))
+       (define-vop (,(symbolicate name "-c"))
          ,@(when translate
              `((:translate ,translate)))
          (:args (object :scs (descriptor-reg)))
@@ -367,7 +367,7 @@ placed inside the PSEUDO-ATOMIC, and presumably initializes the object."
                '((inst addu lip index)))
            (inst ,(ecase size (:byte 'sb) (:short 'sh))
                  value lip (- (* ,offset n-word-bytes) ,lowtag))))
-       (define-vop (,(symbolicate name "-C"))
+       (define-vop (,(symbolicate name "-c"))
          ,@(when translate
              `((:translate ,translate)))
          (:args (object :scs (descriptor-reg))

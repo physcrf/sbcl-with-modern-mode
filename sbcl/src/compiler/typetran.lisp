@@ -12,7 +12,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; type predicate translation
 ;;;;
@@ -1601,7 +1601,7 @@
                (values sb-vm:instance-pointer-lowtag
                        '(%instancep object) '(%instance-layout object)))))
        (depthoid (if layout (layout-depthoid layout) -1))
-       (type (make-symbol "TYPE")))
+       (type (make-symbol "type")))
     (declare (ignorable layout))
 
     (acond
@@ -1798,8 +1798,8 @@
                         #'string< :key #'write-to-string)))
         (with-open-file (f "interesting-types.lisp-expr" :direction :output
                          :if-exists :supersede  :if-does-not-exist :create)
-          (let ((*package* #+sb-xc-host (find-package "XC-STRICT-CL")
-                           #-sb-xc-host #.(find-package "SB-KERNEL"))
+          (let ((*package* #+sb-xc-host (find-package :xc-strict-cl)
+                           #-sb-xc-host #.(find-package :sb-kernel))
                 (*print-pretty* nil)
                 (*print-length* nil)
                 (*print-level* nil)
@@ -1812,7 +1812,7 @@
       (setq *interesting-types* (make-hash-table :test 'equal :synchronized t)))
     (with-open-file (f "interesting-types.lisp-expr" :if-does-not-exist nil)
       (when f
-        (let ((*package* (find-package "SB-KERNEL")))
+        (let ((*package* (find-package :sb-kernel)))
           (loop (let ((expr (read f nil f)))
                   (when (eq expr f) (return))
                   (format t "Read ~a~%" expr)
@@ -2176,7 +2176,7 @@
 
 (when-vop-existsp (:translate signed-byte-8-p)
   (macrolet ((def (bits)
-               `(deftransform ,(symbolicate "SIGNED-BYTE-" (princ-to-string bits) "-P")
+               `(deftransform ,(symbolicate "signed-byte-" (princ-to-string bits) "-p")
                     ((x) (unsigned-byte) * :important nil)
                   '(typep x '(unsigned-byte ,(1- bits))))))
     (def 8)

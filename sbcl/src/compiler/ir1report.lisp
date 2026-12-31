@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; compiler error context determination
 
@@ -220,10 +220,10 @@
                       (listp (cdr form)))
              (let ((name (symbol-name head)))
                (when (and (>= (length name) 3)
-                          (string-equal name "DEF" :end1 3)
+                          (string= name "def" :end1 3)
                           ;; A common name that clearly isn't a definition
                           (not (and (>= (length name) 7)
-                                    (string-equal name "DEFAULT" :end1 7))))
+                                    (string= name "default" :end1 7))))
                  (context (source-form-context form))))))
          (when (null current)
            (return))

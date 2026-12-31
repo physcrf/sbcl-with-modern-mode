@@ -3057,7 +3057,7 @@
       (let ((x (sb-kernel:%coerce-callable-to-fun x)))
         (when y
           (funcall x))))
-    ((nil (make-symbol "UNDEF")) (condition 'undefined-function))))
+    ((nil (make-symbol "undef")) (condition 'undefined-function))))
 
 (with-test (:name :jump-table-use-labels)
   (checked-compile-and-assert
@@ -5259,7 +5259,7 @@
   (let (no-folders)
     (do-all-symbols (symbol)
       (unless (or (equal (package-name (symbol-package symbol))
-                         "SB-BIGNUM")
+                         "sb-bignum")
                   (eq symbol 'sb-kernel:complex-vector-p))
         (loop for name in (list symbol `(setf ,symbol))
               do

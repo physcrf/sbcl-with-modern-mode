@@ -1,6 +1,6 @@
-(defpackage "SB-BSD-SOCKETS-TEST"
+(defpackage "sb-bsd-sockets-test"
   (:import-from #:test-util #:deftest)
-  (:use "CL" "SB-BSD-SOCKETS"))
+  (:use "cl" "sb-bsd-sockets"))
 
 (in-package :sb-bsd-sockets-test)
 

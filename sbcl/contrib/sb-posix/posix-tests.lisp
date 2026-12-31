@@ -1,8 +1,8 @@
-(defpackage "SB-POSIX-TESTS"
+(defpackage "sb-posix-tests"
   (:import-from #:test-util #:deftest)
-  (:use "COMMON-LISP"))
+  (:use "common-lisp"))
 
-(in-package "SB-POSIX-TESTS")
+(in-package "sb-posix-tests")
 
 (defvar *test-directory* test-util:*test-directory*)
 

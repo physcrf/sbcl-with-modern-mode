@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; allocator for the array header.
 (define-vop (make-array-header)
@@ -81,16 +81,16 @@
 ;;; 8, 16, or 32 bit elements.
 (macrolet ((def-data-vector-frobs (type variant element-type &rest scs)
   `(progn
-     (define-vop (,(symbolicate "DATA-VECTOR-REF/" (string type))
-                  ,(symbolicate (string variant) "-REF"))
+     (define-vop (,(symbolicate "data-vector-ref/" (string type))
+                  ,(symbolicate (string variant) "-ref"))
        (:note "inline array access")
        (:variant vector-data-offset other-pointer-lowtag)
        (:translate data-vector-ref)
        (:arg-types ,type positive-fixnum)
        (:results (value :scs ,scs))
        (:result-types ,element-type))
-     (define-vop (,(symbolicate "DATA-VECTOR-SET/" (string type))
-                  ,(symbolicate (string variant) "-SET"))
+     (define-vop (,(symbolicate "data-vector-set/" (string type))
+                  ,(symbolicate (string variant) "-set"))
        (:note "inline array store")
        (:variant vector-data-offset other-pointer-lowtag)
        (:translate data-vector-set)
@@ -133,7 +133,7 @@
   (let* ((elements-per-word (floor n-word-bits bits))
          (bit-shift (1- (integer-length elements-per-word))))
     `(progn
-       (define-vop (,(symbolicate "DATA-VECTOR-REF/" type))
+       (define-vop (,(symbolicate "data-vector-ref/" type))
          (:note "inline array access")
          (:translate data-vector-ref)
          (:args (object :scs (descriptor-reg))
@@ -155,7 +155,7 @@
            (inst srl result temp)
            (inst and result ,(1- (ash 1 bits)))
            (inst sll value result 2)))
-       (define-vop (,(symbolicate "DATA-VECTOR-REF-C/" type))
+       (define-vop (,(symbolicate "data-vector-ref-c/" type))
          (:translate data-vector-ref)
          (:args (object :scs (descriptor-reg)))
          (:arg-types ,type (:constant index))
@@ -178,7 +178,7 @@
                (inst srl result (* extra ,bits)))
              (unless (= extra ,(1- elements-per-word))
                (inst and result ,(1- (ash 1 bits)))))))
-       (define-vop (,(symbolicate "DATA-VECTOR-SET/" type))
+       (define-vop (,(symbolicate "data-vector-set/" type))
          (:note "inline array store")
          (:translate data-vector-set)
          (:args (object :scs (descriptor-reg))
@@ -212,7 +212,7 @@
              (inst sll temp shift)
              (inst or old temp))
            (inst st old object offset)))
-       (define-vop (,(symbolicate "DATA-VECTOR-SET-C/" type))
+       (define-vop (,(symbolicate "data-vector-set-c/" type))
          (:translate data-vector-set)
          (:args (object :scs (descriptor-reg))
                 (value :scs (unsigned-reg zero immediate)))

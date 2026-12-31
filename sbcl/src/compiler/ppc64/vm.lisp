@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defconstant-eqx +fixup-kinds+ #(:absolute :layout-id :b :ba :ha :l :rldic-m :addis+ld)
   #'equalp)
@@ -28,7 +28,7 @@
   (defvar *register-names* (make-array 32 :initial-element nil)))
 
 (macrolet ((defreg (name offset)
-               (let ((offset-sym (symbolicate name "-OFFSET")))
+               (let ((offset-sym (symbolicate name "-offset")))
                  `(eval-when (:compile-toplevel :load-toplevel :execute)
                    (defconstant ,offset-sym ,offset)
                    (setf (svref *register-names* ,offset-sym) ,(symbol-name name))))))
@@ -221,8 +221,8 @@
   (make-random-tn (sc-or-lose 'unsigned-reg) gc-card-table-offset))
 
 (macrolet ((defregtn (name sc)
-               (let ((offset-sym (symbolicate name "-OFFSET"))
-                     (tn-sym (symbolicate name "-TN")))
+               (let ((offset-sym (symbolicate name "-offset"))
+                     (tn-sym (symbolicate name "-tn")))
                  `(defparameter ,tn-sym
                    (make-random-tn (sc-or-lose ',sc) ,offset-sym)))))
 

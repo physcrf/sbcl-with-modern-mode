@@ -1,4 +1,4 @@
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; You should generally put WITHOUT-SCHEDULING around this because the fixup patcher
 ;;; wants to see the two shifts as consecutive instructions.

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 ;; should this be redefined as ea-for-avx512-stack ?
@@ -264,7 +264,7 @@
   (int-avx512-reg single-avx512-reg double-avx512-reg))
 
 (macrolet ((define-move-from-avx512 (type tag move sc)
-             (let ((name (symbolicate "MOVE-FROM-AVX512/" type)))
+             (let ((name (symbolicate "move-from-avx512/" type)))
                `(progn
                   (define-allocator (,name)
                     (:args (x :scs (,sc)))

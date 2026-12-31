@@ -69,7 +69,7 @@ You can compare this string with e.g.: (ASDF:VERSION-SATISFIES (ASDF:ASDF-VERSIO
   ;; but behaves like defparameter if in presence of an incompatible upgrade.
   (defmacro defparameter* (var value &optional docstring (version *oldest-forward-compatible-asdf-version*))
     (let* ((name (string-trim "*" var))
-           (valfun (intern (format nil "%~A-~A-~A" :compute name :value))))
+           (valfun (intern (format nil "%~a-~a-~a" :compute name :value))))
       `(progn
          (defun ,valfun () ,value)
          (defvar ,var (,valfun) ,@(ensure-list docstring))

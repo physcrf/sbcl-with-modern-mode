@@ -13,10 +13,10 @@
 
 (load "compiler-test-util.lisp")
 
-(defpackage "CTOR-TEST"
-  (:use "CL" "TEST-UTIL" "COMPILER-TEST-UTIL"))
+(defpackage "ctor-test"
+  (:use "cl" "test-util" "compiler-test-util"))
 
-(in-package "CTOR-TEST")
+(in-package "ctor-test")
 
 (defclass no-slots () ())
 

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 (macrolet ((def (name bits-fun n-exponent-bits n-mantissa-bits)
              (let ((initial-exponent (1- (ash 1 (1- n-exponent-bits))))
@@ -47,7 +47,7 @@
     (double-float (%double-float-rational rational))))
 
 (defun parse-xfloat-math-file (stream table)
-  (let ((pkg (make-package "SB-FLOAT-GENIE" :use '("XC-STRICT-CL")))
+  (let ((pkg (make-package :sb-float-genie :use '(:xc-strict-cl)))
         (line 0))
     (import 'make-single-float pkg)
     (import 'make-double-float pkg)

@@ -1,5 +1,5 @@
 (load "bbtree-test-util.lisp")
-(use-package "SB-INT")
+(use-package "sb-int")
 
 #-sb-thread (invoke-restart 'run-tests::skip-file) ;; some of the symbols below disappear
 

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; Implemented in unix.lisp and win32.lisp.
 (setf (documentation 'get-internal-real-time 'function)

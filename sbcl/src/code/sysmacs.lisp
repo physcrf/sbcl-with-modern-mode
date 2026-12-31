@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; these are initialized by alloc_thread_struct()
 
@@ -234,7 +234,7 @@ maintained."
               (t
                (return ,result)))))))
 
-(in-package "SB-THREAD")
+(in-package :sb-thread)
 
 ;;; SBCL-internal code should prefer this variant of a mutex acquire/release.
 ;;; Also I'm exploring whether WITH-MUTEX could optionally using absl::Mutex

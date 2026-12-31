@@ -1,8 +1,8 @@
-(defpackage "SB-GMP-TESTS"
+(defpackage "sb-gmp-tests"
   (:import-from #:test-util #:deftest)
-  (:use "COMMON-LISP" "SB-GMP"))
+  (:use "common-lisp" "sb-gmp"))
 
-(in-package "SB-GMP-TESTS")
+(in-package "sb-gmp-tests")
 
 #+sb-gmp
 (progn

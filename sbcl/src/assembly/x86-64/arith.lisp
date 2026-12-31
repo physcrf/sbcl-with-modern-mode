@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 #-sb-assembling ; avoid redefinition warning
 (progn
@@ -39,7 +39,7 @@
           (inst lea dest (ea other-pointer-lowtag alloc-tn))))))
 
 (macrolet ((define-generic-arith-routine ((fun cost) &body body)
-             `(define-assembly-routine (,(symbolicate "GENERIC-" fun)
+             `(define-assembly-routine (,(symbolicate "generic-" fun)
                                         (:cost ,cost)
                                         (:return-style :full-call-no-return)
                                         (:translate ,fun)
@@ -63,7 +63,7 @@
                 (inst ret)
 
                 do-static-fun
-                (tail-call-lisp-fun ',(symbolicate "TWO-ARG-" fun) 2))))
+                (tail-call-lisp-fun ',(symbolicate "two-arg-" fun) 2))))
 
   (define-generic-arith-routine (+ 30)
     (move res x)

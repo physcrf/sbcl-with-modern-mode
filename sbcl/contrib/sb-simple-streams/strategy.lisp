@@ -5,7 +5,7 @@
 
 ;;; Sbcl port by Rudi Schlatte.
 
-(in-package "SB-SIMPLE-STREAMS")
+(in-package "sb-simple-streams")
 
 ;;;
 ;;; **********************************************************************
@@ -569,7 +569,7 @@
 (defun %sf (kind name format &optional access)
   (flet ((find-strategy-function (&rest args)
            (let ((name
-                  (find-symbol (format nil "~{~A~^-~}" (mapcar #'string args))
+                  (find-symbol (format nil "~{~a~^-~}" (mapcar #'string args))
                                #.*package*)))
              (if (fboundp name) (fdefinition name) nil))))
     (or (find-strategy-function kind name format access)

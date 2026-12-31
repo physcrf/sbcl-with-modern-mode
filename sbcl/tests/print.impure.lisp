@@ -232,10 +232,10 @@
 ;;; WRITE-TO-STRING was erroneously DEFKNOWNed as FOLDABLE
 
 ;;; This bug from PFD
-(defpackage "SCRATCH-WRITE-TO-STRING" (:use))
+(defpackage "scratch-write-to-string" (:use))
 (with-test (:name (write symbol *package*))
   (with-standard-io-syntax
-    (let* ((*package* (find-package "SCRATCH-WRITE-TO-STRING"))
+    (let* ((*package* (find-package "scratch-write-to-string"))
            (answer (write-to-string 'scratch-write-to-string::x :readably nil)))
       (assert (string= answer "x")))))
 

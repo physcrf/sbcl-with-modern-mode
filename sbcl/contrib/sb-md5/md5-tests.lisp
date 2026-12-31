@@ -29,7 +29,7 @@
   (loop for (test-kind testfun) in '(("ONE-SHOT" one-shot-test)
                                      ("INCREMENTAL" incremental-test)
                                      ("FILL-POINTER" fill-pointer-test))
-     collect `(deftest ,(intern (format nil "~A.~A.~A" basename test-kind index))
+     collect `(deftest ,(intern (format nil "~a.~a.~a" basename test-kind index))
                   (string= (byte-array-to-hex-string (funcall ',testfun ,string))
                            ,expected-result)
                 t) into test-forms
@@ -41,7 +41,7 @@
          `(progn
            ,@(loop for i upfrom 0
                    for (string . expected-result) in test-list
-                   collect (tests-for-test-suite "SB-MD5.RFC1321" i string expected-result)))))
+                   collect (tests-for-test-suite "sb-md5.rfc1321" i string expected-result)))))
   (define-rfc1321-tests
       (("" . "d41d8cd98f00b204e9800998ecf8427e")
        ("a" ."0cc175b9c0f1b6a831c399e269772661")
@@ -56,7 +56,7 @@
          `(progn
            ,@(loop for i upfrom 0
                    for (string . expected-result) in test-list
-                   collect (tests-for-test-suite "SB-MD5.OTHER" i string expected-result)))))
+                   collect (tests-for-test-suite "sb-md5.other" i string expected-result)))))
   (define-other-tests
       (;; From padding bug report by Edi Weitz
        ("1631901HERR BUCHHEISTERCITROEN NORD1043360796beckenbauer" . "d734945e5930bb28859ccd13c830358b")

@@ -1,4 +1,4 @@
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; generalized function names
 (define-load-time-global *valid-fun-names-alist* nil)
@@ -73,9 +73,9 @@ use as a BLOCK name in the function in question."
 ;;; Packages in which all external symbols will definitely survive tree-shaking.
 (define-load-time-global *immortal-externals-pkgs*
     (let ((l (mapcar 'find-package
-                   '("SB-ASSEM" "SB-BROTHERTREE" "SB-C" "SB-DISASSEM" "SB-FORMAT" "SB-IMPL"
-                     "SB-KERNEL" "SB-MOP" "SB-PCL" "SB-PRETTY" "SB-PROFILE" "SB-REGALLOC"
-                     "SB-SYS" "SB-UNICODE" "SB-UNIX" "SB-WALKER"))))
+                   '("sb-assem" "sb-brothertree" "sb-c" "sb-disassem" "sb-format" "sb-impl"
+                     "sb-kernel" "sb-mop" "sb-pcl" "sb-pretty" "sb-profile" "sb-regalloc"
+                     "sb-sys" "sb-unicode" "sb-unix" "sb-walker"))))
       #-sb-xc-host (loop for x in l sum (ash 1 (package-id x)))
       #+sb-xc-host l))
 

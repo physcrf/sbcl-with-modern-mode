@@ -17,7 +17,7 @@
 ;;;; xref information is unpacked and repacked, this time exploiting
 ;;;; the compact encoding for the most frequent names.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; Repack all xref data vectors in the system, potentially making
 ;;; them compact, but without changing their meaning:

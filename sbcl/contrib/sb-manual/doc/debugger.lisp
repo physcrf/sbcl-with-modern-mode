@@ -36,7 +36,7 @@
       #<THREAD tid=893088 \"main thread\" RUNNING {1200038003}>:
         The variable X is unbound.
 
-      Type HELP for debugger help, or (SB-EXT:EXIT) to exit from SBCL.
+      Type help for debugger help, or (sb-ext:exit) to exit from SBCL.
 
       restarts (invokable by number or by possibly-abbreviated name):
         0: [CONTINUE   ] Retry using X.

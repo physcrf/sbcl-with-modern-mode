@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; Regarding several reader-conditionalized MUFFLE-CONDITION declarations
 ;;; throughout this file, here's why: Transforms produce sexprs that as far
@@ -316,7 +316,7 @@
   `(svref ,(let ((a (make-array 256)))
              (dovector (info sb-vm:*specialized-array-element-type-properties* a)
                (setf (aref a (sb-vm:saetp-typecode info))
-                     (package-symbolicate "SB-IMPL" "VECTOR-MAP-INTO/"
+                     (package-symbolicate :sb-impl "vector-map-into/"
                                           (sb-vm:saetp-primitive-type-name info)))))
           ,typecode)
   #-sb-xc-host
@@ -439,7 +439,7 @@
                      (when variant
                        (write-char #\- s)
                        (write-string (symbol-name variant) s)))
-                   #.(find-package "SB-KERNEL"))
+                   #.(find-package :sb-kernel))
       (bug "Unknown list item seek transform: name=~S, key-functions=~S variant=~S"
            function-name key-functions variant)))
 
@@ -764,11 +764,11 @@
 
 (macrolet ((def (name &optional if/if-not)
              (let ((basic (symbolicate "%" name))
-                   (basic-eq (symbolicate "%" name "-EQ"))
-                   (basic-key (symbolicate "%" name "-KEY"))
-                   (basic-key-eq (symbolicate "%" name "-KEY-EQ"))
-                   (test (symbolicate "%" name "-TEST"))
-                   (key-test (symbolicate "%" name "-KEY-TEST")))
+                   (basic-eq (symbolicate "%" name "-eq"))
+                   (basic-key (symbolicate "%" name "-key"))
+                   (basic-key-eq (symbolicate "%" name "-key-eq"))
+                   (test (symbolicate "%" name "-test"))
+                   (key-test (symbolicate "%" name "-key-test")))
                `(progn
                   ,@(unless (eq name 'member) ; tries its own thing first
                       `((deftransform ,name ((item list &key key test test-not) * * :node node)
@@ -809,8 +809,8 @@
                         (t
                          (give-up-ir1-transform)))))
                   ,@(when if/if-not
-                      (let ((if-name (symbolicate name "-IF"))
-                            (if-not-name (symbolicate name "-IF-NOT")))
+                      (let ((if-name (symbolicate name "-if"))
+                            (if-not-name (symbolicate name "-if-not")))
                         `((deftransform ,if-name ((pred list &key key) * * :node node)
                             (transform-list-pred-seek ',if-name pred list key node))
                           (deftransform ,if-not-name ((pred list &key key) * * :node node)
@@ -952,11 +952,8 @@
                       (aver (integer-type-p element-ctype))
                       :bits))))
     (if (and item (constant-lvar-p item))
-        (let* ((basher-name #+modern
-                            (sb-impl::modernized-name
-                             (format nil "UB~D-BASH-FILL" n-bits))
-                            #-modern (format nil "UB~D-BASH-FILL" n-bits))
-               (basher (or (find-symbol basher-name #.(find-package "SB-KERNEL"))
+        (let* ((basher-name (format nil "ub~d-bash-fill" n-bits))
+               (basher (or (find-symbol basher-name #.(find-package :sb-kernel))
                            (abort-ir1-transform
                             "Unknown fill basher, please report to sbcl-devel: ~A"
                             basher-name)))
@@ -1008,14 +1005,14 @@
                      (:char
                       (if (= n-bits sb-vm:n-word-bits)
                           'word
-                          (format nil "UB~D" n-bits)))
+                          (format nil "ub~d" n-bits)))
                      (:bits
                       (cond ((not (csubtypep element-ctype (specifier-type 'unsigned-byte)))
-                             (format nil "SB~D" n-bits))
+                             (format nil "sb~d" n-bits))
                             ((= n-bits sb-vm:n-word-bits)
                              'word)
                             (t
-                             (format nil "UB~D" n-bits))))
+                             (format nil "ub~d" n-bits))))
                      (:single-float
                       'single-float)
                      #+64-bit
@@ -1024,18 +1021,12 @@
                      #+64-bit
                      (:complex-single-float
                       'complex-single-float)))
-                 (basher-name #+modern
-                              (sb-impl::modernized-name
-                               (if (eq with 'word)
-                                   (format nil "UB~D-BASH-FILL" n-bits)
-                                   (format nil "UB~D-BASH-FILL-WITH-~A"
-                                           n-bits (string with))))
-                              #-modern (if (eq with 'word)
-                                           (format nil "UB~D-BASH-FILL" n-bits)
-                                           (format nil "UB~D-BASH-FILL-WITH-~A"
-                                                   n-bits (string with)))))
+                 (basher-name (if (eq with 'word)
+                                  (format nil "ub~d-bash-fill" n-bits)
+                                  (format nil "ub~d-bash-fill-with-~a"
+                                          n-bits (string with)))))
             (values
-             (or (find-symbol basher-name #.(find-package "SB-KERNEL"))
+             (or (find-symbol basher-name #.(find-package :sb-kernel))
                  (abort-ir1-transform
                   "Unknown fill basher, please report to sbcl-devel: ~A"
                   basher-name))
@@ -1753,11 +1744,9 @@
               (eq (car et1) (car et2)))
          (let ((saetp (find-saetp-by-ctype (car et1))))
            (if (sb-vm:valid-bit-bash-saetp-p saetp)
-               (let ((bash-name (format nil "UB~D-BASH-COPY" (sb-vm:saetp-n-bits saetp))))
+               (let ((bash-name (format nil "ub~d-bash-copy" (sb-vm:saetp-n-bits saetp))))
                  (transform-replace-bashable
-                  (intern #+modern (sb-impl::modernized-name bash-name)
-                          #-modern bash-name
-                          #.(find-package "SB-KERNEL"))
+                  (intern bash-name #.(find-package :sb-kernel))
                   node))
                (transform-replace t node)))
          (give-up-ir1-transform)))))
@@ -2051,7 +2040,7 @@
 ;;; Detect misuse with sb-devel. "Misuse" means mismatched array element types
 #-sb-devel
 (loop for i = 1 then (* i 2)
-      do (%deftransform (package-symbolicate "SB-KERNEL" "UB" i "-BASH-COPY")
+      do (%deftransform (package-symbolicate :sb-kernel "ub" i "-bash-copy")
                         nil
                         '(function ((simple-unboxed-array (*)) (constant-arg index)
                                     (simple-unboxed-array (*)) (constant-arg index)

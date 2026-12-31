@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun emit-gengc-barrier (object cell-address temp &optional value-tn-ref allocator)
   (cond ((or (eq value-tn-ref t)

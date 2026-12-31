@@ -12,7 +12,7 @@
 ;;; Stuff to annotate the flow graph with information about the loops in it.
 ;;;
 ;;; Written by Rob MacLachlan
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; Return the lowest common ancestor of BLOCK1 and BLOCK2 in the
 ;;; dominator tree.

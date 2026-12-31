@@ -156,7 +156,7 @@ Example:
 (progn
 (defmacro frlock-write ((frlock) &body body)
   "Executes BODY while holding FRLOCK for writing."
-  (let ((the-frlock (make-symbol "FRLOCK")))
+  (let ((the-frlock (make-symbol "frlock")))
     `(let ((,the-frlock (the frlock ,frlock)))
        (with-system-mutex ((frlock-mutex ,the-frlock))
          (atomic-incf (frlock-counter ,the-frlock))
@@ -169,8 +169,8 @@ Example:
   "Evaluates VALUE-FORMS under FRLOCK until a consistent state
 is observed, and return the results as multiple values."
   (let ((syms (make-gensym-list (length value-forms)))
-        (the-frlock (make-symbol "FRLOCK"))
-        (stamp (make-symbol "STAMP")))
+        (the-frlock (make-symbol "frlock"))
+        (stamp (make-symbol "stamp")))
     `(let ((,the-frlock (the frlock ,frlock)))
        (loop
         (let ((,stamp (frlock-counter ,the-frlock)))

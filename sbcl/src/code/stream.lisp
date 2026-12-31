@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; standard streams
 
@@ -740,8 +740,8 @@
                           (find 'character
                                 sb-vm:*specialized-array-element-type-properties*
                                 :key #'sb-vm:saetp-specifier)))
-                       (bash-function (intern (format nil "UB~D-BASH-COPY" n-character-array-bits)
-                                              (find-package "SB-KERNEL"))))
+                       (bash-function (intern (format nil "ub~d-bash-copy" n-character-array-bits)
+                                              (find-package :sb-kernel))))
                   bash-function)
                 ibuf +ansi-stream-in-buffer-extra+
                 ibuf start
@@ -815,7 +815,7 @@
               :native (progn (funcall (ansi-stream-sout stream) stream data start end)
                              ,@(when (eq name '%write-line)
                                  '((funcall (ansi-stream-cout stream) stream #\newline))))
-              :simple (,(symbolicate "S-" name) stream data start end)
+              :simple (,(symbolicate "s-" name) stream data start end)
               :gray (progn (stream-write-string stream (the string data) start end)
                            ,@(when (eq name '%write-line)
                                '((stream-write-char stream #\newline))))))

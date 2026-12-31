@@ -8,7 +8,7 @@
 ;;;; public domain. The software is in the public domain and is
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 (defglobal *other-pointer-type-vops*
@@ -99,7 +99,7 @@
                   (lambda (saetp)
                     (let ((primtype (saetp-primitive-type-name saetp)))
                     `(define-type-vop
-                      ,(symbolicate primtype "-P")
+                      ,(symbolicate primtype "-p")
                       (,(saetp-typecode saetp)))))
                   *specialized-array-element-type-properties*))))
   (define-simple-array-type-vops))

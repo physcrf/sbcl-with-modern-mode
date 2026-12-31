@@ -69,7 +69,7 @@
    #:read-delimited-list #:read-from-string #:write #:write-line
    #:write-to-string #:read-preserving-whitespace))
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (setf (sb-int:system-package-p (find-package "SB-SIMPLE-STREAMS")) t))
+  (setf (sb-int:system-package-p (find-package "sb-simple-streams")) t))
 
 #||
 (in-package "SB-EXT")

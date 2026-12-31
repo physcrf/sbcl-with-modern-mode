@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-ASSEM")
+(in-package :sb-assem)
 
 ;;; common supertype for all the different kinds of annotations
 (defstruct (annotation (:constructor nil)

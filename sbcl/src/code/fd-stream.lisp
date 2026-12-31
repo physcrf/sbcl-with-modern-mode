@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; BUFFER
 ;;;;
@@ -780,7 +780,7 @@
                                    (cdr buffering)))))))
          bufferings)))
 
-(def-output-routines ("OUTPUT-UNSIGNED-BYTE-~A-BUFFERED"
+(def-output-routines ("output-unsigned-byte-~a-buffered"
                       1
                       nil
                       (:none (unsigned-byte 8))
@@ -788,7 +788,7 @@
   (setf (sap-ref-8 (buffer-sap obuf) tail)
         byte))
 
-(def-output-routines ("OUTPUT-SIGNED-BYTE-~A-BUFFERED"
+(def-output-routines ("output-signed-byte-~a-buffered"
                       1
                       nil
                       (:none (signed-byte 8))
@@ -796,7 +796,7 @@
   (setf (signed-sap-ref-8 (buffer-sap obuf) tail)
         byte))
 
-(def-output-routines ("OUTPUT-UNSIGNED-SHORT-~A-BUFFERED"
+(def-output-routines ("output-unsigned-short-~a-buffered"
                       2
                       nil
                       (:none (unsigned-byte 16))
@@ -804,7 +804,7 @@
   (setf (sap-ref-16 (buffer-sap obuf) tail)
         byte))
 
-(def-output-routines ("OUTPUT-SIGNED-SHORT-~A-BUFFERED"
+(def-output-routines ("output-signed-short-~a-buffered"
                       2
                       nil
                       (:none (signed-byte 16))
@@ -812,7 +812,7 @@
   (setf (signed-sap-ref-16 (buffer-sap obuf) tail)
         byte))
 
-(def-output-routines ("OUTPUT-UNSIGNED-LONG-~A-BUFFERED"
+(def-output-routines ("output-unsigned-long-~a-buffered"
                       4
                       nil
                       (:none (unsigned-byte 32))
@@ -820,7 +820,7 @@
   (setf (sap-ref-32 (buffer-sap obuf) tail)
         byte))
 
-(def-output-routines ("OUTPUT-SIGNED-LONG-~A-BUFFERED"
+(def-output-routines ("output-signed-long-~a-buffered"
                       4
                       nil
                       (:none (signed-byte 32))
@@ -830,14 +830,14 @@
 
 #+64-bit
 (progn
-  (def-output-routines ("OUTPUT-UNSIGNED-LONG-LONG-~A-BUFFERED"
+  (def-output-routines ("output-unsigned-long-long-~a-buffered"
                         8
                         nil
                         (:none (unsigned-byte 64))
                         (:full (unsigned-byte 64)))
     (setf (sap-ref-64 (buffer-sap obuf) tail)
           byte))
-  (def-output-routines ("OUTPUT-SIGNED-LONG-LONG-~A-BUFFERED"
+  (def-output-routines ("output-signed-long-long-~a-buffered"
                         8
                         nil
                         (:none (signed-byte 64))
@@ -1571,42 +1571,36 @@
           (read-c-string-function nil custom-read-c-string-function-p)
           (output-c-string-function nil custom-output-c-string-function)
           (count-chars nil count-chars-p))
-  #+modern
+  ;; External format names are symbols; strings are interned without
+  ;; changing their spelling.
   (setf external-format
         (remove-duplicates
          (mapcar (lambda (designator)
-                   (let* ((symbol (if (symbolp designator)
-                                      designator
-                                      (intern designator *package*)))
-                          (modernp (and (boundp 'sb-impl::*modernized*)
-                                        (symbol-value 'sb-impl::*modernized*)))
-                          (name (funcall (if modernp
-                                             #'string-downcase
-                                             #'string-upcase)
-                                         (symbol-name symbol))))
-                     (intern name (or (sb-xc:symbol-package symbol) *package*))))
+                   (if (symbolp designator)
+                       designator
+                       (intern designator *package*)))
                  external-format)
          :test #'eq))
   (let* ((name (first external-format))
          (suffix (symbolicate name '/ newline-variant))
          (out-function (or write-n-bytes-fun
-                           (symbolicate "OUTPUT-BYTES/" suffix)))
-         (format (format nil "OUTPUT-CHAR-~A/~A-~~A-BUFFERED" (string name) newline-variant))
+                           (symbolicate "output-bytes/" suffix)))
+         (format (format nil "output-char-~a/~a-~~a-buffered" (string name) newline-variant))
          (in-function (or fd-stream-read-n-characters
-                          (symbolicate "FD-STREAM-READ-N-CHARACTERS/" suffix)))
-         (in-char-function (symbolicate "INPUT-CHAR/" suffix))
-         (resync-function (symbolicate "RESYNC/" suffix))
-         (size-function (symbolicate "BYTES-FOR-CHAR/" suffix))
+                          (symbolicate "fd-stream-read-n-characters/" suffix)))
+         (in-char-function (symbolicate "input-char/" suffix))
+         (resync-function (symbolicate "resync/" suffix))
+         (size-function (symbolicate "bytes-for-char/" suffix))
          (read-c-string-function (or read-c-string-function
-                                     (symbolicate "READ-FROM-C-STRING/" suffix)))
+                                     (symbolicate "read-from-c-string/" suffix)))
          (output-c-string-function (or output-c-string-function
-                                       (symbolicate "OUTPUT-TO-C-STRING/" suffix)))
+                                       (symbolicate "output-to-c-string/" suffix)))
          (count-chars-function (or count-chars
-                                   (symbolicate "COUNT-CHARS/" suffix)))
+                                   (symbolicate "count-chars/" suffix)))
          (count-one-char (ecase newline-variant
                            ((:lf :cr) nil)
                            (:crlf
-                            (symbolicate "COUNT-ONE-CHAR/" suffix))))
+                            (symbolicate "count-one-char/" suffix))))
          (n-buffer (gensym "BUFFER")))
     `(progn
        (defun ,size-function (internal-ch)
@@ -1987,7 +1981,7 @@
         :read-char-fun #',in-char-function
         :write-n-bytes-fun #',out-function
         ,@(mapcan #'(lambda (buffering)
-                      (list (intern (format nil "WRITE-CHAR-~A-BUFFERED-FUN" buffering) :keyword)
+                      (list (intern (format nil "write-char-~a-buffered-fun" buffering) :keyword)
                             `#',(intern (format nil format (string buffering)))))
                   '(:none :line :full))
         :resync-fun #',resync-function

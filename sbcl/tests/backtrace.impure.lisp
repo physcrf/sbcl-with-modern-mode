@@ -253,7 +253,7 @@
                                        (let ((name (format nil "TWO-ARG-~A" fun)))
                                          (find-symbol #+modern (string-downcase name)
                                                       #-modern name
-                                                      "SB-KERNEL"))))
+                                                      "sb-kernel"))))
              (declare (ignorable predicate))
              (let ((test-name (make-symbol (format nil "test-~A" fun))))
                `(flet ((,test-name (x y)
@@ -270,7 +270,7 @@
                               `((,(let ((name (format nil "GENERIC-~A" fun)))
                                     (find-symbol #+modern (string-downcase name)
                                                  #-modern name
-                                                 "SB-VM")))))
+                                                 "sb-vm")))))
                        ((flet ,(string test-name) :in ,*p*) 42 t)))))))
            (test-predicates (&rest functions)
              `(progn ,@(mapcar (lambda (function)

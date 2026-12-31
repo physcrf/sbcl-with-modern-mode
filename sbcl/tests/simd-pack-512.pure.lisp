@@ -326,7 +326,7 @@
 
 ;; evex patch
 (push-package)
-(cl:in-package "SB-VM")
+(cl:in-package "sb-vm")
 
 (macrolet ((def (name)
              `(progn
@@ -470,9 +470,9 @@
     (assert (search "ZMM17" text))
     (assert (search "ZMM18" text))
     ;; Ideally we see a decoded instruction, not raw EVEX bytes.
-    (assert (search "VADDPS" text))
+    (assert (search "vaddps" text))
     ;; While development, the decoder was a bit too broad
-    (assert (not (search "VADDPS-MASKED" text)))))
+    (assert (not (search "vaddps-masked" text)))))
 
 #| tests for evex compressed displacement patch:
 
@@ -488,9 +488,9 @@
                          (sb-vm::%test-evex-disp-vector-lengths))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (search "VMOVDQU64 XMM0, [RSP+16]" text))
-    (assert (search "VMOVDQU64 YMM1, [RSP+32]" text))
-    (assert (search "VMOVDQU64 ZMM2, [RSP+64]" text))))
+    (assert (search "vmovdqu64 XMM0, [RSP+16]" text))
+    (assert (search "vmovdqu64 YMM1, [RSP+32]" text))
+    (assert (search "vmovdqu64 ZMM2, [RSP+64]" text))))
 
 (with-test (:name :evex-compressed-displacement)
   (let* ((fun (checked-compile
@@ -499,7 +499,7 @@
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
     ;; The disassembler must scale EVEX disp8 by 64.
-    (assert (search "VMOVDQU64 ZMM0, [RSP+64]" text))
+    (assert (search "vmovdqu64 ZMM0, [RSP+64]" text))
     ;; A failure mode is showing the unscaled compressed byte instead:
     (assert (not (search "[RSP+1]" text)))))
 
@@ -509,7 +509,7 @@
                          (sb-vm::%test-evex-disp-negative))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (search "VMOVDQU64 ZMM0, [RSP-64]" text))))
+    (assert (search "vmovdqu64 ZMM0, [RSP-64]" text))))
 
 (with-test (:name :evex-compressed-displacement-nonmultiple)
   (let* ((fun (checked-compile
@@ -517,7 +517,7 @@
                          (sb-vm::%test-evex-disp-nonmultiple))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (search "VMOVDQU64 ZMM0, [RSP+65]" text))))
+    (assert (search "vmovdqu64 ZMM0, [RSP+65]" text))))
 
 (with-test (:name :evex-compressed-displacement-large)
   (let* ((fun (checked-compile
@@ -525,39 +525,39 @@
                          (sb-vm::%test-evex-disp-large))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (search "VMOVDQU64 ZMM0, [RSP+8192]" text))))
+    (assert (search "vmovdqu64 ZMM0, [RSP+8192]" text))))
 
 (with-test (:name :evex-disassembler-vpmov-and-high-reg-shifts)
   (let* ((fun (checked-compile '(lambda () (sb-vm::%test-evex-vpmovzx-vpslldq-disassem))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (search "VPMOVZXBD ZMM20, XMM10" text))
-    (assert (search "VMOVDQU64 ZMM20, [RAX+8192]" text))
-    (assert (search "VMOVDQU64 ZMM20, [RAX+65]" text))
-    (assert (search "VPINSRQ XMM10, XMM10, RAX, 1" text))
-    (assert (search "VPINSRQ XMM30, XMM30, RAX, 1" text))
-    (assert (search "VPSLLDQ XMM30, XMM30, 1" text))
-    (assert (search "VPANDD XMM10, XMM30, XMM30" text))))
+    (assert (search "vpmovzxbd ZMM20, XMM10" text))
+    (assert (search "vmovdqu64 ZMM20, [RAX+8192]" text))
+    (assert (search "vmovdqu64 ZMM20, [RAX+65]" text))
+    (assert (search "vpinsrq XMM10, XMM10, RAX, 1" text))
+    (assert (search "vpinsrq XMM30, XMM30, RAX, 1" text))
+    (assert (search "vpslldq XMM30, XMM30, 1" text))
+    (assert (search "vpandd XMM10, XMM30, XMM30" text))))
 
 (with-test (:name :evex-disassembler-high-registers-poke)
   (let* ((fun (checked-compile '(lambda () (sb-vm::%test-evex-high-registers-poke))))
          (text (with-output-to-string (s)
                  (disassemble fun :stream s))))
-    (assert (search "VPSLLDQ XMM16, XMM16, 2" text))
-    (assert (search "VPSLLDQ XMM31, XMM31, 1" text))
-    (assert (search "VPSRLDQ XMM16, XMM30, 8" text))
-    (assert (search "VPSLLD ZMM29, ZMM18, 3" text))
-    (assert (search "VPSRLQ ZMM18, ZMM29, 5" text))
-    (assert (search "VPSRAQ ZMM29, ZMM18, 7" text))
-    (assert (search "VPMOVZXBD ZMM29, XMM30" text))
-    (assert (search "VPMOVZXBD ZMM18, XMM16" text))
-    (assert (search "VPMOVSXBD ZMM29, XMM16" text))
-    (assert (search "VPMOVSXBW ZMM29, YMM17" text))
-    (assert (search "VPMOVZXBW ZMM18, YMM28" text))
-    (assert (search "VPMOVZXBQ ZMM29, XMM16" text))
-    (assert (search "VPMOVSXDQ ZMM29, YMM17" text))
-    (assert (search "VPMOVZXWD ZMM18, YMM28" text))
-    (assert (search "VPMOVZXWQ ZMM29, XMM16" text))))
+    (assert (search "vpslldq XMM16, XMM16, 2" text))
+    (assert (search "vpslldq XMM31, XMM31, 1" text))
+    (assert (search "vpsrldq XMM16, XMM30, 8" text))
+    (assert (search "vpslld ZMM29, ZMM18, 3" text))
+    (assert (search "vpsrlq ZMM18, ZMM29, 5" text))
+    (assert (search "vpsraq ZMM29, ZMM18, 7" text))
+    (assert (search "vpmovzxbd ZMM29, XMM30" text))
+    (assert (search "vpmovzxbd ZMM18, XMM16" text))
+    (assert (search "vpmovsxbd ZMM29, XMM16" text))
+    (assert (search "vpmovsxbw ZMM29, YMM17" text))
+    (assert (search "vpmovzxbw ZMM18, YMM28" text))
+    (assert (search "vpmovzxbq ZMM29, XMM16" text))
+    (assert (search "vpmovsxdq ZMM29, YMM17" text))
+    (assert (search "vpmovzxwd ZMM18, YMM28" text))
+    (assert (search "vpmovzxwq ZMM29, XMM16" text))))
 
 (with-test (:name :constant-1)
   (checked-compile-and-assert

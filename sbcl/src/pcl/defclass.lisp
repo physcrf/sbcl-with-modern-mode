@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (defun call-with-defining-class (kind name thunk)
   (declare (ignorable kind name))
@@ -84,7 +84,7 @@
    (lambda ()
      (%%compiler-defclass name readers writers slots))))
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;;;; DEFCLASS macro and close personal friends
 

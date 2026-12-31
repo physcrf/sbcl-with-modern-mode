@@ -1,6 +1,6 @@
 ;;; Written by William Lott.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 (define-vop (print)

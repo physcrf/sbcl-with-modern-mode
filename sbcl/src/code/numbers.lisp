@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 ;;;; canonicalization utilities
 
@@ -958,7 +958,7 @@ the first."
 #+64-bit
 (defmacro float-bignum-= (float bignum type)
   (macrolet ((sym (name)
-               `(package-symbolicate #.(find-package "SB-VM") type '- ',name)))
+               `(package-symbolicate #.(find-package :sb-vm) type '- ',name)))
     `(let* ((float ,float)
             (bignum ,bignum)
             (bignum-length (%bignum-length bignum))
@@ -984,7 +984,7 @@ the first."
 #+64-bit
 (defmacro float-bignum-< (float bignum type)
   (macrolet ((sym (name)
-               `(package-symbolicate #.(find-package "SB-VM") type '- ',name)))
+               `(package-symbolicate #.(find-package :sb-vm) type '- ',name)))
     `(let* ((float ,float)
             (bignum ,bignum)
             (bignum-length (%bignum-length bignum))
@@ -1017,7 +1017,7 @@ the first."
 #+64-bit
 (defmacro float-bignum-> (float bignum type)
   (macrolet ((sym (name)
-               `(package-symbolicate #.(find-package "SB-VM") type '- ',name)))
+               `(package-symbolicate #.(find-package :sb-vm) type '- ',name)))
     `(let* ((float ,float)
             (bignum ,bignum)
             (bignum-length (%bignum-length bignum))

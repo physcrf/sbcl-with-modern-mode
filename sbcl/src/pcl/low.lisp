@@ -35,7 +35,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 
 (declaim (inline defstruct-classoid-p))
@@ -66,7 +66,7 @@
 ;; Like the preceding, but always use PCL package, and override the package lock
 ;; in a more elegant way than using WITHOUT-PACKAGE-LOCKS.
 (defun pcl-symbolicate (&rest things)
-  (apply #'symbolicate! #.(find-package "SB-PCL") things))
+  (apply #'symbolicate! #.(find-package :sb-pcl) things))
 
 (defun condition-type-p (type)
   (and (symbolp type)

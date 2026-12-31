@@ -8,7 +8,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (declaim (ftype (function (integer) (or symbol (eql 0))) symbol-from-tls-index))
 
@@ -176,7 +176,7 @@
        ;; Avoid STATICALLY-LINK-CORE from making it harder to redefine.
        (proclaim '(notinline ,name))
        (let ((fun (symbol-function ',variant)))
-         (setf (getf ,(package-symbolicate "SB-VM" '+ cpu-feature '-routines+) ',name) fun)
+         (setf (getf ,(package-symbolicate :sb-vm '+ cpu-feature '-routines+) ',name) fun)
          ;; Redefinition at run-time.
          (when (eq (%fun-name #',name) ',variant)
            (setf (%symbol-function ',name) fun))))))
@@ -189,7 +189,7 @@
      ,@(loop for (feature detect) on *cpu-features* by #'cddr
              collect
              `(when ,detect
-                (loop for (symbol definition) on ,(package-symbolicate "SB-VM" '+ feature '-routines+)
+                (loop for (symbol definition) on ,(package-symbolicate :sb-vm '+ feature '-routines+)
                       by #'cddr
                       do
                       (push (cons symbol (%symbol-function symbol))

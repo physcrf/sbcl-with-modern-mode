@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; We can load/store into fp registers through the top of stack
 ;;; %st(0) (fr0 here). Loads imply a push to an empty register which

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; KLUDGE: The primitive objects here may look like self-contained
 ;;;; definitions, but in general they're not. In particular, if you
@@ -483,7 +483,7 @@ during backtrace.
              (let ((i 0))
                `(progn
                   ,@(map 'list (lambda (x)
-                                 `(defconstant ,(symbolicate "THREAD-" x "-SLOT") ,(decf i)))
+                                 `(defconstant ,(symbolicate "thread-" x "-slot") ,(decf i)))
                             +thread-header-slot-names+)))))
   (assign-header-slot-indices))
 

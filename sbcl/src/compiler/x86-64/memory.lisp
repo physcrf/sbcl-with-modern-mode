@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun symbol-slot-ea (symbol slot)
   (let ((offset (- (* slot n-word-bytes) other-pointer-lowtag)))
@@ -179,12 +179,12 @@
 (macrolet
     ((def-atomic (fun-name inherit slot)
        `(progn
-          (define-vop (,(symbolicate fun-name "/FAST") ,inherit)
+          (define-vop (,(symbolicate fun-name "/fast") ,inherit)
             (:translate ,fun-name)
             (:policy :fast)
             (:arg-types * tagged-num)
             (:variant ,slot list-pointer-lowtag))
-          (define-vop (,(symbolicate fun-name "/SAFE"))
+          (define-vop (,(symbolicate fun-name "/safe"))
             (:translate ,fun-name)
             (:args (cell :scs (descriptor-reg))
                    (delta :scs (any-reg immediate)))

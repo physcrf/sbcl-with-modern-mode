@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; allocator for the array header
 
@@ -185,10 +185,10 @@
                   value)))))))
 (macrolet ((def-full-data-vector-frobs (type element-type &rest scs)
              `(progn
-                (define-full-reffer+addend ,(symbolicate "DATA-VECTOR-REF-WITH-OFFSET/" type)
+                (define-full-reffer+addend ,(symbolicate "data-vector-ref-with-offset/" type)
                   ,type vector-data-offset other-pointer-lowtag ,scs
                   ,element-type data-vector-ref-with-offset)
-                (define-full-setter+addend ,(symbolicate "DATA-VECTOR-SET-WITH-OFFSET/" type)
+                (define-full-setter+addend ,(symbolicate "data-vector-set-with-offset/" type)
                   ,type vector-data-offset other-pointer-lowtag ,scs
                   ,element-type))))
   (def-full-data-vector-frobs simple-vector * descriptor-reg any-reg)
@@ -278,7 +278,7 @@
                  (inst shl ecx ,(1- (integer-length bits)))))
            (inst shr result :cl)
            (inst and result ,(1- (ash 1 bits)))))
-       (define-vop (,(symbolicate 'data-vector-ref-with-offset/ type "-C") dvref)
+       (define-vop (,(symbolicate 'data-vector-ref-with-offset/ type "-c") dvref)
          (:args (object :scs (descriptor-reg)))
          (:arg-types ,type (:constant index) (:constant (integer 0 0)))
          (:info index addend)
@@ -330,7 +330,7 @@
            (inst rol old :cl)
            (inst mov (make-ea-for-vector-data object :index word-index)
                  old)))
-       (define-vop (,(symbolicate 'data-vector-set-with-offset/ type "-C") dvset)
+       (define-vop (,(symbolicate 'data-vector-set-with-offset/ type "-c") dvset)
          (:args (object :scs (descriptor-reg))
                 (value :scs (unsigned-reg immediate)))
          (:arg-types ,type (:constant index) (:constant (integer 0 0))
@@ -544,7 +544,7 @@
 (macrolet ((define-data-vector-frobs (ptype element-type ref-inst
                                             8-bit-tns-p &rest scs)
   `(progn
-    (define-vop (,(symbolicate "DATA-VECTOR-REF-WITH-OFFSET/" ptype) dvref)
+    (define-vop (,(symbolicate "data-vector-ref-with-offset/" ptype) dvref)
       (:args (object :scs (descriptor-reg))
              (index :scs (signed-reg immediate)))
       (:info addend)
@@ -563,7 +563,7 @@
            (inst ,ref-inst value
                  (make-ea-for-vector-data object :size :byte
                                           :index index :offset addend))))))
-    (define-vop (,(symbolicate "DATA-VECTOR-SET-WITH-OFFSET/" ptype) dvset)
+    (define-vop (,(symbolicate "data-vector-set-with-offset/" ptype) dvset)
       (:args (object :scs (descriptor-reg) :to (:eval 0))
              (index :scs (signed-reg immediate) :to (:eval 0))
              (value :scs ,scs ,@(unless 8-bit-tns-p
@@ -606,7 +606,7 @@
 ;;; {un,}signed-byte-16
 (macrolet ((define-data-vector-frobs (ptype element-type ref-inst &rest scs)
     `(progn
-      (define-vop (,(symbolicate "DATA-VECTOR-REF-WITH-OFFSET/" ptype) dvref)
+      (define-vop (,(symbolicate "data-vector-ref-with-offset/" ptype) dvref)
         (:args (object :scs (descriptor-reg))
                (index :scs (signed-reg immediate)))
         (:info addend)
@@ -625,7 +625,7 @@
              (inst ,ref-inst value
                    (make-ea-for-vector-data object :size :word
                                             :index index :offset addend))))))
-      (define-vop (,(symbolicate "DATA-VECTOR-SET-WITH-OFFSET/" ptype) dvset)
+      (define-vop (,(symbolicate "data-vector-set-with-offset/" ptype) dvset)
         (:args (object :scs (descriptor-reg) :to (:eval 0))
                (index :scs (signed-reg immediate) :to (:eval 0))
                (value :scs ,scs))

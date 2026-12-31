@@ -9,7 +9,7 @@
   (with-scratch-file (srcname "lisp")
     (with-scratch-file (fasl "fasl")
       (with-open-file (src srcname :direction :output)
-        (print '(in-package "STRUCT") src)
+        (print '(in-package "struct") src)
         (print '(eval-when (:compile-toplevel :load-toplevel)
                  (defstruct charstruc (c #\a :type character)))
                src)
@@ -19,10 +19,10 @@
                src)
         ;; Write as a string because #S() won't work until CHARSTRUC is compiled
         (write-string "(defparameter *s* #s(charstruc :c #\\z))" src))
-      (make-package "STRUCT" :use '("CL"))
+      (make-package "struct" :use '("cl"))
       (compile-file srcname :output-file fasl :verbose nil)
-      (delete-package "STRUCT")
-      (make-package "STRUCT" :use '("CL"))
+      (delete-package "struct")
+      (make-package "struct" :use '("cl"))
       (load fasl))))
 
 ;;; 2. referencing a layout and then defining the structure
@@ -35,17 +35,17 @@
                   `(defstruct (big (:predicate nil))
                      (first t)
                      ,@(loop for i below sb-vm:n-word-bits
-                             collect `(,(sb-int:symbolicate "RAW" i)
+                             collect `(,(sb-int:symbolicate "raw" i)
                                         0 :type cl:double-float))
                      ,@(loop for i below 5
-                             collect `(,(sb-int:symbolicate "MORE" i) nil)))))
-          (print '(in-package "STRUCT") src)
+                             collect `(,(sb-int:symbolicate "more" i) nil)))))
+          (print '(in-package "struct") src)
           (print `(eval-when (:compile-toplevel) ,defstruct) src) ; for compiling a type-check
           (print `(defun bigp (x) (typep x 'big)) src)
           (print defstruct src)))
       ;; Reusing the same package as from test #1
-      ;; (make-package "STRUCT" :use '("CL"))
+      ;; (make-package "STRUCT" :use '("cl"))
       (compile-file srcname :output-file fasl :verbose nil)
-      (delete-package "STRUCT")
-      (make-package "STRUCT" :use '("CL"))
+      (delete-package "struct")
+      (make-package "struct" :use '("cl"))
       (load fasl))))

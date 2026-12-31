@@ -1,7 +1,7 @@
 ;;;; Symbol lookup benchmark for native modern SBCL.
 ;;;;
 ;;;; Measures the normal (lowercase) FIND-SYMBOL/INTERN lookup path and the
-;;;; legacy uppercase package-designator fallback.  Run with a built core:
+;;;; strict FIND-PACKAGE lookup path.  Run with a built core:
 ;;;;
 ;;;;   ./stage2/run.sh --noinform --no-sysinit --no-userinit \
 ;;;;     --non-interactive --load tools/symbol-lookup-benchmark.lisp
@@ -28,7 +28,7 @@
                             (sb-impl::symtbl-cells
                              (sb-impl::package-external-symbols pkg)))))
        (count (length names)))
-  (format t "~&~D keyword names; lowercase legacy fallback check~%" count)
+  (format t "~&~D keyword names; lowercase lookup check~%" count)
   (let ((found 0))
     (bench "find-symbol existing names" 2000
            (lambda ()
@@ -42,9 +42,8 @@
            (dotimes (i count)
              (intern (aref names i) pkg)))
          :consing t)
-  ;; A modern-image program normally uses lowercase package names and takes
-  ;; the exact lookup.  The legacy uppercase designator goes through the
-  ;; FIND-PACKAGE compatibility fallback, which allocates a downcased string.
+  ;; A modern-image program uses lowercase package names.  Uppercase
+  ;; designators are simply misses in the strict final image.
   (let* ((package-names
           (vector "keyword" "sb-impl" "cl" "common-lisp-user" "sb-ext"))
          (upper-names (map 'vector #'string-upcase package-names))
@@ -56,7 +55,7 @@
                (when (find-package (aref package-names i))
                  (incf found))))
            :consing t)
-    (bench "find-package legacy uppercase" 1000000
+    (bench "find-package uppercase miss" 1000000
            (lambda ()
              (dotimes (i n)
                (when (find-package (aref upper-names i))

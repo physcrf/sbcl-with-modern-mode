@@ -61,7 +61,7 @@
 ;;; then something is wrong.
 ;;; Unfortunately I think is too slow to make part of the test suite,
 ;;; which speaks to the terrible performance of our disassembler.
-(in-package "SB-DISASSEM")
+(in-package "sb-disassem")
 (defun list-all-code ()
   (sb-vm::list-allocated-objects :all :type sb-vm:code-header-widetag))
 

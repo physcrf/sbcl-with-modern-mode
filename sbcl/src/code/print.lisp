@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; exported printer control variables
 
@@ -68,7 +68,7 @@ variable: an unreadable object representing the error is printed instead.")
 (defun %with-standard-io-syntax (function)
   (declare (type function function))
   (declare (dynamic-extent function))
-  (let ((*package* #.(find-package "COMMON-LISP-USER"))
+  (let ((*package* #.(find-package :common-lisp-user))
         (*print-array* t)
         (*print-base* 10)
         (*print-case* :upcase)

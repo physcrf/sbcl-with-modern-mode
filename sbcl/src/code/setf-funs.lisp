@@ -10,15 +10,15 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (eval-when (:compile-toplevel :execute)
 
 (defun c*r-function-p (string)
-  (and (char= (char string 0) #\C)
-       (char= (char string (1- (length string))) #\R)
+  (and (char= (char string 0) #\c)
+       (char= (char string (1- (length string))) #\r)
        (loop for i from 1 below (1- (length string))
-             always (member (char string i) '(#\A #\D)))))
+             always (member (char string i) '(#\a #\d)))))
 
 (defun compute-one-setter (name type)
   (let ((args (second type)))
@@ -71,7 +71,7 @@
 
 ) ; EVAL-WHEN
 
-(define-setters ("COMMON-LISP")
+(define-setters ("common-lisp")
   ;; Semantically silly...
   getf apply ldb mask-field logbitp values
   ;; Hairy lambda list
@@ -79,7 +79,7 @@
   ;; Have explicit redundant definitions...
   bit sbit aref gethash)
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 (export '%atomic-exchange)
 (defmacro %atomic-exchange (place value)
   ;; Given PLACE which is of a very restricted kind - (STRUCT-SLOT-ACCESSOR instance)

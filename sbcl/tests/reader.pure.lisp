@@ -303,10 +303,10 @@
 (with-test (:name :report-reader-error)
   ;; Apparently this wants to test the printing of the error string
   ;; otherwise we'd just use ASSERT-SIGNAL.
-  (let ((symbol (find-symbol "DOES-NOT-EXIST" "CL-USER")))
+  (let ((symbol (find-symbol "does-not-exist" "cl-user")))
     (declare (optimize safety)) ; don't flush PRINC-TO-STRING
     (assert (null symbol))
-    (handler-case (read-from-string "CL-USER:DOES-NOT-EXIST")
+    (handler-case (read-from-string "cl-user:does-not-exist")
      (reader-error (c) (princ-to-string c)))))
 
 ;;; The GET-MACRO-CHARACTER in SBCL <= "1.0.34.2" bogusly computed its
@@ -405,7 +405,7 @@
 (with-test (:name :read-symbol-does-not-cons-per-se
             :fails-on (or :mips :arm :ppc :sparc)) ; no idea why. does it vary by #+/-sb-thread?
   (test-reader-consing "common-lisp-user::a-symbol"))
-(when (let ((s (find-symbol "ALLOCATE-VECTOR-ON-NUMBER-STACK" "SB-VM")))
+(when (let ((s (find-symbol "allocate-vector-on-number-stack" "sb-vm")))
         (and s (gethash s sb-c::*backend-parsed-vops*)))
   (push :simulated-dx-strings *features*))
 ;;; For NAME-CHAR not to cons, the platform must either support DX allocation

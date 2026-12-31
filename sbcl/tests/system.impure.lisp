@@ -9,7 +9,7 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(in-package "SB-VM")
+(in-package "sb-vm")
 
 #-(and (or x86 x86-64) (not interpreter)) (invoke-restart 'run-tests::skip-file)
 

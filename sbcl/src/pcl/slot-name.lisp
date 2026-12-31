@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;; This choice of naming structure is perhaps unfortunate, because were the
 ;; names 2-lists, the globaldb hack to support this would instead be

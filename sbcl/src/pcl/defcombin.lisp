@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;;; FIXME: according to ANSI 3.4.10 this is supposed to allow &WHOLE
 ;;; in the long syntax. But it clearly does not, because if you write

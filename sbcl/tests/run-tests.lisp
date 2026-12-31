@@ -271,10 +271,10 @@
       sb-c::*compile-elapsed-time*
       sb-c::*compile-file-elapsed-time*
       sb-c::*phash-lambda-cache*
-      ,(maybe "SB-IMPL" "*RUN-GC-HOOKS*")
-      ,(maybe "SB-VM" "*FNAME-MAP-AVAILABLE-ELTS*")
-      ,(maybe "SB-VM" "*FNAME-MAP-OBSERVED-GC-EPOCH*")
-      ,(maybe "SB-UNIX" "*SIGHANDLER-THREAD*")
+      ,(maybe "sb-impl" "*RUN-GC-HOOKS*")
+      ,(maybe "sb-vm" "*FNAME-MAP-AVAILABLE-ELTS*")
+      ,(maybe "sb-vm" "*FNAME-MAP-OBSERVED-GC-EPOCH*")
+      ,(maybe "sb-unix" "*SIGHANDLER-THREAD*")
       sb-impl::**finalizer-store**
       sb-impl::*finalizer-rehashlist*
       sb-impl::*finalizers-triggered*
@@ -289,27 +289,27 @@
       sb-impl::*clear-resized-symbol-tables*
       sb-vm::*immobile-codeblob-tree*
       sb-vm::*dynspace-codeblob-tree*
-      ,(maybe "SB-KERNEL" "*EVAL-CALLS*")
+      ,(maybe "sb-kernel" "*EVAL-CALLS*")
       sb-kernel::*type-cache-nonce*
       sb-ext:*gc-run-time*
       sb-ext:*gc-real-time*
       sb-vm::*code-alloc-count*
       sb-kernel::*gc-epoch*
       sb-int:*n-bytes-freed-or-purified*
-      ,(maybe "SB-APROF" "*ALLOCATION-PROFILE-METADATA*")
-      ,(maybe "SB-VM" "*BINDING-STACK-POINTER*")
-      ,(maybe "SB-VM" "*CONTROL-STACK-POINTER*")
-      ,(maybe "SB-THREAD" "*JOINABLE-THREADS*")
-      ,(maybe "SB-THREAD" "*STARTING-THREADS*")
-      ,(maybe "SB-THREAD" "*SPROF-DATA*")
-      ,(maybe "SB-APROF" "*N-PROFILE-SITES*")
+      ,(maybe "sb-aprof" "*ALLOCATION-PROFILE-METADATA*")
+      ,(maybe "sb-vm" "*BINDING-STACK-POINTER*")
+      ,(maybe "sb-vm" "*CONTROL-STACK-POINTER*")
+      ,(maybe "sb-thread" "*JOINABLE-THREADS*")
+      ,(maybe "sb-thread" "*STARTING-THREADS*")
+      ,(maybe "sb-thread" "*SPROF-DATA*")
+      ,(maybe "sb-aprof" "*N-PROFILE-SITES*")
       sb-thread::*all-threads*
-      ,(maybe "SB-VM" "*FREE-TLS-INDEX*")
-      ,(maybe "SB-VM" "*STORE-BARRIERS-POTENTIALLY-EMITTED*")
-      ,(maybe "SB-VM" "*STORE-BARRIERS-EMITTED*")
-      ,(maybe "SB-INTERPRETER" "*LAST-TOPLEVEL-ENV*")
-      ,(maybe "SB-SYS" "*THRUPTION-PENDING*")
-      ,(maybe "SB-THREAD" "*ALLOCATOR-METRICS*")
+      ,(maybe "sb-vm" "*FREE-TLS-INDEX*")
+      ,(maybe "sb-vm" "*STORE-BARRIERS-POTENTIALLY-EMITTED*")
+      ,(maybe "sb-vm" "*STORE-BARRIERS-EMITTED*")
+      ,(maybe "sb-interpreter" "*LAST-TOPLEVEL-ENV*")
+      ,(maybe "sb-sys" "*THRUPTION-PENDING*")
+      ,(maybe "sb-thread" "*ALLOCATOR-METRICS*")
       sb-pcl::*dfun-constructors*
       sb-di::*uncompacted-fun-maps*
       sb-di::*compiled-debug-funs*
@@ -479,14 +479,14 @@
     (enable-debugger))
   (let ((*failures* nil)
         ;; in case somebody corrupts CL-USER's use list, of course
-        (standard-use-list (package-use-list "CL-USER")))
+        (standard-use-list (package-use-list "cl-user")))
     (dolist (file files)
       (format t "// Running ~a in ~a evaluator mode~%"
               file *test-evaluator-mode*)
       (let* ((actually-pure
               (not (or (search ".impure" (namestring file))
                        (search ".impure-cload" (namestring file)))))
-             (packages-to-use '("ASSERTOID" "TEST-UTIL"))
+             (packages-to-use '("assertoid" "test-util"))
              (initial-packages (list-all-packages))
              ;; It is not only permitted to change this GC parameter in tests, it is
              ;; _encouraged_ as a way to show insensitivity to object address stability.
@@ -500,9 +500,9 @@
              (test-package
               (if actually-pure
                   (make-package
-                   (format nil "TEST~36,5,'_R" (random (expt 36 5)))
+                   (format nil "test~36,5,'_r" (random (expt 36 5)))
                    :use (append packages-to-use standard-use-list))
-                  (find-package "CL-USER"))))
+                  (find-package "cl-user"))))
         (setq *allowed-inputs*
               (if (eq *input-manifest* :ignore)
                   :any
@@ -536,12 +536,12 @@
                ;; possible things that could be declaimed.
                ;; Even the impure tests suffer from a DECLAIM leaking into subsequent
                ;; tests within the same file, so it's a more general problem.
-               (shadow '("DEFMETHOD"
-                         "EXIT"
+               (shadow '("defmethod"
+                         "exit"
                          ;; Hiding IN-PACKAGE is a good preventative measure.
                          ;; There are other ways to do nasty things of course.
                          ;; Deliberately violating a package lock has got to be impure.
-                         "IN-PACKAGE" "*PACKAGE*" "WITHOUT-PACKAGE-LOCKS")
+                         "in-package" "*package*" "without-package-locks")
                        test-package)
                ;; We have pure tests that exercise the DEFCLASS and DEFGENERIC
                ;; macros to generate macroexpansion-time errors.  That's mostly ok.

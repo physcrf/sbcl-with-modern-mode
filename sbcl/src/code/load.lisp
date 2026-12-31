@@ -14,7 +14,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-FASL")
+(in-package :sb-fasl)
 
 
 ;;;; various constants and essentially-constants
@@ -604,7 +604,7 @@
         ;; Read and validate implementation and version.
         (let ((implementation (string-from-stream))
               (expected-implementation +backend-fasl-file-implementation+))
-          (unless (string-equal expected-implementation implementation)
+          (unless (string= expected-implementation implementation)
             (error 'invalid-fasl-implementation
                    :stream stream
                    ;; This slot used to hold a symbol. Now it's a string.
@@ -852,12 +852,12 @@
              '(let ((lo (fast-read-u-integer 4)))
                (make-double-float (fast-read-s-integer 4) lo))))
   (macrolet ((define-complex-fop (opcode name type)
-               (let ((reader (symbolicate "FAST-READ-" type)))
+               (let ((reader (symbolicate "fast-read-" type)))
                  `(define-fop ,opcode (,name)
                     (with-fast-read-byte ((unsigned-byte 8) (fasl-input-stream))
                       (number-to-core (complex (,reader) (,reader)))))))
              (define-float-fop (opcode name type)
-               (let ((reader (symbolicate "FAST-READ-" type)))
+               (let ((reader (symbolicate "fast-read-" type)))
                  `(define-fop ,opcode (,name)
                     (with-fast-read-byte ((unsigned-byte 8) (fasl-input-stream))
                       (number-to-core (,reader)))))))
@@ -1238,7 +1238,7 @@
                               specs)))
                 ,@(mapcar (lambda (spec)
                             `(define-fop ,(car spec) :not-host
-                               (,(symbolicate "FOP-LAYOUT-OF-"
+                               (,(symbolicate "fop-layout-of-"
                                               (cadr spec)))
                                ,(find-layout (cadr spec))))
                           specs))))

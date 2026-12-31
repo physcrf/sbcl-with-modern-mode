@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (defmethod slot-accessor-function ((slotd effective-slot-definition) type)
   (let ((info (the slot-info (slot-definition-info slotd))))

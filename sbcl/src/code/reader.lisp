@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; miscellaneous global variables
 
@@ -1158,12 +1158,6 @@ FROM-READTABLE defaults to the standard Lisp readtable when NIL."
   (let ((case (readtable-case *readtable*))
         (escapes (token-buf-escapes token-buf)))
     (cond
-     #+modern-native
-     ((and *fold-symbol-case* (eq case :downcase))
-      (let ((buffer (token-buf-string token-buf)))
-        (dotimes (i (token-buf-fill-ptr token-buf))
-          (declare (optimize (sb-c:insert-array-bounds-checks 0)))
-          (setf (schar buffer i) (char-downcase (schar buffer i))))))
      ((and (zerop (length escapes)) (eq case :upcase))
       (let ((buffer (token-buf-string token-buf)))
         (dotimes (i (token-buf-fill-ptr token-buf))

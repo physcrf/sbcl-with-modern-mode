@@ -354,7 +354,7 @@
 
 (defun read-and-record-source-maps (source &aux (id-generator (list 0)))
   (with-input-from-string (stream source)
-    (loop with *current-package* = (find-package "CL-USER")
+    (loop with *current-package* = (find-package "cl-user")
           with map = nil
           with form = nil
           for i from 0
@@ -482,7 +482,7 @@
     (when (< nchars (length string))
       (sb-kernel:%shrink-vector string nchars))
     (setq string (detabify string))
-    (let* ((source-maps (let ((*package* (find-package "CL-USER")))
+    (let* ((source-maps (let ((*package* (find-package "cl-user")))
                           (read-and-record-source-maps string)))
            (lines
             (collect ((lines))

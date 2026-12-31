@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (macrolet ((linkage-cell (name optimize)
              (declare (ignorable optimize))
@@ -72,7 +72,7 @@
     (aref ,(map 'vector
                 (lambda (x)
                   (unless (member x '(rsp rbp) :test 'string=)
-                    (symbolicate prefix x suffix)))
+                    (symbolicate prefix (string-downcase x) suffix)))
                 +qword-register-names+)
           (tn-offset ,tn))
     ,node))
@@ -114,9 +114,9 @@
         (inst call (ea (make-fixup routine :assembly-routine) null-tn)))))
 
 (defmacro regs-pushlist (&rest regs)
-  `(progn ,@(mapcar (lambda (stem) `(inst push ,(symbolicate stem "-TN"))) regs)))
+  `(progn ,@(mapcar (lambda (stem) `(inst push ,(symbolicate stem "-tn"))) regs)))
 (defmacro regs-poplist (&rest regs)
-  `(progn ,@(mapcar (lambda (stem) `(inst pop ,(symbolicate stem "-TN")))
+  `(progn ,@(mapcar (lambda (stem) `(inst pop ,(symbolicate stem "-tn")))
                     (reverse regs))))
 
 ;;; Invoke BODY, saving and restoring all registers other than those mentioned in EXCEPT,
@@ -138,12 +138,12 @@
          (fpr-align xsave-area-alignment)
          (except (if (eq except 'fp) nil (ensure-list except)))
          (clobberables
-          (remove (intern (aref +qword-register-names+ card-table-reg))
+          (remove (intern (string-downcase (aref +qword-register-names+ card-table-reg)))
            (remove frame-reg
                    `(rax rbx rcx rdx rsi rdi r8 r9 r10 r11 r12
                          ;; 13 is usable only if not permanently wired to the thread base
                          #+gs-seg r13 r14 r15))))
-         (frame-tn (when frame-reg (symbolicate frame-reg "-TN"))))
+         (frame-tn (when frame-reg (symbolicate frame-reg "-tn"))))
     (aver (subsetp except clobberables)) ; Catch spelling mistakes
     ;; Since FPR-SAVE / -RESTORE utilize RAX, returning RAX from an assembly
     ;; routine (by *not* preserving it) will be meaningless.

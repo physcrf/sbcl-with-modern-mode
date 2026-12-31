@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Data object ref/set stuff.
 
@@ -330,7 +330,7 @@
                         `((,move-macro result value))))))
            `(progn
               (define-vop ()
-                (:translate ,(symbolicate "%RAW-INSTANCE-REF/" name))
+                (:translate ,(symbolicate "%raw-instance-ref/" name))
                 (:args (object :scs (descriptor-reg))
                        (index :scs (any-reg)))
                 (:arg-types * positive-fixnum)
@@ -340,7 +340,7 @@
                 ,@(when use-lip '((:temporary (:scs (non-descriptor-reg)) lip)))
                 (:generator 5 ,@(emit-generator ref-inst nil)))
               (define-vop ()
-                (:translate ,(symbolicate "%RAW-INSTANCE-SET/" name))
+                (:translate ,(symbolicate "%raw-instance-set/" name))
                 (:args (object :scs (descriptor-reg))
                        (index :scs (any-reg))
                        (value :scs (,value-sc)))

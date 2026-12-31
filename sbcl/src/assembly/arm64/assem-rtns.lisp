@@ -1,4 +1,4 @@
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Return-multiple with other than one value
 

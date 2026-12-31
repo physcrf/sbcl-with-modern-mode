@@ -1,6 +1,6 @@
 (load (merge-pathnames "editcore.lisp" *load-pathname*))
 
-(in-package "SB-EDITCORE")
+(in-package :sb-editcore)
 
 (defglobal +noexec-stack-note+ ".section .note.GNU-stack, \"\", @progbits")
 
@@ -1361,12 +1361,12 @@ lisp_fun_linkage_space: .zero ~:*~D
             ;; and SB-C::*COMPILE-TO-MEMORY-SPACE* to :AUTO
             ;; in case the resulting executable needs to compile anything.
             ;; (Call frame info will be missing, but at least it's something.)
-            (dolist (item '(("*COMPILE-FILE-TO-MEMORY-SPACE*" . "DYNAMIC")
-                            ("*COMPILE-TO-MEMORY-SPACE*" . "DYNAMIC")))
+            (dolist (item '(("*compile-file-to-memory-space*" . "dynamic")
+                            ("*compile-to-memory-space*" . "dynamic")))
               (destructuring-bind (symbol . value) item
-                (awhen (%find-target-symbol (package-id "SB-C") symbol spacemap)
+                (awhen (%find-target-symbol (package-id "sb-c") symbol spacemap)
                   (%set-symbol-global-value
-                   it (find-target-symbol (package-id "KEYWORD") value spacemap :logical)))))
+                   it (find-target-symbol (package-id "keyword") value spacemap :logical)))))
             #+linkage-space
             (let ((start (sb-sys:sap+ (car spacemap)
                                       (* (linkage-space-data-page linkage-space-info)
@@ -1564,7 +1564,7 @@ lisp_fun_linkage_space: .zero ~:*~D
 (defvar *name-map* nil)
 (defun linkage-index-to-name (index spacemap)
   (unless *name-map*
-    (let ((sym (find-target-symbol (package-id "SB-VM") "*LINKAGE-NAME-MAP*"
+    (let ((sym (find-target-symbol (package-id "sb-vm") "*linkage-name-map*"
                                    spacemap :physical)))
       (setf *name-map* (translate (symbol-global-value sym) spacemap))))
   (multiple-value-bind (hi lo) (floor index smallvec-elts)
@@ -1576,13 +1576,13 @@ lisp_fun_linkage_space: .zero ~:*~D
     (if (symbolp name)
         (let ((str (translate (symbol-name name) spacemap)))
           (case (symbol-package-id name)
-            (#.(sb-impl::package-id (find-package "CL"))
+            (#.(sb-impl::package-id (find-package :cl))
              ;; Users like to encapsulate this apparently
-             (string= str "FIND-PACKAGE"))
+             (string= str "find-package"))
             ;; Functions below sometimes get redefined on startup
-            (#.(sb-impl::package-id (find-package "SB-BIGNUM"))
-             (string= str "MULTIPLY-BIGNUM-AND-FIXNUM"))
-            (#.(sb-impl::package-id (find-package "SB-VM"))
+            (#.(sb-impl::package-id (find-package :sb-bignum))
+             (string= str "multiply-bignum-and-fixnum"))
+            (#.(sb-impl::package-id (find-package :sb-vm))
              (member str '(sb-vm::simd-reverse32 sb-vm::simd-reverse8
                            sb-vm::simd-nreverse32 sb-vm::simd-nreverse8
                            #+sb-unicode

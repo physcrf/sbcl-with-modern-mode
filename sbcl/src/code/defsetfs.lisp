@@ -13,14 +13,14 @@
 ;;;; files for more information.
 
 ;;; from alieneval.lisp
-(in-package "SB-ALIEN")
+(in-package :sb-alien)
 (defsetf slot %set-slot)
 (defsetf deref (alien &rest indices) (value)
   `(%set-deref ,alien ,value ,@indices))
 (defsetf %heap-alien %set-heap-alien)
 
 ;;; from arch-vm.lisp
-(in-package "SB-VM")
+(in-package :sb-vm)
 (defsetf context-register %set-context-register)
 (defsetf boxed-context-register %set-boxed-context-register)
 (defsetf context-float-register %set-context-float-register)
@@ -41,7 +41,7 @@
 (defmacro reset-array-flags (array flags)
   `(reset-header-bits ,array (ash ,flags #.array-flags-data-position)))
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 (sb-c::unless-vop-existsp (:named sb-vm::%set-funinstance-info)
 (declaim (inline (setf %funcallable-instance-info)))
@@ -76,8 +76,8 @@
 (eval-when (:compile-toplevel :load-toplevel :execute)
 (defun %cxr-setf-expander (sub-accessor setter)
   (flet ((expand (place-reader original-form)
-           (let ((temp (make-symbol "LIST"))
-                 (newval (make-symbol "NEW")))
+           (let ((temp (make-symbol "list"))
+                 (newval (make-symbol "new")))
              (values (list temp)
                      `((,@place-reader ,@(cdr original-form)))
                      (list newval)
@@ -102,8 +102,8 @@
              `(eval-when (:compile-toplevel :load-toplevel :execute)
                 (let ((closure
                        (%cxr-setf-expander
-                        '(,(symbolicate "C" (subseq string 2)))
-                        ',(symbolicate "%RPLAC" (subseq string 1 2)))))
+                        '(,(symbolicate "c" (subseq string 2)))
+                        ',(symbolicate "%rplac" (subseq string 1 2)))))
                   (%defsetf ',name closure)
                   ,@(when alias `((%defsetf ',alias closure)))))))
   ;; Rather than expand into a DEFINE-SETF-EXPANDER, install a single closure
@@ -351,7 +351,7 @@ with bits from the corresponding position in the new value."
 ;;; The selection is deterministic since ties are broken by serial number.
 (export '(0-arg-nil 1-arg-nil 2-arg-nil 3-arg-nil n-arg-nil
           1-arg-t n-arg-t)
-        "SB-IMPL") ; export to prevent death by tree-shaker
+        :sb-impl) ; export to prevent death by tree-shaker
 (defun n-arg-nil () (declare (optimize (sb-c:verify-arg-count 0))) nil)
 (defun n-arg-t   () (declare (optimize (sb-c:verify-arg-count 0))) t)
 (defun 0-arg-nil () nil)
@@ -360,7 +360,7 @@ with bits from the corresponding position in the new value."
 (defun 2-arg-nil (a b) (declare (ignore a b)) nil)
 (defun 3-arg-nil (a b c) (declare (ignore a b c)) nil)
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 #+sb-unicode ;; KLUDGE: load-time-value isn't evaluted in time in cold-init.
 (declaim (inline blt-copier-for-widetag))
@@ -375,7 +375,7 @@ with bits from the corresponding position in the new value."
                           (when (and (not (member (saetp-specifier saetp) '(t nil)))
                                      (<= (saetp-n-bits saetp) n-word-bits))
                             (setf (svref a (logand #x1F (ash (saetp-typecode saetp) -2)))
-                                  (intern (format nil "UB~D-BASH-COPY" (saetp-n-bits saetp))
-                                          "SB-KERNEL"))))))
+                                  (intern (format nil "ub~d-bash-copy" (saetp-n-bits saetp))
+                                          :sb-kernel))))))
          t)
         (logand #x1F (ash x -2))))

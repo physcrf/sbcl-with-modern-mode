@@ -213,6 +213,14 @@
 (defun internedp (symbol-name package)
   (nth-value 1 (find-symbol symbol-name package)))
 
+(defun find-package-for-documentation (name)
+  ;; Documentation text uses ANSI uppercase package prefixes.  Resolve
+  ;; those only here, in the manual parser, without weakening FIND-PACKAGE.
+  (or (find-package name)
+      #+modern
+      (when (string= name (string-upcase name))
+        (find-package (string-downcase name)))))
+
 (defun find-symbol-for-documentation (name package)
   ;; Documentation text uses ANSI uppercase spellings.  Resolve those to
   ;; the lowercase modern symbols, while still allowing exact mixed-case
@@ -303,12 +311,13 @@
               (when double-colon-p
                 (setq symbol-name (subseq symbol-name 1)))
               (if package-name
-                  (when (find-package package-name)
-                    (multiple-value-bind (symbol status)
-                        (find-symbol-for-documentation symbol-name package-name)
-                      (when (or double-colon-p
-                                (eq status :external))
-                        (values symbol status))))
+                  (let ((package (find-package-for-documentation package-name)))
+                    (when package
+                      (multiple-value-bind (symbol status)
+                          (find-symbol-for-documentation symbol-name package)
+                        (when (or double-colon-p
+                                  (eq status :external))
+                          (values symbol status)))))
                   (find-symbol-for-documentation symbol-name *package*)))
             (find-symbol-for-documentation string *package*)))))
 

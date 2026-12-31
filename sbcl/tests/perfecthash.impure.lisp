@@ -59,7 +59,7 @@
           ;; It's moot, now that I've temporarily disabled perfect hashing of packages.
           (remove-if-not #'symbolp
                          (sb-impl::symtbl-cells (sb-impl::package-internal-symbols
-                                                 (find-package "SB-WALKER")))))
+                                                 (find-package "sb-walker")))))
          (hashes (map '(simple-array (unsigned-byte 32) (*))
                       #'sb-kernel::symbol-name-hash
                       symbols))
@@ -103,7 +103,7 @@
     (loop
       (let ((keys (let ((*read-base* 16)) (read stream nil))))
         (unless keys (return))
-        (let* ((lexpr (let ((*package* (find-package "SB-C"))) (read stream)))
+        (let* ((lexpr (let ((*package* (find-package "sb-c"))) (read stream)))
                (fun (compile nil lexpr))
                (constants (ctu:find-code-constants fun)))
           (dolist (const constants)
@@ -275,7 +275,7 @@
       (return-from generate-perfect-hashfun (values nil nil)))
     (let ((expr (sb-c:make-perfect-hash-lambda hashes)))
       #+nil
-      (let ((*package* (find-package "SB-IMPL"))
+      (let ((*package* (find-package "sb-impl"))
             (*print-readably* t)
             (*print-length* 20) ; don't show huge arrays
             (*print-right-margin* 200))
@@ -792,7 +792,7 @@ After:
      (let ((keys (let ((*read-base* 16)) (read stream nil))))
        (unless keys
          (return))
-       (let ((lexpr (let ((*package* (find-package "SB-C"))) (read stream))))
+       (let ((lexpr (let ((*package* (find-package "sb-c"))) (read stream))))
          (multiple-value-bind (actual-best n-temps size-delta inst-count-delta)
              (test-uint32-arithmetic lexpr keys nil 1000000)
            (assert (eq actual-best 'g))

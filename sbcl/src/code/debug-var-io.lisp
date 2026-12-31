@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; reading variable length integers
 ;;;;
@@ -187,7 +187,7 @@
                              &body body)
   (with-unique-names (integer byte shift acc prev)
     (unless bytepos-sup-p
-      (setq bytepos (make-symbol "BYTEPOS")))
+      (setq bytepos (make-symbol "bytepos")))
     `(let ((,integer ,locs)
            ,@(unless bytepos-sup-p `((,bytepos 0)))
            (,shift 0)

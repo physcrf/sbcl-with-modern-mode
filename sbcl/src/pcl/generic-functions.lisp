@@ -6,7 +6,7 @@
 ;;;; This software is in the public domain and is provided with absolutely no
 ;;;; warranty. See the COPYING and CREDITS files for more information.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;;;; readers
 

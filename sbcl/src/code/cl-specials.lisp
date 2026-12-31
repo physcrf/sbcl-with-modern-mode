@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "COMMON-LISP")
+(in-package :common-lisp)
 
 #.(let ((list '(cl:*
                 cl:**
@@ -172,7 +172,7 @@
 (declaim (notinline open compile-file load compile))
 
 ;;; Ensure some VM symbols get wired TLS.
-(in-package "SB-VM")
+(in-package :sb-vm)
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (dolist (entry '#.per-thread-c-interface-symbols)
     (let ((symbol (if (consp entry) (car entry) entry)))

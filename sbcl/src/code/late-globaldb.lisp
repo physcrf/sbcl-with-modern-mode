@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;; This is in its own file to avoid creating an early dependency on
 ;; target-package iterators.
@@ -63,7 +63,7 @@
   (def :compile-toplevel)
   (def :load-toplevel :execute))
 
-(in-package "SB-THREAD")
+(in-package :sb-thread)
 
 ;;; Initialize thread-local special vars other than the GC control specials.
 ;;; globaldb should indicate that the variable is :ALWAYS-THREAD-LOCAL

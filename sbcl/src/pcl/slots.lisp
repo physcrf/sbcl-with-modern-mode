@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;;;; ANSI CL condition for unbound slots
 
@@ -436,7 +436,7 @@
                (let ((slot (and (typep class 'slot-class)
                                 (find slot-name (class-slots class)
                                       :key #'slot-definition-name
-                                      :test #'string-equal))))
+                                      :test #'string=))))
                  (when slot
                    (format nil "It has a slot ~/sb-ext:print-symbol-with-prefix/, while ~
                          ~/sb-ext:print-symbol-with-prefix/ is requested."

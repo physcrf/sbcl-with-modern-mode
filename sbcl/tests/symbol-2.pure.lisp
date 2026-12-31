@@ -191,7 +191,7 @@
     pathname-name 2 pathname-type 2 pathname-version 2 pathnamep 2 peek-char 2
     phase 2 pi 5 plusp 2 pop 2 position 2 position-if 2 position-if-not 2 pprint 2
     pprint-dispatch 2 pprint-exit-if-list-exhausted 2))
-(when (find-symbol "%LOAD-TRUENAME" "SB-FASL") (remf *cl-classification* '*load-truename*))
+(when (find-symbol "%load-truename" "sb-fasl") (remf *cl-classification* '*load-truename*))
 
 (defun check-symbols (classification)
   (loop for (symbol expected) on classification by #'cddr

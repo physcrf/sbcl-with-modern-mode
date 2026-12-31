@@ -1,4 +1,4 @@
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 (defmacro define-multibyte-mapper (name list)
   (let* ((list (sort (copy-list list) #'< :key #'car))

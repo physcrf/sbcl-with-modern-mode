@@ -15,7 +15,7 @@
 ;;; a decoding error error?  Or should we just give up on non-Unicode
 ;;; builds?
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 
 ;;;; conditions
@@ -559,13 +559,13 @@ STRING (or the subsequence bounded by START and END)."
            (setq table-entry old)))))))
 
 (push
-  `("SB-IMPL"
+  `("sb-impl"
     char-class char-class2 char-class3
     ,@(let (macros)
         (flet ((ends-with-p (s1 s2)
                  (let ((diff (- (length s1) (length s2))))
                    (and (>= diff 0) (string= s1 s2 :start1 diff)))))
-          (do-symbols (s "SB-IMPL" macros)
+          (do-symbols (s "sb-impl" macros)
             (let ((name (symbol-name s)))
               (when (and (macro-function s)
                          (eql (mismatch name "DEFINE-") 7)

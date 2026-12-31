@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; The vector of source PATHS is not too bad in terms of space consumption
 ;;; due to all the sharing that occurs. Each vector element consumes typically at most

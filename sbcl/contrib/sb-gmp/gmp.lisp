@@ -1,10 +1,10 @@
-(defpackage "SB-GMP"
-  (:use "COMMON-LISP" "SB-ALIEN" "SB-BIGNUM")
+(defpackage "sb-gmp"
+  (:use "common-lisp" "sb-alien" "sb-bignum")
   ;; we need a few very internal symbols
-  (:import-from "SB-BIGNUM"
-                "%BIGNUM-0-OR-PLUSP" "%NORMALIZE-BIGNUM"
-                "NEGATE-BIGNUM-IN-PLACE"
-                "NEGATE-BIGNUM-NOT-FULLY-NORMALIZED")
+  (:import-from "sb-bignum"
+                "%bignum-0-or-plusp" "%normalize-bignum"
+                "negate-bignum-in-place"
+                "negate-bignum-not-fully-normalized")
   (:export
    ;; bignum integer operations
    #:mpz-add
@@ -57,7 +57,7 @@
    #:*gmp-disabled*
    ))
 
-(in-package "SB-GMP")
+(in-package "sb-gmp")
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (setf (sb-int:system-package-p *package*) t))
 

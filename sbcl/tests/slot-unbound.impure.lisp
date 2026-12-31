@@ -12,10 +12,10 @@
 ;;;; more information.
 
 (load "compiler-test-util.lisp")
-(defpackage "SLOT-UNBOUND-TEST"
-  (:use "CL" "SB-MOP" "ASSERTOID" "TEST-UTIL"))
+(defpackage "slot-unbound-test"
+  (:use "cl" "sb-mop" "assertoid" "test-util"))
 
-(in-package "SLOT-UNBOUND-TEST")
+(in-package "slot-unbound-test")
 
 (defstruct (struct-a (:constructor make-struct-a (&aux unboundable)))
   (boxed 0 :type integer)

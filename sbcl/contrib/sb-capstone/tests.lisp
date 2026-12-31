@@ -1,7 +1,7 @@
-(defpackage "SB-CAPSTONE-TESTS"
+(defpackage "sb-capstone-tests"
   (:use :common-lisp :sb-capstone :sb-alien :sb-rt))
 
-(in-package "SB-CAPSTONE-TESTS")
+(in-package "sb-capstone-tests")
 
 (defun copy-c-string (src dest &aux (index 0))
   (loop (let ((b (sb-sys:sap-ref-8 src index)))

@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-ALIEN")
+(in-package :sb-alien)
 
 (/show0 "target-alieneval.lisp 15")
 
@@ -24,14 +24,12 @@
     (nsubstitute #\_ #\- (string-downcase (symbol-name lisp-name)))))
 
 ;;; The opposite of GUESS-ALIEN-NAME-FROM-LISP-NAME. Make a symbol out
-;;; of the string, converting all lowercase letters to uppercase and
-;;; underscores into hyphens.
+;;; of the string, converting all letters to lowercase and underscores
+;;; into hyphens.
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defun guess-lisp-name-from-alien-name (alien-name)
     (declare (type simple-string alien-name))
-    (intern (nsubstitute #\- #\_
-                         #+modern (sb-impl::case-converted-name alien-name)
-                         #-modern (string-upcase alien-name)))))
+    (intern (nsubstitute #\- #\_ (string-downcase alien-name)))))
 
 ;;; Extract the Lisp and alien names from NAME. If only one is given,
 ;;; guess the other.
@@ -221,7 +219,7 @@ variable is undefined."
                       #+nil
                       (:static
                        (let ((sap
-                               (make-symbol (concatenate 'string "SAP-FOR-"
+                               (make-symbol (concatenate 'string "sap-for-"
                                                          (symbol-name symbol)))))
                          `((let ((,sap (load-time-value (%make-alien ...))))
                              (declare (type system-area-pointer ,sap))
@@ -719,7 +717,7 @@ null byte."
                `(%heap-alien-addr ',(info :variable :alien-info form))))))
         (error "~S is not a valid L-value." form))))
 
-(push '("SB-ALIEN" define-alien-type-class define-alien-type-method)
+(push '("sb-alien" define-alien-type-class define-alien-type-method)
       *!removable-symbols*)
 
 
@@ -1102,7 +1100,7 @@ two return values (`a` and `i`)."
   (flet ((check-size (tag)
            (let ((alien-type (parse-alien-type `(struct ,tag) nil)))
              (unless (= (alien-type-bits alien-type)
-                        (* (symbol-value (package-symbolicate "SB-UNIX" "SIZEOF-" tag))
+                        (* (symbol-value (package-symbolicate :sb-unix "sizeof-" tag))
                            sb-vm:n-byte-bits))
                (error "(STRUCT ~S) has unexpected size" tag)))))
     (check-size 'sb-unix::timespec)

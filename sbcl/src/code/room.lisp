@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 ;;;; type format database
@@ -1543,7 +1543,7 @@ We could try a few things to mitigate this:
                    (setq n 0)))))
     (terpri)))
 
-(in-package "SB-C")
+(in-package :sb-c)
 ;;; As soon as practical in warm build it makes sense to add
 ;;; cold-allocation-patch-points into the weak hash-table.
 ;;; FIXME: I suspect that this wants to be just a weak vector

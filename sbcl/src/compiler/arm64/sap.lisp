@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 ;;;; Moves and coercions:
@@ -148,7 +148,7 @@
                           (:byte  (values 'ldaxrb 'stlxrb 'casalb))
                           (:short (values 'ldaxrh 'stlxrh 'casalh))
                           (t      (values 'ldaxr  'stlxr 'casal)))
-                      `((define-vop (,(symbolicate "CAS-" ref-name))
+                      `((define-vop (,(symbolicate "cas-" ref-name))
                           (:translate (cas ,ref-name))
                           (:args (oldval :scs (,sc zero))
                                  (newval :scs (,sc zero))
@@ -181,7 +181,7 @@
                            exit ; cargo-culted from WORD-INDEX-CAS
                            (inst clrex)
                            (inst dmb)))
-                        (define-vop (,(symbolicate "CAS-" ref-name "-8.1"))
+                        (define-vop (,(symbolicate "cas-" ref-name "-8.1"))
                           (:translate (cas ,ref-name))
                           (:args (oldval :scs (,sc) :target result)
                                  (newval :scs (,sc zero))
@@ -233,7 +233,7 @@
                            '(32-bit-reg value)
                            'value)
                       (@ sap offset))))
-                (define-vop (,(symbolicate ref-name "-C"))
+                (define-vop (,(symbolicate ref-name "-c"))
                   (:translate ,ref-name)
                   (:args (sap :scs (sap-reg)))
                   (:info offset)
@@ -251,7 +251,7 @@
                            '(32-bit-reg result)
                            'result)
                       (@ sap offset))))
-                (define-vop (,(symbolicate set-name "-C"))
+                (define-vop (,(symbolicate set-name "-c"))
                   (:translate ,set-name)
                   (:args (value :scs (,sc zero))
                          (sap :scs (sap-reg)))

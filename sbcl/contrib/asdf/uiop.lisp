@@ -1757,7 +1757,7 @@ from instrumentation by enclosing it in a PROGN."
       (labels ((instrument (name head body whole)
                  (if level
                      (let ((notifiedp
-                            (intern (format nil "*~A-~A-~A-~A*"
+                            (intern (format nil "*~a-~a-~a-~a*"
                                             :deprecated-function level name :notified-p))))
                        (multiple-value-bind (remaining-forms declarations doc-string)
                            (parse-body body :documentation t :whole whole)

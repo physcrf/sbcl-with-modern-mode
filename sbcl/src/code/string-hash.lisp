@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; hashing strings
 ;;;;
@@ -259,9 +259,7 @@
                           ;; package of the host lisp, to being logically in CL if the
                           ;; host happens to have standard symbols homed elsewhere.
                           (cond #+sb-xc ((eq package *cl-package*)
-                                         #+modern
-                                         (sb-impl::modernized-name "COMMON-LISP")
-                                         #-modern "COMMON-LISP")
+                                         "common-lisp")
                                 ((not package) "uninterned")
                                 (t (sb-xc:package-name package))))))
                 ;; This L-T-V form has to remain out of the common path,

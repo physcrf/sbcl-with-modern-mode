@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Notinline allocators
 ;;;; Allocate bytes and return the start of the allocated space
@@ -73,20 +73,20 @@
                           ,@size-calc (alloc ,reg ,size ,c-fun))))))
            (def-allocators (tn &aux (reg (subseq (string tn) 0 3)))
              `(progn
-                (define-assembly-routine (,(symbolicate "ALLOC-OVERFLOW-" reg)) ()
+                (define-assembly-routine (,(symbolicate "alloc-overflow-" reg)) ()
                   (alloc-to-reg ,tn nil))
-                (define-assembly-routine (,(symbolicate "ALLOC-LIST-OVERFLOW-" reg)) ()
+                (define-assembly-routine (,(symbolicate "alloc-list-overflow-" reg)) ()
                   (alloc-to-reg ,tn nil "alloc_list"))
                 ;; FIXME: having decided (based on policy) not to use the inline allocator
                 ;; in Lisp, why does the assembly code not try to inline it?
                 ;; There's no reason to call into C for everything. This is horrible.
-                (define-assembly-routine (,(symbolicate "ALLOC-TO-" reg)) ()
+                (define-assembly-routine (,(symbolicate "alloc-to-" reg)) ()
                   (alloc-to-reg ,tn ,tn))
-                (define-assembly-routine (,(symbolicate "ALLOC-LIST-TO-" reg)) ()
+                (define-assembly-routine (,(symbolicate "alloc-list-to-" reg)) ()
                   (alloc-to-reg ,tn ,tn "alloc_list"))
-                (define-assembly-routine (,(symbolicate "ALLOC-8-TO-" reg)) ()
+                (define-assembly-routine (,(symbolicate "alloc-8-to-" reg)) ()
                   (alloc-to-reg ,tn 8))
-                (define-assembly-routine (,(symbolicate "ALLOC-16-TO-" reg)) ()
+                (define-assembly-routine (,(symbolicate "alloc-16-to-" reg)) ()
                   (alloc-to-reg ,tn 16)))))
   (def-allocators eax-tn)
   (def-allocators ecx-tn)
@@ -105,8 +105,8 @@
 
 #+sb-assembling
 (macrolet ((def (reg)
-             (let ((tn (symbolicate reg "-TN")))
-               `(define-assembly-routine (,(symbolicate "ALLOC-SIGNED-BIGNUM-IN-" reg)) ()
+             (let ((tn (symbolicate reg "-tn")))
+               `(define-assembly-routine (,(symbolicate "alloc-signed-bignum-in-" reg)) ()
                   (inst push ,tn)
                   (alloc-other ,tn bignum-widetag (+ bignum-digits-offset 1) nil)
                   (popw ,tn bignum-digits-offset other-pointer-lowtag)))))
@@ -119,8 +119,8 @@
 
 #+sb-assembling
 (macrolet ((def (reg)
-             (let ((tn (symbolicate reg "-TN")))
-               `(define-assembly-routine (,(symbolicate "ALLOC-UNSIGNED-BIGNUM-IN-" reg)) ()
+             (let ((tn (symbolicate reg "-tn")))
+               `(define-assembly-routine (,(symbolicate "alloc-unsigned-bignum-in-" reg)) ()
                   (inst push ,tn)
                   ;; Sign flag is set by the caller! Note: The inline
                   ;; version always allocates space for two words, but

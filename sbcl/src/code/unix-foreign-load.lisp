@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-ALIEN")
+(in-package :sb-alien)
 
 (sb-vm:with-pseudo-atomic-foreign-calls
 (define-alien-routine dlopen system-area-pointer

@@ -11,7 +11,7 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(use-package "SB-THREAD")
+(use-package "sb-thread")
 
 (defun miller-rabin-prime-p (n &optional (s 50))
  "Miller-Rabin primality test written by R. Matthew Emerson."

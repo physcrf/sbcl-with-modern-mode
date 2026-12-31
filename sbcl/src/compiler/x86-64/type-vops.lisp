@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; test generation utilities
 
@@ -404,7 +404,7 @@
     (inst test value value)))
 
 (macrolet ((define (name src-size)
-             `(define-vop (,(symbolicate name "/SIGNED"))
+             `(define-vop (,(symbolicate name "/signed"))
                 (:translate ,name)
                 (:args (value :scs (signed-reg)))
                 (:arg-types signed-num)
@@ -988,7 +988,7 @@
          `(progn
            ,@(map 'list
                   (lambda (saetp &aux (primtype (saetp-primitive-type-name saetp))
-                                      (name (symbolicate primtype "-P")))
+                                      (name (symbolicate primtype "-p")))
                     `(define-vop (,name symbolp)
                        (:translate ,name)
                        (:generator 4

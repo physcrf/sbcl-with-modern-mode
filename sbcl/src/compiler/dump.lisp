@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; fasl dumper state
 
@@ -291,7 +291,7 @@
            (if (typep fop-symbol '(cons (eql quote) (cons symbol null)))
                (cadr fop-symbol)
                (error "Bad 1st arg to DUMP-FOP: ~S" fop-symbol)))
-         (val (or (gethash (intern (symbol-name fop-symbol) #.(find-package "SB-FASL"))
+         (val (or (gethash (intern (symbol-name fop-symbol) #.(find-package :sb-fasl))
                            *fop-name-to-opcode*)
                   (error "compiler bug: ~S is not a legal fasload operator."
                          fop-symbol)))
@@ -427,9 +427,7 @@
                (dump-unsigned-byte-32 (length string) res)
                (dotimes (i (length string))
                  (dump-byte (char-code (aref string i)) res))))
-        (dump-counted-string #+modern (sb-impl::modernized-name
-                                       (symbol-name +backend-fasl-file-implementation+))
-                             #-modern (symbol-name +backend-fasl-file-implementation+))
+        (dump-counted-string (symbol-name +backend-fasl-file-implementation+))
         (dump-word +fasl-file-version+ res)
         (dump-counted-string (lisp-implementation-version))
         (dump-counted-string (compute-features-affecting-fasl-format)))
@@ -605,7 +603,7 @@
             (declare (type index i)))))
 
       (macrolet ((fop-op (symbol)
-                   (gethash (intern (symbol-name symbol) "SB-FASL")
+                   (gethash (intern (symbol-name symbol) :sb-fasl)
                             *fop-name-to-opcode*)))
         (dump-byte (ecase (circularity-type info)
                      (:rplaca     (fop-op fop-rplaca))

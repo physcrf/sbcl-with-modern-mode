@@ -3,7 +3,7 @@
 ;;;; This software is part of the SBCL system. See the README file for
 ;;;; more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 #+generational
 (flet ((reg (offset sc)
@@ -110,13 +110,13 @@
                       (inst ret))))
         (macrolet ((def (sys)
                      `(progn
-                        (define-alloc-tramp ,(symbolicate (if (plusp sys) "SYS-" "") 'alloc-tramp)
+                        (define-alloc-tramp ,(symbolicate (if (plusp sys) "sys-" "") 'alloc-tramp)
                           "alloc"
                           (inst mov nl1 ,sys))
-                        (define-alloc-tramp ,(symbolicate (if (plusp sys) "SYS-" "") 'list-alloc-tramp)
+                        (define-alloc-tramp ,(symbolicate (if (plusp sys) "sys-" "") 'list-alloc-tramp)
                           "alloc_list"
                           (inst mov nl1 ,sys))
-                        (define-alloc-tramp ,(symbolicate (if (plusp sys) "SYS-" "") 'listify-&rest)
+                        (define-alloc-tramp ,(symbolicate (if (plusp sys) "sys-" "") 'listify-&rest)
                           "listify_rest_arg"
                           (inst sub nl1 csp-tn tmp-tn)
                           (inst mov nl2 ,sys)))))

@@ -12,14 +12,14 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(unless (find-package "BEFORE-XC-TESTS")
-  (make-package "BEFORE-XC-TESTS" :use '("SB-XC" "SB-KERNEL" "SB-INT")))
-(do-external-symbols (s "SB-XC") ; Import all symbols from SB-XC, then use CL
-  (shadowing-import s "BEFORE-XC-TESTS"))
-(import '(sb-kernel::type-union2) "BEFORE-XC-TESTS")
-(cl:use-package '("COMMON-LISP") "BEFORE-XC-TESTS")
+(unless (find-package "before-xc-tests")
+  (make-package "before-xc-tests" :use '("sb-xc" "sb-kernel" "sb-int")))
+(do-external-symbols (s "sb-xc") ; Import all symbols from SB-XC, then use CL
+  (shadowing-import s "before-xc-tests"))
+(import '(sb-kernel::type-union2) "before-xc-tests")
+(cl:use-package '("common-lisp") "before-xc-tests")
 
-(in-package "BEFORE-XC-TESTS")
+(in-package "before-xc-tests")
 
 ;;; Assert that some of the type specifiers which we claim have unique internal
 ;;; representations do, and that parsing does not rely critically on

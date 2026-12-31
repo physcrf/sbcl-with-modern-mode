@@ -1,8 +1,8 @@
 ;;; HASH TABLES
 
 #-sb-thread (invoke-restart 'run-tests::skip-file)
-(use-package "SB-THREAD")
-(use-package "SB-SYS")
+(use-package "sb-thread")
+(use-package "sb-sys")
 
 (defvar *table-under-test* nil)
 

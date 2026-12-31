@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; allocation helpers
 
@@ -75,7 +75,7 @@
       (unless (and (tn-p size) (location= alloc-tn size))
         (inst mov alloc-tn size)))
     (let ((routine (package-symbolicate (sb-xc:symbol-package tn-name)
-                                        "ALLOC-" size-text "TO-" tn-name)))
+                                        "alloc-" size-text "to-" tn-name)))
       (inst call (make-fixup routine :assembly-routine)))))
 
 (defun allocation-inline (type alloc-tn size)

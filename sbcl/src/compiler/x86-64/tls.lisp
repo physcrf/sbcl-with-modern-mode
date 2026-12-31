@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun emit-lea-symbol-value-slot (ea-tn symbol) ; dest, src
   (if (sc-is symbol immediate)

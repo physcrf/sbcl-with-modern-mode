@@ -10,7 +10,7 @@
 ;;;
 ;;; Macros needed by the simple-streams implementation
 
-(in-package "SB-SIMPLE-STREAMS")
+(in-package "sb-simple-streams")
 
 (defun %file-namestring (pathname)
   (sb-ext:native-namestring (sb-int:physicalize-pathname pathname) :as-file t))
@@ -150,14 +150,14 @@
 ;;;; disabled at the moment.
 
 #+nil
-(defpackage "EXCL"
-  (:use "SB-SIMPLE-STREAMS")
-  (:import-from "SB-SIMPLE-STREAMS"
-        "BUFFER" "BUFFPOS" "BUFFER-PTR"
-        "OUT-BUFFER" "MAX-OUT-POS"
-        "INPUT-HANDLE" "OUTPUT-HANDLE"
-        "MELDED-STREAM"
-        "J-READ-CHARS"))
+(defpackage "excl"
+  (:use "sb-simple-streams")
+  (:import-from "sb-simple-streams"
+        "buffer" "buffpos" "buffer-ptr"
+        "out-buffer" "max-out-pos"
+        "input-handle" "output-handle"
+        "melded-stream"
+        "j-read-chars"))
 
 #+nil
 (provide :iodefs)

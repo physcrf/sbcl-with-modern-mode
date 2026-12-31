@@ -1,7 +1,7 @@
-(defpackage "SB-GMP-TESTS"
-  (:use "COMMON-LISP" "SB-GMP" "SB-RT"))
+(defpackage "sb-gmp-tests"
+  (:use "common-lisp" "sb-gmp" "sb-rt"))
 
-(in-package "SB-GMP-TESTS")
+(in-package "sb-gmp-tests")
 
 (defparameter *state* (make-gmp-rstate))
 (rand-seed *state* 1234)

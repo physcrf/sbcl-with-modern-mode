@@ -3,7 +3,7 @@
 ;;;; This software is part of the SBCL system. See the README file for
 ;;;; more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun save-to-stack (tns sp-tn &optional (start 0) floatp)
   (loop for tn in tns

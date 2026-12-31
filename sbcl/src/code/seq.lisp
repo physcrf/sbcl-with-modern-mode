@@ -16,7 +16,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;;; utilities
 
@@ -104,10 +104,10 @@
             (funargs sym)))
         (cond
           ((and (symbolp arg)
-                (search "SEQUENCE" (string arg) :test #'char-equal))
-           (let* ((length-var (ecase (char-upcase (char (string arg)
-                                                       (1- (length (string arg)))))
-                                (#\E
+                (search "sequence" (string arg)))
+           (let* ((length-var (ecase (char (string arg)
+                                           (1- (length (string arg))))
+                                (#\e
                                  'length)
                                 (#\1
                                  ;; For *sequence-keyword-info*
@@ -116,7 +116,7 @@
                                 (#\2
                                  (substs (cons arg 'sequence2))
                                  'length2)))
-                  (cache-var (symbolicate length-var "-CACHE")))
+                  (cache-var (symbolicate length-var "-cache")))
              (new-args arg)
              (rebindings/eager `(,cache-var nil))
              (rebindings/lazy
@@ -1376,7 +1376,7 @@ many elements are copied."
                             (replace result seq :start1 start)
                             (incf start length))))
                       result)))
-                (defun ,(symbolicate name "-SUBSEQ") (&rest sequences)
+                (defun ,(symbolicate name "-subseq") (&rest sequences)
                   (declare (explicit-check)
                            (optimize (sb-c:insert-array-bounds-checks 0)))
                   (let ((length 0))

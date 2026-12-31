@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Unary operations.
 
@@ -187,7 +187,7 @@
 (defmacro !define-var-binop (translate untagged-penalty op
                              &optional arg-swap restore-fixnum-mask)
   `(progn
-     (define-vop (,(symbolicate translate "/FIXNUM=>FIXNUM")
+     (define-vop (,(symbolicate translate "/fixnum=>fixnum")
                   fixnum-binop)
        ,@(when restore-fixnum-mask
            `((:temporary (:sc non-descriptor-reg) temp)))
@@ -200,14 +200,14 @@
          ;; stuff?  -- CSR, 2003-08-27
          ,@(when restore-fixnum-mask
              `((inst clrrwi r temp n-fixnum-tag-bits)))))
-     (define-vop (,(symbolicate translate "/SIGNED=>SIGNED")
+     (define-vop (,(symbolicate translate "/signed=>signed")
                   signed-binop)
        (:translate ,translate)
        (:generator ,(1+ untagged-penalty)
          ,(if arg-swap
              `(inst ,op r y x)
              `(inst ,op r x y))))
-     (define-vop (,(symbolicate translate "/UNSIGNED=>UNSIGNED")
+     (define-vop (,(symbolicate translate "/unsigned=>unsigned")
                   unsigned-binop)
        (:translate ,translate)
        (:generator ,(1+ untagged-penalty)
@@ -823,8 +823,8 @@
                                    unsigned-reg unsigned-reg)
                        for cost in '(4 3 6 5 6 5)
                        collect
-                       `(define-vop (,(symbolicate "LOGTEST" suffix)
-                                     ,(symbolicate "CONDITIONAL" suffix))
+                       `(define-vop (,(symbolicate "logtest" suffix)
+                                     ,(symbolicate "conditional" suffix))
                          (:translate logtest)
                          (:temporary (:scs (,sc) :to (:result 0)) test)
                          ,@(case suffix
@@ -1260,7 +1260,7 @@
     (inst mullw temp dividend c)
     (inst mulhwu remainder temp divisor)))
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (deftransform * ((x y)
                  ((unsigned-byte 32) (constant-arg (unsigned-byte 32)))

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (eval-when (:compile-toplevel)
   ;; Any globaldb value that references either the type named CLASS or CONDITION-CLASS

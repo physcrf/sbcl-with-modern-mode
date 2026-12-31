@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; We compile some trivial character operations via inline expansion.
 (declaim (inline standard-char-p graphic-char-p alpha-char-p

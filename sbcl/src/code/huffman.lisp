@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-UNICODE")
+(in-package :sb-unicode)
 
 (eval-when (:compile-toplevel :execute)
 (defstruct (huffman-node (:constructor make-huffman-node (key weight))

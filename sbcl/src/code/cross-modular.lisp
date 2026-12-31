@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 (defun mask-signed-field (size integer)
   (cond ((zerop size)
@@ -45,7 +45,7 @@
       (do-mfuns *tagged-modular-class*)))
   `(progn ,@(forms)))
 
-(defun #.(intern (format nil "ASH-LEFT-MOD~D" sb-vm:n-machine-word-bits) "SB-VM")
+(defun #.(intern (format nil "ash-left-mod~d" sb-vm:n-machine-word-bits) :sb-vm)
     (integer amount)
   (ldb (byte #.sb-vm:n-machine-word-bits 0) (ash integer amount)))
 

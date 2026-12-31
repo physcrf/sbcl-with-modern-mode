@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-INTERPRETER")
+(in-package :sb-interpreter)
 
 ;;; DEFSPECIAL name (destructuring-lambda-list)
 ;;;    [FORMS]*
@@ -91,7 +91,7 @@
            value specials)
      &rest finally)
   (if specialp ; if some bound variables are special - free specials don't count
-      (let ((special-vals (make-symbol "SPECIAL-VALS")))
+      (let ((special-vals (make-symbol "special-vals")))
         (assert specials)
         `(let (,special-vals)
            ;; It is important not to access 'specials' unless some binding is
@@ -144,7 +144,7 @@
 
 ;;; These symbols aren't removed automatically,
 ;;; but nothing can use them after the build is complete.
-(push '("SB-KERNEL" with-let-bindings with-let*-binder apply-lambda)
+(push '("sb-kernel" with-let-bindings with-let*-binder apply-lambda)
       *!removable-symbols*)
 
 ;;; Bind VAR to each declaration-specifier in INPUT, which is a list of

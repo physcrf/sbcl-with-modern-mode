@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Signed and unsigned bignums from word-sized integers. Argument
 ;;;; and return in the same register. No VOPs, as these are only used
@@ -33,14 +33,14 @@
      (alloc-other (&rest rest)
        `(emit-alloc-other nil thread-tn ,@rest))
      (signed (reg)
-       `(define-assembly-routine (,(symbolicate "ALLOC-SIGNED-BIGNUM-IN-" reg))
-            ((:temp number unsigned-reg ,(symbolicate reg "-OFFSET")))
+       `(define-assembly-routine (,(symbolicate "alloc-signed-bignum-in-" reg))
+            ((:temp number unsigned-reg ,(symbolicate reg "-offset")))
           (inst push number)
           (alloc-other bignum-widetag (+ bignum-digits-offset 1) number)
           (popw number bignum-digits-offset other-pointer-lowtag)))
      (unsigned (reg)
-       `(define-assembly-routine (,(symbolicate "ALLOC-UNSIGNED-BIGNUM-IN-" reg))
-            ((:temp number unsigned-reg ,(symbolicate reg "-OFFSET")))
+       `(define-assembly-routine (,(symbolicate "alloc-unsigned-bignum-in-" reg))
+            ((:temp number unsigned-reg ,(symbolicate reg "-offset")))
           (inst ror number (1+ n-fixnum-tag-bits)) ; restore unrotated value
           (inst test number number)     ; rotates do not update SF
           (inst push number)
@@ -57,8 +57,8 @@
        ;; +16   high-digit
        ;;  +8   low-digit
        ;; rsp : return-pc
-       `(define-assembly-routine (,(symbolicate "BIGNUM-TO-" reg) (:return-style :none))
-            ((:temp result unsigned-reg ,(symbolicate reg "-OFFSET")))
+       `(define-assembly-routine (,(symbolicate "bignum-to-" reg) (:return-style :none))
+            ((:temp result unsigned-reg ,(symbolicate reg "-offset")))
           (inst test :byte result result) ; is-two-digit flag
           (inst jmp :z one-word-bignum)
           (alloc-other bignum-widetag (+ bignum-digits-offset 2) result)
@@ -77,8 +77,8 @@
        ;; +16   high-digit
        ;;  +8   low-digit
        ;; rsp : return-pc
-       `(define-assembly-routine (,(symbolicate "+BIGNUM-TO-" reg) (:return-style :none))
-            ((:temp result unsigned-reg ,(symbolicate reg "-OFFSET")))
+       `(define-assembly-routine (,(symbolicate "+bignum-to-" reg) (:return-style :none))
+            ((:temp result unsigned-reg ,(symbolicate reg "-offset")))
           (inst test :byte result result) ; is-two-or-three-digit flag
           (inst jmp :z one-word-bignum)
           ;; Since 2 digits and 3 digits consume the same number of bytes
@@ -103,8 +103,8 @@
           (inst ret 16)))
      ;; The high bit is in the carry flag.
      (two-word-bignum (reg)
-       `(define-assembly-routine (,(symbolicate "TWO-WORD-BIGNUM-TO-" reg) (:return-style :none))
-            ((:temp number unsigned-reg ,(symbolicate reg "-OFFSET")))
+       `(define-assembly-routine (,(symbolicate "two-word-bignum-to-" reg) (:return-style :none))
+            ((:temp number unsigned-reg ,(symbolicate reg "-offset")))
           (inst push number)
           (inst set :c number)
           (inst movzx '(:byte :dword) number number)
@@ -117,7 +117,7 @@
        ;; R13 is usually the thread register, but might not be
        `(progn
           ,@(loop for reg in ; can't cons into card-table or thread register
-                  (remove (intern (aref +qword-register-names+ card-table-reg))
+                  (remove (intern (string-downcase (aref +qword-register-names+ card-table-reg)))
                           '(rax rcx rdx rbx rsi rdi r8 r9 r10 r11 r12 #+gs-seg r13 r14 r15))
                   collect `(,op ,reg)))))
   (define from-digits)

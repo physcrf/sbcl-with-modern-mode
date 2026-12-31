@@ -93,7 +93,7 @@
     (sb-vm:destroy-arena a)
     (assert (heap-allocated-p junk))))
 
-(defun find-some-pkg () (find-package "NOSUCHPKG"))
+(defun find-some-pkg () (find-package "nosuchpkg"))
 
 (test-util:with-test (:name :find-package-1-element-cache)
   (let* ((cache (let ((code (fun-code-header #'find-some-pkg)))
@@ -101,7 +101,7 @@
                         below (code-header-words code)
                         when (and (typep (code-header-ref code i) '(cons string))
                                   (string= (car (code-header-ref code i))
-                                           "NOSUCHPKG"))
+                                           "nosuchpkg"))
                         return (code-header-ref code i))))
          (elements (cdr cache)))
     (assert (or (equalp (cdr cache) #(nil nil nil))
@@ -409,7 +409,7 @@
   `((foo)
     "astring"
     #*1010
-    ,(find-package "CL")
+    ,(find-package "cl")
     ,(pathname "/tmp/blub")
     ,#'open
     #2a((1 2) (3 4))
@@ -465,7 +465,7 @@
 
 ;;;;
 
-(defvar *newpkg* (make-package "PACKAGE-GROWTH-TEST"))
+(defvar *newpkg* (make-package "package-growth-test"))
 (defun addalottasymbols ()
   (with-arena (*arena*)
     (dotimes (i 200)
@@ -638,7 +638,7 @@
 
 (test-util:with-test (:name :disassemble-pcl-stuff)
   (let ((stream (make-string-output-stream)))
-    (with-package-iterator (iter "SB-PCL" :internal :external)
+    (with-package-iterator (iter "sb-pcl" :internal :external)
       (loop
         (multiple-value-bind (got symbol) (iter)
           (unless got (return))
@@ -656,12 +656,12 @@
                           #\newline)))
               ;; Each alloc-tramp call should be the SYS- variant
               (flet ((line-ok (line)
-                       (cond ((search "LIST-ALLOC-TRAMP" line)
-                              (search "SYS-LIST-ALLOC-TRAMP" line))
-                             ((search "ALLOC-TRAMP" line)
-                              (search "SYS-ALLOC-TRAMP" line))
-                             ((search "LISTIFY-&REST" line)
-                              (search "SYS-LISTIFY-&REST" line))
+                       (cond ((search "list-alloc-tramp" line)
+                              (search "sys-list-alloc-tramp" line))
+                             ((search "alloc-tramp" line)
+                              (search "sys-alloc-tramp" line))
+                             ((search "listify-&rest" line)
+                              (search "sys-listify-&rest" line))
                              (t t))))
                 (unless (every #'line-ok lines)
                   (format *error-output* "Failure:~{~%~A~}~%" lines)

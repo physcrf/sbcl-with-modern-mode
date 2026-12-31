@@ -1,4 +1,4 @@
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 (declaim (inline (cas car) (cas cdr) (cas first) (cas rest)))
 (defun (cas car) (old new cons) (%compare-and-swap-car cons old new))
@@ -49,7 +49,7 @@
 ;; of +-MODFX, --MODFX were defined generically.
 (macrolet ((modular (fun a b)
              #+(or x86 x86-64)
-             `(,(package-symbolicate "SB-VM" fun "-MODFX") ,a ,b)
+             `(,(package-symbolicate :sb-vm fun "-modfx") ,a ,b)
              #-(or x86 x86-64)
              ;; algorithm of https://graphics.stanford.edu/~seander/bithacks
              `(let ((res (logand (,fun ,a ,b)

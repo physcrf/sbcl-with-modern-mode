@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 (!begin-collecting-cold-init-forms)
 ;;; Has the type system been properly initialized? (I.e. is it OK to
@@ -19,7 +19,7 @@
 (define-load-time-global *type-system-initialized* nil)
 (!cold-init-forms (setq *type-system-initialized* nil))
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (declaim (#+sb-xc-host special #-sb-xc-host global *the-class-t*
                   *the-class-slot-object*
@@ -49,7 +49,7 @@
                   *the-eslotd-standard-class-slots*
                   *the-eslotd-funcallable-standard-class-slots*))
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 
 ;;;; the CLASSOID structure
@@ -329,7 +329,7 @@ between the ~A definition and the ~A definition"
   nil)
 
 (defmacro do-subclassoids (((classoid-var layout-var) super) &body body)
-  (let ((f (make-symbol "FUNCTION")))
+  (let ((f (make-symbol "function")))
     `(dx-flet ((,f (,classoid-var ,layout-var) ,@body))
        (call-with-subclassoids #',f (the classoid ,super)))))
 
@@ -808,8 +808,8 @@ between the ~A definition and the ~A definition"
            (logand (hash-layout-name ,x) +ctype-hash-mask+)))
 ;;; Now that the type-class has an ID, the various constructors can be defined.
 (macrolet ((def-make (name args &optional (flags 0)
-                      &aux (allocator (symbolicate "!ALLOC-" name)))
-             `(defun ,(symbolicate "MAKE-" name) ,args
+                      &aux (allocator (symbolicate "!alloc-" name)))
+             `(defun ,(symbolicate "make-" name) ,args
                 (declare (inline ,allocator))
                 (,allocator (logior (classoid-bits name) ,flags)
                             ,@(remove '&key args)))))
@@ -1312,7 +1312,7 @@ between the ~A definition and the ~A definition"
                 :codes (,(sb-vm:saetp-typecode x))
                 :direct-superclasses (vector simple-array)
                 :inherits (vector simple-array array sequence)
-                :predicate ,(symbolicate (sb-vm:saetp-primitive-type-name x) "-P")
+                :predicate ,(symbolicate (sb-vm:saetp-primitive-type-name x) "-p")
                 :prototype-form
                 (logically-readonlyize
                  (make-array 0 :element-type ',(sb-vm:saetp-specifier x))))))))

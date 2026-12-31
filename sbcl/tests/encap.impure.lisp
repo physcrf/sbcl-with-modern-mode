@@ -34,7 +34,7 @@
   (defun thing (x) (list :hi x))
   (dolist (suffix '(d c b a)) ; install so that the list comes out A B C D
     (let ((kwd (sb-int:keywordicate suffix)))
-      (sb-int:encapsulate 'thing (sb-int:symbolicate "ENCAP." suffix)
+      (sb-int:encapsulate 'thing (sb-int:symbolicate "encap." suffix)
        (lambda (realfun arg) (cons kwd (funcall realfun arg)))))))
 
 (install-testfun)
@@ -43,7 +43,7 @@
   (let ((expect '(:a :b :c :d :hi :x)))
     (assert (equal (thing :x) expect))
     (dolist (sym '(:a :b :c :d))
-      (sb-int:unencapsulate 'thing (sb-int:symbolicate "ENCAP." sym))
+      (sb-int:unencapsulate 'thing (sb-int:symbolicate "encap." sym))
       (assert (equal (thing :x) (remove sym expect)))
       (install-testfun)))) ; restore it
 
@@ -52,7 +52,7 @@
     (dolist (sym '(:a :b :c :d))
       (install-testfun)
       ;; alter it
-      (sb-int:encapsulate 'thing (sb-int:symbolicate "ENCAP." sym)
+      (sb-int:encapsulate 'thing (sb-int:symbolicate "encap." sym)
        (lambda (realfun arg) (cons (string sym) (funcall realfun arg))))
       (assert (equal (thing :x) (subst (string sym) sym expect)))))
   ;; keeping the replaced fourth encapsulation, also replace the first

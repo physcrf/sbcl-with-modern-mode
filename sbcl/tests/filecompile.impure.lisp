@@ -67,11 +67,11 @@
 
 #-sb-thread (invoke-restart 'run-tests::skip-file)
 
-(unlock-package "SB-INT")
-(unlock-package "SB-IMPL")
-(unlock-package "SB-KERNEL")
-(unlock-package "CL")
-(rename-package "COMMON-LISP" "COMMON-LISP" '("CL"  "SB-XC"))
+(unlock-package "sb-int")
+(unlock-package "sb-impl")
+(unlock-package "sb-kernel")
+(unlock-package "cl")
+(rename-package "common-lisp" "common-lisp" '("cl"  "sb-xc"))
 
 (defun slurp (filename)
   (with-open-file (stream filename :element-type '(unsigned-byte 8))

@@ -1,4 +1,4 @@
-(use-package "SB-THREAD")
+(use-package "sb-thread")
 
 ;; SB-THREAD:MAKE-THREAD used to lock SB-THREAD:*MAKE-THREAD-LOCK*
 ;; before entering WITHOUT-INTERRUPTS. When a thread which was

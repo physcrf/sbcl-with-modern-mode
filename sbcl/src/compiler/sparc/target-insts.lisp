@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-SPARC-ASM")
+(in-package :sb-sparc-asm)
 
 (defmacro seen-sethi (dstate)
   `(sb-disassem::dstate-known-register-contents ,dstate))

@@ -1,12 +1,12 @@
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (cond
-    ((find-package "FOO")
-     (rename-package "FOO" "BAR" '("FOO")))
-    ((not (find-package "BAR"))
-     (make-package "BAR" :use '("CL") :nicknames '("FOO"))
-     (export (list (intern "BAZ" "BAR")) "BAR"))))
+    ((find-package "foo")
+     (rename-package "foo" "bar" '("foo")))
+    ((not (find-package "bar"))
+     (make-package "bar" :use '("cl") :nicknames '("foo"))
+     (export (list (intern "baz" "bar")) "bar"))))
 
-(in-package "BAR")
+(in-package "bar")
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defun baz ()

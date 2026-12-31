@@ -17,33 +17,33 @@
 
 (load (merge-pathnames "corefile.lisp" *load-pathname*))
 
-(defpackage "SB-EDITCORE"
-  (:use "CL" "SB-ALIEN" "SB-COREFILE" "SB-INT" "SB-EXT"
-        "SB-KERNEL" "SB-SYS" "SB-VM")
+(defpackage :sb-editcore
+  (:use :cl :sb-alien :sb-corefile :sb-int :sb-ext
+        :sb-kernel :sb-sys :sb-vm)
   (:export #:move-dynamic-code-to-text-space #:redirect-text-space-calls
            #:split-core #:copy-to-elf-obj #:reorganize-core)
-  (:import-from "SB-ALIEN-INTERNALS"
+  (:import-from :sb-alien-internals
                 #:alien-type-bits #:parse-alien-type
                 #:alien-value-sap #:alien-value-type)
-  (:import-from "SB-C" #:+backend-page-bytes+)
-  (:import-from "SB-VM" #:map-objects-in-range #:reconstitute-object
+  (:import-from :sb-c #:+backend-page-bytes+)
+  (:import-from :sb-vm #:map-objects-in-range #:reconstitute-object
                 #:%closure-callee #:code-object-size)
-  (:import-from "SB-DISASSEM" #:get-inst-space #:find-inst
+  (:import-from :sb-disassem #:get-inst-space #:find-inst
                 #:make-dstate #:%make-segment #:make-code-segment
                 #:seg-virtual-location #:seg-length #:seg-sap-maker
                 #:map-segment-instructions #:inst-name
                 #:dstate-next-addr #:dstate-cur-offs
                 #:dstate-cur-addr #:sign-extend)
   #+x86-64
-  (:import-from "SB-X86-64-ASM" #:near-jump-displacement
+  (:import-from :sb-x86-64-asm #:near-jump-displacement
                 #:near-cond-jump-displacement #:mov #:call #:jmp
                 #:get-gpr #:reg-name
                 #:machine-ea #:machine-ea-base #:machine-ea-index #:machine-ea-disp)
-  (:import-from "SB-IMPL" #:symbol-table #:package-%name
+  (:import-from :sb-impl #:symbol-table #:package-%name
                 #:symtbl-%cells
                 #:hash-table-pairs #:hash-table-%count))
 
-(in-package "SB-EDITCORE")
+(in-package :sb-editcore)
 
 (declaim (muffle-conditions compiler-note))
 
@@ -184,8 +184,8 @@
         (funcall function
                  ;; Do not attempt to call symbol-name on T or NIL.
                  ;; (static space trailer isn't mapped in)
-                 (cond #-arm64 ((core-t-p x) "T")
-                       ((core-null-p x) "NIL")
+                 (cond #-arm64 ((core-t-p x) "t")
+                       ((core-null-p x) "nil")
                        (t (translate (symbol-name (translate x spacemap)) spacemap)))
                  x)))))
 
@@ -204,8 +204,8 @@
                       ,@(recurse (cddr x)))))
                 ((eq x :in) "in")
                 ((and (typep x '(or string symbol))
-                      (let ((mismatch (mismatch (string x) "CLEANUP-FUN-")))
-                        (or (eql mismatch nil) (= mismatch (length "CLEANUP-FUN-")))))
+                      (let ((mismatch (mismatch (string x) "cleanup-fun-")))
+                        (or (eql mismatch nil) (= mismatch (length "cleanup-fun-")))))
                  '#:cleanup-fun)
                 ;; Try to chop off all the directory names in strings resembling
                 ;; (lambda () in "/some/very/long/pathname/to/a/thing.lisp")
@@ -296,7 +296,7 @@
 (defun compute-alien-linkage-symbols (spacemap)
   (let* ((alien-linkage-info
           (symbol-global-value
-           (find-target-symbol (package-id "SB-SYS") "*LINKAGE-INFO*"
+           (find-target-symbol (package-id "sb-sys") "*linkage-info*"
                                spacemap :physical)))
          (hashtable (car (translate alien-linkage-info spacemap)))
          (pairs (target-hash-table-alist hashtable spacemap))
@@ -330,7 +330,7 @@
                    alien-linkage-start)))))
          (alien-linkage-entry-size
           (symbol-global-value
-           (find-target-symbol (package-id "SB-VM") "ALIEN-LINKAGE-TABLE-ENTRY-SIZE"
+           (find-target-symbol (package-id "sb-vm") "alien-linkage-table-entry-size"
                                spacemap :physical)))
          (alien-linkage-symbols (compute-alien-linkage-symbols spacemap))
          (ambiguous-symbols (make-hash-table :test 'equal))
@@ -350,7 +350,7 @@
            :enable-pie enable-pie)))
     (let ((package-table
            (symbol-global-value
-            (find-target-symbol (package-id "SB-IMPL") "*ALL-PACKAGES*" spacemap :physical)))
+            (find-target-symbol (package-id "sb-impl") "*all-packages*" spacemap :physical)))
           (package-alist)
           (symbols (make-hash-table :test 'equal)))
       (labels ((scan-symtbl (table)
@@ -740,11 +740,11 @@
                  ;; convert keywords and only keywords into host keywords
                  (when (eq (symbol-package-id feature) (symbol-package-id :sbcl))
                    (let ((string (translate (symbol-name feature) spacemap)))
-                     (push (intern string "KEYWORD") result))))
+                     (push (intern string :keyword) result))))
                (setq list (cdr list))))))
     (scan (%find-target-symbol #.(symbol-package-id 'sb-impl:+internal-features+)
-                               "+INTERNAL-FEATURES+" spacemap) )
-    (scan (%find-target-symbol #.(symbol-package-id '*features*) "*FEATURES*" spacemap))
+                               "+internal-features+" spacemap) )
+    (scan (%find-target-symbol #.(symbol-package-id '*features*) "*features*" spacemap))
     result))
 
 (defun transport-code (from-vaddr from-paddr to-vaddr to-paddr size)

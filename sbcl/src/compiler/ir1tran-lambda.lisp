@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; LAMBDA hackery
 
@@ -683,7 +683,7 @@
              (hairy-default (not (constantp default)))
              (supplied-p (arg-info-supplied-p info))
              ;; was: (format nil "~A-DEFAULTING-TEMP" (leaf-source-name key))
-             (n-val (make-symbol ".DEFAULTING-TEMP."))
+             (n-val (make-symbol ".defaulting-temp."))
              (val-temp (make-lambda-var n-val))
              (default `(with-source-form ,(lambda-var-source-form key)
                          ,default)))

@@ -6,7 +6,7 @@
 ;;;; This software is in the public domain and is provided with absolutely no
 ;;;; warranty. See the COPYING and CREDITS files for more information.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (defun fun-doc (function)
   (typecase function
@@ -494,9 +494,9 @@ comparison.")
 
 (defun sbcl-package-name-p (name)
   (when (stringp name)
-    (or (string= name "COMMON-LISP")
+    (or (string= name "common-lisp")
         (and (>= (length name) 3)
-             (string= name "SB-" :end1 3)))))
+             (string= name "sb-" :end1 3)))))
 
 (declaim (inline sbcl-definition-name-p))
 (defun sbcl-definition-name-p (object name doc-type)

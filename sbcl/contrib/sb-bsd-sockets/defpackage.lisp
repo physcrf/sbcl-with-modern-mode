@@ -1,10 +1,10 @@
-(defpackage "SB-BSD-SOCKETS-INTERNAL"
-  (:nicknames "SOCKINT")
+(defpackage "sb-bsd-sockets-internal"
+  (:nicknames "sockint")
   (:shadow #:close #:listen)
-  (:shadowing-import-from "SB-KERNEL" #:with-array-data)
-  (:use "COMMON-LISP" "SB-ALIEN" "SB-EXT"))
+  (:shadowing-import-from "sb-kernel" #:with-array-data)
+  (:use "common-lisp" "sb-alien" "sb-ext"))
 
-(defpackage "SB-BSD-SOCKETS"
+(defpackage "sb-bsd-sockets"
   (:export #:socket
            #-win32 #:local-socket #-win32 #:local-abstract-socket
            #:inet-socket #:inet6-socket
@@ -43,8 +43,8 @@
            #:make-inet6-address
 
            #:non-blocking-mode)
-  (:use "COMMON-LISP" "SB-BSD-SOCKETS-INTERNAL")
-  (:import-from "SB-INT" "UNSUPPORTED-OPERATOR" "FEATUREP")
+  (:use "common-lisp" "sb-bsd-sockets-internal")
+  (:import-from "sb-int" "unsupported-operator" "featurep")
   (:documentation
    "A thinly-disguised BSD socket API for SBCL.  Ideas stolen from the BSD
 socket API for C and Graham Barr's IO::Socket classes for Perl.
@@ -52,5 +52,5 @@ socket API for C and Graham Barr's IO::Socket classes for Perl.
 We represent sockets as CLOS objects, and rename a lot of methods and
 arguments to fit Lisp style more closely."))
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (setf (sb-int:system-package-p (find-package "SB-BSD-SOCKETS-INTERNAL")) t
-        (sb-int:system-package-p (find-package "SB-BSD-SOCKETS")) t))
+  (setf (sb-int:system-package-p (find-package "sb-bsd-sockets-internal")) t
+        (sb-int:system-package-p (find-package "sb-bsd-sockets")) t))

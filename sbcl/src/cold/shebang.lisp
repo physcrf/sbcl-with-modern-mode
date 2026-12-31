@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-COLD")
+(in-package :sb-cold)
 
 ;;;; definition of #+ and #- as a mechanism analogous to #+/#-, but
 ;;;; for SB-XC:*FEATURES* instead of CL:*FEATURES*. (This is handy
@@ -51,7 +51,7 @@
       (:ppc :ppc64)
       (t keyword))))
 (defun backend-asm-package-name ()
-  (concatenate 'string "SB-" (string (backend-assembler-target-name)) "-ASM"))
+  (concatenate 'string "sb-" (string (backend-assembler-target-name)) "-asm"))
 
 ;;; Like the real FEATUREP but using SB-XC:*FEATURES* instead of CL:*FEATURES*
 (defun target-featurep (feature)

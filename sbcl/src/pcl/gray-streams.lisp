@@ -9,7 +9,7 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(in-package "SB-GRAY")
+(in-package :sb-gray)
 
 ;;; See minor rant in call-next-method about this EVAL-WHEN.
 (eval-when (:compile-toplevel :load-toplevel :execute)

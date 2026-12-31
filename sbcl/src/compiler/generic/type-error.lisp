@@ -8,7 +8,7 @@
 ;;;; public domain. The software is in the public domain and is
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; (ARRAY NIL) stuff looks the same on all platforms
 ;;;
@@ -98,7 +98,7 @@
         (t t)))
 
 (macrolet ((def (error-name-prefix translate context &rest args)
-             (let* ((error (package-symbolicate "SB-KERNEL" error-name-prefix "-ERROR"))
+             (let* ((error (package-symbolicate :sb-kernel error-name-prefix "-error"))
                     (name (or translate error)))
              `(define-vop (,name)
                 ,@(when translate

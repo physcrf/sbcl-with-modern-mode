@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; Using a flow graph, separate tagged (source) and untagged (sink)
 ;;; using min-cut via the Edmonds-Karp algorithm

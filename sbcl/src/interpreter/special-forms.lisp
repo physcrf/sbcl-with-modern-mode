@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-INTERPRETER")
+(in-package :sb-interpreter)
 
 ;;; Return a THE form that wraps EXPRESSION, but if CTYPE is NIL,
 ;;; just return EXPRESSION.
@@ -804,7 +804,7 @@
                              `(,bindings ,@body) env)))))
           ;; FIXME: aren't MAKE-LET*-FRAME and MAKE-LET-FRAME essentially
           ;; the same now?
-          (let ((frame (parse-let ',(symbolicate "MAKE-" operator "-FRAME")
+          (let ((frame (parse-let ',(symbolicate "make-" operator "-frame")
                                   env bindings body ,transform-specials)))
             (let ((values (frame-values frame)))
               (map-into values #'%sexpr values))
@@ -818,7 +818,7 @@
                     ((fixnump (frame-special-b frame))
                      (symbol-macrolet
                          ((special-b (the fixnum (frame-special-b frame))))
-                       (hlambda ,(sb-int:symbolicate operator "/SPEC")
+                       (hlambda ,(sb-int:symbolicate operator "/spec")
                                 (frame) (old-env)
                          (let ((values (make-array (frame-size frame)))
                                (specials (frame-specials frame)))
@@ -826,7 +826,7 @@
                                     (dispatch (frame-sexpr frame) new-env))))))
                     (t ; a ton of specials
                      (symbol-macrolet ((special-b (frame-special-b frame)))
-                       (hlambda ,(sb-int:symbolicate operator "/SPEC")
+                       (hlambda ,(sb-int:symbolicate operator "/spec")
                                 (frame) (old-env)
                          (let ((values (make-array (frame-size frame)))
                                (specials (frame-specials frame)))
@@ -1288,7 +1288,7 @@
                 (mapcar
                  (lambda (f)
                    `(cons ',f
-                          (named-lambda (.eval. ,(symbolicate "2-ARG-" f))
+                          (named-lambda (.eval. ,(symbolicate "2-arg-" f))
                                         (data env sexpr)
                             (declare (ignore sexpr)
                                      (optimize (sb-c:verify-arg-count 0))

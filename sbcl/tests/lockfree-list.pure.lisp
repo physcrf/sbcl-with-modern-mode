@@ -499,7 +499,7 @@
       ;; by all threads (no guarantee of course).
       ;; This should tend to retry the compare-and-swap more often.
       (let ((i 0))
-        (dolist (item (sort (get-test-strings "SB-C") #'string<))
+        (dolist (item (sort (get-test-strings "sb-c") #'string<))
           (push item (elt worklists i))
           (setf i (mod (1+ i) nthreads))))
       (tester lflist worklists))))
@@ -509,14 +509,14 @@
     (let ((worklists (make-array nthreads :initial-element nil))
           (lflist (sb-lockless:make-ordered-list :key-type 'string)))
       (let ((i 0))
-        (dolist (item (sort (get-test-strings "SB-PCL") #'string>))
+        (dolist (item (sort (get-test-strings "sb-pcl") #'string>))
           (push item (elt worklists i))
           (setf i (mod (1+ i) nthreads))))
       (tester lflist worklists))))
 
 (test-util:with-test (:name :insert-shuffled :skipped-on (:not :sb-thread))
   (dotimes (i 100)
-    (let* ((strings (test-util:shuffle (get-test-strings "SB-LOOP")))
+    (let* ((strings (test-util:shuffle (get-test-strings "sb-loop")))
            (chunk-size (floor (length strings) nthreads))
            (chunk-start 0)
            (lflist (sb-lockless:make-ordered-list :key-type 'string))

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-WIN32")
+(in-package :sb-win32)
 
 ;;;
 ;;; An awful lot of this stuff is stubbed out for now. We basically
@@ -170,7 +170,7 @@
                                      (function void)))))))
 
 
-(in-package "SB-UNIX")
+(in-package :sb-unix)
 
 (defun sb-kernel:signal-cold-init-or-reinit ()
   "Enable all the default signals that Lisp knows how to deal with."

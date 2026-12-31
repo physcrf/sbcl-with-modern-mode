@@ -21,27 +21,21 @@
 ;;; http://matt.might.net/papers/germane2014deletion.pdf
 ;;; which I found to be less simple when translated from Haskell.
 
-(defpackage "SB-RBTREE"
-  (:use "CL" "SB-INT" "SB-EXT"))
-(defpackage "SB-RBTREE.WORD"
-  (:use "CL")
-  (:shadow "DELETE")
-  (:export "INSERT" "DELETE"))
-(defpackage "SB-RBTREE.MAP"
-  (:use "CL")
-  (:shadow "DELETE")
-  (:export "INSERT" "DELETE"))
+(defpackage :sb-rbtree
+  (:use :cl :sb-int :sb-ext))
+(defpackage :sb-rbtree.word
+  (:use :cl)
+  (:shadow :delete)
+  (:export :insert :delete))
+(defpackage :sb-rbtree.map
+  (:use :cl)
+  (:shadow :delete)
+  (:export :insert :delete))
 
-(cl:in-package "SB-RBTREE")
-
-;;; Intern a symbol name that legacy code spells in uppercase.  A modern
-;;; image creates lowercase symbols from the start, while the ANSI and
-;;; converted-modern builds still use uppercase names while generating code.
-(defmacro intern-uc (name)
-  `(intern #+modern (sb-impl::modernized-name ,name) #-modern ,name))
+(cl:in-package :sb-rbtree)
 
 (defmacro get-layout (string)
-  (sb-kernel:find-layout (intern-uc string)))
+  (sb-kernel:find-layout (intern string)))
 (defmacro childless (node)
   `(= (sb-kernel:%instance-length ,node) ,(1+ sb-vm:instance-data-start)))
 
@@ -51,25 +45,25 @@
 
 (defmacro define-tree-class (&key key-type value-type (lessp '<)
                              &aux (data-type (if value-type 'cons key-type))
-                                  (name (intern-uc "RBNODE"))
-                                  (red-ctor (intern-uc "RED-NODE"))
-                                  (balance (intern-uc "BALANCE"))
+                                  (name (intern "rbnode"))
+                                  (red-ctor (intern "red-node"))
+                                  (balance (intern "balance"))
                                   (key (if value-type 'car 'identity)))
 
 ;; remap accessors/constructors/predicates as written in this package
 ;; to the corresponding symbols in the specialization package.
-`(macrolet ((rb-node (&rest r) `(,(intern-uc "RB-NODE") ,@r))
-            (red-node (&rest r) `(,(intern-uc "RED-NODE") ,@r))
-            (black-node (&rest r) `(,(intern-uc "BLACK-NODE") ,@r))
-            (balance (&rest r) `(,(intern-uc "BALANCE") ,@r))
-            (color-of (x) `(,(intern-uc "COLOR-OF") ,x))
-            (left (x) `(,(intern-uc "LEFT") ,x))
-            (data (x) `(,(intern-uc "DATA") ,x))
-            (right (x) `(,(intern-uc "RIGHT") ,x))
-            (redp (x) `(,(intern-uc "REDP") ,x))
-            (blackp (x) `(,(intern-uc "BLACKP") ,x))
-            (redden (x) `(,(intern-uc "REDDEN") ,x))
-            (blacken (x) `(,(intern-uc "BLACKEN") ,x)))
+`(macrolet ((rb-node (&rest r) `(,(intern "rb-node") ,@r))
+            (red-node (&rest r) `(,(intern "red-node") ,@r))
+            (black-node (&rest r) `(,(intern "black-node") ,@r))
+            (balance (&rest r) `(,(intern "balance") ,@r))
+            (color-of (x) `(,(intern "color-of") ,x))
+            (left (x) `(,(intern "left") ,x))
+            (data (x) `(,(intern "data") ,x))
+            (right (x) `(,(intern "right") ,x))
+            (redp (x) `(,(intern "redp") ,x))
+            (blackp (x) `(,(intern "blackp") ,x))
+            (redden (x) `(,(intern "redden") ,x))
+            (blacken (x) `(,(intern "blacken") ,x)))
 
 ;;; This structure is exactly 4 words with #+compact-instance-header
 ;;; I really wanted one variant of this structure to have a raw slot (SB-VM:WORD)
@@ -83,66 +77,66 @@
   (%left nil :read-only t :type (or ,name null))
   (%right nil :read-only t :type (or ,name null)))
 
-(declaim (inline ,(intern-uc "LEFT") ,(intern-uc "RIGHT")))
-(defun ,(intern-uc "LEFT") (x) (if (childless x) nil (,(intern-uc "%LEFT") x)))
-(defun ,(intern-uc "RIGHT") (x) (if (childless x) nil (,(intern-uc  "%RIGHT") x)))
+(declaim (inline ,(intern "left") ,(intern "right")))
+(defun ,(intern "left") (x) (if (childless x) nil (,(intern "%left") x)))
+(defun ,(intern "right") (x) (if (childless x) nil (,(intern "%right") x)))
 
-(defstruct (,(intern-uc "RED-NODE") (:include ,name) (:copier nil)
-            (:predicate ,(intern-uc "REDP"))
-            (:constructor ,(intern-uc "%RED-NODE") (%left data %right))
+(defstruct (,(intern "red-node") (:include ,name) (:copier nil)
+            (:predicate ,(intern "redp"))
+            (:constructor ,(intern "%red-node") (%left data %right))
             (:conc-name "")))
 
-(defstruct (,(intern-uc "BLACK-NODE") (:include ,name) (:copier nil)
-            (:predicate ,(intern-uc "BLACKP"))
-            (:constructor ,(intern-uc "%BLACK-NODE") (%left data %right))
+(defstruct (,(intern "black-node") (:include ,name) (:copier nil)
+            (:predicate ,(intern "blackp"))
+            (:constructor ,(intern "%black-node") (%left data %right))
             (:conc-name "")))
 
-(declaim (inline ,(intern-uc "RED-NODE") ,(intern-uc "BLACK-NODE")))
-(defun ,(intern-uc "RED-NODE") (left data right)
+(declaim (inline ,(intern "red-node") ,(intern "black-node")))
+(defun ,(intern "red-node") (left data right)
   (if (or (not +fringe-node-storage-optimization+) left right)
-      (,(intern-uc "%RED-NODE") left data right)
+      (,(intern "%red-node") left data right)
       (let ((node (sb-kernel:%make-instance/mixed (1+ sb-vm:instance-data-start))))
-        (sb-kernel:%set-instance-layout node (get-layout "RED-NODE"))
+        (sb-kernel:%set-instance-layout node (get-layout "red-node"))
         ;; Nodes are immutable, hence no setf'er exists.
         (sb-kernel:%instance-set node sb-vm:instance-data-start data)
-        (truly-the ,(intern-uc "RED-NODE") node))))
+        (truly-the ,(intern "red-node") node))))
 
-(defun ,(intern-uc "BLACK-NODE") (left data right)
+(defun ,(intern "black-node") (left data right)
   (if (or (not +fringe-node-storage-optimization+) left right)
-      (,(intern-uc "%BLACK-NODE") left data right)
+      (,(intern "%black-node") left data right)
       (let ((node (sb-kernel:%make-instance/mixed (1+ sb-vm:instance-data-start))))
-        (sb-kernel:%set-instance-layout node (get-layout "BLACK-NODE"))
+        (sb-kernel:%set-instance-layout node (get-layout "black-node"))
         ;; Nodes are immutable, hence no setf'er exists.
         (sb-kernel:%instance-set node sb-vm:instance-data-start data)
-        (truly-the ,(intern-uc "BLACK-NODE") node))))
+        (truly-the ,(intern "black-node") node))))
 
 (defmethod print-object ((self ,name) stream)
   (declare (optimize (speed 1) (safety 1)))
   (print-unreadable-object (self stream :type t :identity t)
     (format stream "~s" (data self))))
 
-(defun ,(intern-uc "RB-NODE") (color left data right)
+(defun ,(intern "rb-node") (color left data right)
   (ecase color
     (red   (red-node left data right))
     (black (black-node left data right))))
 
-(defun ,(intern-uc "BLACKEN") (tree)
+(defun ,(intern "blacken") (tree)
   ;; FIXME: should blackp return T of NIL?
   (cond ((not tree) nil)
         ((blackp tree) tree)
         (t (black-node (left tree) (data tree) (right tree)))))
 
-(defun ,(intern-uc "REDDEN") (tree)
+(defun ,(intern "redden") (tree)
   (if (redp tree)
       tree
       (red-node (left tree) (data tree) (right tree))))
 
-(defun ,(intern-uc "COLOR-OF") (node)
+(defun ,(intern "color-of") (node)
   (etypecase node
-    (,(intern-uc "RED-NODE") 'red)
-    (,(intern-uc "BLACK-NODE") 'black)))
+    (,(intern "red-node") 'red)
+    (,(intern "black-node") 'black)))
 
-(declaim (inline ,(intern-uc "RED-NODE") ,(intern-uc "BLACK-NODE")))
+(declaim (inline ,(intern "red-node") ,(intern "black-node")))
 (declaim (optimize (sb-c::insert-step-conditions 0)
                    (sb-c::instrument-consing 0)))
 
@@ -176,7 +170,7 @@
                (return-from ,balance (rb-node color l data r))))
       (red-node (black-node a x b) y (black-node c z d))))))
 
-(defun ,(intern-uc "INSERT") (tree key ,@(when value-type '(value)))
+(defun ,(intern "insert") (tree key ,@(when value-type '(value)))
   (declare (type ,key-type key))
   (let ((data ,(if value-type '(cons key value) 'key)))
     (labels ((ins (tree)
@@ -194,9 +188,9 @@
                       (red-node nil data nil)))))
       (blacken (ins tree)))))
 
-(defun ,(intern-uc "DELETE") (key tree)
+(defun ,(intern "delete") (key tree)
   (declare (type ,key-type key))
-  (declare (notinline ,(intern-uc "RED-NODE") ,(intern-uc "BLACK-NODE")))
+  (declare (notinline ,(intern "red-node") ,(intern "black-node")))
   (labels ((del (tree)
              (when tree
                (binding* (((a y b) (node-slots tree)))
@@ -258,12 +252,12 @@
 
 (defmacro define-search-methods (lessp methods)
   `(macrolet ; remap symbols to the specialization package
-       ((node-key (x) `(,(intern-uc "NODE-KEY") ,x))
-        (left (x) `(,(intern-uc "LEFT") ,x))
-        (right (x) `(,(intern-uc "RIGHT") ,x)))
+       ((node-key (x) `(,(intern "node-key") ,x))
+        (left (x) `(,(intern "left") ,x))
+        (right (x) `(,(intern "right") ,x)))
 
      ,@(when (member '= methods)
-         `((defun ,(intern-uc "FIND=") (key tree)
+         `((defun ,(intern "find=") (key tree)
              (loop
               (cond ((null tree) (return nil))
                     ((,lessp key (node-key tree)) (setq tree (left tree)))
@@ -272,7 +266,7 @@
 
      ;; Find a node with key less than or equal to KEY and as near it as possible.
      ,@(when (member '<= methods)
-         `((defun ,(intern-uc "FIND<=") (key tree)
+         `((defun ,(intern "find<=") (key tree)
              (named-let recurse ((node tree) (best nil))
                (cond ((null node) best)
                      ((,lessp key (node-key node)) (recurse (left node) best))
@@ -281,7 +275,7 @@
 
      ;; Find a node with key greater than or equal to KEY and as near it as possible.
      ,@(when (member '>= methods)
-         `((defun ,(intern-uc "FIND>=") (key tree)
+         `((defun ,(intern "find>=") (key tree)
              (named-let recurse ((node tree) (best nil))
                (cond ((null node) best)
                      ((,lessp key (node-key node)) (recurse (left node) node))
@@ -302,7 +296,7 @@
 ;;; (Anyway, I thought we only generate a warning about DEFPACKAGE and not also
 ;;; when changing the package. Maybe I was holding it wrong)
 
-(in-package "SB-RBTREE.WORD")
+(in-package :sb-rbtree.word)
 ;; WORD trees will be used to find a code blob base address from an interior pointer,
 ;; both in the debugger and in stack scanning.
 ;; I'd like the type of the DATA slot to be SB-EXT:WORD, but I saw an excessive number
@@ -321,7 +315,7 @@
 (sb-rbtree::define-search-methods addr< (= <=))
 (export '(find= find<=))
 
-(in-package "SB-RBTREE.MAP")
+(in-package :sb-rbtree.map)
 ;; MAP trees can have any data associated with the key, which is an ordinary fixnum.
 ;; It would be conventional to store key and value as two slots,
 ;; but using a cons is actually better - the table operations

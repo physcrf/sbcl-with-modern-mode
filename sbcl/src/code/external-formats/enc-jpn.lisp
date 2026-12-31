@@ -1,4 +1,4 @@
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 ;;; EUC-JP
 (declaim (inline ucs-to-eucjp eucjp-to-ucs
@@ -29,7 +29,7 @@
   (<= #xA1 code #xFE))
 
 (declaim (muffle-conditions compiler-note))
-(define-multibyte-encoding :euc-jp (:euc-jp :eucjp :|eucJP|)
+(define-multibyte-encoding :euc-jp (:euc-jp :eucjp)
   ucs-to-eucjp eucjp-to-ucs mb-len-as-eucjp eucjp-continuation-byte-p)
 
 ;;; Shift_JIS
@@ -59,5 +59,5 @@
            (type (unsigned-byte 8) code))
   (or (<= #x40 code #x7E) (<= #x80 code #xFC)))
 
-(define-multibyte-encoding :shift_jis (:shift_jis :sjis :|Shift_JIS| :cp932)
+(define-multibyte-encoding :shift_jis (:shift_jis :sjis :cp932)
   ucs-to-sjis sjis-to-ucs mb-len-as-sjis sjis-continuation-byte-p)

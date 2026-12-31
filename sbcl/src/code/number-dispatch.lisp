@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 ;;; Grovel an individual case to NUMBER-DISPATCH, augmenting RESULT
 ;;; with the type dispatches and bodies. Result is a tree built of

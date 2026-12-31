@@ -16,10 +16,10 @@
 ;;;; no regressions.
 
 (load "compiler-test-util.lisp")
-(defpackage "MOP-TEST"
-  (:use "CL" "SB-MOP" "ASSERTOID" "TEST-UTIL"))
+(defpackage "mop-test"
+  (:use "cl" "sb-mop" "assertoid" "test-util"))
 
-(in-package "MOP-TEST")
+(in-package "mop-test")
 
 ;;; AMOP says these are the defaults
 (with-test (:name :standard-direct-superclasses)
@@ -119,11 +119,11 @@
 
 ;;; simple consistency checks for the SB-MOP package: all of the
 ;;; functionality specified in AMOP is in functions and classes:
-(assert (null (loop for x being each external-symbol in "SB-MOP"
+(assert (null (loop for x being each external-symbol in "sb-mop"
                     unless (or (fboundp x) (find-class x)) collect x)))
 ;;; and all generic functions in SB-MOP have at least one specified
 ;;; method, except for UPDATE-DEPENDENT
-(assert (null (loop for x being each external-symbol in "SB-MOP"
+(assert (null (loop for x being each external-symbol in "sb-mop"
                     unless (or (not (fboundp x))
                                (eq x 'update-dependent)
                                (not (typep (fdefinition x) 'generic-function))

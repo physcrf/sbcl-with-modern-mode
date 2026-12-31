@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 ;;;; Moves and coercions:
@@ -168,7 +168,7 @@
                                         '(@ lip)
                                         '(@ sap offset)))))
                    #+(or)
-                   (define-vop (,(symbolicate ref-name "-C"))
+                   (define-vop (,(symbolicate ref-name "-c"))
                      (:translate ,ref-name)
                      (:args (sap :scs (sap-reg)))
                      (:arg-types system-area-pointer (:constant (signed-byte 16)))
@@ -204,7 +204,7 @@
                                        '(@ lip)
                                        '(@ sap offset)))))
                    #+(or)
-                   (define-vop (,(symbolicate set-name "-C"))
+                   (define-vop (,(symbolicate set-name "-c"))
                      (:translate ,set-name)
                      (:args (value :scs (,sc))
                             (sap :scs (sap-reg)))

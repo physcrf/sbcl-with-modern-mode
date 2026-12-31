@@ -1,4 +1,4 @@
-(use-package "SB-THREAD")
+(use-package "sb-thread")
 
 (with-test (:name (:join-thread :timeout)
             :skipped-on (or (not :sb-thread) :gc-stress))

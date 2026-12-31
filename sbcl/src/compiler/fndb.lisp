@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; information for known functions:
 
@@ -739,7 +739,7 @@
                                           :preserve-vector-type t))
 
 (defknown #.(map 'list (lambda (x)
-                         (package-symbolicate "SB-IMPL" "VECTOR-MAP-INTO/"
+                         (package-symbolicate :sb-impl "vector-map-into/"
                                               (sb-vm:saetp-primitive-type-name x)))
                  sb-vm:*specialized-array-element-type-properties*)
     (simple-array index index (function ((rest-args :sequence t))

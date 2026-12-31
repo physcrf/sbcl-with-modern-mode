@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-FORMAT")
+(in-package :sb-format)
 
 ;;;; FORMAT
 
@@ -194,7 +194,7 @@
          ,@(if lambda-list
                `((let ,(mapcar (lambda (var)
                                  `(,var
-                                   (,(symbolicate "DIRECTIVE-" var) ,directive)))
+                                   (,(symbolicate "directive-" var) ,directive)))
                                (butlast lambda-list))
                    (values (progn ,@body) args)))
                `((declare (ignore ,directive ,directives))
@@ -1265,7 +1265,7 @@
   (!late-format-init)
   (!format-directives-init))
 
-(push '("SB-FORMAT"
+(push '("sb-format"
         def-format-directive def-complex-format-directive
         def-format-interpreter def-complex-format-interpreter
         interpret-bind-defaults interpret-format-integer next-arg)

@@ -40,7 +40,7 @@
                 ,@(loop :for rat :in rationals
                         :collect
                         `(test-util:with-test
-                             (:name ,(sb-int:keywordicate (format nil "TEST-RATIONALIZE-~A" rat)))
+                             (:name ,(sb-int:keywordicate (format nil "test-rationalize-~a" rat)))
                            (assert    (<= (abs (- ,rat (rational-roundtrip ,rat)))
                                           (expt 2 (- *roundtrip-precision*)))))))))
 

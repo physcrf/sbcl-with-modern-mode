@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (!fix-early-generic-functions)
 
@@ -141,7 +141,7 @@
                   writer-method-class))
   (sb-impl::deprecate-export *package* symbol :late "2.0.7"))
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 (defun slot-object-p (x) (typep x '(or structure-object standard-object condition)))
 
 (flet ((set-predicate (classoid-name pred)

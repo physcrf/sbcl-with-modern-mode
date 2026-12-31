@@ -23,7 +23,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;;;; Up to 1.0.9.24 SBCL used to have a sketched out implementation
 ;;;; for optimizing GF calls inside method bodies using a PV approach,

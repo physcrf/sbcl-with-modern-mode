@@ -9,12 +9,12 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; addition, subtraction, and multiplication
 
 (macrolet ((define-generic-arith-routine ((fun cost) &body body)
-             `(define-assembly-routine (,(symbolicate "GENERIC-" fun)
+             `(define-assembly-routine (,(symbolicate "generic-" fun)
                                         (:cost ,cost)
                                         (:return-style :full-call-no-return)
                                         (:translate ,fun)
@@ -53,7 +53,7 @@
                       (make-ea :dword
                                :disp (+ nil-value
                                         (static-fun-offset
-                                         ',(symbolicate "TWO-ARG-" fun))))))))
+                                         ',(symbolicate "two-arg-" fun))))))))
 
   (define-generic-arith-routine (+ 10)
     (move res x)

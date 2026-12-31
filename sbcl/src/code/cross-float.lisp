@@ -11,7 +11,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-IMPL")
+(in-package :sb-impl)
 
 (defun float-sign-bit (float)
   (declare (type float float))
@@ -115,7 +115,7 @@
   (define rem xfloat-rem))
 
 (macrolet ((define (name float-fun)
-             (let ((clname (intern (string name) "CL")))
+             (let ((clname (intern (string name) :cl)))
                `(defun ,float-fun (number divisor)
                   (let ((type (pick-float-result-format number divisor)))
                     (with-memoized-math-op (,name (list number divisor))
@@ -201,7 +201,7 @@
              (if (cl:< ra rb) -1 1))))))
 
 (defmacro define-flonum-comparator (name form)
-  (let ((clname (intern (string name) "CL")))
+  (let ((clname (intern (string name) :cl)))
     `(defun ,name (&rest args)
        (if (every #'rationalp args)
            (apply #',clname args)
@@ -230,7 +230,7 @@
                            always (cl:/= c 0))))))
 
 (defmacro define-flonum-extremizer (name comparator)
-  (let ((clname (intern (string name) "CL")))
+  (let ((clname (intern (string name) :cl)))
     `(defun ,name (arg &rest rest &aux (args (cons arg rest)))
        (if (every #'rationalp args)
            (apply #',clname args)
@@ -381,7 +381,7 @@
 (defconstant pi 3.14159265358979323846264338327950288419716939937511l0)
 
 (macrolet ((def (name lambda-list)
-             `(defun ,(intern (string name) "SB-XC") ,lambda-list
+             `(defun ,(intern (string name) :sb-xc) ,lambda-list
                 (declare (ignorable ,@lambda-list))
                 (error "Unimplemented."))))
   (def asinh (number))

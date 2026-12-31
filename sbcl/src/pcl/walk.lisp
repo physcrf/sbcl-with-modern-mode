@@ -27,11 +27,11 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-WALKER")
+(in-package :sb-walker)
 
 ;;;; forward references
 
-(defglobal *key-to-walker-environment* (make-symbol "*KEY-TO-WALKER-ENVIRONMENT*"))
+(defglobal *key-to-walker-environment* (make-symbol "*key-to-walker-environment*"))
 
 ;;;; environment hacking stuff, necessarily SBCL-specific
 

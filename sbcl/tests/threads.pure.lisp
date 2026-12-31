@@ -11,7 +11,7 @@
 ;;;; absoluely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(use-package '("SB-EXT" "SB-THREAD"))
+(use-package '("sb-ext" "sb-thread"))
 
 (with-test (:name :dont-print-array
             :skipped-on (not :sb-thread))

@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 ;;; STRUCTURE-OBJECT supports placement of raw bits within the object
 ;;; to allow representation of native word and float-point types directly.
@@ -103,7 +103,7 @@
                      (type (cadr (getf args :raw-type))))
                  `(!make-raw-slot-data
                    :accessor-fun #',access
-                   :comparator #',(symbolicate "RAW-" type "SLOT=")
+                   :comparator #',(symbolicate "raw-" type "slot=")
                    ;; Ignore the :ACCESSOR-NAME initarg
                    ,@args :allow-other-keys t))))
     (let ((double-float-alignment
@@ -165,7 +165,7 @@
                         collect
                         (let ((type (raw-slot-data-raw-type rsd))
                               (reader (raw-slot-data-accessor-name rsd)))
-                          `(defun  ,(symbolicate "RAW-" type "SLOT=") (index x y)
+                          `(defun  ,(symbolicate "raw-" type "slot=") (index x y)
                              (declare (optimize speed (safety 0)))
                              (= (,reader x index) (,reader y index))))))))
   (define-rs=))

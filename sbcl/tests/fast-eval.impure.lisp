@@ -330,11 +330,11 @@
   ;; and make sure the expander actually works
   (assert (typep "hey" '(thingz 3))))
 
-(defpackage fancypkg (:use "CL" "SB-EXT") (:export make-mystruct mystruct-x))
+(defpackage fancypkg (:use "cl" "sb-ext") (:export make-mystruct mystruct-x))
 (in-package fancypkg)
 (defstruct mystruct (x 3) y)
-(in-package "CL-USER")
-(lock-package "FANCYPKG")
+(in-package "cl-user")
+(lock-package "fancypkg")
 
 (defun f ()
   (fancypkg:mystruct-x (fancypkg:make-mystruct)))

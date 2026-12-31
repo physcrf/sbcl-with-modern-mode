@@ -10,13 +10,13 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-X86-ASM")
+(in-package :sb-x86-asm)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   ;; Imports from this package into SB-VM
   (import '(conditional-opcode negate-condition
             register-p ; FIXME: rename to GPR-P
-            make-ea ea-disp width-bits) "SB-VM")
+            make-ea ea-disp width-bits) :sb-vm)
   ;; Imports from SB-VM into this package
   (import '(sb-vm::tn-byte-offset sb-vm::frame-byte-offset sb-vm::ebp-tn
             sb-vm::registers sb-vm::float-registers sb-vm::stack))) ; SB names

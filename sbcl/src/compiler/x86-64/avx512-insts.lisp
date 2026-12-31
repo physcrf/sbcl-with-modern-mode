@@ -1,4 +1,4 @@
-(in-package "SB-X86-64-ASM")
+(in-package :sb-x86-64-asm)
 
 ;;;; AVX-512 Instruction Support
 ;;;;
@@ -331,18 +331,18 @@
         (if (eql w 1)
             (list
              (make-printer
-              (symbolicate "VEX3-" format-stem)
+              (symbolicate "vex3-" format-stem)
               `((pp ,pp)
                 (m-mmmm ,m-mmmm)
                 (w ,w)
                 (op ,opcode))))
             (list
              (make-printer
-              (symbolicate "VEX2-" format-stem)
+              (symbolicate "vex2-" format-stem)
               `((pp ,pp)
                 (op ,opcode)))
              (make-printer
-              (symbolicate "VEX3-" format-stem)
+              (symbolicate "vex3-" format-stem)
               `((pp ,pp)
                 (m-mmmm ,m-mmmm)
                 (w ,w)
@@ -420,7 +420,7 @@
         (if (eql w 1)
             (list
              (make-printer
-              (symbolicate "VEX3-" 'kreg-kreg/mem-k)
+              (symbolicate "vex3-" 'kreg-kreg/mem-k)
               `((pp ,pp)
                 (m-mmmm ,m-mmmm)
                 (w ,w)
@@ -428,12 +428,12 @@
                 (op ,opcode))))
             (list
              (make-printer
-              (symbolicate "VEX2-" 'kreg-kreg/mem-k)
+              (symbolicate "vex2-" 'kreg-kreg/mem-k)
               `((pp ,pp)
                 (l 1)
                 (op ,opcode)))
              (make-printer
-              (symbolicate "VEX3-" 'kreg-kreg/mem-k)
+              (symbolicate "vex3-" 'kreg-kreg/mem-k)
               `((pp ,pp)
                 (m-mmmm ,m-mmmm)
                 (w ,w)
@@ -792,7 +792,7 @@
               (op ,opcode)
               (imm nil :type 'imm-byte))))
       (list
-       `(:printer ,(symbolicate "VEX3-" 'kreg-kreg/mem-imm)
+       `(:printer ,(symbolicate "vex3-" 'kreg-kreg/mem-imm)
                   ,fields)))))
 
 (macrolet ((def (name prefix opcode w)
@@ -1550,7 +1550,7 @@
 
 ;;; 3-operand vector arithmetic (Map 5 & Map 6)
 (macrolet ((def (name opcode &optional (opcode-prefix :map5) (prefix nil) (w 0))
-             (let ((masked-name (symbolicate name "-MASKED")))
+             (let ((masked-name (symbolicate name "-masked")))
                `(progn
                   (define-instruction ,name (segment dst src1 src2 &optional mask (zeroing 0))
                     ,@(avx512-inst-printer-list 'ymm-ymm/mem prefix opcode
@@ -1628,7 +1628,7 @@
 
 ;;; 2-operand vector arithmetic (sqrt, rcp, rsqrt)
 (macrolet ((def (name opcode &optional (opcode-prefix :map5) (prefix nil) (w 0))
-             (let ((masked-name (symbolicate name "-MASKED")))
+             (let ((masked-name (symbolicate name "-masked")))
                `(progn
                   (define-instruction ,name (segment dst src &optional mask (zeroing 0))
                     ,@(avx512-inst-printer-list 'ymm-ymm/mem prefix opcode
@@ -1677,7 +1677,7 @@
 
 ;;; Scalar arithmetic (Map 5 & Map 6, 3-operand, ll=0, disp-n=2)
 (macrolet ((def (name opcode &optional (opcode-prefix :map5) (prefix #xf3) (w 0))
-             (let ((masked-name (symbolicate name "-MASKED")))
+             (let ((masked-name (symbolicate name "-masked")))
                `(progn
                   (define-instruction ,name (segment dst src1 src2 &optional mask (zeroing 0))
                     ,@(avx512-inst-printer-list 'ymm-ymm/mem prefix opcode
@@ -2118,7 +2118,7 @@
 
 ;;; AVX10.2 Min/Max Primitives (VMINMAXPS, VMINMAXPD, VMINMAXPH, VMINMAXBF16)
 (macrolet ((def-minmax-packed (name prefix opcode w)
-             (let ((masked-name (symbolicate name "-MASKED")))
+             (let ((masked-name (symbolicate name "-masked")))
                `(progn
                   (define-instruction ,name (segment dst src1 src2 imm &optional mask (zeroing 0))
                     ,@(avx512-inst-printer-list 'ymm-ymm/mem-imm prefix opcode
@@ -2174,7 +2174,7 @@
 
 ;;; AVX10.2 Scalar Min/Max Primitives (VMINMAXSS, VMINMAXSD, VMINMAXSH)
 (macrolet ((def-minmax-scalar (name prefix opcode w disp-n)
-             (let ((masked-name (symbolicate name "-MASKED")))
+             (let ((masked-name (symbolicate name "-masked")))
                `(progn
                   (define-instruction ,name (segment dst src1 src2 imm &optional mask (zeroing 0))
                     ,@(avx512-inst-printer-list 'ymm-ymm/mem-imm prefix opcode

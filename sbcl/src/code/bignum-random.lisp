@@ -12,7 +12,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-BIGNUM")
+(in-package :sb-bignum)
 
 ;;; Return a nonnegative integer of DIGIT-SIZE many pseudo random bits.
 (declaim (inline random-bignum-digit))

@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-ALIEN")
+(in-package :sb-alien)
 
 ;;; Used to serialize modifications to *shared-objects*.
 (define-load-time-global *shared-objects-lock*

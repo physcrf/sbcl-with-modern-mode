@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-KERNEL")
+(in-package :sb-kernel)
 
 ;;;; DYNAMIC-USAGE and friends
 
@@ -467,12 +467,12 @@ statistics are appended to it."
 
 (macrolet ((def (slot doc &optional adjustable)
              `(progn
-                (defun ,(symbolicate "GENERATION-" slot) (generation)
+                (defun ,(symbolicate "generation-" slot) (generation)
                   ,doc
                   (declare (generation-index generation))
                   (slot (deref generations generation) ',slot))
                 ,@(when adjustable
-                    `((defun (setf ,(symbolicate "GENERATION-" slot)) (value generation)
+                    `((defun (setf ,(symbolicate "generation-" slot)) (value generation)
                         (declare (generation-index generation))
                         (setf (slot (deref generations generation) ',slot) value)))))))
   (def bytes-consed-between-gcs

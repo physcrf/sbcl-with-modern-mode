@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;;; DEFTYPEs
 
@@ -45,8 +45,8 @@
 ;;; and we have no implementation-specific workaround to disallow it.
 (defmacro def-ir1-translator (name (lambda-list start-var next-var result-var)
                               &body body)
-  (binding* ((fn-name (symbolicate "IR1-CONVERT-" name))
-             (whole-var (make-symbol "FORM"))
+  (binding* ((fn-name (symbolicate "ir1-convert-" name))
+             (whole-var (make-symbol "form"))
              ((lambda-expr doc)
               (make-macro-lambda nil lambda-list body :special-form name
                                  :doc-string-allowed :external
@@ -131,12 +131,12 @@
        ;; With general macros, the user can declare (&WHOLE W &ENVIRONMENT E ..)
        ;; and then (DECLARE (IGNORE W E)) which is a problem if system code
        ;; touches user variables. But this is all system code, so it's fine.
-       (lambda-whole (if whole (car whole) (make-symbol "FORM")))
-       (lambda-env (if env (car env) (make-symbol "ENV")))
+       (lambda-whole (if whole (car whole) (make-symbol "form")))
+       (lambda-env (if env (car env) (make-symbol "env")))
        (new-ll (if (or whole env) ; strip them out if present
                    (make-lambda-list llks nil req opt rest keys aux)
                    lambda-list)) ; otherwise use the original list
-       (args (make-symbol "ARGS")))
+       (args (make-symbol "args")))
     `(%define-source-transform ',fun-name
            (named-lambda (:source-transform ,fun-name)
                (,lambda-whole ,lambda-env &aux (,args (cdr ,lambda-whole)))
@@ -175,7 +175,7 @@
 ;;; IGNORABLE if their only purpose is to make the syntax work.
 (defun parse-deftransform (lambda-list node-var error-form)
   (multiple-value-bind (llks req opt rest keys) (parse-lambda-list lambda-list)
-    (let* ((tail (make-symbol "ARGS"))
+    (let* ((tail (make-symbol "args"))
            (dummies (make-gensym-list 2))
            (all-dummies (cons tail dummies))
            (keyp (ll-kwds-keyp llks))
@@ -407,7 +407,7 @@
                      (if (consp (second name))
                          (caadr name)
                          (second name))
-                     "-OPTIMIZER"))))
+                     "-optimizer"))))
 
 ;;; Create a function which parses combination args according to WHAT
 ;;; and LAMBDA-LIST, where WHAT is either a function name or a list
@@ -450,7 +450,7 @@
               (defun ,name ,lambda-list
                 ,@body)
               (setf (,(let ((*package* (sb-xc:symbol-package 'fun-info)))
-                        (symbolicate "FUN-INFO-" (second what)))
+                        (symbolicate "fun-info-" (second what)))
                      (fun-info-or-lose ',(first what)))
                     #',name)))
           (t
@@ -483,7 +483,7 @@
                                                 collect bind)))
                     ,@more-decls ,@forms))
                 ,@(when (consp what)
-                    `((setf (,(package-symbolicate #.(find-package "SB-C") "FUN-INFO-" (second what))
+                    `((setf (,(package-symbolicate #.(find-package :sb-c) "fun-info-" (second what))
                              (fun-info-or-lose ',(first what)))
                             #',name)))))))))
 
@@ -506,7 +506,7 @@
                                        #',optimizer-name))
              (loop for name in (cdr names)
                    collect
-                   `(setf (,(package-symbolicate #.(find-package "SB-C") "FUN-INFO-" kind)
+                   `(setf (,(package-symbolicate #.(find-package :sb-c) "fun-info-" kind)
                            (fun-info-or-lose ',name))
                           #',optimizer-name))))))
 
@@ -707,7 +707,7 @@
 (defmacro lexenv-find (name slot &key (lexenv '*lexenv*) test
                                  &aux (accessor (package-symbolicate
                                                  (cl:symbol-package 'lexenv-funs)
-                                                 "LEXENV-" slot)))
+                                                 "lexenv-" slot)))
   (once-only ((n-res `(assoc ,name (,accessor ,lexenv) :test ,(or test '#'eq))))
     `(if ,n-res
          (values (cdr ,n-res) t)
@@ -760,14 +760,14 @@
 ;;;      Return a set of the named attributes.
 (defmacro !def-boolean-attribute (name &body attribute-names)
   (let ((vector (coerce attribute-names 'vector))
-        (constructor (symbolicate name "-ATTRIBUTES"))
-        (test-name (symbolicate name "-ATTRIBUTEP")))
+        (constructor (symbolicate name "-attributes"))
+        (test-name (symbolicate name "-attributep")))
     `(eval-when (:compile-toplevel :load-toplevel :execute)
        (defmacro ,constructor (&rest attribute-names)
          "Automagically generated boolean attribute creation function.
   See !DEF-BOOLEAN-ATTRIBUTE."
          (encode-attribute-mask attribute-names ,vector))
-       (defun ,(symbolicate "DECODE-" name "-ATTRIBUTES") (attributes)
+       (defun ,(symbolicate "decode-" name "-attributes") (attributes)
          (decode-attribute-mask attributes ,vector))
        (defmacro ,test-name (attributes &rest attribute-names)
          "Automagically generated boolean attribute test function.
@@ -891,7 +891,7 @@
 ;;; event; it is used to determine whether to print a Note when the
 ;;; event happens.
 (defmacro defevent (name description &optional (level 0))
-  (let ((var-name (symbolicate "*" name "-EVENT-INFO*")))
+  (let ((var-name (symbolicate "*" name "-event-info*")))
     `(progn
        (defglobal ,var-name
          (make-event-info :name ',name

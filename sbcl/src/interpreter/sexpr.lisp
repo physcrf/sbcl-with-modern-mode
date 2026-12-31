@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-INTERPRETER")
+(in-package :sb-interpreter)
 
 ;;;; This interpreter is a hybrid of a traditional recursive descent EVAL,
 ;;;; augmented with some semantic preprocessing. But unlike most other
@@ -89,7 +89,7 @@
     ;; Allow &AUX vars: (HLAMBDA NAME (DATA ENV &AUX FOO) ...) has no 3rd arg.
     (let ((aux-vars (member '&aux vars)))
       (when (= (length (ldiff vars aux-vars)) 1)
-        (let ((sexpr (make-symbol "SEXPR")))
+        (let ((sexpr (make-symbol "sexpr")))
           (setq vars (nconc (subseq vars 0 1) (list sexpr) aux-vars)
                 ignore `((ignore ,sexpr))))))
     (setq name (cons '.eval. (if (listp name) name (list name))))
@@ -167,8 +167,8 @@
                     ;; get the current definition.
                     (and (eq (info :variable :kind form) :constant)
                          (memq (symbol-package form)
-                               (load-time-value (list (find-package "KEYWORD")
-                                                      (find-package "CL"))))
+                               (load-time-value (list (find-package :keyword)
+                                                      (find-package :cl))))
                          (progn (setq form (symbol-value form)) t))))
            form)
           ((and (consp form)
@@ -873,10 +873,10 @@ Test case.
   ;; Todo: add most system-internal packages here probably
   (not (memq (symbol-package symbol)
              (load-time-value
-              (mapcar #'find-package '("CL" "SB-KERNEL" "SB-INT" "SB-IMPL"
-                                       "SB-C" "SB-VM" "SB-ALIEN" "SB-ALIEN-INTERNALS"
-                                       "SB-LOOP"
-                                       "SB-SYS" #+sb-thread "SB-THREAD"))))))
+              (mapcar #'find-package '("cl" "sb-kernel" "sb-int" "sb-impl"
+                                       "sb-c" "sb-vm" "sb-alien" "sb-alien-internals"
+                                       "sb-loop"
+                                       "sb-sys" #+sb-thread "sb-thread"))))))
 
 #|
 * (defmacro baz (n) `(nth ,n *mumble*))

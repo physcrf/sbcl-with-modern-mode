@@ -58,3 +58,19 @@
             (funcall original
                      (if (stringp name) (string-downcase name) name)
                      package)))))
+
+;;; Host-side package lookup for legacy build source.  Native target
+;;; packages have lowercase names; bootstrap scripts and target-source
+;;; macros sometimes still pass uppercase string designators.  This is a
+;;; build-host shim only; the final image's FIND-PACKAGE is strict.
+(sb-ext:without-package-locks
+  (let ((original (symbol-function 'find-package)))
+    (setf (symbol-function 'find-package)
+          (lambda (designator)
+            (or (funcall original designator)
+                (let ((name (typecase designator
+                              (string designator)
+                              (symbol (symbol-name designator))
+                              (character (string designator)))))
+                  (and name
+                       (funcall original (string-downcase name)))))))))

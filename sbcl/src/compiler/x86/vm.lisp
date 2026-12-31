@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; register specs
 
@@ -29,7 +29,7 @@
                     ;; EVAL-WHEN is necessary because stuff like #.EAX-OFFSET
                     ;; (in the same file) depends on compile-time evaluation
                     ;; of the DEFCONSTANT. -- AL 20010224
-                (defconstant ,(symbolicate name "-OFFSET") ,offset))))
+                (defconstant ,(symbolicate name "-offset") ,offset))))
 
   ;; byte registers
   ;;
@@ -301,8 +301,8 @@
 (macrolet ((def-misc-reg-tns (sc-name &rest reg-names)
              (collect ((forms))
                (dolist (reg-name reg-names `(progn ,@(forms)))
-                 (let ((tn-name (symbolicate reg-name "-TN"))
-                       (offset-name (symbolicate reg-name "-OFFSET")))
+                 (let ((tn-name (symbolicate reg-name "-tn"))
+                       (offset-name (symbolicate reg-name "-offset")))
                    (forms `(defglobal ,tn-name
                              (make-random-tn (sc-or-lose ',sc-name) ,offset-name))))))))
 
@@ -314,7 +314,7 @@
 ;;; TNs for registers used to pass arguments
 (define-load-time-global *register-arg-tns*
   (mapcar (lambda (register-arg-name)
-            (symbol-value (symbolicate register-arg-name "-TN")))
+            (symbol-value (symbolicate register-arg-name "-tn")))
           register-arg-names))
 
 ;;; FIXME: doesn't seem to be used in SBCL

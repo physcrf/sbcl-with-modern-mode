@@ -12,10 +12,10 @@
 ;;;; more information.
 
 (load "compiler-test-util.lisp")
-(defpackage "SLOT-BOUNDP-TEST"
-  (:use "CL" "SB-MOP" "ASSERTOID" "TEST-UTIL"))
+(defpackage "slot-boundp-test"
+  (:use "cl" "sb-mop" "assertoid" "test-util"))
 
-(in-package "SLOT-BOUNDP-TEST")
+(in-package "slot-boundp-test")
 
 (defstruct struct-a
   (boxed 0 :type integer)

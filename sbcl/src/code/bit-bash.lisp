@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; support routines
 
@@ -104,8 +104,8 @@
                              (the signed-word (* src-start ,bytes-per-element)))
                       (the word (* nelements ,bytes-per-element))))))
     ;; The arguments are array element indices.
-    `(defun ,(intern (format nil "UB~D-BASH-COPY" bits-per-element)
-                     (find-package "SB-KERNEL"))
+    `(defun ,(intern (format nil "ub~d-bash-copy" bits-per-element)
+                     (find-package :sb-kernel))
          (src src-start dst dst-start nelements)
       (declare (type index src-start dst-start nelements))
       (verify-src/dst-bits-per-elt src dst ,bits-per-element)
@@ -232,10 +232,10 @@
   (let* ((bytes-per-word (/ n-word-bits bitsize))
          (byte-offset `(integer 0 (,bytes-per-word)))
          (word-offset `(integer 0 ,(ceiling array-dimension-limit bytes-per-word)))
-         (constant-bash-name (intern (format nil "CONSTANT-UB~D-BASH" bitsize) (find-package "SB-KERNEL")))
-         (array-fill-name (intern (format nil "UB~D-BASH-FILL" bitsize) (find-package "SB-KERNEL")))
-         (unary-bash-name (intern (format nil "UNARY-UB~D-BASH" bitsize) (find-package "SB-KERNEL")))
-         (array-copy-name (intern (format nil "UB~D-BASH-COPY" bitsize) (find-package "SB-KERNEL"))))
+         (constant-bash-name (intern (format nil "constant-ub~d-bash" bitsize) (find-package :sb-kernel)))
+         (array-fill-name (intern (format nil "ub~d-bash-fill" bitsize) (find-package :sb-kernel)))
+         (unary-bash-name (intern (format nil "unary-ub~d-bash" bitsize) (find-package :sb-kernel)))
+         (array-copy-name (intern (format nil "ub~d-bash-copy" bitsize) (find-package :sb-kernel))))
     `(progn
       (declaim (inline ,constant-bash-name))
       ;; Fill DST with VALUE starting at DST-OFFSET and continuing
@@ -600,8 +600,8 @@
         finally (return `(progn ,@bashers)))
 
 (defmacro !define-constant-byte-bashers (bitsize type value-transformer &optional (name type))
-  (let ((constant-bash-name (intern (format nil "CONSTANT-UB~D-BASH" bitsize) (find-package "SB-KERNEL")))
-        (array-fill-name (intern (format nil "UB~D-BASH-FILL-WITH-~A" bitsize name) (find-package "SB-KERNEL"))))
+  (let ((constant-bash-name (intern (format nil "constant-ub~d-bash" bitsize) (find-package :sb-kernel)))
+        (array-fill-name (intern (format nil "ub~d-bash-fill-with-~a" bitsize name) (find-package :sb-kernel))))
     `(progn
        (defknown ,array-fill-name (,type simple-unboxed-array index index)
            simple-unboxed-array
@@ -626,7 +626,7 @@
                                        until (= i sb-vm:n-word-bits)
                                        collect
                                        `(setf value (dpb value (byte ,i ,i) value))))
-                             ,(format nil "UB~A" n-bits))
+                             ,(format nil "ub~a" n-bits))
                         collect
                         `(!define-constant-byte-bashers ,n-bits
                              (signed-byte ,n-bits)
@@ -636,12 +636,12 @@
                                          until (= i sb-vm:n-word-bits)
                                          collect
                                          `(setf value (dpb value (byte ,i ,i) value)))))
-                             ,(format nil "SB~A" n-bits)))
+                             ,(format nil "sb~a" n-bits)))
                 (!define-constant-byte-bashers ,n-word-bits
                     (signed-byte ,n-word-bits)
                     (lambda (value)
                       (ldb (byte ,n-word-bits 0) value))
-                    ,(format nil "SB~A" n-word-bits)))))
+                    ,(format nil "sb~a" n-word-bits)))))
   (def))
 
 (!define-constant-byte-bashers #.n-word-bits

@@ -9,11 +9,11 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-MIPS-ASM")
+(in-package :sb-mips-asm)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   ;; Imports from this package into SB-VM
-  (import '(reg-tn-encoding) "SB-VM")
+  (import '(reg-tn-encoding) :sb-vm)
   ;; Imports from SB-VM into this package
   (import '(;; SBs, SCs, and TNs
             sb-vm::immediate-constant

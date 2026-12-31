@@ -1,5 +1,12 @@
 # 最小目标：标准符号小写 + reader 默认 preserve
 
+> 注：本文是早期最小实现的设计记录。后续实现进一步收紧了包名语义并删除了
+> 转换式镜像/构建路径：`FIND-PACKAGE` 不再对旧式大写包名做回退，`DEFPACKAGE`
+> 不再规范化大小写，运行期内部的 `*modernized*`/`*fold-symbol-case*` 折叠逻辑
+> 与 `modernize-image` 也已移除。当前语义见 README 和
+> [modern-mode-implementation.md](modern-mode-implementation.md)。
+
+
 > 实现状态：已完成。实际实现记录与验证见
 > [modern-mode-implementation.md](modern-mode-implementation.md)。
 

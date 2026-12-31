@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;;; (These are left over from the days when PCL was an add-on package
 ;;; for a pre-CLOS Common Lisp. They shouldn't happen in a normal
@@ -146,7 +146,7 @@
                          (convert-to-system-type type2))))))))
 
 (defun make-class-symbol (class-name)
-  (pcl-symbolicate "*THE-CLASS-" class-name "*"))
+  (pcl-symbolicate "*the-class-" class-name "*"))
 
 (declaim (global *standard-method-combination* *or-method-combination*))
 

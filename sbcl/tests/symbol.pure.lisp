@@ -35,7 +35,7 @@
 ;;; Reported by Paul F. Dietz
 (with-test (:name (:symbol :non-simple-string-name))
   (let ((sym (make-symbol (make-array '(1) :element-type 'character
-                                      :adjustable t :initial-contents "X"))))
+                                      :adjustable t :initial-contents "x"))))
     (assert (simple-string-p (symbol-name sym)))
     (print sym (make-broadcast-stream))))
 

@@ -10,19 +10,19 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-ALIEN")
+(in-package :sb-alien)
 
 ;;; These are supposed to be external in SB-ALIEN, but the export gets
 ;;; lost (as this is now a warm-loaded file).
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (export (intern "DEFINE-ALIEN-CALLABLE" "SB-ALIEN")
-          "SB-ALIEN")
-  (export (intern "ALIEN-CALLABLE-FUNCTION" "SB-ALIEN")
-          "SB-ALIEN")
-  (export (intern "ALIEN-CALLABLE" "SB-ALIEN")
-          "SB-ALIEN")
-  (export (intern "WITH-ALIEN-CALLABLE" "SB-ALIEN")
-          "SB-ALIEN"))
+  (export (intern "define-alien-callable" :sb-alien)
+          :sb-alien)
+  (export (intern "alien-callable-function" :sb-alien)
+          :sb-alien)
+  (export (intern "alien-callable" :sb-alien)
+          :sb-alien)
+  (export (intern "with-alien-callable" :sb-alien)
+          :sb-alien))
 
 ;;;; ALIEN CALLBACKS
 ;;;;
@@ -381,7 +381,7 @@ function value."
     (setf (sap-ref-sap address-of-jump-address 0) new-jump-address)
     (cons address-of-jump-address original-jump-address))))
 
-(in-package "SB-THREAD")
+(in-package :sb-thread)
 #+sb-thread
 (defun enter-foreign-callback (index return arguments)
   (declare (inline !make-foreign-thread make-mutex))

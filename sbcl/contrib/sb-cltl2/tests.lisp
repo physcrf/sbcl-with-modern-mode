@@ -6,7 +6,7 @@
 ;;;; more information.
 
 ;; These tests pass under sb-interpreter but not sb-eval
-#+interpreter (unless (find-package "SB-INTERPRETER") (invoke-restart 'run-tests::skip-file))
+#+interpreter (unless (find-package "sb-interpreter") (invoke-restart 'run-tests::skip-file))
 
 (defpackage :sb-cltl2-tests
   (:import-from #:test-util #:deftest)
@@ -154,7 +154,7 @@
 (macrolet ((def (x)
                `(macrolet ((frob (suffix answer &optional declaration)
                             `(deftest ,(intern (concatenate 'string
-                                                            "DECLARATION-INFORMATION."
+                                                            "declaration-information."
                                                             (symbol-name ',x)
                                                             suffix))
                                (locally (declare ,@(when declaration

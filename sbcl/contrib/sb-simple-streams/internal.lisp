@@ -7,7 +7,7 @@
 
 ;;; Sbcl port by Rudi Schlatte.
 
-(in-package "SB-SIMPLE-STREAMS")
+(in-package "sb-simple-streams")
 
 ;;;
 ;;; **********************************************************************
@@ -133,7 +133,7 @@
 
 ;;; TODO: make this work
 (defun load-external-format-aliases ()
-  (let ((*package* (find-package "KEYWORD")))
+  (let ((*package* (find-package "keyword")))
     (with-open-file (stm "ef:aliases" :if-does-not-exist nil)
       (when stm
         (do ((alias (read stm nil stm) (read stm nil stm))
@@ -173,7 +173,7 @@
     (setq name tmp))
 
   (or (gethash name *external-formats*)
-      (and (let ((*package* (find-package "SB-SIMPLE-STREAMS")))
+      (and (let ((*package* (find-package "sb-simple-streams")))
              (load (format nil "ef:~(~A~)" name) :if-does-not-exist nil))
            (gethash name *external-formats*))
       (if error-p (error "External format ~S not found." name) nil)))

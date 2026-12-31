@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-C")
+(in-package :sb-c)
 
 ;;; This is a port of a reduced-functionality copy of Bob Jenkins' perfect
 ;;; hash generator (perfect.c and perfhex.c, which he placed in the public

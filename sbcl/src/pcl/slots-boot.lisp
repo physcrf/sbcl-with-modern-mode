@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 (define-load-time-global *!temporary-ensure-accessor-functions* nil)
 (defun ensure-accessor (fun-name)

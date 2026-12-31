@@ -21,7 +21,7 @@
 ;;;; warranty about the software, its performance or its conformity to any
 ;;;; specification.
 
-(in-package "SB-PCL")
+(in-package :sb-pcl)
 
 ;;;; The whole of this file is dead code as long as *optimize-cache-functions-p*
 ;;;; is true, which it currently _always_ is.

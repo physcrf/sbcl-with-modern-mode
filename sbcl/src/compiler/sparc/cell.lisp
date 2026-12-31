@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; data object ref/set stuff.
 (define-vop (slot)
@@ -305,7 +305,7 @@
 (macrolet ((def (signedp sc result-type)
              `(progn
                (define-vop ()
-                 (:translate ,(symbolicate "%RAW-INSTANCE-REF/" signedp "WORD"))
+                 (:translate ,(symbolicate "%raw-instance-ref/" signedp "word"))
                  (:args (object :scs (descriptor-reg))
                         (index :scs (any-reg)))
                  (:arg-types * positive-fixnum)
@@ -318,7 +318,7 @@
                    (inst ld value object offset)))
 
                (define-vop ()
-                 (:translate ,(symbolicate "%RAW-INSTANCE-SET/" signedp "WORD"))
+                 (:translate ,(symbolicate "%raw-instance-set/" signedp "word"))
                  (:args (object :scs (descriptor-reg))
                         (index :scs (any-reg))
                         (value :scs (,sc)))

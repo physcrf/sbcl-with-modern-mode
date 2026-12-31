@@ -4,8 +4,8 @@
 (defglobal *datatypes*
     (loop for i from 1 to 40
           collect
-          (list (sb-int:symbolicate "DATA-TYPE-" i)
-                (sb-int:symbolicate "DATA-HANDLER<" i ">")
+          (list (sb-int:symbolicate "data-type-" i)
+                (sb-int:symbolicate "data-handler<" i ">")
                 (format nil "~r" i))))
 
 (defstruct root-structure)

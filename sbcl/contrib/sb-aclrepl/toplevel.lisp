@@ -1,17 +1,17 @@
 (cl:defpackage :sb-aclrepl
-  (:use "COMMON-LISP" "SB-EXT")
-  (:shadowing-import-from "SB-IMPL" "SCRUB-CONTROL-STACK")
-  (:shadowing-import-from "SB-INT" "*REPL-PROMPT-FUN*" "*REPL-READ-FORM-FUN*")
+  (:use "common-lisp" "sb-ext")
+  (:shadowing-import-from "sb-impl" "scrub-control-stack")
+  (:shadowing-import-from "sb-int" "*repl-prompt-fun*" "*repl-read-form-fun*")
   (:export
    ;; user-level customization of UI
-   "*PROMPT*" "*EXIT-ON-EOF*" "*MAX-HISTORY*"
-   "*USE-SHORT-PACKAGE-NAME*" "*COMMAND-CHAR*"
+   "*prompt*" "*exit-on-eof*" "*max-history*"
+   "*use-short-package-name*" "*command-char*"
    ;; user-level customization of functionality
-   "ALIAS"
+   "alias"
    ;; internalsish, but the documented way to make a new repl "object"
    ;; such that it inherits the current state of the repl but has its
    ;; own independent state subsequently.
-   "MAKE-REPL-FUN"))
+   "make-repl-fun"))
 
 (cl:in-package :sb-aclrepl)
 (eval-when (:compile-toplevel :load-toplevel :execute)

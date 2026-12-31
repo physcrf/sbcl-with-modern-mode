@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; Move functions:
 
@@ -765,22 +765,22 @@
          (inst stfd imag nfp (+ offset 8)))))))
 
 (macrolet ((def (part fmt byte-offset inst
-                      &aux (name (symbolicate part "PART"))
-                           (arg-reg-sc (symbolicate "COMPLEX-" fmt "-REG"))
-                           (arg-stack-sc (symbolicate "COMPLEX-" fmt "-REG")))
-             `(define-vop (,(symbolicate name "/COMPLEX-" fmt "-FLOAT"))
+                      &aux (name (symbolicate part "part"))
+                           (arg-reg-sc (symbolicate "complex-" fmt "-reg"))
+                           (arg-stack-sc (symbolicate "complex-" fmt "-reg")))
+             `(define-vop (,(symbolicate name "/complex-" fmt "-float"))
                 (:args (x :scs (,arg-reg-sc) :target r
                           :load-if (not (sc-is x ,arg-stack-sc))))
-                (:arg-types ,(symbolicate "COMPLEX-" fmt "-FLOAT"))
-                (:results (r :scs (,(symbolicate fmt "-REG"))))
-                (:result-types ,(symbolicate fmt "-FLOAT"))
+                (:arg-types ,(symbolicate "complex-" fmt "-float"))
+                (:results (r :scs (,(symbolicate fmt "-reg"))))
+                (:result-types ,(symbolicate fmt "-float"))
                 (:vop-var vop)
                 (:translate ,name)
                 (:note ,(format nil "complex ~(~a~) float ~(~a~)" fmt name))
                 (:generator 3
                   (sc-case x
                     (,arg-reg-sc
-                     (let ((value-tn (,(symbolicate "COMPLEX-" fmt "-REG-" part "-TN") x)))
+                     (let ((value-tn (,(symbolicate "complex-" fmt "-reg-" part "-tn") x)))
                        (unless (location= value-tn r)
                          (inst fmr r value-tn))))
                     (,arg-stack-sc

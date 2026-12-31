@@ -7,7 +7,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-INTERPRETER")
+(in-package :sb-interpreter)
 
 ;;; The policy in *VACUOUS-DECLS* specifies neither primary nor dependent
 ;;; qualities. By this we can determine that the env is to be skipped over
@@ -27,7 +27,7 @@
 ;;; but internally the bindings look like they came from LET*.
 
 (macrolet ((def-subtype (type &optional more-slots)
-             (let ((constructor (symbolicate "MAKE-" type)))
+             (let ((constructor (symbolicate "make-" type)))
                `(progn
                   (defstruct
                       (,type

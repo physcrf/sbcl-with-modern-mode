@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;;; instruction-like macros
 
@@ -372,7 +372,7 @@
              '((bignum-index-check object index 0 vop)))
          (inst mov value (ea (- (* ,offset n-word-bytes) ,lowtag)
                              object index (index-scale n-word-bytes index)))))
-     (define-vop (,(symbolicate name "-C"))
+     (define-vop (,(symbolicate name "-c"))
        (:translate ,translate)
        (:args (object :scs (descriptor-reg)))
        (:info index)
@@ -426,7 +426,7 @@
            (inst mov value ea))))
      ;; This vop is really not ideal to have.  Couldn't we recombine two constants
      ;; and use a vop that only takes the object and just ONE index?
-     (define-vop (,(symbolicate name "-C"))
+     (define-vop (,(symbolicate name "-c"))
        (:translate ,translate)
        (:args (object :scs (descriptor-reg)))
        (:info index addend)

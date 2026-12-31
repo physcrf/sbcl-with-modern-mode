@@ -10,7 +10,7 @@
                                    (eq (symbol-package
                                         (parse-function-name
                                          (function-record-name function-record)))
-                                       (find-package "SB-SIMD"))))
+                                       (find-package "sb-simd"))))
                   for name = (function-record-name record)
                   for value-record = (first (function-record-result-records record))
                   for type = (value-record-name value-record)
@@ -42,9 +42,9 @@
                                 ((subtypep cl-type 'double-float)
                                  `(sb-sys:sap-ref-double sap index))
                                 ((subtypep cl-type 'signed-byte)
-                                 `(,(mksym "SB-SYS" "SIGNED-SAP-REF-" (format nil "~D" bits)) sap index))
+                                 `(,(mksym "sb-sys" "SIGNED-SAP-REF-" (format nil "~D" bits)) sap index))
                                 (t
-                                 `(,(mksym "SB-SYS" "SAP-REF-" (format nil "~D" bits)) sap index)))))
+                                 `(,(mksym "sb-sys" "SAP-REF-" (format nil "~D" bits)) sap index)))))
                   when (row-major-aref-record-p record) collect
                     `(define-inline ,name (array index)
                        (declare (type (array ,type) array))
@@ -62,7 +62,7 @@
                         (setf ,(cond ((subtypep cl-type 'single-float) `(sb-sys:sap-ref-single sap index))
                                      ((subtypep cl-type 'double-float) `(sb-sys:sap-ref-double sap index))
                                      ((subtypep cl-type 'signed-byte)
-                                      `(,(mksym "SB-SYS" "SIGNED-SAP-REF-" (format nil "~D" bits)) sap index))
-                                     (t `(,(mksym "SB-SYS" "SAP-REF-" (format nil "~D" bits)) sap index)))
+                                      `(,(mksym "sb-sys" "SIGNED-SAP-REF-" (format nil "~D" bits)) sap index))
+                                     (t `(,(mksym "sb-sys" "SAP-REF-" (format nil "~D" bits)) sap index)))
                               value)))))))
   (define-reffers))

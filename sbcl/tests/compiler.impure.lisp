@@ -1539,7 +1539,7 @@
 ;;;; tests not in the problem domain, but of the consistency of the
 ;;;; compiler machinery itself
 
-(in-package "SB-C")
+(in-package "sb-c")
 
 ;;; Hunt for wrong-looking things in fundamental compiler definitions,
 ;;; and gripe about them.
@@ -2510,7 +2510,7 @@
                   (optimize speed))
                  (logandc2 x (ash -1 n)))))
          (thing-not-to-call
-          (intern (format nil "ash-left-mod~D" sb-vm:n-machine-word-bits) "SB-VM")))
+          (intern (format nil "ash-left-mod~D" sb-vm:n-machine-word-bits) "sb-vm")))
     (assert (not (member thing-not-to-call calls)))
     (assert (= 7 (funcall fun 15 3)))))
 
@@ -2909,7 +2909,7 @@
                10)))
 
 (with-test (:name :+constant-boundp+)
-  (let* ((package-name (gensym "CONSTANT-BOUNDP-TEST"))
+  (let* ((package-name (gensym "constant-boundp-test"))
          (*package* (make-package package-name :use '(cl))))
     (ctu:file-compile
      "(defconstant +constant-boundp+
@@ -3025,7 +3025,7 @@
     (assert (= (gamma1 4) 10))))
 
 (with-test (:name :symbol-value-constant)
-  (let* ((package-name (gensym "SYMBOL-VALUE-CONSTANT-TEST"))
+  (let* ((package-name (gensym "symbol-value-constant-test"))
          (*package* (make-package package-name :use '(cl))))
     (ctu:file-compile
      "(defconstant +constant+

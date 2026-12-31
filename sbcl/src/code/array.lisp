@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (declaim (inline adjustable-array-p
                  array-displacement))
@@ -2025,8 +2025,8 @@ ARRAY, which this function returns.
 ;;;
 (defmacro sb-impl::!define-array-dispatch (style dispatch-name params nil-array &body body)
   #-(or x86 x86-64 arm64) (setq style :call)
-  (let ((table-name (symbolicate "%%" dispatch-name "-FUNS%%"))
-        (error-name (symbolicate "HAIRY-" dispatch-name "-ERROR")))
+  (let ((table-name (symbolicate "%%" dispatch-name "-funs%%"))
+        (error-name (symbolicate "hairy-" dispatch-name "-error")))
     (declare (ignorable table-name))
     `(progn
        (defun ,error-name (,(first params) &rest rest)

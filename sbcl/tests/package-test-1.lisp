@@ -1,7 +1,7 @@
-(defpackage "FOO"
-  (:use "CL"))
+(defpackage "foo"
+  (:use "cl"))
 
-(in-package "FOO")
+(in-package "foo")
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defun baz ()

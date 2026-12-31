@@ -1,193 +1,213 @@
 # SBCL modern mode 实现记录
 
-本文件记录本次 modern mode 实现的实际做法、关键修正和验证结果。目标语义
-见 [README.md](../README.md) 与 [modern-mode-minimal.md](modern-mode-minimal.md)。
+本文件记录当前（Gate 3）实现的实际做法、关键修正和验证结果。目标语义见
+[README.md](../README.md)。Gate 1（原生构建与自举）和 Gate 2（发布质量）
+的历史过程见 [native-modern-mode-task.md](native-modern-mode-task.md)。
+
+Gate 3 的核心变化是**删除运行期内部大小写折叠和转换式 modern 构建路径**。
+当前只有 native modern 构建：target 符号和包名从创生起就是小写，最终镜像
+不再做任何改名，运行期查找和名字生成也不再折叠大小写。
 
 ## 1. 总体流程
 
-本节描述转换式 modern 路径（`sh make.sh --with-modern`）：由 ANSI host 构建，
-在保存前调用 `modernize-image`。原生 modern 路径
-（`--with-modern-native`，符号从创生起为小写，不在最终化时改名）见第 7 节。
+- 入口只有
+  `sh make.sh --with-modern-native --xc-host=<path>/tools/native-host.sh`。
+  `--with-modern`（转换式构建）已被删除并直接报错；未指定
+  `--with-modern-native` 时 `make-config.sh` 拒绝配置构建。
+- 构建链：
+  - `stage0/`：固定的早期转换式 modern SBCL，只作为一次性 bootstrap host。
+    当前源码树不再产生这种镜像。
+  - `stage1/`：由 stage-0 构建出的第一个原生 modern 镜像，target 名字
+    从创生起为小写，保存前不改名。
+  - `stage2/`：由 stage-1 自举得到的原生 modern 镜像。
+- 构建宿主通过 [tools/native-host.sh](../tools/native-host.sh) 和
+  [tools/native-host-init.lisp](../tools/native-host-init.lisp) 读取旧式
+  构建脚本/target 源码。这个 shim 只在构建宿主进程中生效，见第 5 节。
+- target 镜像自身的 reader 在 cold-init 阶段就被设为 `:preserve`，
+  `*print-case*` 为 `:downcase`。`src/cold/warm.lisp` 等 warm-load 源码
+  已经迁移为小写，因此 preserve reader 可以直接加载它们。
+- 保存前，[make-target-2.sh](../sbcl/make-target-2.sh) 调用
+  `sb-impl::finalize-modern-image`，然后执行
+  `sb-ext:save-lisp-and-die`。该函数不做符号或包改名，只设置最终打印/
+  读取默认值并清理与包名同名的 keyword（见第 6 节）。
 
-- 构建特性 `:modern` 在 `src/cold/base-target-features.lisp-expr` 中作为
-  可选公开特性加入，默认值为 NIL。通过 `sh make.sh --with-modern` 打开。
-- host 阶段和中间构建仍按 ANSI 方式自举，不改变 SBCL 的 host 启动过程。
-- 在最终保存之前，`make-target-2.sh` 调用
-  `sb-impl::modernize-image`，把当前 ANSI 镜像转换成 modern 镜像，然后
-  `sb-ext:save-lisp-and-die`。
-- `modernize-image` 的顺序：
-  1. 检查转换前所有带字母的 interned 符号名都是全大写，否则报错；
-  2. 安装大小写折叠的 name-hash 查询；
-  3. 把所有符号名转成小写；
-  4. 把包名转成小写，并把旧名字/旧 nickname/小写拼写保留为 nickname；
-  5. 把标准 readtable 和当前 `*readtable*` 的 case 设为 `:preserve`；
-  6. 设置 `*modernized*` 和（在最终镜像启动时）`*print-case*`。
+## 2. 运行期严格语义
 
-实现主体在 `src/code/modern.lisp`。
+当前目标镜像已经没有运行期内部大小写折叠：
 
-## 2. 符号哈希：不重建包表
+- **Reader**：删除 modern-native 的名字小写化分支；默认
+  `readtable-case` 为 `:preserve`。读取 `Foo` 和 `foo` 会得到不同符号。
+- **`FIND-SYMBOL` / `INTERN`**：删除 modern 模式下的名字折叠，始终按
+  传入字符串精确查找/创建。
+- **`FIND-PACKAGE`**：删除大小写回退；`"COMMON-LISP"` 不是
+  `"common-lisp"` 的别名。
+- **`DEFPACKAGE`**：删除 `normalize-name`，包名、nickname 和导出符号名
+  按传入拼写创建。
+- **`SYMBOLICATE` / `%SYMBOL-CONCAT`**：不再把全大写片段转成小写，直接
+  按拼接结果创建名字。调用方需要自己提供所需大小写。
+- **`FORMAT`**：用户函数名不再自动大写；format directive 本身仍按 CL
+  标准大小写不敏感。
+- **外部格式（external format）**：不再在查找时做 modern 大小写规范化；
+  别名表只保留小写形式，例如 `:euc-jp`/`:eucjp`、
+  `:shift_jis`/`:sjis`/`:cp932`、`:mac-roman`/`:macroman`。
+- **`FD-STREAM`**：删除 modern 下的 external-format 名规范化代码。
+- **Debugger**：内置命令和 alias 名使用小写；命令匹配用 `STRING=`，
+  不再大小写不敏感。帮助和提示文本中的命令名也同步为小写。
+- **符号名哈希**：删除 case-folded name-hash 的安装和包装；
+  `calc-symbol-name-hash` 按真实（小写）符号名计算。NIL 的特殊哈希分支
+  只识别小写 `"nil"`。
+- **状态变量**：镜像中不存在 `*modernized*`、`*fold-symbol-case*`、
+  `modernized-name`、`case-converted-name` 等转换期接口。
 
-SBCL 的 package symbol table 用 `CALC-SYMBOL-NAME-HASH` 计算查询哈希，再
-比较 `SYMBOL-NAME-HASH` 和符号名。若只把符号名改小写而不改哈希，旧槽位
-中的哈希（按大写名字计算）会与新查询不匹配。
+以下标准 CL 大小写不敏感行为**不是**内部折叠，仍然保留：
+`STRING-EQUAL`、`CHAR-EQUAL`、`APROPOS`/`APROPOS-LIST`、`NAME-CHAR`、
+logical pathname 匹配、`FORMAT` directive、`YES-OR-NO-P`、LDB 的
+convenience 匹配等。
 
-实现选择了最小的破坏方式：
+## 3. 删除转换式路径和改名机制
 
-- 不改任何符号的 hash slot，也不重建包表或 EQ 哈希表。
-- 在转换后把 `CALC-SYMBOL-NAME-HASH` 重定义为一个包装函数：查询时先把
-  查询字符串 `STRING-UPCASE`，再调用原函数。
-- 最后的符号名比较仍然使用 `STRING=`，因此查找仍严格区分大小写。
+- 删除 `src/code/modern.lisp` 及其在 `src/cold/build-order.lisp-expr` 中的
+  引用。
+- 删除 `modernize-image`、`initialize-native-modern-image`，以及它们使用
+  的最终改名、大小写折叠 name-hash 安装和双列表包查找逻辑。
+- 删除 target 运行期的：
+  `*modernized*`、`*fold-symbol-case*`、`modernized-name`、
+  `case-converted-name`、`%symbol-concat` 的大写片段折叠、reader 的
+  modern-native downcase 分支、`FIND-PACKAGE` 大小写回退、
+  `DERFIND-SYMBOL`/`INTERN` 的名字折叠、`DEFPACKAGE` 的
+  `normalize-name`、`find-package-xform` 的 modernized 双列表、
+  `FORMAT` 用户函数名 upcase、`FD-STREAM` 的 modern 规范化块、
+  case-folded name-hash 及其安装函数。
+- `cold-init.lisp` 在 modern 镜像启动/冷初始化时直接把 readtable 设为
+  `:preserve`，`*print-case*` 设为 `:downcase`。
+  `finalize-modern-image` 保留为保存前的最后清理步骤，但不改名。
+- `make-target-2.sh` 不再按构建模式调用转换/初始化函数，直接加载
+  `warm.lisp`，保存前调用 `(sb-impl::finalize-modern-image)`。
+- `make-target-2-load.lisp` 的 precious-internals 列表只保留
+  `sb-impl::finalize-modern-image`；预编译 feature 列表、树摇/包字符串
+  查找等都改为小写精确拼写。
+- `make-config.sh`：`--with-modern` 报错说明转换路径已删除；
+  `--with-modern-native` 才设置 native 构建；未请求 native modern 时配置
+  失败。
 
-这样，旧符号的 hash 槽仍是大写名的哈希；查询小写名时也计算大写名的
-哈希，但只有名字精确相等（大小写也相等）才会命中。
+## 4. Target 源码迁移
 
-`CALC-SYMBOL-NAME-HASH` 被声明为 `NOTINLINE`（在 `:modern` 构建中），
-确保运行期重定义能生效。
+删除运行期折叠后，所有依赖“内部自动折叠”的源码位置都必须提供真实的
+小写名字。主要迁移如下：
 
-## 3. 符号名 setter 与 GC
+- 运行期源码、PCL、contrib 和测试中，传给 `INTERN`、`FIND-SYMBOL`、
+  `MAKE-SYMBOL`、`FIND-PACKAGE`、`SYMBOLICATE`、`PACKAGE-SYMBOLICATE`、
+  `KEYWORDICATE`、`%SYMBOL-CONCAT`、`GENSYMIFY*` 等的大小写敏感字符串
+  改为小写。
+- PCL 的符号名字符串（`.ARG`、`.SLOTS`、`WRAPPER-`、`*THE-CLASS-`、
+  `.P`、`.D`、`.L`、`EFFECTIVE-METHOD-GENSYM-` 等）和转义符号名迁移为
+  小写。
+- `DEFSTRUCT` 的大写 `:conc-name` 前缀（`FLONUM-`、`THREAD-`、
+  `SYMTBL-`、`SC-`、`ASM-` 等）改为小写，否则会生成大写访问器名。
+- `loop.lisp` 的 keyword 表去掉 `STRING-UPCASE`，按真实符号名作键。
+- `irrat.lisp` 的 `def-math-rtn` 不再 `STRING-UPCASE`。
+- `srctran.lisp` 的 CxR transform 接受小写 `a`/`d`；`setf-funs.lisp`
+  的 `c*r-function-p` 同样使用小写字符。
+- Unicode 相关代码（`target-unicode.lisp`、`ucd.lisp`）在生成/查找
+  符号名时使用小写。
+- 反汇编器：`collect-inst-variants` 的默认打印名不再生成大写 interned
+  符号；助记符按小写显示，x86-64 寄存器显示仍保留大写字符串。
+- x86-64 汇编器用于构造符号的寄存器名显式 `STRING-DOWNCASE`，但显示
+  向量仍使用大写寄存器名。
+- `fd-stream.lisp` 的 routine 名字符串、`bit-bash.lisp`/`seqtran.lisp`
+  的 basher 名字、`format.lisp` 的名字构造等改为小写。
+- genesis：`target-package-name`/`target-symbol-name` 在 `:modern` 下
+  返回小写；tail 比较改用 `STRING=`；NIL/T 等静态符号使用小写名；
+  `PACKED-DEBUG-FUN-` 等构造改为小写。
+- 外部格式别名表只保留小写名字；`eucJP`/`Shift_JIS`/`MacRoman` 这类
+  mixed-case 别名已删除。
+- `package.lisp` 的预分配包 ID 表使用小写名字，`package-id` 用
+  `STRING=` 比较；`src/cold/shebang.lisp` 的后端汇编包名使用小写。
+- `symbol.lisp` 的 NIL name-hash 特判使用小写 `"nil"`，不再
+  `CHAR-EQUAL`。
+- Debugger 命令名、帮助文本、单步提示、`sb-manual` 文档示例同步为小写。
+- `M:` 汇编宏指令约定继续使用小写 `m:`；相关字符串和宏名已迁移。
+- 测试中的预期字符串、反汇编断言、shell 测试片段和查找用符号名同步
+  迁移。部分原本因大写 `FIND-SYMBOL` 返回 NIL 而空跑的测试，现在会按
+  小写名字真正执行。
 
-SBCL 原本没有公开的“修改已有符号名字”的 setter。实现增加了：
+构建期继续保留少量 `#+modern` 条件，用于设置 modern 语义本身（例如
+readtable/print-case 默认值、NIL hash、`finalize-modern-image`、符号名
+setter）；`#-modern`/`#-modern-native` 分支在当前构建配置下不会执行。
 
-- `SYMBOL-NAME` 槽的 `:set-trans %set-symbol-name`（`objdef.lisp`）；
-- 由于符号经常位于 static 或 immobile fixedobj 空间，setter 不能使用普通
-  的 card-marking 路径，必须在 `src/compiler/x86-64/cell.lisp` 的
-  `set-slot` VOP 中使用 symbol 专用 write barrier。否则新分配的符号名字
-  符串可能在全 GC 后丢失；
-- symbol 名称的 GC 扫描本身会处理 `decode_symbol_name`，但
-  `src/runtime/immobile-space.c` 的 `fixedobj_points_to_younger_p` 原先
-  假设“符号名一定比符号老”，不检查 name 槽。modern 模式会替换符号名，
-  因此该判断在 `LISP_FEATURE_MODERN` 下也检查 name 槽。
+## 5. 构建期 host shim（不属于最终镜像）
 
-没有这两个 GC 相关修正时会看到：full GC 后部分符号（尤其汇编指令名）
-从包里“消失”，或符号名指向已回收对象。最终版本通过了转换后的
-GC、保存和重新启动。
+构建脚本并未完全迁移为现代源码风格，因此构建宿主进程仍保留 ANSI 兼容。
+需要与 target 符号名一致的构建期数据（例如导出表和 warm-load feature
+字符串）已使用小写拼写：
 
-## 4. 包名与源码兼容
+- `tools/native-host.sh` 在 `SBCL_MODERN_NATIVE=true` 时加载
+  `tools/native-host-init.lisp`。
+- shim 把 host reader 设为 `:downcase`；在读取 target 源码时把竖线转义
+  中的字符也折叠为小写（host-only 源仍可保留大小写，以免破坏 C 标识符
+  等用途）。
+- shim 包装 host 的 `INTERN`、`FIND-SYMBOL`，对字符串名字做
+  `STRING-DOWNCASE`；包装 `FIND-PACKAGE`，在精确查找失败后尝试小写
+  设计符。这些包装让旧式构建脚本和宏展开期名字构造仍能构建 native
+  target。
+- 这只影响**构建宿主进程**。最终镜像中的 reader、`INTERN`、
+  `FIND-SYMBOL`、`FIND-PACKAGE`、`DEFPACKAGE` 没有这些折叠行为。
 
-### 包名
+`output/xfloat-math.lisp-expr` 是构建期产物，可能含大写符号名；构建工具
+在读取/校验时显式处理这种旧格式，它不进入最终运行核心。
 
-标准包在最终化时改成小写名字，同时保留旧的大小写名字（包括旧 nickname）
-作为 nickname。这样：
+## 6. 包名、哈希与 GC 基础设施
 
-- `(find-package "COMMON-LISP")` 和 `(find-package "common-lisp")`
-  都能找到同一个包；
-- `(find-symbol "car" "CL")` 使用小写包名或旧大写别名都可工作；
-- `DEFPACKAGE` 和包查找在 modern 模式下还会尝试把旧式全大写包名设计符
-  转成小写再查。
+- 标准包和 nickname 只有小写名字。`*preassigned-package-ids*` 使用小写
+  拼写，`package-id` 用 `STRING=`。
+- 包表和符号 hash slot 在创建时按小写名字建立，与
+  `calc-symbol-name-hash` 的结果一致；没有运行时重定义包装。
+- `finalize-modern-image` 设置 `*print-case*`/readtable-case，并清理
+  读取源码时产生的、与包名同名的非 feature keyword（例如 `:sb-c`）。
+  否则这些 keyword 会让 `hide-packages` 的可达性检查误判包名仍被引用。
+- 包名在创建/重命名时复制为独立字符串，避免与 keyword 名称或代码常量
+  共享同一个字符串对象。
+- 符号名 setter（`%set-symbol-name`）和 symbol 专用 write barrier 是
+  早期实现为批量改名引入的低层设施，仍然保留在运行时中；但当前镜像
+  不再用它们做批量转换。`immobile-space.c` 中关于符号名替换的注释属于
+  该历史设施。
 
-### 旧式源码
+## 7. 验证记录
 
-bundled contrib 的源码保留了大量 ANSI 风格写法：全大写的字符串设计符、
-大写符号名（如 `NIL`、`SOCKINT::EAGAIN`）、在宏展开期用 `FORMAT` 拼接
-名字等。为了让它们在 modern core 中仍然能够构建：
+所有验证均在 x86-64 Linux 上完成：
 
-- `contrib/make-contrib.lisp` 在 modern 构建中把读取这些源码的
-  `*readtable*` 设成 `:downcase`（仅影响 bundled contrib 的构建，不影响
-  modern 镜像的默认 reader）；
-- `DEFPACKAGE` 中的字符串/符号设计符会把全大写旧式名字规范化为小写；
-- 修正了少数直接依赖 ANSI 大小写的源码位置，例如
-  `sb-grovel` 的 `C-STRING` 特化器、`sb-posix` 的 C 名到 Lisp 名转换、
-  `sb-simd` 的名字构造、`sb-manual` 文档解析中的符号查找等；
-- `sb-ext:*print-case*` 在 modern 启动后默认为 `:downcase`，这样
-  `FORMAT` 里用 `~A` 打印符号时不会把生成的名字又变成大写。
+- 最终 stage-1 全量构建（core + 21 个 contrib），日志
+  [build-nofold-stage1.log](../build-nofold-stage1.log)。
+- 最终 stage-2 以固定 stage-1 为宿主自举构建，日志
+  [build-nofold-stage2.log](../build-nofold-stage2.log)。
+- stage-1 的 `hide-packages`、`genheaders`、`elfcore` shell 测试通过，
+  日志 [gate-nofold-shell-stage1.log](../gate-nofold-shell-stage1.log)。
+- 最终 stage-2 的 smoke test 和
+  [tools/native-modern-verify.lisp](../tools/native-modern-verify.lisp)
+  通过，日志 [gate-nofold-smoke-stage2.log](../gate-nofold-smoke-stage2.log)
+  和 [gate-nofold-verify-stage2.log](../gate-nofold-verify-stage2.log)。
+  verify 确认镜像中不存在 `*modernized*`/`*fold-symbol-case*`，没有大写
+  符号名或包名，并确认 `STRING-EQUAL`/`CHAR-EQUAL`/`APROPOS`/`NAME-CHAR`/
+  `FORMAT` directive 等标准 CL 大小写不敏感行为仍正常。
+- `--with-modern` 和非 native 配置被 `make-config.sh` 拒绝，日志
+  [gate-nofold-config.log](../gate-nofold-config.log)。
+- 最终 stage-2 的完整 SBCL 测试套件通过，日志
+  [gate-nofold-tests.log](../gate-nofold-tests.log)。报告中没有
+  `Failure`、`Unhandled Error` 或 invalid shell test exit status，剩余为
+  上游已知 expected failure 和 skipped 测试。
+- 此前的 Gate 1/2 构建和验证记录（包括当时仍存在的 converted/ANSI
+  回归构建）保留在任务页中，作为历史记录。
 
-## 5. 运行期大小写兼容修正
+## 8. 已知边界与例外
 
-除了符号查找本身，以下代码在 modern 模式下也需要大小写适配：
-
-| 位置 | 问题 | 修正 |
-| --- | --- | --- |
-| `src/code/loop.lisp` | LOOP keyword 表用字符串键；旧表键是大写 | 在 modern 表中统一大写化键和查询 |
-| `src/compiler/srctran.lisp` | `CxR` source transform 只接受 `#\A`/`#\D` | 使用 `CHAR-UPCASE` |
-| `src/code/primordial-extensions.lisp` | `SYMBOLICATE` 拼接旧式大写前缀 | modern 下把全大写字符串片段转小写 |
-| `src/compiler/seqtran.lisp` | fill transform 查找大写 `UB*-BASH-FILL` | 用 `MODERNIZED-NAME` 产生当前模式的名字 |
-| `src/compiler/assem.lisp` | assembler 查找 `M:` instruction macro | modern 下使用小写 `m:` 名 |
-| `src/compiler/dump.lisp`、`src/code/load.lisp` | FASL 头部中的 backend implementation 名大小写 | 现代镜像下写小写；加载时用 `STRING-EQUAL` |
-| `src/runtime/coreparse.c`（被 `x86-64-arch.c` 等调用） | C 侧按大写名字查找汇编例程 | 现代运行时大小写不敏感匹配 |
-| `src/runtime/save.c` | 保存时按大写名字查找内部特殊符号 | 现代运行时使用小写名字 |
-| `src/code/cold-init.lisp` | 每次 core 启动时会重置 `*print-case*` | modern 镜像启动时设为 `:downcase` |
-| `src/code/cross-float.lisp`、`validate-float.lisp`、`src/cold/shared.lisp` | xfloat 数学记录文件含大写的符号名/read-time-eval 形式 | 生成时小写化符号，校验时在 modern reader 下按大小写不敏感方式读旧文件 |
-
-所有与 modern 路径有关的修改都通过 `:modern` 条件或运行期
-`*modernized*` 标志隔离，ANSI 构建走原路径。
-
-## 6. 验证记录
-
-- 完整 modern 构建退出码 0，包含 core 与 21 个 contrib；日志为
-  `build-modern-16.log`。
-- `tools/modern-mode-smoke-test.lisp` 全部通过。
-- 在 modern core 中 `compile-file` 并加载包含 `defstruct`、`loop`、
-  `cadr`、`make-string :initial-element` 的源文件，结果正确，自动生成的
-  构造器名为小写。
-- 加载 ASDF/UIOP，加载一个临时 ASDF 系统并调用其导出函数成功。
-- 加载并调用 `sb-posix`、`sb-bsd-sockets`、`sb-md5`。
-- `save-lisp-and-die` 保存子 core 后重启，`*print-case*`、
-  `readtable-case`、小写符号名和用户函数均保持。
-- 另外在独立副本中用未打开 `:modern` 的 `make.sh` 验证 ANSI 构建路径
-  （见 `build-ansi-final.log`）。
-
-## 7. 原生 modern 构建（native）
-
-原生 modern 构建用固定的转换式 modern SBCL（stage-0）作为一次性的 bootstrap
-host，直接产生符号/包名从小写创生的 stage-1，并由 stage-1 自举 stage-2。与
-转换式路径不同，native 路径不在保存前改名。
-
-- 入口：`sh make.sh --with-modern-native --xc-host=<path>/tools/native-host.sh`。
-  [tools/native-host.sh](../tools/native-host.sh) 默认使用
-  [stage0/](../stage0/)；构建 stage-2 时设置
-  `SBCL_NATIVE_HOST=<path>/stage1`。
-- target 符号名从创生起为小写：构建期 host/target reader 折叠 legacy 转义
-  符号；target `INTERN`/`FIND-SYMBOL` 在构建期折叠字符串名；`SYMBOLICATE`/
-  `%SYMBOL-CONCAT` 折叠 interned 生成名。此前竖线转义的 `BACKQ-LIST` 等名字
-  在 host 读取时为大写、genesis/FASL 路径又将其小写化，导致构建期 ecase
-  perfect-hash 表与运行时符号 hash 不一致；在读取/名字生成阶段统一小写后
-  解决。只有 target 符号被折叠；host-only 源保留大小写，以免破坏 C 标识符
-  生成。最终镜像的 reader 仍为 `:preserve`。
-- 哈希：native 镜像使用大小写敏感的 target `calc-symbol-name-hash`，不安装
-  转换式的大小写折叠查询包装；包表和符号 hash slot 按小写名字建立。
-  NIL 的 name hash 为 0，`calc-symbol-name-hash` 同时识别 `"nil"` 和
-  `"NIL"`。
-- 构建期/最终化：`!cold-init` 一开始即绑定 `*modernized*`（native T，转换式
-  NIL），native 另绑定 `*fold-symbol-case*`；native 下 `modernize-image` 会
-  报错，target-2 改用 `initialize-native-modern-image`/
-  `finalize-native-modern-image`，后者在保存前关闭折叠并恢复 reader 为
-  `:preserve`。`:modern-native` 在 feature 清理后只保留在
-  `sb-impl:+internal-features+`，不作为最终公开特性。
-- 兼容层：`DEFPACKAGE`、`FIND-PACKAGE` 回退等保留给构建脚本、contrib 和
-  旧式源码；最终镜像的 `FIND-SYMBOL`/`INTERN` 仍严格区分大小写。
-- 验证：[tools/native-modern-verify.lisp](../tools/native-modern-verify.lisp)
-  检查 feature、reader/print-case、全部 interned 符号和包名大小写、hash slot
-  与 `calc-symbol-name-hash` 的一致性、NIL hash、quasiquote 及 legacy 包查找。
-  完整构建（含 21 个 contrib）、modern smoke test、ASDF/UIOP、临时 ASDF 系统、
-  contribs、save/restart 和 ANSI/转换式回归均已通过；日志见
-  [build-stage1-final.log](../build-stage1-final.log)、
-  [build-stage2-final.log](../build-stage2-final.log)、
-  [build-ansi-current2.log](../build-ansi-current2.log) 与
-  [build-modern-current2.log](../build-modern-current2.log)。
-
-## 8. Gate 2：测试与源码现代化
-
-Gate 2 在 x86-64 Linux 上完成了发布质量检查，详细验收结果与决策见
-[native-modern-mode-task.md](native-modern-mode-task.md) §5.1。
-
-- 完整 SBCL 测试套件在固定 stage-2 上通过：0 个 Failure/Unhandled Error/
-  Invalid exit status，仅保留上游已知 expected failure 和 skipped/broken；
-  日志见 [gate2-tests-final.log](../gate2-tests-final.log)。
-- 测试、源码和 contrib 中的 ANSI 大写符号 token 与 legacy 转义符号按现代
-  小写语义现代化；工具见 [tools/modernize-lisp-case.py](../tools/modernize-lisp-case.py)、
-  [tools/modernize-escaped-symbols.py](../tools/modernize-escaped-symbols.py) 与
-  [tools/modernize-shell-tests.py](../tools/modernize-shell-tests.py)。
-- 修复了现代 reader 下的字符串形式符号名/命令匹配问题，例如 readably 打印
-  数组的 `:element-type`、build-script feature 检查的 `"t nil"`、最终 native
-  镜像中 build-script designator 兼容层的自动启用，以及调试器命令大小写不敏感
-  匹配。
-- 性能基准见 [gate2-benchmark-native.log](../gate2-benchmark-native.log) 与
-  [gate2-benchmark-converted.log](../gate2-benchmark-converted.log)：native
-  `find-symbol`/`intern` 热路径 0 bytes consed；转换式 stage-0 的
-  case-folded name-hash 包装仍有分配。保存/线程/大堆验证记录见
-  [gate2-stress.log](../gate2-stress.log)。
-- 独立副本中的当前源码 ANSI 与转换式 modern 构建回归通过，日志见
-  [build-ansi-gate2.log](../build-ansi-gate2.log)、
-  [build-modern-gate2.log](../build-modern-gate2.log) 及对应 core 检查
-  [gate2-ansi-check.log](../gate2-ansi-check.log)、
-  [gate2-modern-check.log](../gate2-modern-check.log)。
+- `sb-manual` 是生成手册的文档工具，不在最终 runtime image 中。它仍保留
+  `find-package-for-documentation`/`find-symbol-for-documentation` 的大小写
+  回退和读取手册源码时的 `:downcase`，因为 bundled 手册源使用 PAX 风格的
+  大写 markup。这是文档生成工具的输入格式兼容，不是核心运行期查找语义。
+- 部分 contrib（如 `sb-simd`、`sb-posix`、`sb-bsd-sockets`）为各自 API
+  命名保留显式 `#+modern (string-downcase ...)`；这是 API 命名规则，
+  不是核心符号/包查找折叠。
+- `src/code/target-alieneval.lisp` 中从 C 名推导 Lisp 名时按历史约定
+  `STRING-DOWNCASE`，属于 alien 接口的命名约定，不是符号查找折叠。
+- `xfloat-math.lisp-expr` 等构建期产物见第 5 节。
+- 非 x86-64 平台未在本机验证。

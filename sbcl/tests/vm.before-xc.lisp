@@ -12,7 +12,7 @@
 ;;;; absolutely no warranty. See the COPYING and CREDITS files for
 ;;;; more information.
 
-(in-package "SB-VM")
+(in-package "sb-vm")
 
 (/show "beginning tests/vm.before-xc.lisp")
 
@@ -26,7 +26,7 @@
 ;; This isn't a test in the problem domain of CL - it's of an internal macro,
 ;; and x86-64-specific not because of broken-ness, but because it uses
 ;; known random TNs to play with.
-(in-package "SB-C")
+(in-package "sb-c")
 #+x86-64
 (dotimes (i (ash 1 6))
   (labels ((make-tns (n)

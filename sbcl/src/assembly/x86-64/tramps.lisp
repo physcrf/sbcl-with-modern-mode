@@ -3,7 +3,7 @@
 ;;;; This software is part of the SBCL system. See the README file for
 ;;;; more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; This is _not_ conditioned on #+win32 so that there is one less distinction
 ;;; in x86-64-arch.c - ok, so it wastes a few words on #+unix.
@@ -136,7 +136,7 @@
                 #+system-tlabs
                 (symbol-macrolet ((system-tlab-p 2))
                   (define-assembly-routine
-                      (,(symbolicate "SYS-" (car name&options)) . ,(cdr name&options))
+                      (,(symbolicate "sys-" (car name&options)) . ,(cdr name&options))
 
                     ,vars ,@code))))
            (test-arena-exhausted (units)

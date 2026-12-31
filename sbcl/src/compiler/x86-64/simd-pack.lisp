@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (defun ea-for-sse-stack (tn &optional (base rbp-tn))
   (ea (frame-byte-offset (1+ (tn-offset tn))) base))
@@ -78,7 +78,7 @@
   (int-sse-reg single-sse-reg double-sse-reg))
 
 (macrolet ((define-move-from-sse (type tag &rest scs)
-             (let ((name (symbolicate "MOVE-FROM-SSE/" type)))
+             (let ((name (symbolicate "move-from-sse/" type)))
                `(progn
                   (define-allocator (,name)
                     (:args (x :scs ,scs))

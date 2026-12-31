@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 (macrolet ((ea-for-xf-desc (tn slot)
              `(object-slot-ea ,tn ,slot other-pointer-lowtag)))
@@ -1750,7 +1750,7 @@
   (frob %unary-round long-reg long-float t))
 
 (macrolet ((frob (trans from-sc from-type round-p)
-             `(define-vop (,(symbolicate trans "/" from-type "=>UNSIGNED"))
+             `(define-vop (,(symbolicate trans "/" from-type "=>unsigned"))
                (:args (x :scs (,from-sc) :target fr0))
                (:temporary (:sc double-reg :offset fr0-offset
                             :from :argument :to :result) fr0)

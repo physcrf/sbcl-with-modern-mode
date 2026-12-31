@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 ;;; Tags for the main low-level types are stored in the low n (usually three)
 ;;; bits to identify the type of a machine word.  Certain constraints
@@ -327,9 +327,9 @@
     (simple-array-unsigned-fixnum-widetag "Ufixnum-vec")
     ;; Autogenerate the arrays. Not all values of N are used, but it's OK
     ,@(loop for n in '("2" "4" "7" "8" "15" "16" "31" "32" "63" "64")
-            append `((,(symbolicate "SIMPLE-ARRAY-UNSIGNED-BYTE-" n "-WIDETAG")
+            append `((,(symbolicate "simple-array-unsigned-byte-" n "-widetag")
                       ,(concatenate 'string "UB" n "-vec"))
-                     (,(symbolicate "SIMPLE-ARRAY-SIGNED-BYTE-" n "-WIDETAG")
+                     (,(symbolicate "simple-array-signed-byte-" n "-widetag")
                       ,(concatenate 'string "SB" n "-vec"))))
     (simple-array-single-float-widetag "sfloat-vec")
     (simple-array-double-float-widetag "dfloat-vec")

@@ -10,13 +10,13 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-ARM-ASM")
+(in-package :sb-arm-asm)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   ;; Imports from this package into SB-VM
   (import '(conditional-opcode negate-condition emit-word
             composite-immediate-instruction encodable-immediate
-            lsl lsr asr ror cpsr @) "SB-VM")
+            lsl lsr asr ror cpsr @) :sb-vm)
   ;; Imports from SB-VM into this package
   (import '(sb-vm:nil-value sb-vm::registers sb-vm::null-tn sb-vm::null-offset
             sb-vm::pc-tn sb-vm::pc-offset)))

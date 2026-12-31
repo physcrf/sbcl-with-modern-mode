@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-BROTHERTREE")
+(in-package :sb-brothertree)
 
 ;;;; Translated from the Haskell code in
 ;;;; https://www.cs.ox.ac.uk/ralf.hinze/publications/Brother12.pdf

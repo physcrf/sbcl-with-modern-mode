@@ -14,14 +14,14 @@
 (defpackage :sb-queue
   (:use :cl :sb-concurrency)
   (:export
-   "DEQUEUE"
-   "ENQUEUE"
-   "LIST-QUEUE-CONTENTS"
-   "MAKE-QUEUE"
-   "QUEUE"
-   "QUEUE-COUNT"
-   "QUEUE-EMPTY-P"
-   "QUEUE-NAME"
-   "QUEUEP"))
+   "dequeue"
+   "enqueue"
+   "list-queue-contents"
+   "make-queue"
+   "queue"
+   "queue-count"
+   "queue-empty-p"
+   "queue-name"
+   "queuep"))
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (setf (sb-int:system-package-p (find-package "SB-QUEUE")) t))
+  (setf (sb-int:system-package-p (find-package "sb-queue")) t))

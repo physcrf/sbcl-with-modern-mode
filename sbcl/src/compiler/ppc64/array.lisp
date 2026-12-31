@@ -9,7 +9,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-VM")
+(in-package :sb-vm)
 
 
 ;;;; Allocator for the array header.
@@ -95,8 +95,8 @@
 
 (macrolet ((def-data-vector-frobs (type variant element-type &rest scs)
   `(progn
-     (define-vop (,(symbolicate "DATA-VECTOR-REF/" (string type))
-                  ,(symbolicate (string variant) "-REF"))
+     (define-vop (,(symbolicate "data-vector-ref/" (string type))
+                  ,(symbolicate (string variant) "-ref"))
        (:note "inline array access")
        (:variant vector-data-offset other-pointer-lowtag)
        (:translate data-vector-ref)
@@ -104,7 +104,7 @@
        (:results (value :scs ,scs))
        (:result-types ,element-type))
      ,(if (eq type 'simple-vector)
-    `(define-vop (,(symbolicate "DATA-VECTOR-SET/" (string type)))
+    `(define-vop (,(symbolicate "data-vector-set/" (string type)))
        (:note "inline array store")
        (:translate data-vector-set)
        (:arg-types ,type positive-fixnum ,element-type)
@@ -135,8 +135,8 @@
                 (inst add ea object ea)))
          (emit-gengc-barrier object ea (list t1) (vop-nth-arg 2 vop))
          (inst std value ea 0)))
-    `(define-vop (,(symbolicate "DATA-VECTOR-SET/" (string type))
-                  ,(symbolicate (string variant) "-SET"))
+    `(define-vop (,(symbolicate "data-vector-set/" (string type))
+                  ,(symbolicate (string variant) "-set"))
        (:note "inline array store")
        (:variant vector-data-offset other-pointer-lowtag)
        (:translate data-vector-set)

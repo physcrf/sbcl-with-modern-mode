@@ -10,7 +10,7 @@
 ;;;; provided with absolutely no warranty. See the COPYING and CREDITS
 ;;;; files for more information.
 
-(in-package "SB-ALIEN")
+(in-package :sb-alien)
 
 #-sb-xc-host (sb-impl:define-thread-local *saved-fp* nil)
 
@@ -121,7 +121,7 @@
 
 (defmacro define-alien-type-class ((name &key include include-args) &rest slots)
   (binding*
-      ((defstruct-name (symbolicate "ALIEN-" name "-TYPE"))
+      ((defstruct-name (symbolicate "alien-" name "-type"))
        ((include include-defstruct overrides)
         (etypecase include
           (null   (values nil 'alien-type nil))
@@ -133,10 +133,10 @@
                           (alien-type-class-defstruct-name
                            (alien-type-class-or-lose (car include)))
                           (cdr include)))))
-       (allocator (symbolicate "!ALLOC-" defstruct-name))
+       (allocator (symbolicate "!alloc-" defstruct-name))
        (allocator-args `(bits alignment ,@include-args
                               ,@(mapcar (lambda (x) (if (atom x) x (car x))) slots)))
-       (constructor (symbolicate "!MAKE-" defstruct-name))
+       (constructor (symbolicate "!make-" defstruct-name))
        (constructor-args
         (mapcar (lambda (s) (or (assoc (the symbol s) overrides) s))
                 allocator-args))
@@ -148,7 +148,7 @@
         (unless (member name '(float mem-block alien-value
                                single-float double-float system-area-pointer
                                record enum))
-          (symbolicate "*" defstruct-name "-CACHE*"))))
+          (symbolicate "*" defstruct-name "-cache*"))))
     `(progn
        (eval-when (:compile-toplevel :load-toplevel :execute)
          (create-alien-type-class-if-necessary ',name ',defstruct-name
@@ -164,7 +164,7 @@
             `((eval-when (:compile-toplevel :execute)
                 (setq *hashset-defining-forms*
                       (cons '(,name ,hashset
-                              ,(package-symbolicate "SB-ALIEN" "MAKE-" defstruct-name)
+                              ,(package-symbolicate :sb-alien "make-" defstruct-name)
                               ,constructor-args ,allocator ,allocator-args)
                             (remove ',name *hashset-defining-forms* :key 'car))))))
            ((member name '(record enum))
@@ -182,7 +182,7 @@
                   (,allocator hash ,@allocator-args)))))))))
 
 (defmacro define-alien-type-method ((class method) lambda-list &body body)
-  (let ((defun-name (symbolicate class "-" method "-METHOD")))
+  (let ((defun-name (symbolicate class "-" method "-method")))
     `(progn
        (defun ,defun-name ,lambda-list
          ,@(when (eq method :unparse) `((declare (ignorable ,(second lambda-list)))))
@@ -308,7 +308,7 @@
 ;;;; alien type defining stuff
 
 (defmacro define-alien-type-translator (name lambda-list &body body)
-  (let ((defun-name (symbolicate "ALIEN-" name "-TYPE-TRANSLATOR"))
+  (let ((defun-name (symbolicate "alien-" name "-type-translator"))
         (macro-lambda
          (make-macro-lambda nil lambda-list body
                             'define-alien-type-translator name)))
@@ -1688,7 +1688,7 @@
         (print-unreadable-object (type stream :type nil)
           (format stream "~A ~S" 'alien-type expr)))))
 
-(push '("SB-ALIEN-INTERNALS"
+(push '("sb-alien-internals"
         define-alien-type-translator ; not sure why this doesn't get dropped automatically
         define-alien-type-method) ; this is external, needed by compiler/*/c-call
       *!removable-symbols*)

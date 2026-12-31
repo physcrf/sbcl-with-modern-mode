@@ -33,7 +33,7 @@
 (assert (= (compiled-min -1) -1))
 (assert (null (ignore-errors (compiled-min 1 #(1 2 3)))))
 (assert (= (compiled-min 10 11) 10))
-(assert (null (ignore-errors (compiled-min (find-package "CL") -5.0))))
+(assert (null (ignore-errors (compiled-min (find-package "cl") -5.0))))
 (assert (= (compiled-min 5.0 -3) -3))
 (assert (null (ignore-errors (compiled-max #c(4 3)))))
 (assert (= (compiled-max 0) 0))

@@ -4704,7 +4704,7 @@
 ;; make sure that all data-vector-ref-with-offset VOPs are either
 ;; specialised on a 0 offset or accept signed indices
 (with-test (:name :data-vector-ref-with-offset-signed-index)
-  (let ((dvr (find-symbol "DATA-VECTOR-REF-WITH-OFFSET" "SB-KERNEL")))
+  (let ((dvr (find-symbol "data-vector-ref-with-offset" "sb-kernel")))
     (when dvr
       (assert
        (null
@@ -4721,7 +4721,7 @@
                 collect info))))))
 
 (with-test (:name :data-vector-set-with-offset-signed-index)
-  (let ((dvr (find-symbol "DATA-VECTOR-SET-WITH-OFFSET" "SB-KERNEL")))
+  (let ((dvr (find-symbol "data-vector-set-with-offset" "sb-kernel")))
     (when dvr
       ;; I have no idea what this test is trying to say, or what user-visible
       ;; behavior would change if this assertion didn't hold.
@@ -4734,7 +4734,7 @@
               for (nil second-arg third-arg) = (sb-c::vop-info-arg-types info)
               unless (or (string= (sb-c::vop-info-name info)
                                   ;; don't violate package lock if symbol isn't there
-                                  "DATA-VECTOR-SET-WITH-OFFSET/SIMPLE-BIT-VECTOR")
+                                  "data-vector-set-with-offset/simple-bit-vector")
                          (typep second-arg '(cons (eql :constant)))
                          (equal third-arg '(:constant . (integer 0 0)))
                          (equal second-arg

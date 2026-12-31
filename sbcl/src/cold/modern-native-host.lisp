@@ -3,16 +3,15 @@
 ;;;; In a native build the target packages and symbols are created with
 ;;;; lowercase names. Bootstrap scripts, however, are still written in the
 ;;;; ANSI style and use uppercase string designators, e.g. (INTERN "FORK"
-;;;; "SB-EXT").  When a designator is all uppercase, treat it as legacy
-;;;; spelling and lowercase it; this mirrors the runtime compatibility
-;;;; fallback that FIND-PACKAGE performs in a modern image.  Mixed-case
-;;;; designators are left alone.
+;;;; "SB-EXT").  This host-only layer lowers designators while constructing
+;;;; the image; it is never loaded into the final image, whose package and
+;;;; symbol APIs are strictly case-sensitive.
 ;;;;
 ;;;; These definitions live in SB-COLD and shadow the corresponding CL
 ;;;; symbols there only.  Target code and the host's own compiler are
 ;;;; unaffected.
 
-(in-package "SB-COLD")
+(in-package :sb-cold)
 
 (defun legacy-designator-string (name)
   (declare (string name))
@@ -56,7 +55,10 @@
 (cl:shadow '("intern" "find-symbol" "export" "import" "shadow"
              "shadowing-import" "use-package" "unuse-package"
              "rename-package" "make-package" "find-package"
-             "find-all-symbols" "defpackage"))
+             "find-all-symbols" "defpackage"
+             "delete-package" "unintern" "package-use-list"
+             "package-used-by-list" "package-nicknames"
+             "package-shadowing-symbols" "package-name"))
 
 (defmacro defpackage (name &rest options)
   `(cl:defpackage ,(normalize-name name)
@@ -122,3 +124,25 @@
   (cl:make-package (normalize-name name)
                    :nicknames (mapcar #'normalize-name nicknames)
                    :use (mapcar #'normalize-package-designator use)))
+
+(defun delete-package (package)
+  (cl:delete-package (normalize-package-designator package)))
+
+(defun unintern (symbol &optional (package *package*))
+  (cl:unintern (if (stringp symbol) (normalize-name symbol) symbol)
+               (normalize-package-designator package)))
+
+(defun package-use-list (package)
+  (cl:package-use-list (normalize-package-designator package)))
+
+(defun package-used-by-list (package)
+  (cl:package-used-by-list (normalize-package-designator package)))
+
+(defun package-nicknames (package)
+  (cl:package-nicknames (normalize-package-designator package)))
+
+(defun package-shadowing-symbols (package)
+  (cl:package-shadowing-symbols (normalize-package-designator package)))
+
+(defun package-name (package)
+  (cl:package-name (normalize-package-designator package)))
